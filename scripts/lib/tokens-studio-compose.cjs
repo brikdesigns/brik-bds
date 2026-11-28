@@ -200,15 +200,18 @@ function needsWrapping(setData) {
 const noop = () => {};
 
 // ─── Compose elevation shadows (#3058) ────────────────────────────────
-// Figma's `elevation` collection holds each depth as four parts:
-// shadow/{depth}/{offset,blur,spread,color}. A Figma variable cannot hold a
+// Figma's `elevation` collection holds each depth as three length parts:
+// shadow/{depth}/{offset,blur,spread}. The colour is a colour role in the
+// `color` collection, background/shadow-{depth} (#3392), so it carries light
+// and dark values like every other colour. A Figma variable cannot hold a
 // box-shadow, so the build composes the parts into one token per depth and
-// drops the parts, the way #2243 dropped the old spread/opacity sub-tokens.
+// drops the length parts, the way #2243 dropped the old spread/opacity
+// sub-tokens. The colour role stays a token of its own.
 // x-offset is always 0. A part that aliases a primitive stays a reference, so
 // the CSS reads `var(--bds-shadow-offset-100)`; a raw number gets `px`.
 // Figma variables cannot say "inset" either: a depth whose colour description
 // names an inner shadow (today: sunken) is emitted inset.
-const SHADOW_PARTS = ['offset', 'blur', 'spread', 'color'];
+const SHADOW_PARTS = ['offset', 'blur', 'spread'];
 
 function shadowLength(part, where) {
   const v = part.$value;
@@ -238,7 +241,9 @@ function composeShadows(merged) {
     const extra = keys.filter((k) => !SHADOW_PARTS.includes(k));
     if (extra.length) throw new Error(`composeShadows: shadow.${depth} has unknown parts (${extra.join(', ')})`);
     const where = (p) => `shadow.${depth}.${p}`;
-    const description = SHADOW_PARTS.map((p) => group[p].$description).find(Boolean);
+    const colour = merged.background && merged.background[`shadow-${depth}`];
+    if (!colour) throw new Error(`composeShadows: shadow.${depth} has no colour role background/shadow-${depth}`);
+    const description = colour.$description || SHADOW_PARTS.map((p) => group[p].$description).find(Boolean);
     const inset = /\binset\b/i.test(description || '');
     const value = [
       ...(inset ? ['inset'] : []),
@@ -246,7 +251,7 @@ function composeShadows(merged) {
       shadowLength(group.offset, where('offset')),
       shadowLength(group.blur, where('blur')),
       shadowLength(group.spread, where('spread')),
-      shadowColor(group.color, where('color')),
+      shadowColor(colour, `background.shadow-${depth}`),
     ].join(' ');
     shadow[depth] = { $value: value, ...(description ? { $description: description } : {}) };
   }
