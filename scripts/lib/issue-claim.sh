@@ -179,8 +179,10 @@ CLAIM_SCOPE="${CLAIM_SCOPE:-}"
 # reader that already refuses on a claim (check_issue_claim, claim-probe.sh,
 # claim-write.sh) refuses it too. Only the /resume of THAT hand-off passes
 # (BRIK_RESUME_HANDOFF, set by claim-write.sh --resume-handoff). It ages out at
-# 30 min, not 12h: a hold is a bridge to the next /resume, not a lease on work.
-CLAIM_HOLD_SECONDS="${CLAIM_HOLD_SECONDS:-1800}"
+# 4 h, not 12h: a hold is a bridge to the next /resume, not a lease on work. It
+# was 30 min until #5877: 18 of 50 measured pickups arrived inside that, 37 of 50
+# inside 4 h (brik-mini, 2026-11-15 → 2026-11-29).
+CLAIM_HOLD_SECONDS="${CLAIM_HOLD_SECONDS:-14400}"
 
 # ── Pure helpers (no network, no git) ──────────────────────────────
 
