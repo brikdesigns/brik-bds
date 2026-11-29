@@ -18,23 +18,6 @@ Compact interactive pill for filtering, selection, and removable tokens. Use for
 
 <ArgTypes of={Stories} />
 
-## CSS Override API
-
-Component-scoped CSS variables exposed on `.bds-chip`. Set on a wrapping element to override without touching BDS internals.
-
-| Variable | Default | Controls |
-|---|---|---|
-| `--chip-hover-overlay` | `var(--bds-state-hover-overlay)` | Inset overlay color on hover (secondary variant; primary uses `--bds-background-inverse-hover`) |
-| `--chip-pressed-overlay` | `var(--bds-state-pressed-overlay)` | Inset overlay color on press (secondary variant; primary uses `--bds-background-inverse-pressed`) |
-
-```css
-/* Example: stronger hover feedback on a filter bar */
-.filter-bar {
-  --chip-hover-overlay: rgba(0, 0, 0, 0.08);
-  --chip-pressed-overlay: rgba(0, 0, 0, 0.14);
-}
-```
-
 ## Notes
 
 - `hierarchy` is a pure color axis driven by the Control on the Default sandbox: `secondary` (default) is the everyday neutral filter pill; `primary` is the emphasized active/selected state.

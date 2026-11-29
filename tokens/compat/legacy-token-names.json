@@ -597,8 +597,6 @@
     "--space-900",
     "--state-disabled-opacity",
     "--state-focus",
-    "--state-hover-overlay",
-    "--state-pressed-overlay",
     "--subtitle-lg",
     "--subtitle-md",
     "--subtitle-sm",

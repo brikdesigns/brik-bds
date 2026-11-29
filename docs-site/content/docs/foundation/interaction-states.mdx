@@ -1,45 +1,32 @@
 ---
 title: Interaction States
-description: The state model (transient, availability, persistent) with one class word, ARIA attribute and visual channel per state, plus the tokens for hover, press, focus, and disabled. Composable across surfaces via overlay primitives + per-brand state-pair semantics.
+description: The state model (transient, availability, persistent) with one class word, ARIA attribute and visual channel per state, plus the tokens for hover, press, focus, and disabled. Hover and press are solid -hover / -pressed fills on each background role.
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout';
 
-Every interactive component (button, card, tag, chip, link) uses the same interaction-state vocabulary. Two layers compose:
+Every interactive component (button, card, tag, chip, link) uses the same interaction-state vocabulary. Hover and press are **solid state pairs**: each background role that a control can rest on has its own `-hover` and `-pressed` Semantic token, generated from Figma, with a light and a dark value. There is no transparent overlay token; the old `--bds-state-hover-overlay` and `--bds-state-pressed-overlay` were retired in #3338 because the role pairs already cover every fill.
 
-1. **Composable overlay primitives** — transparent overlays that work on *any* surface (brand, neutral, status, service-line) without needing a unique hover token per color.
-2. **Brand state pairs** — solid `-hover` / `-pressed` Semantic tokens on brand-colored surfaces (filled brand buttons) where an overlay would be visually weak.
-
-## Overlay primitives
-
-These four tokens are mode-invariant — they resolve to the same value in light and dark.
+## State tokens
 
 | Token | Value | Purpose |
 |---|---|---|
-| `--bds-state-hover-overlay` | `rgba(0, 0, 0, 0.04)` | Subtle hover overlay on any surface |
-| `--bds-state-pressed-overlay` | `rgba(0, 0, 0, 0.08)` | Stronger overlay for `:active` / press |
+| `--bds-background-{role}-hover` | per role, per mode | Hover fill for a control resting on `--bds-background-{role}` |
+| `--bds-background-{role}-pressed` | per role, per mode | Press fill for the same control |
 | `--bds-state-focus` | `currentColor` | Keyboard focus ring color — resolves to the element's own text color at use-site |
 | `--bds-state-disabled-opacity` | `0.5` | Opacity for disabled elements that have no fill of their own |
-
-<Callout type="warn">
-  The overlays are a fixed black `rgba` in **both** modes — there is no white-overlay override for dark surfaces today, so a hover/press overlay reads faintly on very dark backgrounds. Wire a dark-mode override if a dark surface needs a stronger cue.
-</Callout>
-
-<Callout type="info">
-  **Why overlays?** A transparent overlay works on ANY background — brand, surface-secondary, status-positive, service-line — without needing a unique hover token per color. One token handles every context. Solid `-hover` tokens only exist where the brand-fill cases need them.
-</Callout>
 
 ### Component usage pattern
 
 ```css
-/* Hover — composable overlay on any background */
+/* Hover — the resting role's own -hover step */
 .bds-component:hover {
-  box-shadow: inset 0 0 0 999px var(--bds-state-hover-overlay);
+  background-color: var(--bds-background-secondary-hover);
 }
 
-/* Press — stronger overlay */
+/* Press — the resting role's -pressed step */
 .bds-component:active {
-  box-shadow: inset 0 0 0 999px var(--bds-state-pressed-overlay);
+  background-color: var(--bds-background-secondary-pressed);
 }
 
 /* Focus — reuses existing border-width token; offset is fixed at 2px for a11y */
@@ -48,7 +35,7 @@ These four tokens are mode-invariant — they resolve to the same value in light
   outline-offset: 2px;
 }
 
-/* Brand button hover — solid primitive (not overlay) since fill needs a real shift */
+/* Brand button hover — same pattern on the brand role */
 .bds-button--variant-primary:hover {
   background-color: var(--bds-background-brand-primary-hover);
 }
@@ -73,7 +60,7 @@ These four tokens are mode-invariant — they resolve to the same value in light
 
 ## Brand state pairs
 
-For brand-colored surfaces (filled primary buttons, brand backgrounds), the overlay approach gets visually weak — the inset overlay against a vibrant brand color doesn't read as a strong-enough interaction signal. These surfaces use **solid state-pair Semantic tokens** that resolve to deeper or lighter stops of the [11-step ramp](/docs/foundation/color#the-11-step-scale).
+Brand-colored surfaces (filled primary buttons, brand backgrounds) use the same **solid state-pair Semantic tokens**. Theirs resolve to deeper or lighter stops of the [11-step ramp](/docs/foundation/color#the-11-step-scale).
 
 What the shipped Brik theme resolves to, by stop:
 
@@ -139,11 +126,11 @@ Every state belongs to one of three layers, and each state has one class word, o
 
 | Layer | State | Means | DOM / ARIA | Class | Visual channel |
 | --- | --- | --- | --- | --- | --- |
-| Transient | hover | the pointer is over it | `:hover` | none | overlay or solid `-hover` fill |
-| Transient | pressed | a pointer or key is down | `:active` | none | overlay or solid `-pressed` fill |
+| Transient | hover | the pointer is over it | `:hover` | none | solid `-hover` fill |
+| Transient | pressed | a pointer or key is down | `:active` | none | solid `-pressed` fill |
 | Transient | focus | the keyboard is here | `:focus-visible` | none (`--highlighted` for virtual focus) | outline ring, and nothing else draws it |
 | Availability | disabled | it cannot be used | native `disabled`, else `aria-disabled` | `--disabled` (non-native controls only) | token swap on a filled control, `--state-disabled-opacity` fade on an unfilled one ([ADR-028](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-028-disabled-state-treatment.md)) |
-| Availability | read-only | visible, not editable | `readonly` / `aria-readonly` | `--readonly` | hover and press overlays removed; `cursor: default` |
+| Availability | read-only | visible, not editable | `readonly` / `aria-readonly` | `--readonly` | hover and press fills removed; `cursor: default` |
 | Availability | loading | busy | `aria-busy` | `--loading` | spinner; keeps its place in the tab order |
 | Persistent | selected | the value currently chosen | `:checked` / `aria-checked` / `aria-pressed` / `aria-selected`, chosen by cardinality ([ADR-045](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-045-selection-semantics-follow-cardinality.md)) | `--selected` | brand fill or tint |
 | Persistent | current | where you are (page, step) | `aria-current` | `--current` | per component: nav pill fill or text weight |
@@ -171,16 +158,14 @@ A control that is both selected and focused shows both, in their own channels. W
 - **Offset** is hardcoded `2px` in CSS — accessibility fixed value, not themeable.
 - **Color** is `--state-focus`, which resolves to `currentColor` — the ring inherits the element's own text color at use-site rather than a fixed brand token.
 
-## Overlay vs solid
+## Picking the hover and press tokens
 
 Walk this top-down when implementing a component's hover/press:
 
-1. **Is the resting background a brand color or status color** (filled buttons, brand badges)?
-   - Yes → use solid `-hover` / `-pressed` Semantic tokens (`--background-brand-primary-hover`, etc.).
-2. **Is the resting background a neutral surface** (cards, list items, ghost buttons, links on `--surface-primary`)?
-   - Yes → use overlay primitives (`--state-hover-overlay`, `--state-pressed-overlay`).
-3. **Is the component a link or text-button** (no fill, color shift only)?
-   - Use the overlay primitive OR shift the text color deeper in the ramp (e.g., `--text-brand-primary` → `--color-poppy-700` on hover). Don't compose both.
+1. **Does the control paint a fill** (filled buttons, chips, cards, list items)?
+   - Yes → use the `-hover` / `-pressed` pair of the role it rests on (`--background-brand-primary-hover`, `--background-secondary-hover`, `--background-inverse-hover`, …). If that role has no pair, add the pair in Figma; never fall back to a hand-written overlay.
+2. **Is the component a link or text-button** (no fill, color shift only)?
+   - Shift the text color deeper in the ramp (e.g., `--text-brand-primary` → `--color-poppy-700` on hover).
 
 ## Related
 
