@@ -232,9 +232,9 @@ which was an unrelated dashboard screenshot.
 The decision, recorded here and in
 [ADR-028 § Amendment 2026-08-06](../../docs/adrs/ADR-028-disabled-state-treatment.md):
 
-- **Value** — `npm run contrast-gate` composites the fade through the `alpha`
-  field on `tokens/contrast-pairings.json` pairings (#1687) and fails below the
-  AA-large 3:1 floor. Retuning `--state-disabled-opacity` below **0.5** fails CI.
+- **Value** — `node scripts/validate-themes.js` composites the fade through the
+  `alpha` field on `tokens/contrast-pairings.json` pairings (#1687) and reports
+  the ratio against the AA-large 3:1 floor. It no longer fails CI (ADR-057).
 - **Mechanism** — `npm run lint-disabled-fade` asserts every disabled-scoped CSS
   rule implements one of ADR-028's two treatments: `opacity:
   var(--state-disabled-opacity)` for a fill-less control, or the

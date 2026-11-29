@@ -9,8 +9,9 @@
  *
  * Compliance profile (`brik-llm/.claude/references/marketing-site-a11y-gate.md`):
  * for a COVERED site, a legal-floor criterion admits no debt — a listed finding
- * on one still BLOCKs. A site that declares no profile is graded as covered,
- * the fail-safe ADR-032 sets.
+ * on one still BLOCKs. A site that declares no profile is refused, not graded:
+ * colour-contrast is gated per surface (ADR-057), so the gate cannot guess which
+ * standard a client site is held to.
  *
  * The legal floor is matched on the WCAG criterion tags axe puts on each rule
  * (`wcag143` → 1.4.3), not on a hand-kept rule list, so a rule axe adds later
@@ -51,10 +52,16 @@ export function criteriaOf(tags = []) {
 
 /**
  * The profile the gate grades against: the spec's explicit value, else the
- * baseline file's `complianceProfile`, else `covered`.
+ * baseline file's `complianceProfile`. Neither declared is an error, never a
+ * default (ADR-057).
  */
 export function resolveProfile(explicit, baseline = {}) {
-  const profile = explicit ?? baseline.complianceProfile ?? 'covered';
+  const profile = explicit ?? baseline.complianceProfile;
+  if (profile === undefined) {
+    throw new Error(
+      `no complianceProfile declared — declare a profile (${COMPLIANCE_PROFILES.join(' | ')}) in the audit spec or the baseline file; the gate will not guess how to grade`,
+    );
+  }
   if (!COMPLIANCE_PROFILES.includes(profile)) {
     throw new Error(
       `complianceProfile "${profile}" is not one of ${COMPLIANCE_PROFILES.join(' | ')} — refusing to guess how to grade`,

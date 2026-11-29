@@ -1062,6 +1062,7 @@ try {
     await page.goto(`file://${p.path}`);
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .disableRules(['color-contrast']) // Brik-owned surfaces carry no colour gate (ADR-057)
       .analyze();
     totalPasses += results.passes.length;
     if (results.violations.length > 0) {

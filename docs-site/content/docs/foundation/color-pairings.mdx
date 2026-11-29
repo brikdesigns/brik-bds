@@ -1,6 +1,6 @@
 ---
 title: Color Pairings
-description: The accessible foreground/background pairing system — which text token is WCAG-safe on which surface, for brand and service-tier colors, in both themes, enforced by a CI gate and portable to client themes.
+description: The accessible foreground/background pairing system — which text token is WCAG-safe on which surface, for brand and service-tier colors, in both themes, reported by `validate-themes.js` (guidance, not a gate on Brik surfaces) and portable to client themes.
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout';
@@ -8,7 +8,7 @@ import { Callout } from 'fumadocs-ui/components/callout';
 A token name tells you a color's *role*, not whether it's *legible* on a given background. Picking a foreground and a background independently is how contrast regressions ship — and how they get patched at the consumer layer with hand-edited HEX instead of fixed at the root. This page is the contract that ends that: for every background family, **the foreground that is WCAG-safe on it is fixed, documented, and gated.**
 
 <Callout type="info">
-  The pairing set is data — [`tokens/contrast-pairings.json`](https://github.com/brikdesigns/brik-bds/blob/main/tokens/contrast-pairings.json). One source of truth feeds three surfaces: the CI gate (`scripts/validate-themes.js`), the [Contrast Compliance](https://storybook.brikdesigns.com/?path=/story/overview-health-contrast-compliance--default) Storybook dashboard, and the matrix on this page. Add a pairing there; never hardcode a pair list in a component or a consumer.
+  The pairing set is data — [`tokens/contrast-pairings.json`](https://github.com/brikdesigns/brik-bds/blob/main/tokens/contrast-pairings.json). One source of truth feeds three surfaces: the pairing report (`scripts/validate-themes.js`), the [Contrast Compliance](https://storybook.brikdesigns.com/?path=/story/overview-health-contrast-compliance--default) Storybook dashboard, and the matrix on this page. Add a pairing there; never hardcode a pair list in a component or a consumer.
 </Callout>
 
 ## The pairing question
@@ -41,14 +41,14 @@ Service lines (`brand`/`marketing`/`information`/`product`/`back-office` → yel
 The locked rule for text-bearing service regions:
 
 - **Use the pale `100` surface step** (`--surface-service-{line}-light`) with `--text-service-{line}-on-light`. This clears **AAA in light** on all five lines.
-- **The mid-tone base step** (`--surface-service-{line}` / `--background-service-{line}`) is **decorative** — gated at AA only, for large/near-black labels, not small body copy.
+- **The mid-tone base step** (`--surface-service-{line}` / `--background-service-{line}`) is **decorative** — scored at AA only, for large/near-black labels, not small body copy.
 - For a **solid service button**, prefer pattern 2 (the `on-color` neutral) and verify, rather than a mid-tone fill with tinted text.
 
 ### 4. Chart fills
 
 Chart colours are graphics, not text. Each `--chart-*` token is a bar, line, slice or dot fill. [ADR-050 § 1](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-050-data-visualization-layer.md) sets the token list.
 
-- **Gated AA-large (3:1)** against `--page-primary` and `--surface-primary`, in both themes. That is WCAG 1.4.11's bar for a graphic.
+- **Scored AA-large (3:1)** against `--page-primary` and `--surface-primary`, in both themes. That is WCAG 1.4.11's bar for a graphic.
 - **No text on a chart colour.** Values, labels and legends sit on the page or card surface in `--text-*`.
 - **Never colour alone.** Every series also has a label, a legend entry or a pattern, so a colour-blind reader loses nothing.
 - **Six categories at most.** Use `--chart-categorical-1` to `-6` in order. Past six, group the rest as "Other" in `--chart-neutral`.
@@ -67,15 +67,15 @@ The categorical fills come from the Brand Kit, which has six categorical colours
 | Colored brand & service text, on-color labels | AA (4.5:1) | AA (4.5:1) |
 | Large/heading text, muted/decorative UI | AA-large (3:1) | AA-large (3:1) |
 
-The gate **fails** any pairing below its floor. An AAA-aim body pairing that clears AA but lands under 7:1 is reported as a non-blocking "below AAA aim" note — visible, not blocking. This matches WCAG's own large-text allowance and keeps the gate honest about what it enforces.
+Brik-owned surfaces carry no colour-contrast gate (ADR-057): a pairing below its floor, or an AAA-aim body pairing that lands under 7:1, is **reported** by `validate-themes.js`, never failed. The numbers stay visible; they are guidance for the Brik brand, and the standard a client site is held to (WCAG 2.1 AA, never AAA) is checked at its `staging` → `main` promotion.
 
 ## The brand-color contract
 
 Brik's brand color is Poppy (`--color-poppy-500`, `#e35335`) — a vibrant red that white text hits at **3.78:1**: clears **AA-large (3:1)**, not AA-normal (4.5:1). Rather than darken the brand to pass, BDS holds the vibrant color and gates it by *role* ([ADR-015](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-015-brand-primary-aa-large-contrast-policy.md)):
 
-- **Fills, headings, and accent/link/tab/breadcrumb affordances** — gated **AA-large (3:1)**. That is WCAG's bar for large/bold text and UI-component graphics, and the call every white-on-red CTA makes.
+- **Fills, headings, and accent/link/tab/breadcrumb affordances** — scored **AA-large (3:1)**. That is WCAG's bar for large/bold text and UI-component graphics, and the call every white-on-red CTA makes.
 - **Text _on_ the brand fill** (`--text-on-color-dark` on `--background-`/`--surface-brand-primary`) — **always white, normal weight, every size including body copy.** 3.78:1 is owner-accepted debt ([ADR-015 § Amendment 2026-09-12](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-015-brand-primary-aa-large-contrast-policy.md)). Do **not** "fix" it by darkening the text to `--text-primary` or bolding body copy to reach large-text — both are aesthetically wrong for the brand and are disallowed. Keep band copy short; long body copy belongs on a neutral surface.
-- **Small body copy in the _brand color_** — **never** `--text-brand-primary`; use `--text-primary`. This is the OTHER case (Poppy-colored text on a neutral surface, not white-on-brand). Formerly advisory (the gate scores token pairings, not rendered font sizes), now CI-asserted by `npm run lint-brand-text`, which flags `--text-brand-primary` on `--body-*`-sized text ([#1064](https://github.com/brikdesigns/brik-bds/issues/1064)).
+- **Small body copy in the _brand color_** — **never** `--text-brand-primary`; use `--text-primary`. This is the OTHER case (Poppy-colored text on a neutral surface, not white-on-brand). Formerly advisory (the report scores token pairings, not rendered font sizes), now CI-asserted by `npm run lint-brand-text`, which flags `--text-brand-primary` on `--body-*`-sized text ([#1064](https://github.com/brikdesigns/brik-bds/issues/1064)).
 - **Primary buttons at every size** — no button label qualifies as WCAG large text (all ≤20px, semibold), so the vibrant fill is an **owner-accepted AA-large / 1.4.11 risk**, not a resolved pairing. They follow the on-color rule above: **vibrant Poppy fill, white label, every size** ([ADR-015 § Amendment 2026-10-22](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-015-brand-primary-aa-large-contrast-policy.md)). There is no size-gated fill and no darker button fill; every size resolves `--background-brand-primary`.
 
 <Callout type="info">
@@ -92,7 +92,7 @@ Brik's brand color is Poppy (`--color-poppy-500`, `#e35335`) — a vibrant red t
 
 Measured against the shipped Brik light + dark themes. Generated by `node scripts/validate-themes.js --emit-matrix` — regenerate when token values change; do not hand-edit.
 
-{/* matrix:start — generated by `node scripts/validate-themes.js --emit-matrix`; do not hand-edit. `npm run contrast-matrix:check` fails on drift. */}
+{/* matrix:start — generated by `node scripts/validate-themes.js --emit-matrix`; do not hand-edit. */}
 | Pairing | Target | Light | Dark |
 |---|---|---|---|
 | Body text on page | AAA ≥7 | 17.22:1 AAA | 18.76:1 AAA |
@@ -240,7 +240,7 @@ The three `Faded …` rows are disabled states. A faded pairing is scored after 
 
 Historically, ADR-011's dark-mode softening (context text shifts one tier lighter while service surfaces stay fixed-light) dropped service text below AA in dark mode. That active gap is **largely closed** for the recommended pairings — [brik-bds#865](https://github.com/brikdesigns/brik-bds/issues/865) pinned the dark service context tokens to their darkest primitive (stop `950`), and [#827](https://github.com/brikdesigns/brik-bds/issues/827) darkened the light-mode primitives so even the mid-tone step clears AA.
 
-What remains is the **non-recommended anti-pattern**: a white label on a mid-tone service *base fill* in dark mode (marketing/brand), which is sub-AA. The foundation steers away from it (use pattern 2 or 3). A pairing that fails only in light carries the same guard as `lightException`. Service pairings in the dataset carry a `darkException` guard linked to [#823](https://github.com/brikdesigns/brik-bds/issues/823): if a future token change pushes a dark service pairing below AA, the gate **reports it as a tracked exception** rather than hard-failing — the gap stays visible and owned, never silently passing.
+What remains is the **non-recommended anti-pattern**: a white label on a mid-tone service *base fill* in dark mode (marketing/brand), which is sub-AA. The foundation steers away from it (use pattern 2 or 3). If a token change pushes a dark service pairing below AA, `validate-themes.js` reports the ratio; nothing fails ([#823](https://github.com/brikdesigns/brik-bds/issues/823)). The report is the record.
 
 ## Client themes inherit this for free
 
@@ -248,27 +248,27 @@ Pairing safety is **relationship-based, not per-HEX**. A client theme ([`theme-{
 
 Validation comes from the same source: the [Contrast Compliance](https://storybook.brikdesigns.com/?path=/story/overview-health-contrast-compliance--default) dashboard probes **every registered theme** — including client themes — against this exact pairing set via `getComputedStyle`. A new client ramp is audited against the full matrix the moment it's registered.
 
-## Enforcing it
+## Reporting it
 
-The gate runs on pre-push (`validate:full` → `scripts/validate-all.js`), in CI on every PR (`tokens-gate.yml`, as one step of the `tokens-gate` job), at release (pre-publish), and in `pr-checklist.sh`. **`tokens-gate` is a required status check on `main`** — a contrast regression cannot be merged, and no merge-wait discipline is needed (#2098):
+`validate-themes.js` runs in `build:lib` (it emits `dist/contrast-pairings.resolved.json`, which `lint-consumer-pairings` reads) and prints every pairing's ratio against its target. It exits 1 only when a pairing's tokens cannot be resolved — a broken dataset, not a low ratio. There is no `contrast-gate` step in pre-push, `tokens-gate`, release or `pr-checklist.sh` (ADR-057):
 
 ```bash
-npm run contrast-gate          # node scripts/validate-themes.js — exits 1 below the AA floor
+node scripts/validate-themes.js                 # report every pairing's ratio
 node scripts/validate-themes.js --emit-matrix   # regenerate the table above
 ```
 
-To add or change a pairing, edit `tokens/contrast-pairings.json` and regenerate the matrix. The gate, the dashboard, and this page stay in lockstep because they read the same file.
+To add or change a pairing, edit `tokens/contrast-pairings.json` and regenerate the matrix. The report, the dashboard, and this page stay in lockstep because they read the same file.
 
 ## Linting consumer overrides
 
-The gate scores BDS's own token values. A consumer that reassigns a `--bds-surface-*` / `--bds-background-*` token, or sets a raw color on one, composes a pairing the gate never saw (brikdesigns#676: `#bdbdbd` on `#4f4f4f` = 4.35:1, caught first by the downstream axe run). `lint-consumer-pairings` re-scores those overrides against this page's pairings, in the consumer's own PR gate:
+The pairing report scores BDS's own token values. A consumer that reassigns a `--bds-surface-*` / `--bds-background-*` token, or sets a raw color on one, composes a pairing it never saw (brikdesigns#676: `#bdbdbd` on `#4f4f4f` = 4.35:1, caught first by the downstream axe run). `lint-consumer-pairings` re-scores those overrides against this page's pairings, in the consumer's own PR gate:
 
 ```bash
 npx lint-consumer-pairings src                                   # exits 1 on a failing pairing
 npx lint-consumer-pairings src --baseline .bds-pairings-baseline.json
 ```
 
-- **`pairing-fails`** — an override changes a color a pairing uses; the re-scored pair falls below that pairing's floor (AA-large rows 3:1, all others 4.5:1 — the gate's floor, not the AAA aim).
+- **`pairing-fails`** — an override changes a color a pairing uses; the re-scored pair falls below that pairing's floor (AA-large rows 3:1, all others 4.5:1 — the floor, not the AAA aim).
 - **`unvalidated-surface`** — a raw hex/`rgb()` on a surface token that no pairing uses as a background, so no text is validated on it.
 - Escape hatch: `/* bds-lint-ignore <rule> — <reason> #<issue> */`. The marker needs an issue ref.
 - Faded (`alpha`) pairings are not re-scored; they composite onto a backdrop no token holds.
@@ -282,7 +282,7 @@ The package ships the dataset as `@brikdesigns/bds/contrast-pairings.json` and t
 The policies this page enforces are ratified in ADRs — all current, all cited inline above:
 
 - [ADR-011](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-011-service-line-token-value-model.md) — the service-line value model the service pairings follow
-- [ADR-015](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-015-brand-primary-aa-large-contrast-policy.md) — brand-primary holds vibrant Poppy, gated AA-large
+- [ADR-015](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-015-brand-primary-aa-large-contrast-policy.md) — brand-primary holds vibrant Poppy, scored AA-large
 - [ADR-016](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-016-small-primary-button-contrast.md) — small-primary-button contrast remedy (**superseded** 2026-10-22 by ADR-015)
 
 ## Related

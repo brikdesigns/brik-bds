@@ -33,6 +33,7 @@ import axe from 'axe-core';
 import widgetSource from './inspect-widget.js?raw';
 
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+// color-contrast is off: Brik-owned surfaces carry no colour gate (ADR-057); structural rules stay.
 
 const settle = () => new Promise((r) => setTimeout(r, 150));
 
@@ -78,6 +79,7 @@ function mountWidget(): void {
 async function auditWidgetChrome(): Promise<string[]> {
   const results = await axe.run(document.body, {
     runOnly: { type: 'tag', values: AXE_TAGS },
+    rules: { 'color-contrast': { enabled: false } },
   });
   return results.violations.flatMap((v) =>
     v.nodes.map((n) => `${v.id} [${v.impact}] ${n.target.join(' ')} — ${n.failureSummary ?? ''}`),

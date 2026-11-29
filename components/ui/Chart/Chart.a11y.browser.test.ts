@@ -9,7 +9,7 @@ import { Sparkline } from './Sparkline';
 import { Stat } from '../Stat';
 import { Card } from '../Card';
 // `?raw` inlines the committed token sources (the cascade dist/tokens.css
-// concatenates) — same pattern as Badge.subtle-contrast.browser.test.ts.
+// concatenates).
 import figmaTokensCss from '../../../tokens/figma-tokens.css?raw';
 import figmaTokensDarkCss from '../../../tokens/figma-tokens-dark.css?raw';
 import gapFillsCss from '../../../tokens/gap-fills.css?raw';
@@ -21,10 +21,11 @@ import themeBrandBrikGeneratedCss from '../../../tokens/theme-brand-brik.generat
  * Storybook story tests in this repo render stories but do not fail on axe
  * (a story with its svg name removed still passes), so this mounts each chart
  * against the real token cascade, in both themes, opens the data table, and
- * runs axe-core over the whole document — violations AND contrast incompletes.
+ * runs axe-core over the whole document.
  */
 
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+// color-contrast is off: Brik-owned surfaces carry no colour gate (ADR-057); structural rules stay.
 
 let host: HTMLElement;
 let root: Root;
@@ -77,18 +78,13 @@ async function openTable(): Promise<HTMLTableElement> {
 }
 
 async function audit(): Promise<string[]> {
-  const results = await axe.run(host, { runOnly: { type: 'tag', values: AXE_TAGS } });
-  const failures = results.violations.flatMap((v) =>
+  const results = await axe.run(host, {
+    runOnly: { type: 'tag', values: AXE_TAGS },
+    rules: { 'color-contrast': { enabled: false } },
+  });
+  return results.violations.flatMap((v) =>
     v.nodes.map((n) => `${v.id} [${v.impact}] ${n.target.join(' ')} — ${n.failureSummary ?? ''}`),
   );
-  // A contrast check axe could not finish is a failure when the ratio it did read is under AA.
-  for (const n of results.incomplete.filter((v) => v.id === 'color-contrast').flatMap((v) => v.nodes)) {
-    const d = (n.any[0]?.data ?? {}) as { contrastRatio?: number; fgColor?: string; bgColor?: string };
-    if (typeof d.contrastRatio === 'number' && d.contrastRatio > 0 && d.contrastRatio < 4.5) {
-      failures.push(`color-contrast (incomplete) ${n.target.join(' ')} ${d.fgColor} on ${d.bgColor} = ${d.contrastRatio}`);
-    }
-  }
-  return failures;
 }
 
 const monthly = [
