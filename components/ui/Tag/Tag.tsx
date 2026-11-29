@@ -1,6 +1,4 @@
 import { type HTMLAttributes, type ReactNode } from 'react';
-import { Icon } from '../Icon';
-import { XBold } from '../../icons';
 import { bdsClass } from '../../utils';
 import './Tag.css';
 
@@ -54,14 +52,6 @@ export interface TagProps extends HTMLAttributes<HTMLSpanElement> {
   icon?: ReactNode;
   /** Optional trailing icon (right) */
   trailingIcon?: ReactNode;
-  /**
-   * Show dismiss button and callback.
-   * @deprecated Tag is an indicator — non-interactive by design. For
-   *   removable pills (active filters, dismissible selections) use
-   *   `Chip` with `onRemove` instead. This prop will be removed once
-   *   portal/renew-pms/brikdesigns migrate their last callsites.
-   */
-  onRemove?: () => void;
   /** Disabled state */
   disabled?: boolean;
 }
@@ -97,7 +87,6 @@ export function Tag({
   density = 'comfortable',
   icon,
   trailingIcon,
-  onRemove,
   disabled = false,
   className,
   style,
@@ -124,16 +113,6 @@ export function Tag({
         </span>
       )}
       {!isIconOnly && trailingIcon && <span className="bds-tag__icon">{trailingIcon}</span>}
-      {!isIconOnly && onRemove && !disabled && (
-        <button
-          type="button"
-          onClick={onRemove}
-          className="bds-tag__remove bds-tag__icon"
-          aria-label="Remove"
-        >
-          <Icon icon={XBold} />
-        </button>
-      )}
     </span>
   );
 }

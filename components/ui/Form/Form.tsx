@@ -16,11 +16,6 @@ export interface FormProps extends FormHTMLAttributes<HTMLFormElement> {
   children: ReactNode;
   /** Orientation for form fields. Default `vertical`. */
   orientation?: FormOrientation;
-  /**
-   * @deprecated Use `orientation` instead (ADR-033 § 2). Honoured for one minor
-   * version; `orientation` wins when both are passed.
-   */
-  layout?: FormOrientation;
   /** Gap between form fields — value names match the emitted `--gap-*` token */
   gap?: 'md' | 'lg' | 'xl';
   /** Form-level error message */
@@ -59,8 +54,7 @@ export interface FormProps extends FormHTMLAttributes<HTMLFormElement> {
  */
 export function Form({
   children,
-  orientation,
-  layout,
+  orientation = 'vertical',
   gap = 'lg',
   error,
   success,
@@ -71,7 +65,6 @@ export function Form({
   style,
   ...props
 }: FormProps) {
-  const resolvedOrientation = orientation ?? layout ?? 'vertical';
   return (
     <form
       className={bdsClass('bds-form', `bds-form--gap-${gap}`, className)}
@@ -93,7 +86,7 @@ export function Form({
       {/* Fields */}
       <div className={bdsClass(
         'bds-form__fields',
-        `bds-form__fields--orientation-${resolvedOrientation}`,
+        `bds-form__fields--orientation-${orientation}`,
         `bds-form__fields--gap-${gap}`,
       )}>
         {children}

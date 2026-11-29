@@ -1,5 +1,5 @@
 import { forwardRef, type AnchorHTMLAttributes, type ReactNode } from 'react';
-import { bdsClass, resolveRetiredProp, resolveRetiredValue } from '../../utils';
+import { bdsClass, resolveRetiredValue } from '../../utils';
 import './TextLink.css';
 
 /**
@@ -37,11 +37,6 @@ export interface TextLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
    * hover, so color still signals interactivity.
    */
   emphasis?: TextLinkEmphasis;
-  /**
-   * @deprecated Use `emphasis` instead (ADR-033 § 2). Honoured for one minor
-   * version; `emphasis` wins when both are passed.
-   */
-  tone?: TextLinkEmphasis;
   /**
    * Underline visibility. `hover` (default) reveals the underline only on
    * hover — the right choice for a standalone link. `always` keeps the
@@ -82,8 +77,7 @@ export const TextLink = forwardRef<HTMLAnchorElement, TextLinkProps>(
   (
     {
       size = 'md',
-      emphasis,
-      tone,
+      emphasis = 'brand',
       underline = 'hover',
       children,
       iconBefore,
@@ -93,9 +87,6 @@ export const TextLink = forwardRef<HTMLAnchorElement, TextLinkProps>(
     },
     ref
   ) => {
-    const resolvedEmphasis =
-      resolveRetiredProp('TextLink', 'tone', 'emphasis', tone, emphasis) ?? 'brand';
-
     const resolvedSize = resolveRetiredValue('TextLink', 'size', size, RETIRED_SIZES);
 
     const combinedClassName = bdsClass(
@@ -103,7 +94,7 @@ export const TextLink = forwardRef<HTMLAnchorElement, TextLinkProps>(
       'bds-text-link',
       resolvedSize === 'sm' && 'small',
       resolvedSize === 'sm' && 'bds-text-link--size-sm',
-      resolvedEmphasis === 'neutral' && 'bds-text-link--emphasis-neutral',
+      emphasis === 'neutral' && 'bds-text-link--emphasis-neutral',
       underline === 'always' && 'bds-text-link--underline-always',
       underline === 'none' && 'bds-text-link--underline-none',
       className

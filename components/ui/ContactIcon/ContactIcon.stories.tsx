@@ -28,7 +28,6 @@ const meta: Meta<typeof ContactIcon> = {
       description:
         'Hue source: `neutral` (`--bds-text-muted`), `accent` (`--bds-text-brand-primary`). Contact marks have no brand identity, so there is no `brand` value (see `SocialIcon`).',
     },
-    tone: { table: { disable: true } },
     size: {
       control: 'select',
       options: ['sm', 'md', 'lg'],

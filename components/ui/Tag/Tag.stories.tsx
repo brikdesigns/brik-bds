@@ -43,7 +43,6 @@ const meta: Meta<typeof Tag> = {
       description: '`compact` tightens horizontal padding one token-step down for dense rows. Default `comfortable`.',
     },
     disabled: { control: 'boolean' },
-    onRemove: { action: 'removed' },
   },
 };
 

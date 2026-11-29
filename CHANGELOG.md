@@ -18,6 +18,16 @@ a consumer greps this file before bumping.
 
 ## Unreleased
 
+**Breaking (consumer API + CSS):** deprecated aliases with no consumer use are removed ([#3320](https://github.com/brikdesigns/brik-bds/issues/3320)). A consumer search of `NPM_CONSUMERS` found none passing them; `SocialIcon` `tone`, `Field` `tier`, `Stack` `direction` and `ServiceLine` `service` stay because a consumer still does.
+
+| Removed | Use instead |
+|---|---|
+| `Form` / `Field` `layout` prop | `orientation` |
+| `ContactIcon` / `TextLink` `tone` prop | `emphasis` |
+| `Tag` `onRemove` prop, `bds-tag__remove` class | `Chip` with `onRemove` (`bds-chip__remove`) |
+
+`AddableTagList` and `MultiSelect` now render their selected items as `Chip` instead of `Tag`, so each removable pill uses the Chip look (`secondary` variant) rather than Tag's solid neutral fill.
+
 **Breaking (consumer CSS):** the last bare modifiers move onto existing axes ([#1927](https://github.com/brikdesigns/brik-bds/issues/1927)); the rule-4 baseline is now empty.
 
 | Old | New |
