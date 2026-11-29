@@ -1424,7 +1424,7 @@
       "$type": "color"
     },
     "disabled": {
-      "$value": "{color.grayscale.700}",
+      "$value": "{color.grayscale.500}",
       "$type": "color",
       "$description": "Disabled button text (all variants)"
     },

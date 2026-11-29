@@ -89,7 +89,7 @@ The spinner ring's 3/4 track must stay *subtle on whatever surface it sits on* a
 | `TaskConsole.css` | `--bds-surface-muted` | spinner track (`border-color`, 3/4 ring) |
 
 **`--text-disabled` rendered as `background` / `border-color` — disabled graphic foregrounds ([#3016](https://github.com/brikdesigns/brik-bds/issues/3016), ADR-028 § Amendment §4).**
-A disabled control that paints a graphic against the page (a Slider's progress fill and thumb, a CompletionToggle's check mark) must clear 3:1 (WCAG 1.4.11) *unfaded*. Of the disabled trio only the foreground does in both themes: `--text-disabled` is 6.90:1 light / 5.46:1 dark on the page, where `--background-disabled` is 1.32:1 / 1.66:1 and `--border-disabled` is 1.66:1 in dark. The token is the disabled *foreground* by intent, expressed as a fill or a border by mechanics. It carries the same consumer-theming contract as the rest of the trio (ADR-028 pt-5).
+A disabled control that paints a graphic against the page (a Slider's progress fill and thumb, a CompletionToggle's check mark) must clear 3:1 (WCAG 1.4.11) *unfaded*. Of the disabled trio only the foreground does in both themes: `--text-disabled` is 3.84:1 light / 5.46:1 dark on the page, where `--background-disabled` is 1.32:1 / 1.66:1 and `--border-disabled` is 1.66:1 in dark. The token is the disabled *foreground* by intent, expressed as a fill or a border by mechanics. It carries the same consumer-theming contract as the rest of the trio (ADR-028 pt-5).
 
 | Site | Token | Element |
 |---|---|---|

@@ -116,7 +116,7 @@
 }
 
 /* Disabled — ADR-028 § Amendment §4 (#3016): the progress fill and thumb paint a
-   brand fill, so they take the swap (--text-disabled, 6.90:1 light / 5.46:1 dark
+   brand fill, so they take the swap (--text-disabled, 3.84:1 light / 5.46:1 dark
    against the page) instead of the fade (1.93:1 / 2.06:1; light never clears 3:1
    at any opacity). Nothing here fades, so the rail keeps its enabled colour. */
 .bds-slider-input:disabled {

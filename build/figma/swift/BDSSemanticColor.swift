@@ -15,7 +15,7 @@ public enum BDSSemanticColor {
     public static let textOnColorLight = Color(red: 0.1059, green: 0.1059, blue: 0.1059)
     public static let textNeutral = Color(red: 0.2000, green: 0.2000, blue: 0.2000)
     public static let textTextLink = Color(red: 0.1412, green: 0.3804, blue: 0.7059)
-    public static let textDisabled = Color(red: 0.3529, green: 0.3529, blue: 0.3529) /// Disabled button text (all variants)
+    public static let textDisabled = Color(red: 0.5098, green: 0.5098, blue: 0.5098) /// Disabled button text (all variants)
     public static let textError = Color(red: 0.8980, green: 0.1412, blue: 0.1412)
     public static let textAccentOrange = Color(red: 0.9490, green: 0.6000, blue: 0.2902)
     public static let textInfo = Color(red: 0.1608, green: 0.2941, blue: 0.4824)

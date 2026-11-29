@@ -360,7 +360,7 @@
   --bds-text-on-color-light: var(--bds-color-grayscale-950);
   --bds-text-neutral: var(--bds-color-grayscale-800);
   --bds-text-text-link: var(--bds-color-system-blue-500);
-  --bds-text-disabled: var(--bds-color-grayscale-700); /** Disabled button text (all variants) */
+  --bds-text-disabled: var(--bds-color-grayscale-500); /** Disabled button text (all variants) */
   --bds-text-error: var(--bds-color-system-red-500);
   --bds-text-accent-orange: var(--bds-color-system-orange-500);
   --bds-text-info: var(--bds-color-system-blue-800);
