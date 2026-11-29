@@ -3405,16 +3405,6 @@
           },
           "$type": "number",
           "$value": "{shadow-spread.0}"
-        },
-        "color": {
-          "$extensions": {
-            "com.figma.scopes": [
-              "ALL_SCOPES"
-            ]
-          },
-          "$type": "color",
-          "$value": "#0000000f",
-          "$description": "Inner shadow (inset) — the one depth below the page."
         }
       },
       "flat": {
@@ -3444,15 +3434,6 @@
           },
           "$type": "number",
           "$value": "{shadow-spread.0}"
-        },
-        "color": {
-          "$extensions": {
-            "com.figma.scopes": [
-              "ALL_SCOPES"
-            ]
-          },
-          "$type": "color",
-          "$value": "#00000000"
         }
       },
       "subtle": {
@@ -3482,15 +3463,6 @@
           },
           "$type": "number",
           "$value": "{shadow-spread.0}"
-        },
-        "color": {
-          "$extensions": {
-            "com.figma.scopes": [
-              "ALL_SCOPES"
-            ]
-          },
-          "$type": "color",
-          "$value": "#0000000f"
         }
       },
       "raised": {
@@ -3520,15 +3492,6 @@
           },
           "$type": "number",
           "$value": "{shadow-spread.0}"
-        },
-        "color": {
-          "$extensions": {
-            "com.figma.scopes": [
-              "ALL_SCOPES"
-            ]
-          },
-          "$type": "color",
-          "$value": "#0000001f"
         }
       },
       "lifted": {
@@ -3558,15 +3521,6 @@
           },
           "$type": "number",
           "$value": "{shadow-spread.0}"
-        },
-        "color": {
-          "$extensions": {
-            "com.figma.scopes": [
-              "ALL_SCOPES"
-            ]
-          },
-          "$type": "color",
-          "$value": "#0000001f"
         }
       },
       "dramatic": {
@@ -3596,15 +3550,6 @@
           },
           "$type": "number",
           "$value": "{shadow-spread.0}"
-        },
-        "color": {
-          "$extensions": {
-            "com.figma.scopes": [
-              "ALL_SCOPES"
-            ]
-          },
-          "$type": "color",
-          "$value": "#0000003d"
         }
       }
     }
@@ -6327,6 +6272,61 @@
         },
         "$type": "color",
         "$value": "{color.grayscale.700}"
+      },
+      "shadow-sunken": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "EFFECT_COLOR"
+          ]
+        },
+        "$type": "color",
+        "$value": "#0000000f",
+        "$description": "Inner shadow (inset) — the one depth below the page."
+      },
+      "shadow-flat": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "EFFECT_COLOR"
+          ]
+        },
+        "$type": "color",
+        "$value": "#00000000"
+      },
+      "shadow-subtle": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "EFFECT_COLOR"
+          ]
+        },
+        "$type": "color",
+        "$value": "#0000000f"
+      },
+      "shadow-raised": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "EFFECT_COLOR"
+          ]
+        },
+        "$type": "color",
+        "$value": "#0000001f"
+      },
+      "shadow-lifted": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "EFFECT_COLOR"
+          ]
+        },
+        "$type": "color",
+        "$value": "#0000001f"
+      },
+      "shadow-dramatic": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "EFFECT_COLOR"
+          ]
+        },
+        "$type": "color",
+        "$value": "#0000003d"
       }
     },
     "surface": {
@@ -7284,6 +7284,61 @@
         },
         "$type": "color",
         "$value": "{color.grayscale.500}"
+      },
+      "shadow-sunken": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "EFFECT_COLOR"
+          ]
+        },
+        "$type": "color",
+        "$value": "#0000000f",
+        "$description": "Inner shadow (inset) — the one depth below the page."
+      },
+      "shadow-flat": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "EFFECT_COLOR"
+          ]
+        },
+        "$type": "color",
+        "$value": "#00000000"
+      },
+      "shadow-subtle": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "EFFECT_COLOR"
+          ]
+        },
+        "$type": "color",
+        "$value": "#0000000f"
+      },
+      "shadow-raised": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "EFFECT_COLOR"
+          ]
+        },
+        "$type": "color",
+        "$value": "#0000001f"
+      },
+      "shadow-lifted": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "EFFECT_COLOR"
+          ]
+        },
+        "$type": "color",
+        "$value": "#0000001f"
+      },
+      "shadow-dramatic": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "EFFECT_COLOR"
+          ]
+        },
+        "$type": "color",
+        "$value": "#0000003d"
       }
     },
     "surface": {

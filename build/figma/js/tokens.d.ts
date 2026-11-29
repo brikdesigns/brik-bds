@@ -420,6 +420,13 @@ export const backgroundTertiaryHover: string;
 export const backgroundTertiaryPressed: string;
 export const backgroundInverseHover: string;
 export const backgroundInversePressed: string;
+/** Inner shadow (inset) — the one depth below the page. */
+export const backgroundShadowSunken: string;
+export const backgroundShadowFlat: string;
+export const backgroundShadowSubtle: string;
+export const backgroundShadowRaised: string;
+export const backgroundShadowLifted: string;
+export const backgroundShadowDramatic: string;
 export const surfacePositive: string;
 export const surfaceNegative: string;
 export const surfaceWarning: string;

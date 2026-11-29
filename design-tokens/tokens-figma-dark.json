@@ -1694,6 +1694,31 @@
     "inverse-pressed": {
       "$value": "{color.grayscale.500}",
       "$type": "color"
+    },
+    "shadow-sunken": {
+      "$value": "#0000000f",
+      "$type": "color",
+      "$description": "Inner shadow (inset) — the one depth below the page."
+    },
+    "shadow-flat": {
+      "$value": "#00000000",
+      "$type": "color"
+    },
+    "shadow-subtle": {
+      "$value": "#0000000f",
+      "$type": "color"
+    },
+    "shadow-raised": {
+      "$value": "#0000001f",
+      "$type": "color"
+    },
+    "shadow-lifted": {
+      "$value": "#0000001f",
+      "$type": "color"
+    },
+    "shadow-dramatic": {
+      "$value": "#0000003d",
+      "$type": "color"
     }
   },
   "surface": {

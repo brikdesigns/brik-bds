@@ -79,6 +79,12 @@ public enum BDSSemanticColor {
     public static let backgroundTertiaryPressed = Color(red: 0.6902, green: 0.6902, blue: 0.6902)
     public static let backgroundInverseHover = Color(red: 0.2000, green: 0.2000, blue: 0.2000)
     public static let backgroundInversePressed = Color(red: 0.3529, green: 0.3529, blue: 0.3529)
+    public static let backgroundShadowSunken = Color(red: 0, green: 0, blue: 0) /// Inner shadow (inset) — the one depth below the page.
+    public static let backgroundShadowFlat = Color(red: 0, green: 0, blue: 0)
+    public static let backgroundShadowSubtle = Color(red: 0, green: 0, blue: 0)
+    public static let backgroundShadowRaised = Color(red: 0, green: 0, blue: 0)
+    public static let backgroundShadowLifted = Color(red: 0, green: 0, blue: 0)
+    public static let backgroundShadowDramatic = Color(red: 0, green: 0, blue: 0)
     public static let surfacePositive = Color(red: 0.7451, green: 0.9569, blue: 0.8314)
     public static let surfaceNegative = Color(red: 0.9882, green: 0.8000, blue: 0.8000)
     public static let surfaceWarning = Color(red: 0.9686, green: 0.8824, blue: 0.5647)

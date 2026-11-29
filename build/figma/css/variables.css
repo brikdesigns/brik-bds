@@ -252,6 +252,12 @@
   --bds-breakpoint-wide: 1280px;
   --bds-breakpoint-wider: 1440px;
   --bds-background-overlay: rgba(0, 0, 0, 0.4);
+  --bds-background-shadow-sunken: rgba(0, 0, 0, 0.06); /** Inner shadow (inset) — the one depth below the page. */
+  --bds-background-shadow-flat: rgba(0, 0, 0, 0);
+  --bds-background-shadow-subtle: rgba(0, 0, 0, 0.06);
+  --bds-background-shadow-raised: rgba(0, 0, 0, 0.12);
+  --bds-background-shadow-lifted: rgba(0, 0, 0, 0.12);
+  --bds-background-shadow-dramatic: rgba(0, 0, 0, 0.24);
   --bds-content-width-xl: 1280px; /** Page-band cap (ADR-041 --bds-content-width-xl). `full` re-points to the content-width-full rung (100%). */
   --bds-content-width-lg: 1024px; /** Band — feature grids, CTA bands. CSS --bds-content-width-lg. */
   --bds-content-width-md: 800px; /** Band — standard text-led body section. CSS --bds-content-width-md. */
