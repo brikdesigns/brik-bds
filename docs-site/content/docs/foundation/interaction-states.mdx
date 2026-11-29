@@ -13,8 +13,12 @@ Every interactive component (button, card, tag, chip, link) uses the same intera
 |---|---|---|
 | `--bds-background-{role}-hover` | per role, per mode | Hover fill for a control resting on `--bds-background-{role}` |
 | `--bds-background-{role}-pressed` | per role, per mode | Press fill for the same control |
-| `--bds-state-focus` | `currentColor` | Keyboard focus ring color — resolves to the element's own text color at use-site |
-| `--bds-state-disabled-opacity` | `0.5` | Opacity for disabled elements that have no fill of their own |
+| `--bds-border-focus` | per mode | Keyboard focus ring color |
+| `--bds-text-disabled` | per mode | Label, icon and placeholder of any disabled control |
+| `--bds-border-disabled` | per mode | Outline of a disabled control that draws one |
+| `--bds-background-disabled` | per mode | Fill of a disabled control that paints its own fill |
+
+All four are Figma-generated Semantic tokens. The hand-written `--bds-state-focus` and `--bds-state-disabled-opacity` were retired in #3338: `state` is not a naming segment.
 
 ### Component usage pattern
 
@@ -31,7 +35,7 @@ Every interactive component (button, card, tag, chip, link) uses the same intera
 
 /* Focus — reuses existing border-width token; offset is fixed at 2px for a11y */
 .bds-component:focus-visible {
-  outline: var(--bds-border-width-lg) solid var(--bds-state-focus);
+  outline: var(--bds-border-width-lg) solid var(--bds-border-focus);
   outline-offset: 2px;
 }
 
@@ -40,22 +44,24 @@ Every interactive component (button, card, tag, chip, link) uses the same intera
   background-color: var(--bds-background-brand-primary-hover);
 }
 
-/* Disabled — only for a component with no fill of its own. See the callout. */
+/* Disabled — swap to the disabled trio. No opacity. */
 .bds-component--disabled {
-  opacity: var(--bds-state-disabled-opacity);
+  color: var(--bds-text-disabled);
+  border-color: var(--bds-border-disabled);
+  background-color: var(--bds-background-disabled); /* only if the control paints a fill */
   cursor: not-allowed;
   pointer-events: none;
 }
 ```
 
 <Callout type="warn">
-  **The fade is not the universal disabled treatment.** It applies only to a control with no fill of its own, where the page or an ancestor surface shows through. A control that paints its own fill swaps tokens instead: `--background-disabled`, `--text-disabled`, `--border-disabled`. `Button`, `FilterButton`, and `FilterToggle` are the fill-bearing cases today, and the rule applies one level down: a brand-filled sub-part swaps too (`Pagination`'s arrow, `CompletionToggle`'s checked disc and check, `TabBar`'s selected box item). A disabled graphic against the page is swapped, not faded: `Slider`'s progress and thumb take `--text-disabled` (the only disabled token that clears 3:1 on the page in both themes) and `CompletionToggle` keeps `--border-input`.
+  **Every disabled control swaps tokens; nothing fades.** Paint the label, icon and placeholder `--text-disabled`. Paint any outline `--border-disabled`. Paint `--background-disabled` only where the control has a fill of its own when enabled — a menu item, a tab or a ghost label stays transparent. A brand-filled sub-part swaps too (`Pagination`'s arrow, `CompletionToggle`'s checked disc, `TabBar`'s selected box item, `DatePicker`'s selected day).
 
-  The reason is measurable, not stylistic. `opacity` composites the label **and** the fill toward the same backdrop, so a filled control's contrast collapses as it fades — a brand-filled button lands at 1.68:1 in light mode against a 3:1 floor it clears at 5.22:1 with the swap. Pick by asking whether the control has a fill, not by counting which treatment is more common.
+  The opacity fade is retired ([#3338](https://github.com/brikdesigns/brik-bds/issues/3338), [ADR-028](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-028-disabled-state-treatment.md) § Amendment 2026-11-29). `opacity` composites the label **and** the fill toward the same backdrop, so the painted colours appear in no token file and drift with whatever sits behind the control.
 </Callout>
 
 <Callout type="info">
-  Never set a disabled `opacity` literal — `npm run lint-disabled-fade` fails the build on one, because the visual suite cannot catch it (`disabled` is an `argTypes` control, so it has no baseline to move). Every disabled rule reads `--state-disabled-opacity` so one token governs the whole cohort and the contrast gate can score it. `0.5` is the measured floor: below it, a faded `--text-primary` label misses 3:1 in light mode. Do not pair the fade with a `--text-muted` label either — that stacks two reductions on the same text and no opacity value rescues it in dark mode. The same goes for a `--text-secondary` placeholder or hint in light mode (2.85:1 faded): a faded control's disabled placeholder or hint is painted `--text-primary` (3.32:1 light / 4.43:1 dark), scoped to the disabled state. See ADR-028 § Amendment §4.
+  Never set a disabled `opacity` below 1 — `npm run lint-disabled-fade` fails the build on one, because the visual suite cannot catch it (`disabled` is an `argTypes` control, so it has no baseline to move). Do not swap a disabled label to `--text-muted` either; the gate fails that too. `opacity: 1` is allowed: it resets an enabled-state dim so the disabled grey reads true.
 </Callout>
 
 ## Brand state pairs
@@ -129,7 +135,7 @@ Every state belongs to one of three layers, and each state has one class word, o
 | Transient | hover | the pointer is over it | `:hover` | none | solid `-hover` fill |
 | Transient | pressed | a pointer or key is down | `:active` | none | solid `-pressed` fill |
 | Transient | focus | the keyboard is here | `:focus-visible` | none (`--highlighted` for virtual focus) | outline ring, and nothing else draws it |
-| Availability | disabled | it cannot be used | native `disabled`, else `aria-disabled` | `--disabled` (non-native controls only) | token swap on a filled control, `--state-disabled-opacity` fade on an unfilled one ([ADR-028](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-028-disabled-state-treatment.md)) |
+| Availability | disabled | it cannot be used | native `disabled`, else `aria-disabled` | `--disabled` (non-native controls only) | `--text-disabled` / `--border-disabled` / `--background-disabled` token swap ([ADR-028](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-028-disabled-state-treatment.md)) |
 | Availability | read-only | visible, not editable | `readonly` / `aria-readonly` | `--readonly` | hover and press fills removed; `cursor: default` |
 | Availability | loading | busy | `aria-busy` | `--loading` | spinner; keeps its place in the tab order |
 | Persistent | selected | the value currently chosen | `:checked` / `aria-checked` / `aria-pressed` / `aria-selected`, chosen by cardinality ([ADR-045](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-045-selection-semantics-follow-cardinality.md)) | `--selected` | brand fill or tint |
@@ -150,13 +156,13 @@ The outline ring is reserved for `:focus-visible`. A persistent state — select
 
 This is the rule #3300 exists to keep: when a selected pill drew its border in the focus token, a chosen segment and a keyboard-focused segment looked the same, and a keyboard user could not tell which was which. Keeping the ring for focus means any ring on screen is the keyboard position.
 
-A control that is both selected and focused shows both, in their own channels. When the selected fill would hide the ring (white text on a brand fill, so a `currentColor` ring disappears against a light popover), colour the focus ring with `--border-focus` on that state's `:focus-visible` rule. This changes the ring's colour only, so the ring still means focus. `DatePicker` does this for its selected day and month cells.
+A control that is both selected and focused shows both, in their own channels: the ring is always `--border-focus`, so it never takes its colour from the selected fill.
 
 ## Focus ring rules
 
 - **Width** uses `--border-width-lg` — no new dimension token. Mode picks (`data-mode-borderwidth`) propagate automatically.
 - **Offset** is hardcoded `2px` in CSS — accessibility fixed value, not themeable.
-- **Color** is `--state-focus`, which resolves to `currentColor` — the ring inherits the element's own text color at use-site rather than a fixed brand token.
+- **Color** is `--border-focus`, a Figma-generated Semantic token with a light and a dark value. The old `--state-focus` resolved to `currentColor`; it was retired in #3338.
 
 ## Picking the hover and press tokens
 

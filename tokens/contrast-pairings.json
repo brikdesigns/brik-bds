@@ -172,56 +172,6 @@
       "note": "The inverse block \u2014 a dark strip on a light page, a light strip on a dark page (Chip --primary, Button --inverse; BDS publishes this pair as safe for both tone families in content-system/atmospheres/index.ts:154,168). Second instance of the #1571 shape: the dark brand theme pinned --bds-background-inverse to -black, the same value --bds-text-inverse already held, so the label painted in its own fill at 1.00:1 while ENABLED. Gated AA (4.5:1) not AA-large \u2014 an inverse block carries body copy, not just a control label (#1686)."
     },
     {
-      "group": "faded",
-      "label": "Faded fill-less control label",
-      "fg": "--bds-text-primary",
-      "bg": "--bds-background-primary",
-      "alpha": "--bds-state-disabled-opacity",
-      "components": ["TabBar"],
-      "thresholdType": "AA-large",
-      "note": "ADR-028 pt-2: a control with no fill of its own (inputs, checkboxes, radios, switches, ghost/outline labels, menu items) fades on --bds-state-disabled-opacity. `alpha` is the mechanism this dataset lacked until #1687 \u2014 opacity composites the label AND the fill toward the same backdrop, producing a pair of computed colours that appear in no token file, so the 26-component fade cohort was unmeasured by construction. This pairing is what pins the token's value: 3.32:1 light / 4.82:1 dark at 0.5, and 2.88:1 light at 0.45. Reading the token name rather than a literal means a retune re-scores here automatically. There is deliberately NO --bds-text-muted counterpart: it is only 3.04:1 against the dark page while ENABLED, so no alpha up to 0.80 rescues it faded (2.30:1 peak), which is why ADR-028 pt-4's muted-text swap was retired rather than retuned (#1687). `scripts/measure-disabled-contrast.mjs` keeps those numbers visible as a report; a pairing here would assert BDS paints it, and nothing does."
-    },
-    {
-      "group": "faded",
-      "label": "Faded SegmentedControl segment label on track",
-      "fg": "--bds-text-primary",
-      "bg": "--bds-surface-secondary",
-      "over": "--bds-surface-secondary",
-      "alpha": "--bds-state-disabled-opacity",
-      "thresholdType": "AA-large",
-      "note": "Only the ITEM carries :disabled, never the track, and the item is background-color: transparent, so the fade is toward the track. 3.21:1 light / 4.79:1 dark at 0.5. Retires the #1741 dark exception: the label was --bds-text-on-color-light (black) on a #828282 dark track (2.66:1); it is now --bds-text-primary on --bds-surface-secondary, #3303."
-    },
-    {
-      "group": "faded",
-      "label": "Faded disabled hint on surface-primary",
-      "fg": "--bds-text-primary",
-      "bg": "--bds-surface-primary",
-      "alpha": "--bds-state-disabled-opacity",
-      "components": ["FileUploader"],
-      "thresholdType": "AA-large",
-      "note": "FileUploader's dropzone hint under the fade: 3.32:1 light / 4.82:1 dark at 0.5. A disabled dropzone paints its hint --bds-text-primary, not --bds-text-secondary (2.85:1 light faded) \u2014 ADR-028 \u00a7 Amendment \u00a74, #3016."
-    },
-    {
-      "group": "faded",
-      "label": "Faded input value and disabled placeholder on input fill",
-      "fg": "--bds-text-primary",
-      "bg": "--bds-background-input",
-      "alpha": "--bds-state-disabled-opacity",
-      "components": ["TextInput", "TextArea", "NumberInput", "AddressInput", "Select", "DatePicker", "TimePicker"],
-      "thresholdType": "AA-large",
-      "note": "Input value text AND the disabled placeholder under the fade: 3.32:1 light / 4.43:1 dark at 0.5. A disabled input paints its placeholder --bds-text-primary (the enabled --bds-text-muted faded to 2.24:1 light / 1.62:1 dark; Select's --bds-text-secondary to 2.85:1 light), so one pair measures both \u2014 ADR-028 \u00a7 Amendment \u00a74, #3016. The input fill stays on the fade, so Amendment \u00a72 test 3 stands for this family."
-    },
-    {
-      "group": "faded",
-      "label": "Faded icon on surface-secondary",
-      "fg": "--bds-text-primary",
-      "bg": "--bds-surface-secondary",
-      "alpha": "--bds-state-disabled-opacity",
-      "components": ["Stepper"],
-      "thresholdType": "AA-large",
-      "note": "Stepper's button icon on its --bds-surface-secondary fill under the fade: 3.15:1 light / 4.43:1 dark at 0.5 (#1742). Passes \u2014 a surface-token fill that is safe by measurement, not by assumption."
-    },
-    {
       "group": "brand",
       "label": "Brand text on page",
       "fg": "--bds-text-brand-primary",

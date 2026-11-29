@@ -32,13 +32,13 @@
 }
 
 .bds-close-button:focus-visible {
-  outline: var(--bds-border-width-lg) solid var(--bds-state-focus);
+  outline: var(--bds-border-width-lg) solid var(--bds-border-focus);
   outline-offset: 2px;
   opacity: 1;
 }
 
 .bds-close-button:disabled {
-  opacity: var(--bds-state-disabled-opacity);
+  color: var(--bds-text-disabled);
   cursor: not-allowed;
 }
 }

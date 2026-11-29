@@ -55,9 +55,13 @@
 
 /* ADR-028 pt-2: fade only — the --bds-text-muted swap under the fade compounded
    two reductions on the same label (#1687). Inherits --bds-text-primary. */
+/* Disabled trio (#3338, replacing the opacity fade): the button has its own fill
+   and border, so it takes all three. */
 .bds-stepper__button--disabled {
   cursor: not-allowed;
-  opacity: var(--bds-state-disabled-opacity);
+  background-color: var(--bds-background-disabled);
+  border-color: var(--bds-border-disabled);
+  color: var(--bds-text-disabled);
 }
 
 /* ─── Value display ───────────────────────────────────── */
@@ -71,9 +75,9 @@
   user-select: none;
 }
 
-/* Fill-less value display — ADR-028 pt-2, same reason as the button above. */
+/* Fill-less value display — text only (disabled trio, #3338). */
 .bds-stepper__value--disabled {
-  opacity: var(--bds-state-disabled-opacity);
+  color: var(--bds-text-disabled);
 }
 }
 

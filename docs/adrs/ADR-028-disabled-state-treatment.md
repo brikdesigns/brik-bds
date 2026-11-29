@@ -3,7 +3,7 @@
 **Status:** Accepted (2026-08-04) — the **boundary rule** and its consequence that `Button` / `FilterButton` / `FilterToggle` keep today's grey-pill look are ratified by the owner. Supersedes the "pending ratification" framing. The narrower question #1667 posed — "should the 3 adopt the fade?" — is answered **no** by measurement, not by taste (§ Decision pt-1). **Amended 2026-08-06** — § Amendment: the mechanism is gated structurally, not by pixels, driven by [#1697](https://github.com/brikdesigns/brik-bds/issues/1697). **Amended 2026-11-05** — § Amendment §3: sub-part and surface-token faders are measured, and the measurement is gated, driven by [#1742](https://github.com/brikdesigns/brik-bds/issues/1742). **Amended 2026-11-08** — § Amendment §4: each of the eight is decided, swap or stay on the fade, driven by [#3016](https://github.com/brikdesigns/brik-bds/issues/3016).
 **Date:** 2026-08-04
 **Supersedes:** —
-**Superseded by:** —
+**Superseded by:** pt-2 and Amendments §1–§4 by § Amendment 2026-11-29 (#3338)
 **Owner:** Nick Stanerson
 **Related:** [#1667](https://github.com/brikdesigns/brik-bds/issues/1667) (this decision); [#1687](https://github.com/brikdesigns/brik-bds/issues/1687) (the fade-cohort follow-up § Consequences pt-2/pt-3 scope); [#1682](https://github.com/brikdesigns/brik-bds/issues/1682) (umbrella); [#1571](https://github.com/brikdesigns/brik-bds/issues/1571) (the invisible disabled Button that started this — added the pairing that gates the token swap); [#1503](https://github.com/brikdesigns/brik-bds/issues/1503) (FilterButton); [#1666](https://github.com/brikdesigns/brik-bds/issues/1666) (FilterToggle coverage); [ADR-015](./ADR-015-brand-primary-aa-large-contrast-policy.md) (brand-primary gated AA-large — the 3.78:1 that leaves the fade no headroom); [ADR-016](./ADR-016-small-primary-button-contrast.md) (the same headroom problem for enabled labels); [Color Pairings](../../docs-site/content/docs/foundation/color-pairings.mdx); `tokens/contrast-pairings.json` (the gate this ADR shows has a blind spot)
 
@@ -248,3 +248,19 @@ The input *value* (`--text-primary` on `--background-input`, 3.32 / 4.43) and th
 - Checklist rows fade once and the CompletionToggle inside is also composited by that fade, so the swapped toggle is still faded in Checklist. Unmeasured.
 - The faded selected `--text-brand-primary` label in TabBar tab and text variants measures 1.93 / 2.06 on the page. It is outside the eight and unmeasured.
 - Slider's disabled progress is darker than the enabled brand fill. That follows from the 3:1 floor on a graphic.
+
+## Amendment 2026-11-29 — the fade is retired; every disabled control swaps (#3338)
+
+**Decision.** OPERATOR CHOSE 2026-11-29: Disabled → "Swap all to -disabled trio"; Focus ring → "Yes, `--bds-border-focus`" ([#3338](https://github.com/brikdesigns/brik-bds/issues/3338#issuecomment-7260935134)). The operator also said `-state` is not a valid naming segment, so the hand-written `--bds-state-disabled-opacity` and `--bds-state-focus` are deleted from `tokens/gap-fills.css`.
+
+**What this supersedes.** pt-2 (the fade for a control with no fill of its own) and every amendment that tuned or measured it — §1's fade-value row, §2's fill-bearing-fader test, §3's surface-fader measurement, and §4's "stays on the fade" rows. pt-1 is now the only mechanism:
+
+- Label, icon and placeholder take `--text-disabled`.
+- Any outline takes `--border-disabled`.
+- `--background-disabled` goes only where the control paints a fill of its own when enabled. A transparent control (menu item, tab, ghost label) stays transparent.
+
+pt-4 stands: a `--text-muted` swap is still a violation.
+
+**Gate.** `scripts/lint-disabled-fade.mjs` now fails any disabled-scoped `opacity` below 1, a literal or a token alike, and requires the trio. `opacity: 1` passes because it resets an enabled dim (TabBar's on-color variants). The `faded` pairings in `tokens/contrast-pairings.json` are deleted; the existing `--text-disabled` on `--background-disabled` pairing covers the swap. `scripts/measure-disabled-contrast.mjs` now measures a mechanism nothing ships; it stays as a report.
+
+**Observations above that no longer apply.** Checklist's double fade and TabBar's faded brand label both came from the fade; neither exists now.

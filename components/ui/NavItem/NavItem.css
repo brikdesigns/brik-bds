@@ -33,14 +33,17 @@
   background-color: var(--bds-background-brand-primary-hover);
 }
 
-/* Fill-less (transparent background), so ADR-028 pt-2 applies: fade, do not
-   swap the label to --bds-text-muted. The muted swap darkened the label toward the
-   page while the page stayed put — 1.88:1 light / 1.35:1 dark against a 3:1
-   floor, and no alpha rescues --bds-text-muted in dark (#1687). */
+/* Fill-less (transparent background), so the disabled trio (#3338, replacing the
+   ADR-028 opacity fade) paints text only. The current item is the exception: it
+   has a brand fill of its own, which takes --bds-background-disabled. */
 .bds-nav-item--disabled {
   cursor: not-allowed;
-  opacity: var(--bds-state-disabled-opacity);
+  color: var(--bds-text-disabled);
   pointer-events: none;
+}
+
+.bds-nav-item--current.bds-nav-item--disabled {
+  background-color: var(--bds-background-disabled);
 }
 
 /* ─── Icon-only mode ──────────────────────────────────────────── */

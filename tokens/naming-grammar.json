@@ -78,7 +78,7 @@
       "purposes": ["page", "surface", "background", "text", "border", "chart"],
       "roles": [
         "gap", "padding", "section", "heading", "display", "body", "label", "subtitle", "icon",
-        "shadow", "ease", "content-width", "measure", "state", "z", "shell"
+        "shadow", "ease", "content-width", "measure", "z", "shell"
       ],
       "states": ["hover", "pressed", "disabled"]
     },
@@ -94,7 +94,7 @@
     "purposeAndRole": [
       "page", "surface", "background", "text", "border", "chart",
       "gap", "padding", "section", "heading", "display", "body", "label", "subtitle", "icon",
-      "shadow", "box", "ease", "content", "measure", "state", "z", "shell"
+      "shadow", "box", "ease", "content", "measure", "z", "shell"
     ]
   },
   "slots": [
@@ -138,7 +138,6 @@
     { "slot": "ease", "family": "role", "tier": "semantic" },
     { "slot": "content-width", "family": "role", "tier": "semantic" },
     { "slot": "measure", "family": "role", "tier": "semantic" },
-    { "slot": "state", "family": "role", "tier": "semantic" },
     { "slot": "bds", "family": "component", "tier": "component" }
   ],
   "steps": {

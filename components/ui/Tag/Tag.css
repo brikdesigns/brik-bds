@@ -218,8 +218,8 @@
 /* Split by appearance, the way Button.css:263-277 splits its own: `solid` and
    `subtle` paint a fill at the root and take the token swap (ADR-028 pt-1) —
    in every `color`, so a disabled Tag reads as one grey chip whatever hue it
-   carried; `outline` has `background-color: transparent` and keeps the fade
-   (pt-2). Faded, a filled Tag sat at 2.06:1 dark / 2.31:1 light against a 3:1
+   carried; `outline` has `background-color: transparent` and takes text +
+   border only (the disabled trio replaced the opacity fade, #3338). Faded, a filled Tag sat at 2.06:1 dark / 2.31:1 light against a 3:1
    floor and was invisible to `contrast-gate`; the swap measures 5.22:1 light /
    3.29:1 dark. #1701 */
 .bds-tag--disabled {
@@ -237,7 +237,8 @@
 /* No fill of its own — a disabled fill would turn the outline into a solid grey
    block, the carve-out Button.css:270-276 already discovered. */
 .bds-tag--appearance-outline.bds-tag--disabled {
-  opacity: var(--bds-state-disabled-opacity);
+  color: var(--bds-text-disabled);
+  border-color: var(--bds-border-disabled);
 }
 
 /* ─── Truncation (indicator standard) ────────────────────────── */

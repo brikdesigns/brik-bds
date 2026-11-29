@@ -48,7 +48,13 @@
 
 .bds-service-tag-select--disabled .bds-service-tag-select__option {
   cursor: not-allowed;
-  opacity: var(--bds-state-disabled-opacity);
+}
+
+/* Disabled trio (#3338, replacing the opacity fade): the pill's category fill
+   gives way to the disabled fill + text, whatever the category. */
+.bds-service-tag-select--disabled .bds-service-tag {
+  background-color: var(--bds-background-disabled);
+  color: var(--bds-text-disabled);
 }
 
 /* ── Visually-hidden native radio (stays focusable for keyboard + SR) ── */

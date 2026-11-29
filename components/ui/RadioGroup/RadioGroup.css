@@ -33,9 +33,9 @@
 }
 
 /* ─── Disabled group ──────────────────────────────────── */
-/* Each Radio self-fades via its own --disabled class; only the legend needs it. */
+/* Each Radio paints its own --disabled state (the disabled trio replaced the opacity fade, #3338); only the legend needs it. */
 
 .bds-radio-group--disabled .bds-radio-group__legend {
-  opacity: var(--bds-state-disabled-opacity);
+  color: var(--bds-text-disabled);
 }
 }

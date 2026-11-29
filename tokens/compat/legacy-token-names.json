@@ -595,8 +595,6 @@
     "--space-700",
     "--space-800",
     "--space-900",
-    "--state-disabled-opacity",
-    "--state-focus",
     "--subtitle-lg",
     "--subtitle-md",
     "--subtitle-sm",

@@ -140,8 +140,15 @@
   background-color: var(--bds-surface-secondary);
 }
 
+/* Transparent row: the disabled trio (#3338, replacing the opacity fade) paints
+   text only. */
+.bds-menu__item--disabled,
+.bds-menu__item--disabled .bds-menu__icon,
+.bds-menu__item--disabled .bds-menu__description {
+  color: var(--bds-text-disabled);
+}
+
 .bds-menu__item--disabled {
-  opacity: var(--bds-state-disabled-opacity);
   cursor: not-allowed;
 }
 
