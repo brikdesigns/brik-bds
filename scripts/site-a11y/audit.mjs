@@ -54,7 +54,7 @@ function readBaseline(baselinePath) {
  * Config:
  *   baselinePath       absolute path to the site's baseline.json (required)
  *   complianceProfile  'covered' | 'non-covered'. Default: the baseline's
- *                      `complianceProfile`, else 'covered' (ADR-032 fail-safe)
+ *                      `complianceProfile`; neither declared fails the audit (ADR-057)
  *   exclude            extra selectors to exclude, on top of DEFAULT_EXCLUDES
  *   tags               axe tags. Default AXE_TAGS
  *   theme              (testInfo) => 'light' | 'dark'. Default 'light'

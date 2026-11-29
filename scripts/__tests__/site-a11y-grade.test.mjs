@@ -81,8 +81,8 @@ describe('gradeFinding — the legal floor', () => {
 });
 
 describe('resolveProfile', () => {
-  it('defaults to covered when nothing declares a profile (ADR-032 fail-safe)', () => {
-    expect(resolveProfile(undefined, {})).toBe('covered');
+  it('refuses to grade when nothing declares a profile (ADR-057)', () => {
+    expect(() => resolveProfile(undefined, {})).toThrow(/declare a profile/);
   });
 
   it('reads the baseline file when the spec passes none', () => {

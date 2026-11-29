@@ -1,5 +1,5 @@
 {
-  "_comment": "Canonical accessible foreground/background token pairings for BDS. SINGLE SOURCE OF TRUTH consumed by: scripts/validate-themes.js (the CI contrast gate), stories/ContrastCompliance.stories.tsx (the Storybook dashboard), and the published foundation doc primitives/color-pairings.mdx (its matrix is generated via `node scripts/validate-themes.js --emit-matrix`). Each pairing is evaluated in BOTH the Brik light and dark default themes. thresholdType assignment follows the locked policy below. A pairing with `darkException` whose DARK result falls below threshold is REPORTED (not failed) and linked to its tracking issue \u2014 the known systemic dark-mode service-tier gap. Add a pairing here; never hardcode a pair list in a consumer.",
+  "_comment": "Canonical accessible foreground/background token pairings for BDS. SINGLE SOURCE OF TRUTH consumed by: scripts/validate-themes.js (the contrast report — not a gate, ADR-057), stories/ContrastCompliance.stories.tsx (the Storybook dashboard), and the published foundation doc primitives/color-pairings.mdx (its matrix is generated via `node scripts/validate-themes.js --emit-matrix`). Each pairing is evaluated in BOTH the Brik light and dark default themes. thresholdType assignment follows the locked policy below. A sub-threshold ratio is reported, never failed (ADR-057). Add a pairing here; never hardcode a pair list in a consumer.",
   "policy": "AAA (7:1) for primary body/small text where the surface affords it; AA (4.5:1) for colored brand/service text and on-color neutrals; AA-large (3:1) for large/heading and intentionally-muted/decorative text. Brand-primary fills (CTA buttons/surfaces) and brand accent text hold the vibrant poppy-light brand color (brand-kit canon) and are gated AA-large (3:1) \u2014 UI-component fills + large/bold CTA labels and heading/accent text. Text ON the brand fill is ALWAYS white (--bds-text-on-color-dark) at normal weight, ALL sizes incl. body copy (owner-accepted debt at 3.78:1, ADR-015 + its 2026-09-12 amendment); darkening on-color text to --bds-text-primary or bolding body copy to reach large-text are BOTH DISALLOWED on the brand fill. (Distinct rule: --bds-text-brand-primary \u2014 Poppy-COLORED text on a neutral surface \u2014 still never sizes to small body copy, use --bds-text-primary there; enforced by lint-brand-text, #1064.) Service text-bearing regions use the pale `-lightest` surface step (AAA in light); the mid-tone base step is decorative and gated at AA only.",
   "thresholds": {
     "AAA": 7,
@@ -297,110 +297,70 @@
       "label": "Service brand \u2014 text on pale surface",
       "fg": "--bds-text-service-brand-on-light",
       "bg": "--bds-surface-service-brand-light",
-      "thresholdType": "AAA",
-      "darkException": {
-        "issue": 823,
-        "reason": "ADR-011 dark-mode softening lightens service context text one tier while the surface stays fixed-light, eroding contrast"
-      }
+      "thresholdType": "AAA"
     },
     {
       "group": "service",
       "label": "Service brand \u2014 text on mid-tone surface",
       "fg": "--bds-text-service-brand-on-light",
       "bg": "--bds-surface-service-brand",
-      "thresholdType": "AA",
-      "darkException": {
-        "issue": 823,
-        "reason": "mid-tone base service surface is decorative; dark-mode softening erodes contrast"
-      }
+      "thresholdType": "AA"
     },
     {
       "group": "service",
       "label": "Service marketing \u2014 text on pale surface",
       "fg": "--bds-text-service-marketing-on-light",
       "bg": "--bds-surface-service-marketing-light",
-      "thresholdType": "AAA",
-      "darkException": {
-        "issue": 823,
-        "reason": "ADR-011 dark-mode softening erodes service context-text contrast on fixed-light surfaces"
-      }
+      "thresholdType": "AAA"
     },
     {
       "group": "service",
       "label": "Service marketing \u2014 text on mid-tone surface",
       "fg": "--bds-text-service-marketing-on-light",
       "bg": "--bds-surface-service-marketing",
-      "thresholdType": "AA",
-      "darkException": {
-        "issue": 823,
-        "reason": "mid-tone base service surface is decorative; dark-mode softening erodes contrast"
-      }
+      "thresholdType": "AA"
     },
     {
       "group": "service",
       "label": "Service information \u2014 text on pale surface",
       "fg": "--bds-text-service-information-on-light",
       "bg": "--bds-surface-service-information-light",
-      "thresholdType": "AAA",
-      "darkException": {
-        "issue": 823,
-        "reason": "ADR-011 dark-mode softening erodes service context-text contrast on fixed-light surfaces"
-      }
+      "thresholdType": "AAA"
     },
     {
       "group": "service",
       "label": "Service information \u2014 text on mid-tone surface",
       "fg": "--bds-text-service-information-on-light",
       "bg": "--bds-surface-service-information",
-      "thresholdType": "AA",
-      "darkException": {
-        "issue": 823,
-        "reason": "mid-tone base service surface is decorative; dark-mode softening erodes contrast"
-      }
+      "thresholdType": "AA"
     },
     {
       "group": "service",
       "label": "Service product \u2014 text on pale surface",
       "fg": "--bds-text-service-product-on-light",
       "bg": "--bds-surface-service-product-light",
-      "thresholdType": "AAA",
-      "darkException": {
-        "issue": 823,
-        "reason": "ADR-011 dark-mode softening erodes service context-text contrast on fixed-light surfaces"
-      }
+      "thresholdType": "AAA"
     },
     {
       "group": "service",
       "label": "Service product \u2014 text on mid-tone surface",
       "fg": "--bds-text-service-product-on-light",
       "bg": "--bds-surface-service-product",
-      "thresholdType": "AA",
-      "darkException": {
-        "issue": 823,
-        "reason": "mid-tone base service surface is decorative; dark-mode softening erodes contrast"
-      }
+      "thresholdType": "AA"
     },
     {
       "group": "service",
       "label": "Service back-office \u2014 text on pale surface",
       "fg": "--bds-text-service-back-office-on-light",
       "bg": "--bds-surface-service-back-office-light",
-      "thresholdType": "AAA",
-      "darkException": {
-        "issue": 823,
-        "reason": "ADR-011 dark-mode softening erodes service context-text contrast on fixed-light surfaces"
-      }
+      "thresholdType": "AAA"
     },
     {
       "group": "service",
       "label": "Service back-office \u2014 text on mid-tone surface",
       "fg": "--bds-text-service-back-office-on-light",
       "bg": "--bds-surface-service-back-office",
-      "thresholdType": "AA",
-      "darkException": {
-        "issue": 823,
-        "reason": "mid-tone base service surface is decorative; dark-mode softening erodes contrast"
-      }
+      "thresholdType": "AA"
     },
     {
       "group": "service",
@@ -1021,44 +981,28 @@
       "label": "Categorical series 3 fill on page",
       "fg": "--bds-background-chart-categorical-3",
       "bg": "--bds-page-primary",
-      "thresholdType": "AA-large",
-      "lightException": {
-        "issue": 3400,
-        "reason": "Brik brand environment (portal, brikdesigns.com, docs) a11y exception per operator 2026-11-27; client kits stay gated. Every series keeps a text label and a data-table alternative"
-      }
+      "thresholdType": "AA-large"
     },
     {
       "group": "chart",
       "label": "Categorical series 3 fill on card surface",
       "fg": "--bds-background-chart-categorical-3",
       "bg": "--bds-surface-primary",
-      "thresholdType": "AA-large",
-      "lightException": {
-        "issue": 3400,
-        "reason": "Brik brand environment (portal, brikdesigns.com, docs) a11y exception per operator 2026-11-27; client kits stay gated. Every series keeps a text label and a data-table alternative"
-      }
+      "thresholdType": "AA-large"
     },
     {
       "group": "chart",
       "label": "Categorical series 4 fill on page",
       "fg": "--bds-background-chart-categorical-4",
       "bg": "--bds-page-primary",
-      "thresholdType": "AA-large",
-      "lightException": {
-        "issue": 3400,
-        "reason": "Brik brand environment (portal, brikdesigns.com, docs) a11y exception per operator 2026-11-27; client kits stay gated. Every series keeps a text label and a data-table alternative"
-      }
+      "thresholdType": "AA-large"
     },
     {
       "group": "chart",
       "label": "Categorical series 4 fill on card surface",
       "fg": "--bds-background-chart-categorical-4",
       "bg": "--bds-surface-primary",
-      "thresholdType": "AA-large",
-      "lightException": {
-        "issue": 3400,
-        "reason": "Brik brand environment (portal, brikdesigns.com, docs) a11y exception per operator 2026-11-27; client kits stay gated. Every series keeps a text label and a data-table alternative"
-      }
+      "thresholdType": "AA-large"
     },
     {
       "group": "chart",
@@ -1093,44 +1037,28 @@
       "label": "Positive series fill on page",
       "fg": "--bds-background-chart-positive",
       "bg": "--bds-page-primary",
-      "thresholdType": "AA-large",
-      "lightException": {
-        "issue": 3400,
-        "reason": "Brik brand environment (portal, brikdesigns.com, docs) a11y exception per operator 2026-11-27; client kits stay gated. Positive/warning moved 800 → 500 per operator 2026-11-28 (brik-bds#3404). Every series keeps a text label and a data-table alternative"
-      }
+      "thresholdType": "AA-large"
     },
     {
       "group": "chart",
       "label": "Positive series fill on card surface",
       "fg": "--bds-background-chart-positive",
       "bg": "--bds-surface-primary",
-      "thresholdType": "AA-large",
-      "lightException": {
-        "issue": 3400,
-        "reason": "Brik brand environment (portal, brikdesigns.com, docs) a11y exception per operator 2026-11-27; client kits stay gated. Positive/warning moved 800 → 500 per operator 2026-11-28 (brik-bds#3404). Every series keeps a text label and a data-table alternative"
-      }
+      "thresholdType": "AA-large"
     },
     {
       "group": "chart",
       "label": "Warning series fill on page",
       "fg": "--bds-background-chart-warning",
       "bg": "--bds-page-primary",
-      "thresholdType": "AA-large",
-      "lightException": {
-        "issue": 3400,
-        "reason": "Brik brand environment (portal, brikdesigns.com, docs) a11y exception per operator 2026-11-27; client kits stay gated. Positive/warning moved 800 → 500 per operator 2026-11-28 (brik-bds#3404). Every series keeps a text label and a data-table alternative"
-      }
+      "thresholdType": "AA-large"
     },
     {
       "group": "chart",
       "label": "Warning series fill on card surface",
       "fg": "--bds-background-chart-warning",
       "bg": "--bds-surface-primary",
-      "thresholdType": "AA-large",
-      "lightException": {
-        "issue": 3400,
-        "reason": "Brik brand environment (portal, brikdesigns.com, docs) a11y exception per operator 2026-11-27; client kits stay gated. Positive/warning moved 800 → 500 per operator 2026-11-28 (brik-bds#3404). Every series keeps a text label and a data-table alternative"
-      }
+      "thresholdType": "AA-large"
     },
     {
       "group": "chart",
