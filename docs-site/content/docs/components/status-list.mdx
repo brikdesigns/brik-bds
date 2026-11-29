@@ -22,19 +22,19 @@ import { StatusList } from '@brikdesigns/bds';
 
 ### Default
 
-Pass `items`. A row's `description` is a `ReactNode`, so it can hold inline content such as a small `TextLink`. A `negative` row renders its optional `message` under the description.
+Pass `items`. A row's `description` is a `ReactNode`, so it can hold inline content such as a small `TextLink`. A `failed` row renders its optional `message` under the description.
 
 ```tsx
 <StatusList
   items={[
     { id: 'structure', title: 'Site Structure', status: 'complete' },
-    { id: 'content', title: 'Page Content', status: 'in_progress' },
-    { id: 'cms', title: 'CMS Content', status: 'not_started' },
+    { id: 'content', title: 'Page Content', status: 'in-progress' },
+    { id: 'cms', title: 'CMS Content', status: 'not-started' },
     { id: 'hosting', title: 'Hosting Setup', status: 'blocked' },
     {
       id: 'seo',
       title: 'SEO Metadata',
-      status: 'negative',
+      status: 'failed',
       message: 'The agent run failed before it finished.',
     },
   ]}
@@ -55,14 +55,14 @@ Pass `items`. A row's `description` is a `ReactNode`, so it can hold inline cont
 </Callout>
 
 <Callout type="warn">
-  **`in_progress` and `on_hold` share the `info` tone.** A `Dot` cannot tell them apart. Use a `Badge` where both can appear.
+  **`in-progress` and `on-hold` share the `info` tone.** A `Dot` cannot tell them apart. Use a `Badge` where both can appear.
 </Callout>
 
 ## Accessibility
 
 - Renders a `<ul>` with one `<li>` per row, so assistive technology announces the item count.
 - State is carried by the badge text, not by color or icon alone. The icon is decorative and hidden from assistive technology.
-- The `message` is rendered in a `role="alert"` region, which is announced assertively when it appears. A failure is the one state the reader must not miss. A row that is already in the negative state at page load is read in place with the rest of the list.
+- The `message` is rendered in a `role="alert"` region, which is announced assertively when it appears. A failure is the one state the reader must not miss. A row that is already in the failed state at page load is read in place with the rest of the list.
 
 ## Lifecycle
 
@@ -77,4 +77,4 @@ A `StatusList` shows while any row is not `complete`. Once every row is complete
 | `items` | `StatusListItem[]` | — |
 | `className` | `string` | — |
 
-`StatusListItem` is `{ id: string; title: string; description?: ReactNode; status: 'complete' | 'in_progress' | 'not_started' | 'blocked' | 'on_hold' | 'negative'; message?: ReactNode }`.
+`StatusListItem` is `{ id: string; title: string; description?: ReactNode; status: 'complete' | 'in-progress' | 'not-started' | 'blocked' | 'on-hold' | 'failed'; message?: ReactNode }`.

@@ -112,7 +112,7 @@ export const StatusListSnapshot: Story = {
           <StatusList
             items={[
               { id: 'structure', title: 'Site Structure', status: 'complete' },
-              { id: 'content', title: 'Page Content', status: 'in_progress' },
+              { id: 'content', title: 'Page Content', status: 'in-progress' },
               { id: 'hosting', title: 'Hosting Setup', status: 'blocked' },
             ]}
           />

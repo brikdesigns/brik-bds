@@ -2,6 +2,11 @@
   "$comment": "The token naming grammar, declared once. Read by lint-naming-canon.mjs, lint-token-purpose-slots.mjs, the grammar vitest and the token-anatomy docs check. Spec: docs/adrs/ADR-043-system-id-token-prefix.md (ID, shape, reserved words) and ADR-033 (vocabularies). Vocabularies moved verbatim from the hardcoded sets those scripts held; changing a word here changes the gate.",
   "version": 1,
   "shape": "--{id}-{body}",
+  "casing": {
+    "$comment": "#3315. One casing rule for every name BDS mints: a token ID (ids.rules), a token body segment, a component prop-union value, a BEM modifier (ADR-033:145). Declared once here; lint-naming-canon.mjs rule 3 reads `pattern` to judge every string-literal prop union in components/ui.",
+    "rule": "lowercase kebab-case",
+    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+  },
   "body": {
     "$comment": "#3278. The {body} of a Figma-born name is the Figma variable path with every / turned into -. The generator never adds the collection name or the mode name, so a variable must carry its full name in its own path (content-width/xl, not xl inside a content-width collection). Read by scripts/lib/tokens-studio-compose.cjs, which throws on a rootless set outside legacyCollectionWrap.",
     "rule": "figma path, / → -",
@@ -15,7 +20,7 @@
   "ids": {
     "$comment": "ADR-043 section 3. An agent may propose token values, never token names and never IDs: a new ID is a brik-bds PR to this registry, reviewed by a human.",
     "rules": [
-      "lowercase kebab-case",
+      "follows casing (lowercase kebab-case)",
       "never equals a reserved word",
       "never prefixes another registered ID"
     ],

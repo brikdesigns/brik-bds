@@ -301,7 +301,7 @@ This ADR is the spec for #1910 AC #5's gate, which shipped as [`lint-naming-cano
 
 1. A token name whose step falls outside its Tier's vocabulary in § 3, and is not a § Named exception.
 2. A token name defined twice with different value *types* (the `--box-shadow-md` class) — distinct from the existing `lint-token-shadowing`, which allows a marked override.
-3. A prop union mixing axes from § 2's table, or containing a § Retired valence word — or, for a **name-identified axis** (the orientation axis, § Amendments), a union whose type name carries a retired axis word (`StackDirection`, `FormLayout`) or a retired axis value (`FieldLayout`'s `stacked`/`inline`). The name path is value-corroborated — every member must belong to the axis vocabulary — so a homonym like `SortDirection = 'asc' | 'desc' | 'none'` is not a finding.
+3. A prop union mixing axes from § 2's table, or containing a § Retired valence word — or, for a **name-identified axis** (the orientation axis, § Amendments), a union whose type name carries a retired axis word (`StackDirection`, `FormLayout`) or a retired axis value (`FieldLayout`'s `stacked`/`inline`). The name path is value-corroborated — every member must belong to the axis vocabulary — so a homonym like `SortDirection = 'asc' | 'desc' | 'none'` is not a finding. Rule 3 also rejects a string-literal union value off the grammar file's `casing` rule (`in_progress`), a valence word in a `*Status` union, and a retired step word in a `*Size` / `*Width` / `*Tier` union (§ Amendments, #3315).
 4. A BEM modifier without its axis prefix (§ 4), or carrying a retired word — except a bare service-line modifier on a block that emits from a `ServiceLine`-typed value (§ 4's named exception). The value list is read from `ServiceLine` at scan time; a rename of that type is a scan failure, not a silently-lifted carve-out.
 5. Any word not on a closed list here — the § 6 default.
 6. A reference to a token in the `--*-status-*` family, which § Token families retires and [#1958](https://github.com/brikdesigns/brik-bds/issues/1958) deleted.
@@ -748,3 +748,13 @@ OPERATOR SAID 2026-11-25 (chat, `75a4bd36-fe57-45c1-b2bc-dc6f7a18a794.jsonl:596`
 **Why.** § Amendments, "Duration has no Semantic tier", keeps them as named exceptions because they are loop periods, not tweens. That reason still holds. A loop period is a motion role, so it sits beside `ease/*` in the Semantic `motion` collection, not on the numeric Primitive ramp.
 
 **Enforcement.** None new. Both rule-9 rows leave `tokens/naming-canon-baseline.json`. **Baseline:** −2.
+
+### Casing, status valence and step words are judged on prop unions (2026-11-29, [#3315](https://github.com/brikdesigns/brik-bds/issues/3315))
+
+OPERATOR SAID 2026-11-29 (Claude Code, brik-bds, `e1502b48-2f48-4625-8362-401811397604.jsonl:225`): "yes, extend lint-naming-canon: casing from naming-grammar.json, plus valence and retired step words in status/size unions"
+
+**What was open.** Rule 3 judged a union's axes and its retired valence words, nothing else. Four unions shipped values § 2 and the kebab-case rule (`:145`) already forbid: `StatusListStatus` (`in_progress` · `not_started` · `on_hold`, and the valence word `negative`), `TaskItemStatus` (`in_progress`), `CardControlConnectionStatus` and `CardControlStampKind` (`negative`). The snake_case came from the shared `STATUS_MAP` in `components/status.ts`.
+
+**What changes.** `tokens/naming-grammar.json` gains a top-level `casing` rule (`lowercase kebab-case`, with its pattern); `ids.rules` points at it, so token IDs and prop values read one rule. The four unions move to `in-progress` · `not-started` · `on-hold` · `failed`. Each old value is honoured for one minor through `resolveRetiredValue` (§ Retired aliases).
+
+**Enforcement.** Rule 3 gains three checks, no new rule or script: a pure string-literal union value that fails `casing.pattern`; a § 1 valence word in a `*Status` union; a `steps.retired` word in a `*Size` / `*Width` / `*Tier` union. A type expression that quotes a prop key (`Omit<Props, 'iconAfter'>`) is not a value list and is skipped. Planted cases in `scripts/__tests__/lint-naming-canon.test.mjs` fail each check and keep `BadgeTone` and an `Omit<>` key list clean. **Baseline:** none. The gate lands with the four fixes.

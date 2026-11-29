@@ -4,6 +4,12 @@
 
 :root[data-theme="dark"] {
   --bds-background-overlay: rgba(0, 0, 0, 0.4);
+  --bds-background-shadow-sunken: rgba(0, 0, 0, 0.06); /** Inner shadow (inset) — the one depth below the page. */
+  --bds-background-shadow-flat: rgba(0, 0, 0, 0);
+  --bds-background-shadow-subtle: rgba(0, 0, 0, 0.06);
+  --bds-background-shadow-raised: rgba(0, 0, 0, 0.12);
+  --bds-background-shadow-lifted: rgba(0, 0, 0, 0.12);
+  --bds-background-shadow-dramatic: rgba(0, 0, 0, 0.24);
   --bds-text-negative: var(--bds-color-system-red-500);
   --bds-text-positive: var(--bds-color-system-green-500);
   --bds-text-warning: var(--bds-color-system-yellow-500);

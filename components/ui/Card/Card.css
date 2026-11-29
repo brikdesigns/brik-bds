@@ -245,7 +245,7 @@
  *   not-configured → --background-status-neutral / --bds-text-muted (label)
  *   connected      → --bds-background-positive / --bds-text-positive
  *   synced         → --bds-background-positive / --bds-text-positive
- *   error          → --bds-background-negative / --bds-text-negative
+ *   failed         → --bds-background-negative / --bds-text-negative
  *   disabled       → neutral tone (--tone-neutral modifier) → --bds-text-muted (label)
  */
 

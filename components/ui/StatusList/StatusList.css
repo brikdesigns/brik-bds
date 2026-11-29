@@ -42,7 +42,7 @@
     color: var(--bds-text-muted);
   }
 
-  .bds-status-list__icon--tone-negative {
+  .bds-status-list__icon--status-failed {
     color: var(--bds-text-negative);
   }
 

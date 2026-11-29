@@ -47,7 +47,7 @@ export interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title
 
 const TONE_STATUS: Record<BannerTone, StatusName> = {
   warning: 'blocked',
-  negative: 'negative',
+  negative: 'failed',
   info: 'info',
   positive: 'complete',
 };

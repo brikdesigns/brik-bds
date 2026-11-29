@@ -23,7 +23,10 @@
  *   2  type        One name defined twice with different value TYPES (§ 5's
  *                  `--box-shadow-md` class). Reads dist/tokens.css.
  *   3  union       A prop union mixes axes from § 2's table, or carries a
- *                  § Retired valence word. Reads components/ui/**\/*.tsx.
+ *                  § Retired valence word, a value off the grammar's `casing`,
+ *                  a valence word in a `*Status` union, or a retired step word
+ *                  in a `*Size`/`*Width`/`*Tier` union (#3315).
+ *                  Reads components/ui/**\/*.tsx.
  *   4  modifier    A BEM modifier with no axis prefix (§ 4), or a retired
  *                  word. Reads components/ui/**\/*.css. Exempts a bare
  *                  service-line modifier on a block that emits from a
@@ -263,6 +266,32 @@ const FAMILY_STEPS = Object.fromEntries(
  * (§ 3's prose retires the words generally; its table is the measured mapping).
  */
 const RETIRED_STEPS = GRAMMAR.steps.retired;
+
+/**
+ * The one casing rule (ADR-033:145), declared once in the grammar file (#3315).
+ * Rule 3 judges every pure string-literal prop union against it, so a
+ * snake_case value (`in_progress`) fails where it is declared.
+ */
+const CASING = new RegExp(GRAMMAR.casing.pattern);
+
+/** The kebab-case spelling of a value that fails CASING — the fix the finding names. */
+function toKebab(v) {
+  return v
+    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+    .replace(/[^A-Za-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .toLowerCase();
+}
+
+/**
+ * Type names whose union rule 3 reads as a lifecycle or a scale (#3315).
+ * A `*Status` union holds lifecycle words, so a valence word in it is the
+ * `tone` axis leaking in (ADR-033:123, :131). A `*Size` / `*Width` / `*Tier`
+ * union holds rungs, so a retired step word in it is § 3's drift on the
+ * component side, where rule 1 (token names only) cannot see it.
+ */
+const STATUS_UNION = /Status$/;
+const STEP_UNION = /(Size|Width|Tier)$/;
 
 /**
  * NOT retired: `tiny`, `huge`, `xxl` (#2594).
@@ -583,6 +612,9 @@ function collectUnions(componentsDir) {
       // composition, not a closed vocabulary this gate can judge.
       unions.push({
         file, name: m[1], members,
+        // Only a union of bare literals is a value vocabulary the casing check
+        // may judge; `Omit<Props, 'iconAfter'>` quotes a prop KEY, not a value.
+        literal: /^\s*\|?\s*'[^']+'(\s*\|\s*'[^']+')*\s*$/.test(m[2]),
         line: src.slice(0, m.index).split('\n').length,
       });
     }
@@ -705,6 +737,38 @@ function unionFindings(unions) {
         id: `${id}#mixed`,
         where: `${u.file}:${u.line}`,
         detail: `mixes ${mixed.length} axes (${mixed.join(' + ')}) — split the union`,
+      });
+    }
+
+    const miscased = u.literal ? u.members.filter((v) => !CASING.test(v)) : [];
+    if (miscased.length > 0) {
+      findings.push({
+        rule: 3,
+        id: `${id}#casing`,
+        where: `${u.file}:${u.line}`,
+        detail: `value(s) not ${GRAMMAR.casing.rule}: ${miscased.map((v) => `\`${v}\` → \`${toKebab(v)}\``).join(', ')} (ADR-033:145)`,
+      });
+    }
+
+    const valence = STATUS_UNION.test(u.name) ? u.members.filter((v) => VALENCE.has(v)) : [];
+    if (valence.length > 0) {
+      findings.push({
+        rule: 3,
+        id: `${id}#status-valence`,
+        where: `${u.file}:${u.line}`,
+        detail: `valence word(s) ${valence.map((v) => `\`${v}\``).join(', ')} in a status union — status holds lifecycle words (e.g. \`failed\`); valence belongs on \`tone\` (ADR-033:131)`,
+      });
+    }
+
+    const steps = STEP_UNION.test(u.name)
+      ? u.members.filter((v) => Object.prototype.hasOwnProperty.call(RETIRED_STEPS, v))
+      : [];
+    if (steps.length > 0) {
+      findings.push({
+        rule: 3,
+        id: `${id}#step`,
+        where: `${u.file}:${u.line}`,
+        detail: `retired step word(s) ${steps.map((v) => `\`${v}\` → \`${RETIRED_STEPS[v].default}\``).join(', ')} (§ 3)`,
       });
     }
   }
