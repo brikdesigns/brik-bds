@@ -136,7 +136,7 @@
       "bg": "--bds-background-primary",
       "components": ["Slider"],
       "thresholdType": "AA-large",
-      "note": "Slider's track rail, enabled and disabled alike (unfaded). It takes --bds-border-input: 3.84:1 light / 3.04:1 dark, and stays distinct from the progress fill (brand when enabled, --bds-text-disabled when disabled). It was --bds-border-secondary, 1.32:1 light, until #3056. ADR-028 \u00a7 Amendment \u00a74."
+      "note": "Slider's enabled track rail. It takes --bds-border-input: 3.84:1 light / 3.04:1 dark, and stays distinct from the brand progress fill. A disabled rail takes --bds-background-disabled instead: light --bds-text-disabled is grayscale-500, the same as --bds-border-input, so the disabled progress fill would vanish into it (OPERATOR CHOSE 2026-11-29, #3338). It was --bds-border-secondary, 1.32:1 light, until #3056. ADR-028 \u00a7 Amendment \u00a74."
     },
     {
       "group": "neutral",
