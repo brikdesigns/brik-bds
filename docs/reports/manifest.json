@@ -2,7 +2,7 @@
   "schema": 1,
   "generated_by": "brikdesigns/brik-llm:scripts/reports/report-meta.py",
   "contract": "docs/reports/README.md#metadata-contract",
-  "count": 15,
+  "count": 16,
   "reports": [
     {
       "path": "docs/reports/2026-09-26-foundations-disconnect-assessment.html",
@@ -90,6 +90,21 @@
       "subject": "bds",
       "owner": "nstaner",
       "generated": "2026-11-11",
+      "supersedes": "none",
+      "cadence": "once",
+      "source": "manual"
+    },
+    {
+      "path": "docs/reports/2026-11-29-token-drift-why-corrections-dont-stick.html",
+      "title": "Token Drift — Why Corrections Don't Stick",
+      "status": "active",
+      "type": "audit",
+      "themes": [
+        "design-system"
+      ],
+      "subject": "bds",
+      "owner": "nstaner",
+      "generated": "2026-11-29",
       "supersedes": "none",
       "cadence": "once",
       "source": "manual"
