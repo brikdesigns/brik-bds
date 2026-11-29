@@ -109,7 +109,7 @@ Pass `icon` (left) or `trailingIcon` (right). Icon is **required** when `size="x
 ## When *not* to use
 
 <Callout type="warn">
-  **Tag is read-only.** Never wire `onClick`, never wrap in a `<Link>`, never trigger behavior. The `onRemove` prop exists for backward compat but is **deprecated** — migrate removable pills to [Chip](/docs/components/chip).
+  **Tag is read-only.** Never wire `onClick`, never wrap in a `<Link>`, never trigger behavior. For a removable pill, use [Chip](/docs/components/chip) with `onRemove`.
 </Callout>
 
 - **Don't use Tag for a status.** "Active" / "Failed" / "Pending" are [Badge](/docs/components/badge).
@@ -132,12 +132,7 @@ Pass `icon` (left) or `trailingIcon` (right). Icon is **required** when `size="x
 | `trailingIcon` | `ReactNode` | — |
 | `disabled` | `boolean` | `false` |
 | `children` | `ReactNode` | — |
-| `onRemove` | `() => void` | — |
 | `density` | `TagDensity` | `'comfortable'` |
-
-`onRemove` is deprecated and will be removed — use [Chip](/docs/components/chip),
-which owns the removable case. It is listed plainly rather than struck through so
-the props gate can verify it against source; strikethrough made the row unparseable.
 
 ## Related
 

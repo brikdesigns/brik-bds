@@ -14,12 +14,6 @@ export type FieldHelperTone = 'neutral' | 'negative';
 
 const RETIRED_TONES: Record<string, FieldHelperTone> = { error: 'negative' };
 
-/** Retired orientation spellings, honoured for one minor version (ADR-033 § 2). */
-const RETIRED_ORIENTATIONS: Record<string, FieldOrientation> = {
-  stacked: 'vertical',
-  inline: 'horizontal',
-};
-
 export interface FieldProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** Field label — rendered above (vertical) or beside (horizontal) the value. */
   label: string;
@@ -27,11 +21,6 @@ export interface FieldProps extends Omit<HTMLAttributes<HTMLDivElement>, 'childr
   children?: ReactNode;
   /** `vertical` = label above value (default). `horizontal` = label / value on one row. */
   orientation?: FieldOrientation;
-  /**
-   * @deprecated Use `orientation` instead; `stacked`→`vertical`, `inline`→`horizontal`
-   * (ADR-033 § 2). Honoured for one minor version; `orientation` wins when both are passed.
-   */
-  layout?: FieldOrientation;
   /**
    * Label density override. **Omit it** — density is derived from the
    * container, so a Field is page-density (`--bds-label-md`) by default and
@@ -85,8 +74,7 @@ function isEmpty(value: ReactNode): boolean {
 export function Field({
   label,
   children,
-  orientation,
-  layout,
+  orientation = 'vertical',
   density,
   tier,
   empty = 'Not set',
@@ -99,14 +87,6 @@ export function Field({
 }: FieldProps) {
   const resolvedHelperTone =
     resolveRetiredValue('Field', 'helperTone', helperTone, RETIRED_TONES) ?? 'neutral';
-  // `orientation` wins; `layout` accepts the retired `stacked`/`inline` spellings.
-  const resolvedOrientation =
-    resolveRetiredValue(
-      'Field',
-      orientation !== undefined ? 'orientation' : 'layout',
-      (orientation ?? layout) as FieldOrientation,
-      RETIRED_ORIENTATIONS,
-    ) ?? 'vertical';
   const resolvedDensity = resolveRetiredValue(
     'Field',
     'tier',
@@ -120,7 +100,7 @@ export function Field({
     <div
       className={bdsClass(
         'bds-field',
-        `bds-field--orientation-${resolvedOrientation}`,
+        `bds-field--orientation-${orientation}`,
         // Only an explicit tier emits a class. No class = the container's
         // inherited default applies, which is how context adaptivity works.
         resolvedDensity && `bds-field--density-${resolvedDensity}`,

@@ -8,7 +8,7 @@ import {
   type SelectOptionGroup,
   type SelectSize,
 } from '../Select/Select';
-import { Tag } from '../Tag/Tag';
+import { Chip } from '../Chip/Chip';
 import { XBold } from '../../icons';
 import { bdsClass, type AccessibleNameProps } from '../../utils';
 import './MultiSelect.css';
@@ -25,7 +25,7 @@ export interface MultiSelectOption {
   icon?: ReactNode;
   /**
    * Custom node rendered as the selected chip instead of the default neutral
-   * `Tag` — e.g. a line-colored `ServiceTag`. The native dropdown still shows
+   * `Chip` — e.g. a line-colored `ServiceTag`. The native dropdown still shows
    * the plain `label` (a native `<option>` can't render a node); use the
    * `icon` for a dropdown glyph.
    *
@@ -94,7 +94,7 @@ export interface MultiSelectBaseProps {
   disabled?: boolean;
   /** Full width (default: true — fills container) */
   fullWidth?: boolean;
-  /** Tag size for selected items (default: matches size prop) */
+  /** Chip size for selected items (default: matches size prop) */
   tagSize?: 'sm' | 'md' | 'lg';
   /** Optional className */
   className?: string;
@@ -278,15 +278,14 @@ export function MultiSelect({
               );
             }
             return (
-              <Tag
+              <Chip
                 key={val}
+                label={opt.label}
                 size={resolvedTagSize}
                 icon={opt.icon}
                 onRemove={disabled ? undefined : () => removeValue(val)}
                 disabled={disabled}
-              >
-                {opt.label}
-              </Tag>
+              />
             );
           })}
         </div>

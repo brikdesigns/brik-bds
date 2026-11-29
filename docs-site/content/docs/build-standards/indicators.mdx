@@ -13,7 +13,7 @@ Six components are pill-shaped and roughly the same size, so they look interchan
 
 > **Does clicking it change anything?** If no, it is an indicator. If yes, it is a `Chip`.
 
-That is the whole boundary, and it is enforced in the source rather than left to taste: `Chip` renders only when `onChipClick`, `onRemove`, or `showDropdown` is wired up ([`Chip.tsx:39-44`](https://github.com/brikdesigns/brik-bds/blob/main/components/ui/Chip/Chip.tsx#L39-L44)), and `Tag` is non-interactive by design — its `onRemove` is deprecated precisely because it crossed this line ([`Tag.tsx:50-56`](https://github.com/brikdesigns/brik-bds/blob/main/components/ui/Tag/Tag.tsx#L50-L56)).
+That is the whole boundary, and it is enforced in the source rather than left to taste: `Chip` renders only when `onChipClick`, `onRemove`, or `showDropdown` is wired up ([`Chip.tsx:39-44`](https://github.com/brikdesigns/brik-bds/blob/main/components/ui/Chip/Chip.tsx#L39-L44)), and `Tag` is non-interactive by design — it has no `onRemove`, because a dismiss control crosses this line (removed in #3320; a removable pill is a `Chip`).
 
 The same boundary is why the two families take different prop axes: interactive components carry `variant` (they have hierarchy to express), read-only indicators carry `appearance` (fill form is the only lever). [Prop axes](/docs/build-standards/prop-axes) states the rule; this page decides which side of it you are on.
 

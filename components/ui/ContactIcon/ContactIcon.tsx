@@ -1,5 +1,5 @@
 import { forwardRef, type SVGAttributes } from 'react';
-import { bdsClass, resolveRetiredProp } from '../../utils';
+import { bdsClass } from '../../utils';
 import { CONTACT_ICON_SVGS, CONTACT_ICON_PLATFORMS, type ContactIconPlatform } from './contact-icons.generated';
 import './ContactIcon.css';
 
@@ -43,11 +43,6 @@ export interface ContactIconProps extends Omit<SVGAttributes<SVGSVGElement>, 'ch
   type?: ContactIconType;
   /** Hue source. Default: `'neutral'` */
   emphasis?: ContactIconEmphasis;
-  /**
-   * @deprecated Use `emphasis` instead (ADR-033 § 2). Honoured for one minor version; `emphasis` wins when both are
-   * passed.
-   */
-  tone?: ContactIconEmphasis;
   /** Size variant. Default: `'md'` */
   size?: ContactIconSize;
   /**
@@ -119,13 +114,11 @@ export function contactIconLabel(platform: ContactIconPlatform): string {
  * @summary Recolorable contact mark — badge or glyph, neutral/accent emphasis
  */
 export const ContactIcon = forwardRef<SVGSVGElement, ContactIconProps>(function ContactIcon(
-  { platform, type = 'badge', emphasis, tone, size = 'md', label, decorative = false, className, style, ...props },
+  { platform, type = 'badge', emphasis = 'neutral', size = 'md', label, decorative = false, className, style, ...props },
   ref,
 ) {
   const svg = CONTACT_ICON_SVGS[platform];
   if (!svg) return null;
-
-  const resolvedEmphasis = resolveRetiredProp('ContactIcon', 'tone', 'emphasis', tone, emphasis) ?? 'neutral';
 
   const box = sizeMap[size];
   const accessibleName = label ?? contactIconLabel(platform);
@@ -137,7 +130,7 @@ export const ContactIcon = forwardRef<SVGSVGElement, ContactIconProps>(function 
       className={bdsClass(
         'bds-contact-icon',
         `bds-contact-icon--type-${type}`,
-        `bds-contact-icon--emphasis-${resolvedEmphasis}`,
+        `bds-contact-icon--emphasis-${emphasis}`,
         className,
       )}
       width={box}

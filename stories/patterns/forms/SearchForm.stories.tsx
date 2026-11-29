@@ -16,13 +16,13 @@ type Story = StoryObj;
 
 /* ═══════════════════════════════════════════════════════════════
    Horizontal-layout Form composition: Form composer × (TextInput +
-   Select + Button) inline. Demonstrates `layout="horizontal"` with
+   Select + Button) inline. Demonstrates `orientation="horizontal"` with
    a compact search bar pattern.
    Relocated from Form.stories.tsx Variants → Patterns in #618 Batch C.
    ═══════════════════════════════════════════════════════════════ */
 
 /**
- * Query + category + submit, `layout="horizontal"` inline.
+ * Query + category + submit, `orientation="horizontal"` inline.
  * @summary Horizontal search form, inline layout
  */
 export const Default: Story = {
@@ -31,7 +31,7 @@ export const Default: Story = {
     <div style={{ width: 500 }}>
       <Form
         title="Quick Search"
-        layout="horizontal"
+        orientation="horizontal"
         gap="md"
         onSubmit={(e) => {
           e.preventDefault();

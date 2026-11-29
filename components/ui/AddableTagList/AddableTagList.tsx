@@ -2,7 +2,7 @@ import { useRef, useState, useCallback, type KeyboardEvent } from 'react';
 import { Icon } from '../Icon';
 import { bdsClass } from '../../utils';
 import { Button, type ButtonSize } from '../Button';
-import { Tag, type TagSize } from '../Tag';
+import { Chip, type ChipSize } from '../Chip';
 import { TextInput, type TextInputSize } from '../TextInput';
 import { useSuggestionFilter } from '../shared/useSuggestionFilter';
 import { useAddableList } from '../shared/useAddableList';
@@ -52,7 +52,7 @@ export interface AddableTagListProps {
   className?: string;
 }
 
-const TAG_SIZE: Record<AddableTagListSize, TagSize> = { sm: 'sm', md: 'md', lg: 'md' };
+const CHIP_SIZE: Record<AddableTagListSize, ChipSize> = { sm: 'sm', md: 'md', lg: 'md' };
 const BUTTON_SIZE: Record<AddableTagListSize, ButtonSize> = { sm: 'sm', md: 'md', lg: 'lg' };
 const INPUT_SIZE: Record<AddableTagListSize, TextInputSize> = { sm: 'sm', md: 'md', lg: 'lg' };
 
@@ -183,15 +183,14 @@ export function AddableTagList({
           aria-label={label ? `${label} values` : 'Selected values'}
         >
           {values.map((value, index) => (
-            <Tag
+            <Chip
               key={`${index}-${value}`}
-              size={TAG_SIZE[size]}
+              label={value}
+              size={CHIP_SIZE[size]}
               onRemove={disabled ? undefined : () => remove(index)}
               role="listitem"
               aria-label={`${value}${!disabled ? `, ${removeLabel}` : ''}`}
-            >
-              {value}
-            </Tag>
+            />
           ))}
         </div>
       )}

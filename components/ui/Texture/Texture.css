@@ -12,7 +12,7 @@
  *   --bds-texture-mark-size     Dot diameter / line thickness. 1px, fixed
  *                               across border-width modes (#3095).
  *   --bds-texture-opacity       Layer opacity. 0.3 — no opacity token
- *                               exists yet (open item, brik-bds#3080).
+ *                               exists yet.
  *   --bds-texture-fade          mask-image value applied when `fade` is set.
  *
  * The mark color is not a hook: it reads --bds-border-secondary directly — a

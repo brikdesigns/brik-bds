@@ -8,7 +8,7 @@ import * as Stories from './MultiSelect.stories';
 
 <ComponentLinks slug="multi-select" />
 
-Multi-select dropdown that composes [`Select`](/?path=/docs/components-select--docs) for the picker and [`Tag`](/?path=/docs/components-tag--docs) for selected items. Picking an option adds a removable Tag chip below; selected options are filtered out of the dropdown until removed.
+Multi-select dropdown that composes [`Select`](/?path=/docs/components-select--docs) for the picker and [`Chip`](/?path=/docs/components-chip--docs) for selected items. Picking an option adds a removable Chip below; selected options are filtered out of the dropdown until removed.
 
 ## Playground
 
@@ -20,9 +20,9 @@ MultiSelect has no semantic-variant axis — all variation (size, tagSize, error
 
 <Canvas of={Stories.Default} />
 
-- **`sm`** — 32px Select + small Tag chips
-- **`md`** — 40px Select + medium Tag chips (default)
-- **`lg`** — 48px Select + large Tag chips
+- **`sm`** — 32px Select + small Chip pills
+- **`md`** — 40px Select + medium Chip pills (default)
+- **`lg`** — 48px Select + large Chip pills
 
 `tagSize` defaults to matching `size` but can be overridden independently.
 
@@ -34,7 +34,7 @@ Pass `MultiSelectOptionGroup` entries (`{ label, options }`) to segment the drop
 
 ### Custom chips
 
-Set `chip` on an option to render a custom node — e.g. a line-colored [`ServiceTag`](/?path=/docs/components-service-tag--docs) — as the selected pill instead of the neutral default `Tag`. MultiSelect always owns the remove control, so the node itself need not be removable. The native dropdown still shows the plain `label` (a native `<option>` can't render a node); use `icon` for a dropdown glyph.
+Set `chip` on an option to render a custom node — e.g. a line-colored [`ServiceTag`](/?path=/docs/components-service-tag--docs) — as the selected pill instead of the neutral default `Chip`. MultiSelect always owns the remove control, so the node itself need not be removable. The native dropdown still shows the plain `label` (a native `<option>` can't render a node); use `icon` for a dropdown glyph.
 
 `chip` takes either form:
 
@@ -56,6 +56,6 @@ Set `chip` on an option to render a custom node — e.g. a line-colored [`Servic
 
 > **Note** — Selected options are filtered out of the dropdown until removed. When all options are selected, the placeholder switches to "All options selected" and the dropdown is auto-disabled.
 
-> **Note** — Composes `Select` and `Tag`. Visual treatment for both follows their respective gold-standard pages — fixes to either propagate here automatically.
+> **Note** — Composes `Select` and `Chip`. Visual treatment for both follows their respective gold-standard pages — fixes to either propagate here automatically.
 
 > **Note** — An accessible name is required and type-enforced: pass `label` (visible), `aria-label`, or `aria-labelledby`. Omitting all three is a type error. The name is applied to the underlying select.
