@@ -10,7 +10,6 @@
 }
 
 .bds-checkbox--disabled {
-  opacity: var(--bds-state-disabled-opacity);
   cursor: not-allowed;
 }
 
@@ -25,8 +24,15 @@
   accent-color: var(--bds-background-brand-primary);
 }
 
+/* Disabled trio (#3338, replacing the opacity fade): the native box is tinted
+   through accent-color (its only paint hook); the label takes the text token. */
 .bds-checkbox--disabled .bds-checkbox__input {
   cursor: not-allowed;
+  accent-color: var(--bds-border-disabled);
+}
+
+.bds-checkbox--disabled .bds-checkbox__text {
+  color: var(--bds-text-disabled);
 }
 
 /* ─── Label text ─────────────────────────────────────────────── */

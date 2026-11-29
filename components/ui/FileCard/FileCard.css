@@ -29,8 +29,16 @@
   width: 100%;
 }
 
-.bds-file-card--disabled {
-  opacity: var(--bds-state-disabled-opacity);
+/* Disabled trio replaced the opacity fade (#3338): the card surface takes the
+   disabled border, text takes the disabled text colour. */
+.bds-file-card--disabled .bds-file-card__card {
+  border-color: var(--bds-border-disabled);
+}
+
+.bds-file-card--disabled .bds-file-card__name,
+.bds-file-card--disabled .bds-file-card__metadata,
+.bds-file-card--disabled .bds-file-card__preview-icon {
+  color: var(--bds-text-disabled);
 }
 
 /* ─── Card surface ────────────────────────────────────────────── */

@@ -106,8 +106,11 @@
   outline: none;
 }
 
+/* Disabled trio (#3338): fill, border and text replace the opacity fade. */
 .bds-select:disabled {
-  opacity: var(--bds-state-disabled-opacity);
+  background-color: var(--bds-background-disabled);
+  border-color: var(--bds-border-disabled);
+  color: var(--bds-text-disabled);
   cursor: not-allowed;
   pointer-events: none;
 }
@@ -120,11 +123,11 @@
   color: var(--bds-text-secondary);
 }
 
-/* ADR-028 § Amendment §4 (#3016): a faded --text-secondary placeholder measures
-   2.85:1 light on the input fill; --text-primary measures 3.32:1 light / 4.43:1
-   dark. Scoped to the disabled state; the fade is unchanged. */
-.bds-select--placeholder:disabled {
-  color: var(--bds-text-primary);
+/* The placeholder / :invalid colour above outranks the plain disabled rule, so
+   the disabled text colour is restated for those states. */
+.bds-select--placeholder:disabled,
+.bds-select:invalid:disabled {
+  color: var(--bds-text-disabled);
 }
 
 /* Error state */

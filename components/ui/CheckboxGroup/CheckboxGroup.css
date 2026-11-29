@@ -41,9 +41,9 @@
 }
 
 /* ─── Disabled group ──────────────────────────────────── */
-/* Each Checkbox self-fades via its own --disabled class; only the legend needs it. */
+/* Each Checkbox paints its own --disabled state (the disabled trio replaced the opacity fade, #3338); only the legend needs it. */
 
 .bds-checkbox-group--disabled .bds-checkbox-group__legend {
-  opacity: var(--bds-state-disabled-opacity);
+  color: var(--bds-text-disabled);
 }
 }

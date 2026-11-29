@@ -92,8 +92,13 @@
 
 .bds-segmented-control-item:disabled {
   cursor: not-allowed;
-  opacity: var(--bds-state-disabled-opacity);
+  color: var(--bds-text-disabled);
   pointer-events: none;
+}
+
+/* The selected item is the only one with a fill of its own (#3338). */
+.bds-segmented-control-item--selected:disabled {
+  background-color: var(--bds-background-disabled);
 }
 
 /* ── Inactive hover ── */

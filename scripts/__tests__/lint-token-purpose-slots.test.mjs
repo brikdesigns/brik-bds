@@ -74,7 +74,6 @@ const CLEAN = `:root {
   --bds-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --bds-content-width-wide: 1024px;
   --bds-measure-md: 60ch;
-  --bds-state-disabled-opacity: 0.5;
   --bds-slider-percent: 0%;
 }
 `;

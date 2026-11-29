@@ -12,8 +12,18 @@
 }
 
 .bds-toggle-switch--disabled {
-  opacity: var(--bds-state-disabled-opacity);
   cursor: not-allowed;
+}
+
+/* Disabled trio (#3338, replacing the opacity fade): the track is the only fill,
+   so it takes --background-disabled in every state; the label takes the text token. */
+.bds-toggle-switch--disabled .bds-toggle-switch__track,
+.bds-toggle-switch--disabled .bds-toggle-switch__input:checked ~ .bds-toggle-switch__track {
+  background-color: var(--bds-background-disabled);
+}
+
+.bds-toggle-switch--disabled .bds-toggle-switch__label {
+  color: var(--bds-text-disabled);
 }
 
 /* ─── Label ──────────────────────────────────────────────────── */

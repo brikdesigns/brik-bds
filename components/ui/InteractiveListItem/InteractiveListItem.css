@@ -73,14 +73,14 @@
   /* The <label> root is never focused itself — the ring follows the hidden
      native input's keyboard focus, so a mouse click on the row shows none. */
   .bds-interactive-list-item:focus-visible {
-    outline: var(--bds-border-width-lg) solid var(--bds-state-focus, currentColor);
+    outline: var(--bds-border-width-lg) solid var(--bds-border-focus);
     outline-offset: 2px;
   }
 
   /* Separate rule: a browser without :has() drops only this one, never the
      stand-alone button's ring above. */
   .bds-interactive-list-item:has(.bds-interactive-list-item__input:focus-visible) {
-    outline: var(--bds-border-width-lg) solid var(--bds-state-focus, currentColor);
+    outline: var(--bds-border-width-lg) solid var(--bds-border-focus);
     outline-offset: 2px;
   }
 
@@ -99,9 +99,20 @@
     background-color: var(--bds-surface-brand-secondary);
   }
 
+  /* Transparent row: the disabled trio (#3338) paints text only; a selected
+     row's inset ring takes the disabled border. */
   .bds-interactive-list-item--disabled {
-    opacity: var(--bds-state-disabled-opacity);
     cursor: not-allowed;
+  }
+
+  .bds-interactive-list-item--disabled .bds-interactive-list-item__title,
+  .bds-interactive-list-item--disabled .bds-interactive-list-item__subtitle,
+  .bds-interactive-list-item--disabled .bds-interactive-list-item__trailing {
+    color: var(--bds-text-disabled);
+  }
+
+  .bds-interactive-list-item--selected.bds-interactive-list-item--disabled {
+    box-shadow: inset 0 0 0 var(--bds-border-width-md) var(--bds-border-disabled);
   }
 
   /* ─── Visually-hidden native input (group mode) ────────────────

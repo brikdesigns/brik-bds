@@ -46,16 +46,19 @@
   background-color: color-mix(in srgb, var(--bds-background-brand-primary) 5%, var(--bds-surface-primary));
 }
 
+/* Disabled trio (#3338): the dropzone has its own fill and dashed border, so it
+   takes all three; the icon, label and helper text take --text-disabled. */
 .bds-file-uploader__dropzone--disabled {
-  opacity: var(--bds-state-disabled-opacity);
+  background-color: var(--bds-background-disabled);
+  border-color: var(--bds-border-disabled);
   cursor: not-allowed;
 }
 
-/* ADR-028 § Amendment §4 (#3016): a faded --text-secondary hint measures 2.85:1
-   light on the dropzone; --text-primary measures 3.32:1 light / 4.82:1 dark.
-   Scoped to the disabled state; the fade is unchanged. */
-.bds-file-uploader__dropzone--disabled .bds-file-uploader__helper {
-  color: var(--bds-text-primary);
+.bds-file-uploader__dropzone--disabled .bds-file-uploader__icon,
+.bds-file-uploader__dropzone--disabled .bds-file-uploader__label,
+.bds-file-uploader__dropzone--disabled .bds-file-uploader__helper,
+.bds-file-uploader__dropzone--disabled .bds-file-uploader__browse {
+  color: var(--bds-text-disabled);
 }
 
 .bds-file-uploader__dropzone--tone-negative {

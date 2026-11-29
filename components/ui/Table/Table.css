@@ -23,7 +23,7 @@
 }
 
 .bds-table-scroll:focus-visible {
-  outline: var(--bds-border-width-lg) solid var(--bds-state-focus, currentColor);
+  outline: var(--bds-border-width-lg) solid var(--bds-border-focus);
   outline-offset: calc(-1 * var(--bds-border-width-lg)); /* bds-lint-ignore — keeps the ring inside the clipped scroll area */
 }
 

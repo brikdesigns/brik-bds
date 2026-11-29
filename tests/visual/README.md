@@ -232,15 +232,15 @@ which was an unrelated dashboard screenshot.
 The decision, recorded here and in
 [ADR-028 § Amendment 2026-08-06](../../docs/adrs/ADR-028-disabled-state-treatment.md):
 
-- **Value** — `node scripts/validate-themes.js` composites the fade through the
-  `alpha` field on `tokens/contrast-pairings.json` pairings (#1687) and reports
-  the ratio against the AA-large 3:1 floor. It no longer fails CI (ADR-057).
+- **Value** — `node scripts/validate-themes.js` scores the
+  `--text-disabled` on `--background-disabled` pairing in
+  `tokens/contrast-pairings.json` and reports the ratio against the AA-large
+  3:1 floor. It no longer fails CI (ADR-057).
 - **Mechanism** — `npm run lint-disabled-fade` asserts every disabled-scoped CSS
-  rule implements one of ADR-028's two treatments: `opacity:
-  var(--state-disabled-opacity)` for a fill-less control, or the
-  `--background-disabled` / `--text-disabled` / `--border-disabled` trio for one
-  that paints its own fill. A component that hardcodes a literal again, drops
-  the fade, or reintroduces the retired muted-text swap fails.
+  rule paints with the `--background-disabled` / `--text-disabled` /
+  `--border-disabled` trio. The opacity fade was retired in #3338
+  (ADR-028 § Amendment 2026-11-29): a disabled-scoped `opacity` below 1, a
+  component with no trio token, or the retired muted-text swap fails.
 
 Pixel coverage was considered and rejected: the two routes that would provide it
 each fight a standard — a cohort gallery story is the export shape ADR-010 §4

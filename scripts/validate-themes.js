@@ -136,8 +136,9 @@ function hexToRgb(hex) {
 
 /**
  * A pairing's `alpha` is either a literal or a token name. Prefer the token:
- * `alpha: "--state-disabled-opacity"` means retuning that token re-scores every
- * faded pairing automatically, so the value and its gate cannot drift.
+ * retuning it then re-scores every faded pairing automatically, so the value and
+ * its gate cannot drift. No pairing carries `alpha` since #3338 retired the
+ * disabled fade; the support stays for the next translucent state.
  */
 function resolveAlpha(spec, theme) {
   const raw = typeof spec === 'string' && spec.startsWith('--') ? theme.vars[spec] : spec;

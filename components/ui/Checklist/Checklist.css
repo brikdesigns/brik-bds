@@ -37,9 +37,14 @@
     background-color: var(--bds-surface-secondary);
   }
 
+  /* The toggle circle paints its own disabled trio (CompletionToggle.css); the
+     row is transparent, so only the label takes text. */
   .bds-checklist--disabled {
-    opacity: var(--bds-state-disabled-opacity);
     cursor: not-allowed;
+  }
+
+  .bds-checklist--disabled .bds-checklist__label {
+    color: var(--bds-text-disabled);
   }
 
   .bds-checklist--disabled:hover {
@@ -68,7 +73,7 @@
   /* When the input is focused (keyboard nav), surface the focus ring
      on the visible toggle. */
   .bds-checklist__input:focus-visible + .bds-checklist__toggle {
-    outline: var(--bds-border-width-lg) solid var(--bds-state-focus, currentColor);
+    outline: var(--bds-border-width-lg) solid var(--bds-border-focus);
     outline-offset: 2px;
   }
 

@@ -292,7 +292,7 @@
 }
 
 .bds-sheet__back-btn:focus-visible {
-  outline: var(--bds-border-width-lg) solid var(--bds-state-focus, currentColor);
+  outline: var(--bds-border-width-lg) solid var(--bds-border-focus);
   outline-offset: 2px;
   opacity: 1;
 }

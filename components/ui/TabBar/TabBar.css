@@ -28,30 +28,26 @@
   pointer-events: none;
 }
 
-/* ADR-028 pt-2: the fade, on every item except the selected box item off-color.
-   That one paints a brand fill, so it takes the pt-1 swap (Amendment §4, below) —
-   opacity cannot be switched off per-element once the base rule sets it, hence
-   the variant-keyed list instead of one `.bds-tab-bar-item:disabled` rule. The
-   on-color selected box item has no swap, so it keeps the fade. */
-.bds-tab-bar--variant-tab .bds-tab-bar-item:disabled,
-.bds-tab-bar--variant-text .bds-tab-bar-item:disabled,
-.bds-tab-bar--variant-text-underline .bds-tab-bar-item:disabled,
-.bds-tab-bar--variant-box .bds-tab-bar-item:disabled:not([aria-selected="true"]),
-.bds-tab-bar--variant-box.bds-tab-bar--emphasis-on-color .bds-tab-bar-item[aria-selected="true"]:disabled {
-  opacity: var(--bds-state-disabled-opacity);
+/* The disabled trio replaced the ADR-028 opacity fade (#3338): a disabled item
+   takes --text-disabled in every variant and emphasis. Item colour rules further
+   down (variant / on-color / selected) outrank a single pseudo-class selector, so
+   the classes are doubled to win without !important. The on-color text variants
+   dim to opacity 0.6 when enabled; disabled resets it so the grey reads true. */
+.bds-tab-bar.bds-tab-bar .bds-tab-bar-item.bds-tab-bar-item:disabled {
+  color: var(--bds-text-disabled);
+  opacity: 1;
 }
 
-/* ADR-028 § Amendment §4 (#3016): a disabled item's label is --text-primary, not
-   --text-secondary. Secondary on the page measures 2.85:1 light once faded;
-   primary measures 3.32:1 light / 4.82:1 dark. On-color bars keep their own
-   foreground. */
-.bds-tab-bar:not(.bds-tab-bar--emphasis-on-color) .bds-tab-bar-item:disabled:not([aria-selected="true"]) {
-  color: var(--bds-text-primary);
+/* The selected indicator (tab / text-underline) is a border: it takes the
+   disabled border colour rather than brand. */
+.bds-tab-bar.bds-tab-bar--variant-tab .bds-tab-bar-item[aria-selected="true"]:disabled,
+.bds-tab-bar.bds-tab-bar--variant-text-underline .bds-tab-bar-item[aria-selected="true"]:disabled {
+  border-bottom-color: var(--bds-border-disabled);
 }
 
-/* Selected box item: brand fill + white label fades to 1.93:1 light / 2.58:1
-   dark; the swap measures 5.22:1 / 3.29:1. Not faded (see the list above). */
-.bds-tab-bar--variant-box:not(.bds-tab-bar--emphasis-on-color) .bds-tab-bar-item[aria-selected="true"]:disabled {
+/* Selected box item: the only item with a fill of its own, so it also takes
+   --background-disabled instead of its brand fill. */
+.bds-tab-bar.bds-tab-bar--variant-box .bds-tab-bar-item[aria-selected="true"]:disabled {
   background-color: var(--bds-background-disabled);
   color: var(--bds-text-disabled);
 }

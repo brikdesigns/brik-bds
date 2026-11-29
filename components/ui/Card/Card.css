@@ -303,10 +303,13 @@
 
 /* ── Disabled — Brik switched this source off ──
  * The card has no fill of its own to swap, so the content (logo + text) takes
- * the ADR-028 opacity fade; the trailing block stays full strength so the
- * "Enable" action is still readable and reachable. */
-.bds-card--layout-control-disabled .bds-card__control-content {
-  opacity: var(--bds-state-disabled-opacity);
+ * --bds-text-disabled — the disabled trio replaced the ADR-028 opacity fade
+ * (#3338); the trailing block stays full strength so the "Enable" action is
+ * still readable and reachable. */
+.bds-card--layout-control-disabled .bds-card__control-content,
+.bds-card--layout-control-disabled .bds-card__control-title,
+.bds-card--layout-control-disabled .bds-card__control-description {
+  color: var(--bds-text-disabled);
 }
 
 /* ─── Layout: metric ─────────────────────────────────────────── */

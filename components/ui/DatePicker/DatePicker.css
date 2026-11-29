@@ -65,14 +65,17 @@
   border-color: var(--bds-border-negative);
 }
 
+/* Disabled trio (#3338): fill, border and text, replacing the opacity fade. */
 .bds-date-picker__trigger--disabled {
-  opacity: var(--bds-state-disabled-opacity);
+  background-color: var(--bds-background-disabled);
+  border-color: var(--bds-border-disabled);
+  color: var(--bds-text-disabled);
   cursor: not-allowed;
 }
 
-/* ADR-028 § Amendment §4 (#3016): a faded --text-muted placeholder measures 2.24:1 light / 1.62:1 dark on the input fill; --text-primary measures 3.32:1 / 4.43:1. Scoped to the disabled state; the fade is unchanged. */
+/* The placeholder takes the disabled text colour too (#3338). */
 .bds-date-picker__trigger--disabled .bds-date-picker__placeholder {
-  color: var(--bds-text-primary);
+  color: var(--bds-text-disabled);
 }
 
 .bds-date-picker__trigger--open {
@@ -80,7 +83,7 @@
 }
 
 .bds-date-picker__trigger:focus-visible {
-  outline: var(--bds-border-width-lg) solid var(--bds-state-focus);
+  outline: var(--bds-border-width-lg) solid var(--bds-border-focus);
   outline-offset: 2px;
 }
 
@@ -167,7 +170,7 @@
 .bds-date-picker__nav-button:focus-visible,
 .bds-date-picker__day:focus-visible,
 .bds-date-picker__month-cell:focus-visible {
-  outline: var(--bds-border-width-lg) solid var(--bds-state-focus);
+  outline: var(--bds-border-width-lg) solid var(--bds-border-focus);
   outline-offset: 2px;
 }
 
@@ -232,12 +235,19 @@
   font-weight: var(--bds-font-weight-semibold);
 }
 
-/* ADR-028 pt-2: the fade alone. Stacking --bds-text-muted under it compounded —
-   the label composited from an already-low 3.04:1 (dark, enabled), landing at
-   1.35:1 (#1687). Inherits --bds-text-primary from the day cell. */
+/* Transparent cell: the disabled trio (#3338) paints text only. A selected or
+   today cell also gives up its brand fill / ring for the disabled equivalents. */
 .bds-date-picker__day:disabled {
   cursor: not-allowed;
-  opacity: var(--bds-state-disabled-opacity);
+  color: var(--bds-text-disabled);
+}
+
+.bds-date-picker__day--selected:disabled {
+  background-color: var(--bds-background-disabled);
+}
+
+.bds-date-picker__day--today:disabled:not(.bds-date-picker__day--selected) {
+  border-color: var(--bds-border-disabled);
 }
 
 /* ─── Month grid (precision="month") ─────────────────────────── */
@@ -276,7 +286,11 @@
 
 .bds-date-picker__month-cell:disabled {
   cursor: not-allowed;
-  opacity: var(--bds-state-disabled-opacity);
+  color: var(--bds-text-disabled);
+}
+
+.bds-date-picker__month-cell--selected:disabled {
+  background-color: var(--bds-background-disabled);
 }
 
 } /* end @layer bds-components */

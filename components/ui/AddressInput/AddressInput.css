@@ -115,13 +115,15 @@
 }
 
 .bds-address-input__input:disabled {
-  opacity: var(--bds-state-disabled-opacity);
+  background-color: var(--bds-background-disabled);
+  border-color: var(--bds-border-disabled);
+  color: var(--bds-text-disabled);
   cursor: not-allowed;
 }
 
-/* ADR-028 § Amendment §4 (#3016): a faded --text-muted placeholder measures 2.24:1 light / 1.62:1 dark on the input fill; --text-primary measures 3.32:1 / 4.43:1. Scoped to the disabled state; the fade is unchanged. */
+/* Disabled trio (#3338): the placeholder takes the disabled text colour too. */
 .bds-address-input__input:disabled::placeholder {
-  color: var(--bds-text-primary);
+  color: var(--bds-text-disabled);
 }
 
 /* Suggestions dropdown panel */

@@ -39,7 +39,7 @@
 }
 
 .bds-number-input__step:disabled {
-  opacity: var(--bds-state-disabled-opacity);
+  color: var(--bds-text-disabled);
   cursor: not-allowed;
 }
 }
