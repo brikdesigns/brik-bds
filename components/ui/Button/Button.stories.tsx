@@ -281,15 +281,17 @@ export const InteractionTestDisabled: Story = {
     // A filled disabled Button must not paint its label in its own background
     // colour. The Figma source shipped --bds-text-disabled and --bds-background-disabled
     // as the same grayscale step, so this rendered at 1.00:1 — a grey blob with
-    // no visible text (#1571). Threshold is 3:1, not 4.5: WCAG 1.4.3 exempts
-    // inactive components, so the bar is legibility, not conformance.
-    // Source of truth for the pairing is tokens/contrast-pairings.json +
-    // `npm run contrast-gate`; this is the rendered smoke guard.
+    // no visible text (#1571). Threshold is 2.5:1, not 4.5: WCAG 1.4.3 exempts
+    // inactive components, so the bar is legibility, not conformance. It was
+    // 3:1 until light --bds-text-disabled moved to grayscale-500 (2.91:1 light /
+    // 3.29:1 dark; operator chose the weaker pair, #3338).
+    // Source of truth for the pairing is tokens/contrast-pairings.json; this is
+    // the rendered smoke guard.
     const filled = canvas.getByRole('button', { name: 'Primary' });
     const filledStyle = getComputedStyle(filled);
     await expect(
       contrastRatio(filledStyle.color, filledStyle.backgroundColor),
-    ).toBeGreaterThanOrEqual(3);
+    ).toBeGreaterThanOrEqual(2.5);
   },
 };
 
