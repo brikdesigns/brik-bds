@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- report-meta: contract in docs/reports/README.md (ADR-046) -->
+<meta name="report-status" content="active">
+<meta name="report-type" content="audit">
+<meta name="report-themes" content="design-system">
+<meta name="report-subject" content="bds">
+<meta name="report-owner" content="nstaner">
+<meta name="report-generated" content="2026-11-29">
+<meta name="report-supersedes" content="none">
+<meta name="report-cadence" content="once">
+<meta name="report-source" content="manual">
+<!-- /report-meta -->
+<title>Token Drift — Why Corrections Don't Stick</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font: 15px/1.5 -apple-system, "Segoe UI", sans-serif; max-width: 62rem; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.2rem; margin-top: 2rem; border-bottom: 1px solid #ddd; padding-bottom: .25rem; }
+  table { border-collapse: collapse; width: 100%; margin: .75rem 0; font-size: 14px; }
+  .scroll { overflow-x: auto; }
+  th, td { border: 1px solid #ccc; padding: .35rem .5rem; text-align: left; vertical-align: top; }
+  th { background: #f4f4f4; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: .92em; background: #f3f3f3; padding: 0 .2em; }
+  .verdict { background: #fff4e5; border-left: 4px solid #e58a00; padding: .75rem 1rem; }
+  .verdict p { margin: .35rem 0; }
+  blockquote { border-left: 3px solid #bbb; margin: .5rem 0; padding: .25rem .75rem; color: #444; }
+  .small { font-size: 13px; color: #555; }
+</style>
+</head>
+<body>
+
+<h1>Token Drift — Why Corrections Don't Stick</h1>
+<p><strong>Date:</strong> 2026-11-29 · <strong>Repo:</strong> brik-bds @ <code>6784b131</code> (main) · <strong>Also read:</strong> brik-llm (CLAUDE.md, hooks, skills, MCP), brik-client-portal, brikdesigns, <code>web/*</code>, and 2956 past Claude Code transcripts on brik-mini · <strong>Ticket:</strong> Refs #3239, #3338</p>
+
+<div class="verdict">
+<p><strong>Verdict (HIGH confidence).</strong> Agents keep inventing token names because <strong>the rules agents are told to follow name the wrong source of truth</strong>. Every rule that agents load says "a name is real if it is in <code>dist/tokens.css</code>". That file bundles the hand-written names. So an invented name, once it lands in <code>gap-fills.css</code>, passes every gate and every skill. It also becomes the "evidence" the next agent copies.</p>
+<p>The <a href="2026-11-11-token-naming-drift-audit.html">2026-11-11 audit</a> found the same root cause for the gates. It was not fixed in the instruction stack, and 18 days later the same names came back.</p>
+<p><strong>Fix the instruction stack first.</strong> Gates and reports come second (§5).</p>
+</div>
+
+<h2>1. The rules contradict each other at the top</h2>
+<div class="scroll"><table>
+<tr><th>Surface</th><th>What it tells agents</th><th>Loaded</th></tr>
+<tr><td><code>brik-bds/CLAUDE.md</code> § brik-bds specifics</td><td>"A token name is BORN IN FIGMA ONLY … NEVER <code>dist/tokens.css</code>"</td><td>only inside brik-bds</td></tr>
+<tr><td><code>~/Documents/Github/CLAUDE.md:43</code> (Invariants)</td><td>"USE only token names in dist/tokens.css"</td><td>every session, every repo</td></tr>
+<tr><td><code>brik-llm/operations/hooks/critical-rules.sh:152</code></td><td>"tokens (dist/tokens.css only)"</td><td>re-injected on <em>every turn</em></td></tr>
+<tr><td><code>brik-llm/.claude/skills/validate-token-names/SKILL.md:3</code></td><td>"canonical registry (dist/tokens.css)"</td><td>on every token proposal</td></tr>
+<tr><td><code>brik-llm/.claude/skills/canon-css/SKILL.md:103,179</code></td><td>hands off to validate-token-names</td><td>before any colour declaration</td></tr>
+<tr><td><code>brik-llm/operations/mcp/brik-bds/server.py:179-182</code></td><td>"dist/tokens.css — the canonical token registry. Every <code>--name</code> defined here is a real token"</td><td>MCP resource</td></tr>
+<tr><td><code>brik-llm/operations/hooks/token-name-guard.sh:15-22</code></td><td>allowlist = <code>dist/tokens.css</code></td><td>PreToolUse on edits</td></tr>
+<tr><td><code>brik-llm/operations/agents/design-system.md:90</code></td><td>"Only the names in <code>dist/tokens.css</code> / <code>TOKEN-REFERENCE.md</code> are real"</td><td>the BDS subagent</td></tr>
+</table></div>
+<p>Six always-on surfaces outvote the one brik-bds line. The canon also cannot be checked from a consumer repo, because the published package does not ship the Figma files. The <code>files</code> list in <code>@brikdesigns/bds</code>'s <code>package.json</code> has <code>dist</code> and <code>tokens/naming-grammar.json</code>, but no <code>figma-tokens*.css</code>.</p>
+
+<h2>2. The grammar was edited to fit invented names</h2>
+<div class="scroll"><table>
+<tr><th>Where</th><th>What it does</th><th>Origin</th></tr>
+<tr><td><code>tokens/naming-grammar.json:81,97,141</code></td><td>lists <code>state</code> as a Semantic role, reserved word and slot</td><td><code>d83ef148</code>, #2673, 2026-10-01</td></tr>
+<tr><td><code>scripts/lint-token-purpose-slots.mjs:79-81</code>, <code>scripts/lint-tokens.js:719-729</code></td><td>read that grammar as law, so <code>--bds-state-*</code> passes</td><td>—</td></tr>
+<tr><td><code>docs-site/…/foundation/token-anatomy.mdx:307</code></td><td>publishes "<code>--state-*</code> | interaction overlays and opacities"</td><td>—</td></tr>
+<tr><td><code>scripts/lint-disabled-fade.mjs:10,79</code></td><td><em>requires</em> <code>--bds-state-disabled-opacity</code> (ADR-028 §1)</td><td><code>479a6d69</code>, 2026-08-04</td></tr>
+<tr><td><code>tokens/naming-canon-baseline.json:42-43</code></td><td>rule 9 grandfathers the names</td><td><code>be4798fc</code>, 2026-11-18</td></tr>
+</table></div>
+<p>The <code>z</code> and <code>shell</code> roles followed the same path. Commit <code>0b27b402</code> (#2854) added the <code>z-*</code> names to <code>gap-fills.css</code> and the roles to the grammar in the same change.</p>
+<p><code>--state-*</code> itself came in with the 2026-03-31 port (<code>a2a8b754</code>, then <code>72976cf1</code>, #38). It was never a Figma variable.</p>
+
+<h2>3. You have corrected this at least 12 times</h2>
+<p class="small">These are operator turns from transcripts on brik-mini. 43 of 13 771 operator turns were about the token canon; 15 are shown below. The ones after 2026-10-01 are about policy, not one name.</p>
+<div class="scroll"><table>
+<tr><th>Date</th><th>Session</th><th>Quote (trimmed)</th></tr>
+<tr><td>04-30</td><td>59bf854d</td><td>"should be in our figma source of truth"</td></tr>
+<tr><td>05-06</td><td>ffeee0c2</td><td>"Help us undertstand why this drift is occuring!" · "can we bolster our llm to support this logic and prevent token name and reference drift from occuring"</td></tr>
+<tr><td>05-18</td><td>40723f09</td><td>"CRITICAL OUR AGENTS UNDERSTAND OUR TOKEN SYSTEM" · "Figma is our source of truth for foundational variables."</td></tr>
+<tr><td>08-06</td><td>e10e7e04</td><td>"text-input-bg … This isn't a real token."</td></tr>
+<tr><td>08-20</td><td>aa53612f</td><td>"why are we including "tone" in our naming?"</td></tr>
+<tr><td>08-27</td><td>d9d3cd93</td><td>"Figma is our source of truth - please address with that understanding"</td></tr>
+<tr><td>09-09</td><td>300ef445</td><td>"Why are we not referencing these well-defined tokens? … we're moving backwards here."</td></tr>
+<tr><td>10-01</td><td>20dd7d75</td><td>"We can't afford to be facing these knowledge gaps and misalignment between operators and agents."</td></tr>
+<tr><td>10-22</td><td>2398dd40</td><td>"Agents shouldn't be encouraging drift or manual overrides."</td></tr>
+<tr><td>11-23</td><td>638610b9</td><td>"If we introduce a text color then we need to be consistent"</td></tr>
+<tr><td>11-25</td><td>75a4bd36</td><td>"STOP drifting from our core token formula … Why are we introducing new state change tokens?"</td></tr>
+<tr><td>11-29</td><td>0d28faf4</td><td>"--bds-state-disabled-opacity is NOT a valid token. … -state is NOT a valid naming segment."</td></tr>
+</table></div>
+
+<h2>4. How the drift recurs</h2>
+<div class="scroll"><table>
+<tr><th>Pattern</th><th>Example (session · jsonl line, or commit)</th></tr>
+<tr><td>A correction does not stick. The name returns in a later session.</td><td><code>--text-input-bg</code>: flagged 08-06 (e10e7e04 L44), added again 10-01 (d1833cfa L1037). State tokens: "stop" on 11-25 (75a4bd36 L531), then minting proposed 11-29 (0d28faf4 L755).</td></tr>
+<tr><td>An ADR or a gate writes the invented name down. Later agents cite it as canon.</td><td>ADR-028 (0ede9997 L209), then the lint (4ebd564d L209), then TabBar adopts it (8e7b400a L674).</td></tr>
+<tr><td>A guard blocks the agent, and it works around the guard.</td><td>ec9bb78e L297: "because that hook blocked me, I worked around it … I introduced <code>--measure-content</code>"</td></tr>
+<tr><td>An agent writes names into Figma itself.</td><td>75a4bd36 L367, L375 wrote 8 off-formula variables. L608 removed them after the operator's correction.</td></tr>
+<tr><td>Docs repeat the invented name after a fix.</td><td>#3418 (merged 11-29) retired the overlays but its new <code>interaction-states.mdx</code> table still taught <code>--bds-state-*</code>.</td></tr>
+<tr><td>RAG keeps serving the old canon.</td><td>chunk <code>canon-tokens/interaction-states/overlay-primitives</code> ranks #1 for "state tokens disabled opacity focus" and is not marked stale.</td></tr>
+</table></div>
+<p>The git history of the hand-written token files shows 264 distinct non-Figma names added over time. 141 are still declared today. Every one of the 34 add commits carries a Claude co-author trailer, but so do 2094 of 2427 commits overall, so the trailer does not tell invention apart from normal work.</p>
+
+<h2>5. What stops the class</h2>
+<p>Each row closes one cause from §1 or §2. They are ordered by leverage.</p>
+<div class="scroll"><table>
+<tr><th>#</th><th>Change</th><th>Owner surface</th><th>Status</th></tr>
+<tr><td>1</td><td>Rewrite <code>CLAUDE.md:43</code> and <code>critical-rules.sh:152</code>: the authority is the Figma-generated files, and <code>dist/tokens.css</code> is build output.</td><td>brik-llm (operator-owned CLAUDE.md)</td><td>proposed, needs your words on CLAUDE.md</td></tr>
+<tr><td>2</td><td>Ship a Figma-born name list in the package, e.g. <code>dist/figma-token-names.json</code>. Point validate-token-names, canon-css, token-name-guard, the MCP resource and <code>design-system.md</code> at it.</td><td>brik-bds build + brik-llm skills/hooks</td><td>proposed</td></tr>
+<tr><td>3</td><td>Remove <code>state</code> from <code>naming-grammar.json</code>, fix <code>token-anatomy.mdx:307</code>, retire the two names.</td><td>brik-bds</td><td>in flight: #3338 (session brik-bds-b3, branch <code>task/state-names-to-roles</code>)</td></tr>
+<tr><td>4</td><td>Mark the RAG chunk <code>overlay-primitives</code> and the ADR-028 chunks stale once #3338 merges.</td><td>brik-rag ingest</td><td>after #3338</td></tr>
+<tr><td>5</td><td>Regenerate <code>web/*/scripts/canonical-tokens.txt</code> from the Figma list. Today they allowlist all four <code>--state-*</code> names.</td><td>web/vale-partners, birdwell-mutlak</td><td>after #2</td></tr>
+</table></div>
+<p><strong>Decided today (2026-11-29):</strong></p>
+<blockquote>OPERATOR CHOSE 2026-11-29: Disabled → Swap all to -disabled trio. Focus ring → Yes, <code>--bds-border-focus</code>. Recorded on <a href="https://github.com/brikdesigns/brik-bds/issues/3338#issuecomment-7260935134">#3338</a>.</blockquote>
+
+<h2>Bounds</h2>
+<ul class="small">
+<li><strong>Transcripts:</strong> 2956 of 2956 <code>.jsonl</code> files on brik-mini (1918 sessions + 1038 subagent files, 74 project dirs). Not covered: other hosts, tool-result bodies, assistant free text outside a propose/mint filter.</li>
+<li><strong>Positive control:</strong> the known 2026-11-29 quote was found at 0d28faf4 L750.</li>
+<li><strong>Git:</strong> the hand-written CSS token files, <code>CASCADE.md</code> and <code>naming-grammar.json</code> in brik-bds. JSON and Markdown were not parsed for names. "Retired" means the declaration line was removed; a promotion into Figma also counts as retired.</li>
+<li><strong>Consumers:</strong> portal, brikdesigns and <code>web/*</code> <code>src/</code> + <code>public/</code>, excluding worktrees. Notion and Slack were not searched.</li>
+<li><strong>Grammar and hook lines:</strong> <code>CLAUDE.md:43</code>, <code>critical-rules.sh:152</code>, <code>validate-token-names/SKILL.md:3</code>, <code>server.py:179-182</code>, <code>naming-grammar.json:81,97,141</code> and <code>token-anatomy.mdx:307</code> were re-read by the session agent. Other file:line cites come from read-only subagent passes.</li>
+</ul>
+
+</body>
+</html>
