@@ -306,9 +306,7 @@
      names, reintroduce them in Figma against --bds-border-width-sm/md/lg, not as
      fixed px here (the original invention-pressure note: brik-bds#302, brik-llm#52). */
 
-  /* ── Interaction state overlays (gap-fill — add to Figma when interaction tokens land) */
-  --bds-state-hover-overlay: rgba(0, 0, 0, 0.04); /* bds-lint-ignore — rgba overlay, no token equivalent */
-  --bds-state-pressed-overlay: rgba(0, 0, 0, 0.08); /* bds-lint-ignore — rgba overlay, no token equivalent */
+  /* ── Interaction state (gap-fill) ── */
   --bds-state-focus: currentColor; /* bds-lint-ignore — resolves at use-site */
   /* 0.5 is the measured floor, not a preference: a faded fill-less control's
      label composites toward the page, and --bds-text-primary clears the AA-large
