@@ -91,7 +91,8 @@
 /* Chip paints its own fill at the root, so it takes the token swap, not the
    fade (ADR-028 pt-1). Fading composited the label and the pill toward the same
    backdrop and left `--secondary` at 2.34:1 in dark against the 3:1 floor; the
-   swap measures 5.22:1 light / 3.29:1 dark. Moving the label to
+   swap measures 2.91:1 light / 3.29:1 dark (light was 5.22:1 until
+   --text-disabled moved to grayscale-500, #3338). Moving the label to
    `--bds-text-on-color-light` — the fix Tag and SegmentedControl used for this same
    fill — makes the faded number *worse* (2.06:1), which is why the mechanism
    had to change rather than the foreground. `node

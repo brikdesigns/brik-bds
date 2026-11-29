@@ -118,7 +118,7 @@
       "bg": "--bds-background-disabled",
       "components": ["Button", "Chip", "FilterButton", "FilterToggle", "Tag", "Pagination", "CompletionToggle", "TabBar"],
       "thresholdType": "AA-large",
-      "note": "WCAG 1.4.3 exempts inactive components, so this pairing is gated at AA-large (3:1) as intentionally-muted text rather than AA \u2014 the point is legibility, not conformance. It is in the dataset because the Figma source emitted fg and bg as the same --bds-color-grayscale-500, painting a disabled Button's label in its own background at 1.00:1 (#1571). A 1:1 pairing can never pass this gate again. Since #3016 it also scores the brand-filled sub-parts that take the swap one level down: Pagination's arrow, CompletionToggle's checked disc and check, TabBar box's selected item (5.22:1 light / 3.29:1 dark; they faded to 1.93:1 / 2.58:1)."
+      "note": "WCAG 1.4.3 exempts inactive components, so this pairing is gated at AA-large (3:1) as intentionally-muted text rather than AA \u2014 the point is legibility, not conformance. It is in the dataset because the Figma source emitted fg and bg as the same --bds-color-grayscale-500, painting a disabled Button's label in its own background at 1.00:1 (#1571). A 1:1 pairing can never pass this gate again. Since #3016 it also scores the brand-filled sub-parts that take the swap one level down: Pagination's arrow, CompletionToggle's checked disc and check, TabBar box's selected item (2.91:1 light / 3.29:1 dark; they faded to 1.93:1 / 2.58:1). Light sits under this row's 3:1 target since #3420 moved light --bds-text-disabled from grayscale-700 to grayscale-500 so disabled text reads lighter than enabled muted text: OPERATOR CHOSE 2026-11-29, option 1 on #3338 (issuecomment-7262285983). It was 5.22:1."
     },
     {
       "group": "neutral",
@@ -127,7 +127,7 @@
       "bg": "--bds-background-primary",
       "components": ["Slider"],
       "thresholdType": "AA-large",
-      "note": "UI-component boundary, WCAG 1.4.11 (3:1). A disabled Slider paints its progress fill and thumb --bds-text-disabled, unfaded: 6.90:1 light / 5.46:1 dark. The brand fill faded to 1.93:1 / 2.06:1 and never clears in light. Of the disabled trio only the foreground clears the page in both themes (--bds-background-disabled is 1.32:1 / 1.66:1, --bds-border-disabled is 1.66:1 dark). ADR-028 \u00a7 Amendment \u00a74, #3016."
+      "note": "UI-component boundary, WCAG 1.4.11 (3:1). A disabled Slider paints its progress fill and thumb --bds-text-disabled, unfaded: 3.84:1 light / 5.46:1 dark (6.90:1 light until #3420). The brand fill faded to 1.93:1 / 2.06:1 and never clears in light. Of the disabled trio only the foreground clears the page in both themes (--bds-background-disabled is 1.32:1 / 1.66:1, --bds-border-disabled is 1.66:1 dark). ADR-028 \u00a7 Amendment \u00a74, #3016."
     },
     {
       "group": "neutral",
@@ -136,7 +136,7 @@
       "bg": "--bds-background-primary",
       "components": ["Slider"],
       "thresholdType": "AA-large",
-      "note": "Slider's track rail, enabled and disabled alike (unfaded). It takes --bds-border-input: 3.84:1 light / 3.04:1 dark, and stays distinct from the progress fill (brand when enabled, --bds-text-disabled when disabled). It was --bds-border-secondary, 1.32:1 light, until #3056. ADR-028 \u00a7 Amendment \u00a74."
+      "note": "Slider's enabled track rail. It takes --bds-border-input: 3.84:1 light / 3.04:1 dark, and stays distinct from the brand progress fill. A disabled rail takes --bds-background-disabled instead: light --bds-text-disabled is grayscale-500, the same as --bds-border-input, so the disabled progress fill would vanish into it (OPERATOR CHOSE 2026-11-29, #3338). It was --bds-border-secondary, 1.32:1 light, until #3056. ADR-028 \u00a7 Amendment \u00a74."
     },
     {
       "group": "neutral",

@@ -115,14 +115,15 @@ export const InteractionTestDisabledLabelLegible: Story = {
     // The disabled trigger must not paint its label in its own background
     // colour. It reads --bds-text-disabled / --bds-background-disabled, which the Figma
     // source emitted as the same grayscale step — 1:1, an empty-looking pill
-    // (#1503, root-caused and fixed in #1571). 3:1 rather than 4.5:1 because
-    // WCAG 1.4.3 exempts inactive components; the bar is legibility.
-    // Token-level source of truth: tokens/contrast-pairings.json +
-    // `npm run contrast-gate`.
+    // (#1503, root-caused and fixed in #1571). 2.5:1 rather than 4.5:1 because
+    // WCAG 1.4.3 exempts inactive components; the bar is legibility. It was 3:1
+    // until light --bds-text-disabled moved to grayscale-500 (2.91:1 light /
+    // 3.29:1 dark; operator chose it, #3338).
+    // Token-level source of truth: tokens/contrast-pairings.json.
     const style = getComputedStyle(trigger);
     await expect(
       contrastRatio(style.color, style.backgroundColor),
-    ).toBeGreaterThanOrEqual(3);
+    ).toBeGreaterThanOrEqual(2.5);
   },
 };
 

@@ -116,9 +116,12 @@
 }
 
 /* Disabled — ADR-028 § Amendment §4 (#3016): the progress fill and thumb paint a
-   brand fill, so they take the swap (--text-disabled, 6.90:1 light / 5.46:1 dark
+   brand fill, so they take the swap (--text-disabled, 3.84:1 light / 5.46:1 dark
    against the page) instead of the fade (1.93:1 / 2.06:1; light never clears 3:1
-   at any opacity). Nothing here fades, so the rail keeps its enabled colour. */
+   at any opacity). Nothing here fades. The rail takes --bds-background-disabled:
+   light --bds-text-disabled is grayscale-500, the same as the enabled rail
+   (--bds-border-input), so keeping the rail would hide the progress fill.
+   OPERATOR CHOSE 2026-11-29: Slider rail → "Lighter rail" (#3338). */
 .bds-slider-input:disabled {
   cursor: not-allowed;
   pointer-events: none;
@@ -129,9 +132,13 @@
     to right,
     var(--bds-text-disabled) 0%, /* bds-lint-ignore token-family — intentional alias: disabled progress takes the disabled foreground (the only disabled token that clears 3:1 against the page in both themes); see ADR-028 Amendment §4, #3016 */
     var(--bds-text-disabled) var(--bds-slider-percent, 50%),
-    var(--bds-border-input) var(--bds-slider-percent, 50%),
-    var(--bds-border-input) 100%
+    var(--bds-background-disabled) var(--bds-slider-percent, 50%),
+    var(--bds-background-disabled) 100%
   );
+}
+
+.bds-slider-input:disabled::-moz-range-track {
+  background: var(--bds-background-disabled);
 }
 
 .bds-slider-input:disabled::-moz-range-progress {
