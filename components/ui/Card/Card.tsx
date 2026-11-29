@@ -57,27 +57,32 @@ export type CardControlActionAlign = 'center' | 'top';
  * - `not-configured` → `--bds-text-muted` / `--background-status-neutral` (neutral/unconfigured)
  * - `connected`      → `--bds-text-positive` / `--bds-background-positive`
  * - `synced`         → `--bds-text-positive` / `--bds-background-positive`
- * - `error`          → `--bds-text-negative` / `--bds-background-negative`
+ * - `failed`         → `--bds-text-negative` / `--bds-background-negative`
  * - `disabled`       → `--bds-text-muted` / neutral dot (Brik switched the source off)
  *
- * Retired spellings (`linked`, `syncing`, `failed`) are still honoured for one
+ * Retired spellings (`linked`, `syncing`, `negative`) are still honoured for one
  * minor via `RETIRED_CONNECTION_STATUS`.
  */
 export type CardControlConnectionStatus =
   | 'not-configured'
   | 'connected'
   | 'synced'
-  | 'negative'
+  | 'failed'
   | 'disabled';
 
 const RETIRED_CONNECTION_STATUS: Record<string, CardControlConnectionStatus> = {
   linked: 'connected',
   syncing: 'connected',
-  failed: 'negative',
+  negative: 'failed',
 };
 
 /** What the control-card stamp records — selects its label. */
-export type CardControlStampKind = 'connected' | 'synced' | 'negative' | 'disabled';
+export type CardControlStampKind = 'connected' | 'synced' | 'failed' | 'disabled';
+
+/** `negative` was a valence word in a lifecycle union (ADR-033:131); honoured for one minor. */
+const RETIRED_STAMP_KIND: Record<string, CardControlStampKind> = {
+  negative: 'failed',
+};
 
 /**
  * Typed "who did what, when" stamp beneath the control-card status. Replaces
@@ -95,7 +100,7 @@ export interface CardControlStamp {
 const STAMP_LABELS: Record<CardControlStampKind, string> = {
   connected: 'Connected',
   synced:    'Last synced',
-  negative:    'Failed',
+  failed:    'Failed',
   disabled:  'Disabled',
 };
 /**
@@ -298,7 +303,7 @@ interface CardAnatomyProps extends CardBaseProps {
   description?: ReactNode;
   /** Trailing-block vertical alignment (`control` only) — `center` (default) / `top`. */
   actionAlign?: CardControlActionAlign;
-  /** Connection-status indicator (`control` only) — `not-configured` / `connected` / `synced` / `negative` / `disabled`. `disabled` mutes the card. */
+  /** Connection-status indicator (`control` only) — `not-configured` / `connected` / `synced` / `failed` / `disabled`. `disabled` mutes the card. */
   connectionStatus?: CardControlConnectionStatus;
   /** Typed stamp (kind, ISO timestamp, optional actor) below the status indicator (`control` only). Hidden for `not-configured`. */
   stamp?: CardControlStamp;
@@ -308,7 +313,7 @@ interface CardAnatomyProps extends CardBaseProps {
   manageHref?: string;
   /** Renders the "Setup" button when `connectionStatus="not-configured"` (`control` only). */
   onSetup?: () => void;
-  /** Renders "Retry" before `action` when `connectionStatus="negative"` (`control` only). */
+  /** Renders "Retry" before `action` when `connectionStatus="failed"` (`control` only). */
   onRetry?: () => void;
   /** Renders "Enable" when `connectionStatus="disabled"` (`control` only). */
   onEnable?: () => void;
@@ -481,7 +486,7 @@ const CONNECTION_STATUS_LABELS: Record<CardControlConnectionStatus, string> = {
   'not-configured': 'Not configured',
   connected:        'Connected',
   synced:           'Synced',
-  negative:           'Error',
+  failed:           'Error',
   disabled:         'Disabled',
 };
 
@@ -494,13 +499,13 @@ const CONNECTION_STATUS_DOT: Record<CardControlConnectionStatus, DotTone> = {
   'not-configured': 'neutral',
   connected:        'positive',
   synced:           'positive',
-  negative:           'negative',
+  failed:           'negative',
   disabled:         'neutral',
 };
 
 /**
  * The control card's action row, owned by its status: not-configured → Setup,
- * negative → Retry then `action`, disabled → Enable, otherwise `action`. A
+ * failed → Retry then `action`, disabled → Enable, otherwise `action`. A
  * read-only card shows one "Manage on profile" link and nothing else.
  */
 function controlActions(
@@ -532,7 +537,7 @@ function controlActions(
     ) : null;
   }
   const retry =
-    status === 'negative' && onRetry ? (
+    status === 'failed' && onRetry ? (
       <Button variant="primary" size="sm" onClick={onRetry}>
         Retry
       </Button>
@@ -641,7 +646,7 @@ function renderAnatomy({
                 </span>
                 {stamp && resolvedConnectionStatus !== 'not-configured' && (
                   <span className="bds-card__control-status-stamp">
-                    {STAMP_LABELS[stamp.kind]} <DateTime value={stamp.at} mode="relative" />
+                    {STAMP_LABELS[resolveRetiredValue('Card', 'stamp.kind', stamp.kind, RETIRED_STAMP_KIND) ?? stamp.kind]} <DateTime value={stamp.at} mode="relative" />
                     {stamp.actor && ` by ${stamp.actor}`}
                   </span>
                 )}

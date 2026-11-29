@@ -49,7 +49,7 @@ export interface ToastProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'
 
 const TONE_STATUS: Record<Exclude<ToastTone, 'neutral'>, StatusName> = {
   positive: 'complete',
-  negative: 'negative',
+  negative: 'failed',
   warning: 'blocked',
   info: 'info',
 };

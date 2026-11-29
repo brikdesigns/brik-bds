@@ -2,11 +2,23 @@ import type { ReactNode } from 'react';
 import { Badge } from '../Badge';
 import { Icon } from '../Icon';
 import { InteractiveListItem } from '../InteractiveListItem';
-import { bdsClass } from '../../utils';
+import { bdsClass, resolveRetiredValue } from '../../utils';
 import { STATUS_MAP } from '../../status';
 import './StatusList.css';
 
-export type StatusListStatus = 'complete' | 'in_progress' | 'not_started' | 'blocked' | 'on_hold' | 'negative';
+export type StatusListStatus = 'complete' | 'in-progress' | 'not-started' | 'blocked' | 'on-hold' | 'failed';
+
+/**
+ * snake_case spellings and the valence word `negative` (ADR-033:131, :145),
+ * honoured for one minor. A status often arrives straight from a database
+ * column, so the alias catches what the compiler cannot.
+ */
+const RETIRED_STATUS: Record<string, StatusListStatus> = {
+  in_progress: 'in-progress',
+  not_started: 'not-started',
+  on_hold: 'on-hold',
+  negative: 'failed',
+};
 
 export interface StatusListItem {
   /** Stable identity for the row. */
@@ -22,7 +34,7 @@ export interface StatusListItem {
   status: StatusListStatus;
   /**
    * Failure reason, shown under the description. Rendered only when `status`
-   * is `negative`, in a `role="alert"` region so assistive technology announces it.
+   * is `failed`, in a `role="alert"` region so assistive technology announces it.
    */
   message?: ReactNode;
 }
@@ -36,11 +48,11 @@ export interface StatusListProps {
 
 const MODIFIER: Record<StatusListStatus, string> = {
   complete: 'status-complete',
-  in_progress: 'status-in-progress',
-  not_started: 'status-not-started',
+  'in-progress': 'status-in-progress',
+  'not-started': 'status-not-started',
   blocked: 'status-blocked',
-  on_hold: 'status-on-hold',
-  negative: 'tone-negative',
+  'on-hold': 'status-on-hold',
+  failed: 'status-failed',
 };
 
 /**
@@ -57,7 +69,7 @@ const MODIFIER: Record<StatusListStatus, string> = {
  * <StatusList
  *   items={[
  *     { id: 'sitemap', title: 'Site Structure', status: 'complete' },
- *     { id: 'seo', title: 'SEO Metadata', status: 'negative', message: 'Agent run failed' },
+ *     { id: 'seo', title: 'SEO Metadata', status: 'failed', message: 'Agent run failed' },
  *   ]}
  * />
  * ```
@@ -68,9 +80,10 @@ export function StatusList({ items, className }: StatusListProps) {
   return (
     <ul role="list" className={bdsClass('bds-status-list', className)}>
       {items.map((item) => {
-        const { icon, tone, label } = STATUS_MAP[item.status];
-        const modifier = MODIFIER[item.status];
-        const message = item.status === 'negative' ? item.message : undefined;
+        const status = resolveRetiredValue('StatusList', 'status', item.status, RETIRED_STATUS) ?? item.status;
+        const { icon, tone, label } = STATUS_MAP[status];
+        const modifier = MODIFIER[status];
+        const message = status === 'failed' ? item.message : undefined;
         const hasMessage = message !== undefined && message !== null && message !== '';
         const hasDescription =
           item.description !== undefined && item.description !== null && item.description !== '';

@@ -7,11 +7,11 @@ import { Circle, CheckCircle, Clock, Info, Warning, WarningCircle } from './icon
 
 export type StatusName =
   | 'complete'
-  | 'in_progress'
-  | 'not_started'
+  | 'in-progress'
+  | 'not-started'
   | 'blocked'
-  | 'on_hold'
-  | 'negative'
+  | 'on-hold'
+  | 'failed'
   | 'info';
 
 export interface StatusEntry {
@@ -27,15 +27,15 @@ export interface StatusEntry {
  * decided by the valence table in docs/foundation/color. `info` is the plain
  * informational signal (Banner, Toast), not a lifecycle state.
  *
- * `in_progress` and `on_hold` share the `info` tone, so a `Dot` cannot tell
+ * `in-progress` and `on-hold` share the `info` tone, so a `Dot` cannot tell
  * them apart; use a `Badge` where both can appear.
  */
 export const STATUS_MAP: Record<StatusName, StatusEntry> = {
   complete: { tone: 'positive', icon: CheckCircle, label: 'Complete' },
-  in_progress: { tone: 'info', icon: Clock, label: 'In Progress' },
-  not_started: { tone: 'neutral', icon: Circle, label: 'Not Started' },
+  'in-progress': { tone: 'info', icon: Clock, label: 'In Progress' },
+  'not-started': { tone: 'neutral', icon: Circle, label: 'Not Started' },
   blocked: { tone: 'warning', icon: Warning, label: 'Blocked' },
-  on_hold: { tone: 'info', icon: 'ph:pause-circle', label: 'On Hold' },
-  negative: { tone: 'negative', icon: WarningCircle, label: 'Failed' },
+  'on-hold': { tone: 'info', icon: 'ph:pause-circle', label: 'On Hold' },
+  failed: { tone: 'negative', icon: WarningCircle, label: 'Failed' },
   info: { tone: 'info', icon: Info, label: 'Info' },
 };

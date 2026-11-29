@@ -8,7 +8,7 @@ import * as Stories from './TaskConsole.stories';
 
 <ComponentLinks slug="task-console" />
 
-Floating progress console for long-running background work — a corner-anchored checklist that reports each task's `pending` / `in_progress` / `completed` state while the work runs. Feed it `items`; drive `isOpen`, `position`, `defaultCollapsed`, and `autoDismissDelay` via props.
+Floating progress console for long-running background work — a corner-anchored checklist that reports each task's `pending` / `in-progress` / `completed` state while the work runs. Feed it `items`; drive `isOpen`, `position`, `defaultCollapsed`, and `autoDismissDelay` via props.
 
 ## Default
 
@@ -18,7 +18,7 @@ Floating progress console for long-running background work — a corner-anchored
 
 ## Patterns
 
-A real run drives `items` from state, advancing each entry `pending → in_progress → completed` as the work completes and setting `autoDismissDelay` once every item is done. The progression is hook-driven, so it lives in a dedicated story rather than Controls.
+A real run drives `items` from state, advancing each entry `pending → in-progress → completed` as the work completes and setting `autoDismissDelay` once every item is done. The progression is hook-driven, so it lives in a dedicated story rather than Controls.
 
 <Canvas of={Stories.LiveSimulation} />
 

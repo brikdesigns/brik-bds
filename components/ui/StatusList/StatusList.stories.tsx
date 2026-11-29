@@ -13,7 +13,7 @@ const meta: Meta<typeof StatusList> = {
     items: {
       control: 'object',
       description:
-        'Rows — each `{ id, title, description?, status, message? }`. `status` is `complete`, `in_progress`, `not_started`, `blocked`, `on_hold` or `negative`.',
+        'Rows — each `{ id, title, description?, status, message? }`. `status` is `complete`, `in-progress`, `not-started`, `blocked`, `on-hold` or `failed`.',
     },
     className: { control: 'text', description: 'Extra class on the wrapping `<ul>`.' },
   },
@@ -33,13 +33,13 @@ const ITEMS: StatusListItem[] = [
     id: 'content',
     title: 'Page Content',
     description: 'Homepage and interior pages, synced to the CMS.',
-    status: 'in_progress',
+    status: 'in-progress',
   },
   {
     id: 'cms',
     title: 'CMS Content',
     description: 'Collection schemas plus initial entries.',
-    status: 'not_started',
+    status: 'not-started',
   },
   {
     id: 'hosting',
@@ -51,13 +51,13 @@ const ITEMS: StatusListItem[] = [
     id: 'analytics',
     title: 'Analytics Setup',
     description: 'Paused until the client approves the tracking plan.',
-    status: 'on_hold',
+    status: 'on-hold',
   },
   {
     id: 'seo',
     title: 'SEO Metadata',
     description: 'Meta titles, descriptions and Open Graph tags.',
-    status: 'negative',
+    status: 'failed',
     message: 'The agent run failed before it finished. Retry it from the Tasks tab.',
   },
   {
@@ -71,12 +71,12 @@ const ITEMS: StatusListItem[] = [
         </TextLink>
       </>
     ),
-    status: 'not_started',
+    status: 'not-started',
   },
 ];
 
 /* ═══════════════════════════════════════════════════════════════
-   DEFAULT — all six states, including a negative row with a message
+   DEFAULT — all six states, including a failed row with a message
    and a row whose description holds a small TextLink.
    ═══════════════════════════════════════════════════════════════ */
 

@@ -45,7 +45,7 @@ const contentPages: TaskConsoleItem[] = [
   { id: '1', label: 'About', status: 'completed' },
   { id: '2', label: 'Healthcare Real Estate', status: 'completed' },
   { id: '3', label: 'Commercial Real Estate', status: 'completed' },
-  { id: '4', label: 'Land Development', status: 'in_progress', detail: 'Generating 5 sections...' },
+  { id: '4', label: 'Land Development', status: 'in-progress', detail: 'Generating 5 sections...' },
   { id: '5', label: 'Team', status: 'pending' },
   { id: '6', label: 'Contact', status: 'pending' },
   { id: '7', label: 'Dental Practice Real Estate', status: 'pending' },
@@ -99,7 +99,7 @@ export const LiveSimulation: Story = {
     useEffect(() => {
       if (!isOpen || items.length === 0) return;
 
-      const currentIdx = items.findIndex((i) => i.status === 'pending' || i.status === 'in_progress');
+      const currentIdx = items.findIndex((i) => i.status === 'pending' || i.status === 'in-progress');
       if (currentIdx === -1) return;
 
       const current = items[currentIdx];
@@ -108,14 +108,14 @@ export const LiveSimulation: Story = {
         const timer = setTimeout(() => {
           setItems((prev) => prev.map((item, idx) =>
             idx === currentIdx
-              ? { ...item, status: 'in_progress', detail: `Generating ${3 + Math.floor(Math.random() * 4)} sections...` }
+              ? { ...item, status: 'in-progress', detail: `Generating ${3 + Math.floor(Math.random() * 4)} sections...` }
               : item,
           ));
         }, 300);
         return () => clearTimeout(timer);
       }
 
-      if (current.status === 'in_progress') {
+      if (current.status === 'in-progress') {
         const timer = setTimeout(() => {
           setItems((prev) => prev.map((item, idx) =>
             idx === currentIdx ? { ...item, status: 'completed', detail: undefined } : item,

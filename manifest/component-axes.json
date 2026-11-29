@@ -125,7 +125,7 @@
       "not-configured",
       "connected",
       "synced",
-      "negative",
+      "failed",
       "disabled"
     ],
     "size": [
@@ -352,11 +352,11 @@
   "StatusList": {
     "status": [
       "complete",
-      "in_progress",
-      "not_started",
+      "in-progress",
+      "not-started",
       "blocked",
-      "on_hold",
-      "negative"
+      "on-hold",
+      "failed"
     ]
   },
   "Stepper": {
@@ -396,7 +396,7 @@
   "TaskConsole": {
     "status": [
       "pending",
-      "in_progress",
+      "in-progress",
       "completed",
       "failed"
     ]

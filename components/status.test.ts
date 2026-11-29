@@ -22,15 +22,15 @@ describe('STATUS_MAP', () => {
     }
   });
 
-  it('defines on_hold as info / ph:pause-circle / "On Hold"', () => {
-    expect(STATUS_MAP.on_hold).toEqual({ tone: 'info', icon: 'ph:pause-circle', label: 'On Hold' });
+  it('defines on-hold as info / ph:pause-circle / "On Hold"', () => {
+    expect(STATUS_MAP['on-hold']).toEqual({ tone: 'info', icon: 'ph:pause-circle', label: 'On Hold' });
   });
 
   it('renders negative with the same icon in Banner and Toast', () => {
     const banner = renderToStaticMarkup(createElement(Banner, { tone: 'negative', title: 'x' }));
     const toast = renderToStaticMarkup(createElement(Toast, { tone: 'negative', title: 'x' }));
-    expect(has(banner, STATUS_MAP.negative.icon)).toBe(true);
-    expect(has(toast, STATUS_MAP.negative.icon)).toBe(true);
+    expect(has(banner, STATUS_MAP.failed.icon)).toBe(true);
+    expect(has(toast, STATUS_MAP.failed.icon)).toBe(true);
     expect(has(banner, STATUS_MAP.blocked.icon)).toBe(false);
   });
 });

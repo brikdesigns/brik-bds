@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Icon } from '../Icon';
 import { CaretDownBold, CaretUpBold, X } from '../../icons';
 import { STATUS_MAP, type StatusName } from '../../status';
-import { bdsClass } from '../../utils';
+import { bdsClass, resolveRetiredValue } from '../../utils';
 import { Button } from '../Button';
 import { ButtonGroup } from '../ButtonGroup';
 import { ProgressBar } from '../ProgressBar';
@@ -12,7 +12,12 @@ import './TaskConsole.css';
 
 /* ─── Types ──────────────────────────────────────────────────── */
 
-export type TaskItemStatus = 'pending' | 'in_progress' | 'completed' | 'failed';
+export type TaskItemStatus = 'pending' | 'in-progress' | 'completed' | 'failed';
+
+/** `in_progress` is snake_case (ADR-033:145); honoured for one minor. */
+const RETIRED_TASK_STATUS: Record<string, TaskItemStatus> = {
+  in_progress: 'in-progress',
+};
 
 export type TaskConsolePosition = 'bottom-right' | 'bottom-left';
 
@@ -23,7 +28,7 @@ export interface TaskConsoleItem {
   label: string;
   /** Current status */
   status: TaskItemStatus;
-  /** Optional detail text (shown below label when in_progress) */
+  /** Optional detail text (shown below label when in-progress) */
   detail?: string;
   /** Optional URL — shown as "View" link when completed */
   href?: string;
@@ -51,15 +56,15 @@ export interface TaskConsoleProps extends Omit<HTMLAttributes<HTMLDivElement>, '
 /* ─── Status icon ────────────────────────────────────────────── */
 
 const TASK_STATUS: Record<TaskItemStatus, StatusName> = {
-  pending: 'not_started',
-  in_progress: 'in_progress',
+  pending: 'not-started',
+  'in-progress': 'in-progress',
   completed: 'complete',
-  failed: 'negative',
+  failed: 'failed',
 };
 
 function StatusIcon({ status }: { status: TaskItemStatus }) {
-  const modifier = `bds-task-console__icon--status-${status.replace('_', '-')}`;
-  if (status === 'in_progress') {
+  const modifier = `bds-task-console__icon--status-${status}`;
+  if (status === 'in-progress') {
     return <Spinner size="sm" className={`bds-task-console__icon ${modifier}`} />;
   }
   return <Icon icon={STATUS_MAP[TASK_STATUS[status]].icon} className={`bds-task-console__icon ${modifier}`} />;
@@ -80,7 +85,7 @@ function StatusIcon({ status }: { status: TaskItemStatus }) {
  */
 export function TaskConsole({
   title,
-  items,
+  items: rawItems,
   isOpen = true,
   position = 'bottom-right',
   onDismiss,
@@ -91,6 +96,10 @@ export function TaskConsole({
   style,
   ...props
 }: TaskConsoleProps) {
+  const items = rawItems.map((item) => {
+    const status = resolveRetiredValue('TaskConsole', 'status', item.status, RETIRED_TASK_STATUS) ?? item.status;
+    return status === item.status ? item : { ...item, status };
+  });
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
 
   const completedCount = items.filter((i) => i.status === 'completed').length;
@@ -176,14 +185,12 @@ export function TaskConsole({
               key={item.id}
               className={bdsClass(
                 'bds-task-console__item',
-                // Emit a kebab-case BEM modifier (ADR-008 §4) — the `status`
-                // prop stays snake_case (`in_progress`) for API stability.
-                `bds-task-console__item--status-${item.status.replace(/_/g, '-')}`,
+                `bds-task-console__item--status-${item.status}`,
               )}
             >
               <div className="bds-task-console__item-content">
                 <span className="bds-task-console__item-label">{item.label}</span>
-                {item.detail && item.status === 'in_progress' && (
+                {item.detail && item.status === 'in-progress' && (
                   <span className="bds-task-console__item-detail">{item.detail}</span>
                 )}
                 {item.href && item.status === 'completed' && (

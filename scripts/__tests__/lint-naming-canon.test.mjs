@@ -385,6 +385,47 @@ describe('rule 3 — a union carries one axis (ADR-033 § 2)', () => {
     expect(out).toMatch(/retired axis value\(s\) `grayscale` → emphasis="neutral"/);
   });
 
+  it('fails on a snake_case union value, read from the grammar casing rule (#3315)', () => {
+    // StatusList's real shape before #3315.
+    const { code, out } = run({
+      tsx: `${CLEAN_TSX}export type StatusListStatus = 'complete' | 'in_progress' | 'on_hold';\n`,
+    });
+    expect(code).toBe(1);
+    expect(out).toMatch(/StatusListStatus#casing — value\(s\) not lowercase kebab-case: `in_progress` → `in-progress`, `on_hold` → `on-hold`/);
+  });
+
+  it('does NOT judge casing on a quoted prop key inside a type expression', () => {
+    const { code, out } = run({
+      tsx: `${CLEAN_TSX}export type InputProps = Omit<Base, 'iconAfter' | 'iconBefore'> & { masked?: boolean };\n`,
+    });
+    expect(out).not.toMatch(/InputProps#casing/);
+    expect(code).toBe(0);
+  });
+
+  it('fails on a valence word in a status union (#3315)', () => {
+    // Card's real shape before #3315: `negative` where the lifecycle word is `failed`.
+    const { code, out } = run({
+      tsx: `${CLEAN_TSX}export type CardControlConnectionStatus = 'connected' | 'synced' | 'negative';\n`,
+    });
+    expect(code).toBe(1);
+    expect(out).toMatch(/CardControlConnectionStatus#status-valence — valence word\(s\) `negative` in a status union/);
+  });
+
+  it('does NOT judge valence in a union that is not a status union', () => {
+    // BadgeTone in the clean fixture is all valence words and stays clean.
+    const { code, out } = run();
+    expect(out).not.toMatch(/#status-valence/);
+    expect(code).toBe(0);
+  });
+
+  it('fails on a retired step word in a size union, and names the rung (#3315)', () => {
+    const { code, out } = run({
+      tsx: `${CLEAN_TSX}export type PanelWidth = 'narrow' | 'md' | 'wide';\n`,
+    });
+    expect(code).toBe(1);
+    expect(out).toMatch(/PanelWidth#step — retired step word\(s\) `narrow` → `sm`, `wide` → `lg`/);
+  });
+
   it('a per-component variant or status union is not a mixed union', () => {
     // § 2 leaves `variant` (form) and `status` (presence/lifecycle) open
     // per-component, so neither rule 3 nor rule 5 may judge their members.

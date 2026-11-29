@@ -17,11 +17,11 @@ describe('StatusList', () => {
   it('renders a distinct badge label and tone per status', () => {
     const html = render([
       { ...ROW, id: '1', status: 'complete' },
-      { ...ROW, id: '2', status: 'in_progress' },
-      { ...ROW, id: '3', status: 'not_started' },
+      { ...ROW, id: '2', status: 'in-progress' },
+      { ...ROW, id: '3', status: 'not-started' },
       { ...ROW, id: '4', status: 'blocked' },
-      { ...ROW, id: '5', status: 'negative' },
-      { ...ROW, id: '6', status: 'on_hold' },
+      { ...ROW, id: '5', status: 'failed' },
+      { ...ROW, id: '6', status: 'on-hold' },
     ]);
     for (const label of ['Complete', 'In Progress', 'Not Started', 'Blocked', 'Failed', 'On Hold']) {
       expect(html).toContain(`>${label}<`);
@@ -33,9 +33,9 @@ describe('StatusList', () => {
 
   it('keeps the icon colour on the same tone as the badge', () => {
     const html = render([
-      { ...ROW, id: '1', status: 'in_progress' },
+      { ...ROW, id: '1', status: 'in-progress' },
       { ...ROW, id: '2', status: 'blocked' },
-      { ...ROW, id: '3', status: 'on_hold' },
+      { ...ROW, id: '3', status: 'on-hold' },
     ]);
     expect(html).toContain('bds-status-list__icon--status-on-hold');
     expect(html).toContain('data-icon="ph:pause-circle"');
@@ -52,7 +52,7 @@ describe('StatusList', () => {
   });
 
   it('announces the error message with role="alert", only on negative rows', () => {
-    const negative = render([{ ...ROW, status: 'negative', message: 'Agent run failed' }]);
+    const negative = render([{ ...ROW, status: 'failed', message: 'Agent run failed' }]);
     expect(negative).toContain('role="alert"');
     expect(negative).toContain('Agent run failed');
 
@@ -62,12 +62,24 @@ describe('StatusList', () => {
   });
 
   it('renders no alert region for a negative row without a message', () => {
-    expect(render([{ ...ROW, status: 'negative' }])).not.toContain('role="alert"');
+    expect(render([{ ...ROW, status: 'failed' }])).not.toContain('role="alert"');
+  });
+
+  it.each([
+    ['in_progress', 'in-progress'],
+    ['not_started', 'not-started'],
+    ['on_hold', 'on-hold'],
+    ['negative', 'failed'],
+  ])('maps retired %s onto %s', (retired, current) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const html = render([{ ...ROW, status: retired as StatusListItem['status'] }]);
+    expect(html).toContain(`bds-status-list__icon--status-${current}`);
+    warn.mockRestore();
   });
 
   it('renders ReactNode descriptions', () => {
     const html = render([
-      { ...ROW, status: 'not_started', description: createElement('a', { href: '/x' }, 'Open') },
+      { ...ROW, status: 'not-started', description: createElement('a', { href: '/x' }, 'Open') },
     ]);
     expect(html).toContain('<a href="/x">Open</a>');
   });
