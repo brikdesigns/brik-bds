@@ -12,7 +12,7 @@
   align-self: flex-start;
   /* Sticky section rail, flush to the top by default (--bds-subnav-top is 0px on
      :root). A shell with a top bar sets --bds-subnav-top:
-     var(--bds-shell-top-bar-height) on the rail or an ancestor. Never declared
+     var(--bds-size-1600) on the rail or an ancestor. Never declared
      here — a declaration on the rail would shadow an ancestor's value. */
   position: sticky;
   top: var(--bds-subnav-top);
@@ -74,8 +74,8 @@
   padding: var(--bds-padding-sm) var(--bds-padding-md) var(--bds-padding-tiny);
   font-family: var(--bds-font-family-label);
   font-size: var(--bds-body-xs);
-  font-weight: var(--bds-font-weight-semibold);
-  line-height: var(--bds-font-line-height-normal);
+  font-weight: var(--bds-font-weight-label);
+  line-height: var(--bds-font-line-height-label);
   color: var(--bds-text-secondary);
   text-transform: var(--bds-text-transform-subtitle);
   letter-spacing: var(--bds-letter-spacing-wide);

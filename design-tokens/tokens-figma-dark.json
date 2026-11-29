@@ -247,6 +247,18 @@
     "heading": {
       "$value": "{font-weight.semibold}",
       "$type": "number"
+    },
+    "display": {
+      "$value": "{font-weight.semibold}",
+      "$type": "string"
+    },
+    "label": {
+      "$value": "{font-weight.medium}",
+      "$type": "string"
+    },
+    "body": {
+      "$value": "{font-weight.regular}",
+      "$type": "string"
     }
   },
   "font-family": {
@@ -823,6 +835,22 @@
     "moderate": {
       "$value": 138,
       "$type": "number"
+    },
+    "display": {
+      "$value": "{font-line-height.tight}",
+      "$type": "number"
+    },
+    "heading": {
+      "$value": "{font-line-height.snug}",
+      "$type": "number"
+    },
+    "label": {
+      "$value": "{font-line-height.snug}",
+      "$type": "number"
+    },
+    "body": {
+      "$value": "{font-line-height.normal}",
+      "$type": "number"
     }
   },
   "size": {
@@ -1391,10 +1419,6 @@
       "$value": "{color.grayscale.800}",
       "$type": "color"
     },
-    "brand-primary": {
-      "$value": "{color.grayscale.100}",
-      "$type": "color"
-    },
     "text-link": {
       "$value": "{color.system.blue.500}",
       "$type": "color"
@@ -1466,10 +1490,6 @@
       "$value": "{color.grayscale.700}",
       "$type": "color"
     },
-    "brand-primary": {
-      "$value": "{color.grayscale.100}",
-      "$type": "color"
-    },
     "disabled": {
       "$value": "{color.grayscale.500}",
       "$type": "color",
@@ -1500,13 +1520,8 @@
       "$type": "color"
     },
     "chart": {
-      "brand": {
-        "$value": "{color.grayscale.100}",
-        "$type": "color",
-        "$description": "Chart stroke — line, outline, axis series mark. Same value as background/chart/brand; this one styles a border/stroke."
-      },
       "neutral": {
-        "$value": "{color.grayscale.500}",
+        "$value": "{color.grayscale.400}",
         "$type": "color",
         "$description": "Chart stroke — line, outline, axis series mark. Same value as background/chart/neutral; this one styles a border/stroke."
       },
@@ -1536,7 +1551,7 @@
       "$type": "color"
     },
     "focus": {
-      "$value": "{border.brand-primary}",
+      "$value": "{border.accent-blue}",
       "$type": "color"
     }
   },
@@ -1621,18 +1636,6 @@
       "$value": "{color.grayscale.800}",
       "$type": "color"
     },
-    "brand-primary": {
-      "$value": "{color.grayscale.950}",
-      "$type": "color"
-    },
-    "brand-primary-hover": {
-      "$value": "{color.grayscale.800}",
-      "$type": "color"
-    },
-    "brand-primary-pressed": {
-      "$value": "{color.grayscale.black}",
-      "$type": "color"
-    },
     "disabled": {
       "$value": "{color.grayscale.800}",
       "$type": "color",
@@ -1643,12 +1646,8 @@
       "$type": "color"
     },
     "chart": {
-      "brand": {
-        "$value": "{color.grayscale.100}",
-        "$type": "color"
-      },
       "neutral": {
-        "$value": "{color.grayscale.500}",
+        "$value": "{color.grayscale.400}",
         "$type": "color"
       },
       "positive": {
@@ -1694,6 +1693,31 @@
     },
     "inverse-pressed": {
       "$value": "{color.grayscale.500}",
+      "$type": "color"
+    },
+    "shadow-sunken": {
+      "$value": "#0000000f",
+      "$type": "color",
+      "$description": "Inner shadow (inset) — the one depth below the page."
+    },
+    "shadow-flat": {
+      "$value": "#00000000",
+      "$type": "color"
+    },
+    "shadow-subtle": {
+      "$value": "#0000000f",
+      "$type": "color"
+    },
+    "shadow-raised": {
+      "$value": "#0000001f",
+      "$type": "color"
+    },
+    "shadow-lifted": {
+      "$value": "#0000001f",
+      "$type": "color"
+    },
+    "shadow-dramatic": {
+      "$value": "#0000003d",
       "$type": "color"
     }
   },
@@ -1751,18 +1775,6 @@
       "$value": "{color.grayscale.300}",
       "$type": "color"
     },
-    "brand-primary": {
-      "$value": "{color.grayscale.950}",
-      "$type": "color"
-    },
-    "brand-primary-hover": {
-      "$value": "{color.grayscale.800}",
-      "$type": "color"
-    },
-    "brand-primary-pressed": {
-      "$value": "{color.grayscale.black}",
-      "$type": "color"
-    },
     "accent-yellow": {
       "$value": "{color.system.yellow.200}",
       "$type": "color"
@@ -1803,10 +1815,6 @@
     },
     "inverse": {
       "$value": "{color.grayscale.100}",
-      "$type": "color"
-    },
-    "brand-primary": {
-      "$value": "{color.grayscale.950}",
       "$type": "color"
     },
     "accent-yellow": {

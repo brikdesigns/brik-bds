@@ -252,6 +252,12 @@
   --bds-breakpoint-wide: 1280px;
   --bds-breakpoint-wider: 1440px;
   --bds-background-overlay: rgba(0, 0, 0, 0.4);
+  --bds-background-shadow-sunken: rgba(0, 0, 0, 0.06); /** Inner shadow (inset) — the one depth below the page. */
+  --bds-background-shadow-flat: rgba(0, 0, 0, 0);
+  --bds-background-shadow-subtle: rgba(0, 0, 0, 0.06);
+  --bds-background-shadow-raised: rgba(0, 0, 0, 0.12);
+  --bds-background-shadow-lifted: rgba(0, 0, 0, 0.12);
+  --bds-background-shadow-dramatic: rgba(0, 0, 0, 0.24);
   --bds-content-width-xl: 1280px; /** Page-band cap (ADR-041 --bds-content-width-xl). `full` re-points to the content-width-full rung (100%). */
   --bds-content-width-lg: 1024px; /** Band — feature grids, CTA bands. CSS --bds-content-width-lg. */
   --bds-content-width-md: 800px; /** Band — standard text-led body section. CSS --bds-content-width-md. */
@@ -266,6 +272,9 @@
   --bds-ease-spring-soft: cubic-bezier(0, 1.08, 0.77, 1.01); /** Gentle overshoot settle — media/panel entrance. CSS --bds-ease-spring-soft. */
   --bds-ease-linear: linear; /** Constant velocity — marquees, continuous loops. CSS --bds-ease-linear. */
   --bds-font-weight-heading: var(--bds-font-weight-semibold);
+  --bds-font-weight-display: var(--bds-font-weight-semibold);
+  --bds-font-weight-label: var(--bds-font-weight-medium);
+  --bds-font-weight-body: var(--bds-font-weight-regular);
   --bds-border-radius-lg: var(--bds-border-radius-600);
   --bds-border-radius-md: var(--bds-border-radius-400);
   --bds-border-radius-none: var(--bds-border-radius-0);
@@ -276,6 +285,10 @@
   --bds-border-width-lg: var(--bds-border-width-300);
   --bds-border-width-huge: var(--bds-border-width-500);
   --bds-border-width-none: var(--bds-border-width-0);
+  --bds-font-line-height-display: var(--bds-font-line-height-tight);
+  --bds-font-line-height-heading: var(--bds-font-line-height-snug);
+  --bds-font-line-height-label: var(--bds-font-line-height-snug);
+  --bds-font-line-height-body: var(--bds-font-line-height-normal);
   --bds-padding-xl: var(--bds-space-800);
   --bds-padding-lg: var(--bds-space-600);
   --bds-padding-none: var(--bds-space-0);
@@ -346,7 +359,6 @@
   --bds-text-on-color-dark: var(--bds-color-grayscale-white);
   --bds-text-on-color-light: var(--bds-color-grayscale-950);
   --bds-text-neutral: var(--bds-color-grayscale-800);
-  --bds-text-brand-primary: var(--bds-color-grayscale-950);
   --bds-text-text-link: var(--bds-color-system-blue-500);
   --bds-text-disabled: var(--bds-color-grayscale-700); /** Disabled button text (all variants) */
   --bds-text-error: var(--bds-color-system-red-500);
@@ -364,7 +376,6 @@
   --bds-border-on-color-dark: var(--bds-color-grayscale-white);
   --bds-border-on-color-light: var(--bds-color-grayscale-950);
   --bds-border-neutral: var(--bds-color-grayscale-700);
-  --bds-border-brand-primary: var(--bds-color-grayscale-950);
   --bds-border-disabled: var(--bds-color-grayscale-500); /** Disabled button border (all variants) */
   --bds-border-accent-yellow: var(--bds-color-system-yellow-500);
   --bds-border-accent-blue: var(--bds-color-system-blue-500);
@@ -372,10 +383,9 @@
   --bds-border-accent-purple: var(--bds-color-system-purple-500);
   --bds-border-accent-orange: var(--bds-color-system-orange-500);
   --bds-border-accent-red: var(--bds-color-system-red-500);
-  --bds-border-chart-brand: var(--bds-color-grayscale-950); /** Chart stroke — line, outline, axis series mark. Same value as background/chart/brand; this one styles a border/stroke. */
   --bds-border-chart-neutral: var(--bds-color-grayscale-500); /** Chart stroke — line, outline, axis series mark. Same value as background/chart/neutral; this one styles a border/stroke. */
-  --bds-border-chart-positive: var(--bds-color-system-green-800); /** Chart stroke — line, outline, axis series mark. Same value as background/chart/positive; this one styles a border/stroke. */
-  --bds-border-chart-warning: var(--bds-color-system-yellow-800); /** Chart stroke — line, outline, axis series mark. Same value as background/chart/warning; this one styles a border/stroke. */
+  --bds-border-chart-positive: var(--bds-color-system-green-500); /** Chart stroke — line, outline, axis series mark. Same value as background/chart/positive; this one styles a border/stroke. */
+  --bds-border-chart-warning: var(--bds-color-system-yellow-500); /** Chart stroke — line, outline, axis series mark. Same value as background/chart/warning; this one styles a border/stroke. */
   --bds-border-chart-negative: var(--bds-color-system-red-500); /** Chart stroke — line, outline, axis series mark. Same value as background/chart/negative; this one styles a border/stroke. */
   --bds-border-chart-info: var(--bds-color-system-blue-500); /** Chart stroke — line, outline, axis series mark. Same value as background/chart/info; this one styles a border/stroke. */
   --bds-border-info: var(--bds-color-system-blue-500);
@@ -383,8 +393,8 @@
   --bds-background-positive: var(--bds-color-system-green-500);
   --bds-background-warning: var(--bds-color-system-yellow-500);
   --bds-background-primary-hover: var(--bds-color-grayscale-100);
-  --bds-background-secondary-hover: var(--bds-color-grayscale-800);
-  --bds-background-secondary-pressed: var(--bds-color-grayscale-900);
+  --bds-background-secondary-hover: var(--bds-color-grayscale-200);
+  --bds-background-secondary-pressed: var(--bds-color-grayscale-300);
   --bds-background-accent-red: var(--bds-color-system-red-500);
   --bds-background-accent-purple: var(--bds-color-system-purple-500);
   --bds-background-accent-blue: var(--bds-color-system-blue-500);
@@ -399,15 +409,11 @@
   --bds-background-on-color-light: var(--bds-color-grayscale-950);
   --bds-background-accent-yellow: var(--bds-color-system-yellow-500);
   --bds-background-neutral: var(--bds-color-grayscale-800);
-  --bds-background-brand-primary: var(--bds-color-grayscale-950);
-  --bds-background-brand-primary-hover: var(--bds-color-grayscale-800);
-  --bds-background-brand-primary-pressed: var(--bds-color-grayscale-black);
   --bds-background-disabled: var(--bds-color-grayscale-300); /** Disabled button background (all variants) */
   --bds-background-accent-orange: var(--bds-color-system-orange-500);
-  --bds-background-chart-brand: var(--bds-color-grayscale-950);
   --bds-background-chart-neutral: var(--bds-color-grayscale-500);
-  --bds-background-chart-positive: var(--bds-color-system-green-800);
-  --bds-background-chart-warning: var(--bds-color-system-yellow-800);
+  --bds-background-chart-positive: var(--bds-color-system-green-500);
+  --bds-background-chart-warning: var(--bds-color-system-yellow-500);
   --bds-background-chart-negative: var(--bds-color-system-red-500);
   --bds-background-chart-info: var(--bds-color-system-blue-500);
   --bds-background-info: var(--bds-color-system-blue-500);
@@ -429,9 +435,6 @@
   --bds-surface-secondary-pressed: var(--bds-color-grayscale-700);
   --bds-surface-inverse: var(--bds-color-grayscale-950);
   --bds-surface-neutral: var(--bds-color-grayscale-300);
-  --bds-surface-brand-primary: var(--bds-color-grayscale-950);
-  --bds-surface-brand-primary-hover: var(--bds-color-grayscale-800);
-  --bds-surface-brand-primary-pressed: var(--bds-color-grayscale-black);
   --bds-surface-accent-yellow: var(--bds-color-system-yellow-200);
   --bds-surface-accent-blue: var(--bds-color-system-blue-200);
   --bds-surface-accent-green: var(--bds-color-system-green-200);
@@ -442,10 +445,9 @@
   --bds-page-primary: var(--bds-color-grayscale-white);
   --bds-page-secondary: var(--bds-color-grayscale-100);
   --bds-page-inverse: var(--bds-color-grayscale-950);
-  --bds-page-brand-primary: var(--bds-color-grayscale-950);
   --bds-page-accent-yellow: var(--bds-color-system-yellow-500);
   --bds-page-accent-orange: var(--bds-color-system-orange-500);
   --bds-page-accent-red: var(--bds-color-system-red-500);
   --bds-page-accent-purple: var(--bds-color-system-purple-500);
-  --bds-border-focus: var(--bds-border-brand-primary);
+  --bds-border-focus: var(--bds-border-accent-blue);
 }

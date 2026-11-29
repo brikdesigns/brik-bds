@@ -36,18 +36,18 @@
 
 .bds-banner__title {
   font-family: var(--bds-font-family-label);
-  font-weight: var(--bds-font-weight-semibold);
+  font-weight: var(--bds-font-weight-label);
   font-size: var(--bds-label-md);
-  line-height: var(--bds-font-line-height-tight);
+  line-height: var(--bds-font-line-height-label);
 }
 
 /* ─── Description ────────────────────────────────────────────── */
 
 .bds-banner__description {
   font-family: var(--bds-font-family-body);
-  font-weight: var(--bds-font-weight-regular);
+  font-weight: var(--bds-font-weight-body);
   font-size: var(--bds-body-md);
-  line-height: var(--bds-font-line-height-normal);
+  line-height: var(--bds-font-line-height-body);
 }
 
 /* ─── Actions area ───────────────────────────────────────────── */

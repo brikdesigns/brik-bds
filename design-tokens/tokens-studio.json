@@ -3405,16 +3405,6 @@
           },
           "$type": "number",
           "$value": "{shadow-spread.0}"
-        },
-        "color": {
-          "$extensions": {
-            "com.figma.scopes": [
-              "ALL_SCOPES"
-            ]
-          },
-          "$type": "color",
-          "$value": "#0000000f",
-          "$description": "Inner shadow (inset) — the one depth below the page."
         }
       },
       "flat": {
@@ -3444,15 +3434,6 @@
           },
           "$type": "number",
           "$value": "{shadow-spread.0}"
-        },
-        "color": {
-          "$extensions": {
-            "com.figma.scopes": [
-              "ALL_SCOPES"
-            ]
-          },
-          "$type": "color",
-          "$value": "#00000000"
         }
       },
       "subtle": {
@@ -3482,15 +3463,6 @@
           },
           "$type": "number",
           "$value": "{shadow-spread.0}"
-        },
-        "color": {
-          "$extensions": {
-            "com.figma.scopes": [
-              "ALL_SCOPES"
-            ]
-          },
-          "$type": "color",
-          "$value": "#0000000f"
         }
       },
       "raised": {
@@ -3520,15 +3492,6 @@
           },
           "$type": "number",
           "$value": "{shadow-spread.0}"
-        },
-        "color": {
-          "$extensions": {
-            "com.figma.scopes": [
-              "ALL_SCOPES"
-            ]
-          },
-          "$type": "color",
-          "$value": "#0000001f"
         }
       },
       "lifted": {
@@ -3558,15 +3521,6 @@
           },
           "$type": "number",
           "$value": "{shadow-spread.0}"
-        },
-        "color": {
-          "$extensions": {
-            "com.figma.scopes": [
-              "ALL_SCOPES"
-            ]
-          },
-          "$type": "color",
-          "$value": "#0000001f"
         }
       },
       "dramatic": {
@@ -3596,15 +3550,6 @@
           },
           "$type": "number",
           "$value": "{shadow-spread.0}"
-        },
-        "color": {
-          "$extensions": {
-            "com.figma.scopes": [
-              "ALL_SCOPES"
-            ]
-          },
-          "$type": "color",
-          "$value": "#0000003d"
         }
       }
     }
@@ -3937,6 +3882,71 @@
         },
         "$type": "number",
         "$value": "{font-weight.semibold}"
+      },
+      "display": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.semibold}"
+      },
+      "label": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.medium}"
+      },
+      "body": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.regular}"
+      }
+    },
+    "font-line-height": {
+      "display": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "number",
+        "$value": "{font-line-height.tight}"
+      },
+      "heading": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "number",
+        "$value": "{font-line-height.snug}"
+      },
+      "label": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "number",
+        "$value": "{font-line-height.snug}"
+      },
+      "body": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "number",
+        "$value": "{font-line-height.normal}"
       }
     }
   },
@@ -4268,6 +4278,71 @@
         },
         "$type": "string",
         "$value": "{font-weight.semibold}"
+      },
+      "display": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.semibold}"
+      },
+      "label": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.medium}"
+      },
+      "body": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.regular}"
+      }
+    },
+    "font-line-height": {
+      "display": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "number",
+        "$value": "{font-line-height.tight}"
+      },
+      "heading": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "number",
+        "$value": "{font-line-height.snug}"
+      },
+      "label": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "number",
+        "$value": "{font-line-height.snug}"
+      },
+      "body": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "number",
+        "$value": "{font-line-height.normal}"
       }
     }
   },
@@ -4599,6 +4674,71 @@
         },
         "$type": "string",
         "$value": "{font-weight.semibold}"
+      },
+      "display": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.semibold}"
+      },
+      "label": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.medium}"
+      },
+      "body": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.regular}"
+      }
+    },
+    "font-line-height": {
+      "display": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "number",
+        "$value": "{font-line-height.tight}"
+      },
+      "heading": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "number",
+        "$value": "{font-line-height.snug}"
+      },
+      "label": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "number",
+        "$value": "{font-line-height.snug}"
+      },
+      "body": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "number",
+        "$value": "{font-line-height.normal}"
       }
     }
   },
@@ -4930,6 +5070,71 @@
         },
         "$type": "string",
         "$value": "{font-weight.semibold}"
+      },
+      "display": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.semibold}"
+      },
+      "label": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.medium}"
+      },
+      "body": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.regular}"
+      }
+    },
+    "font-line-height": {
+      "display": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "number",
+        "$value": "{font-line-height.tight}"
+      },
+      "heading": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "number",
+        "$value": "{font-line-height.snug}"
+      },
+      "label": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "number",
+        "$value": "{font-line-height.snug}"
+      },
+      "body": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "number",
+        "$value": "{font-line-height.normal}"
       }
     }
   },
@@ -5261,6 +5466,71 @@
         },
         "$type": "string",
         "$value": "{font-weight.semibold}"
+      },
+      "display": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.semibold}"
+      },
+      "label": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.medium}"
+      },
+      "body": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.regular}"
+      }
+    },
+    "font-line-height": {
+      "display": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "number",
+        "$value": "{font-line-height.tight}"
+      },
+      "heading": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "number",
+        "$value": "{font-line-height.snug}"
+      },
+      "label": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "number",
+        "$value": "{font-line-height.snug}"
+      },
+      "body": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "number",
+        "$value": "{font-line-height.normal}"
       }
     }
   },
@@ -5364,15 +5634,6 @@
         },
         "$type": "color",
         "$value": "{color.grayscale.800}"
-      },
-      "brand-primary": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.950}"
       },
       "text-link": {
         "$extensions": {
@@ -5530,15 +5791,6 @@
         "$type": "color",
         "$value": "{color.grayscale.700}"
       },
-      "brand-primary": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.950}"
-      },
       "disabled": {
         "$extensions": {
           "com.figma.scopes": [
@@ -5604,16 +5856,6 @@
         "$value": "{color.system.red.500}"
       },
       "chart": {
-        "brand": {
-          "$extensions": {
-            "com.figma.scopes": [
-              "STROKE_COLOR"
-            ]
-          },
-          "$type": "color",
-          "$value": "{color.grayscale.950}",
-          "$description": "Chart stroke — line, outline, axis series mark. Same value as background/chart/brand; this one styles a border/stroke."
-        },
         "neutral": {
           "$extensions": {
             "com.figma.scopes": [
@@ -5631,7 +5873,7 @@
             ]
           },
           "$type": "color",
-          "$value": "{color.system.green.800}",
+          "$value": "{color.system.green.500}",
           "$description": "Chart stroke — line, outline, axis series mark. Same value as background/chart/positive; this one styles a border/stroke."
         },
         "warning": {
@@ -5641,7 +5883,7 @@
             ]
           },
           "$type": "color",
-          "$value": "{color.system.yellow.800}",
+          "$value": "{color.system.yellow.500}",
           "$description": "Chart stroke — line, outline, axis series mark. Same value as background/chart/warning; this one styles a border/stroke."
         },
         "negative": {
@@ -5681,7 +5923,7 @@
           ]
         },
         "$type": "color",
-        "$value": "{border.brand-primary}"
+        "$value": "{border.accent-blue}"
       }
     },
     "background": {
@@ -5723,7 +5965,7 @@
       },
       "secondary-hover": {
         "$type": "color",
-        "$value": "{color.grayscale.800}",
+        "$value": "{color.grayscale.200}",
         "$extensions": {
           "com.figma.scopes": [
             "ALL_SCOPES"
@@ -5732,7 +5974,7 @@
       },
       "secondary-pressed": {
         "$type": "color",
-        "$value": "{color.grayscale.900}",
+        "$value": "{color.grayscale.300}",
         "$extensions": {
           "com.figma.scopes": [
             "ALL_SCOPES"
@@ -5865,33 +6107,6 @@
         "$type": "color",
         "$value": "{color.grayscale.800}"
       },
-      "brand-primary": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.950}"
-      },
-      "brand-primary-hover": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.800}"
-      },
-      "brand-primary-pressed": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.black}"
-      },
       "disabled": {
         "$extensions": {
           "com.figma.scopes": [
@@ -5912,16 +6127,6 @@
         "$value": "{color.system.orange.500}"
       },
       "chart": {
-        "brand": {
-          "$extensions": {
-            "com.figma.scopes": [
-              "FRAME_FILL",
-              "SHAPE_FILL"
-            ]
-          },
-          "$type": "color",
-          "$value": "{color.grayscale.950}"
-        },
         "neutral": {
           "$extensions": {
             "com.figma.scopes": [
@@ -5940,7 +6145,7 @@
             ]
           },
           "$type": "color",
-          "$value": "{color.system.green.800}"
+          "$value": "{color.system.green.500}"
         },
         "warning": {
           "$extensions": {
@@ -5950,7 +6155,7 @@
             ]
           },
           "$type": "color",
-          "$value": "{color.system.yellow.800}"
+          "$value": "{color.system.yellow.500}"
         },
         "negative": {
           "$extensions": {
@@ -6035,6 +6240,61 @@
         },
         "$type": "color",
         "$value": "{color.grayscale.700}"
+      },
+      "shadow-sunken": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "EFFECT_COLOR"
+          ]
+        },
+        "$type": "color",
+        "$value": "#0000000f",
+        "$description": "Inner shadow (inset) — the one depth below the page."
+      },
+      "shadow-flat": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "EFFECT_COLOR"
+          ]
+        },
+        "$type": "color",
+        "$value": "#00000000"
+      },
+      "shadow-subtle": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "EFFECT_COLOR"
+          ]
+        },
+        "$type": "color",
+        "$value": "#0000000f"
+      },
+      "shadow-raised": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "EFFECT_COLOR"
+          ]
+        },
+        "$type": "color",
+        "$value": "#0000001f"
+      },
+      "shadow-lifted": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "EFFECT_COLOR"
+          ]
+        },
+        "$type": "color",
+        "$value": "#0000001f"
+      },
+      "shadow-dramatic": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "EFFECT_COLOR"
+          ]
+        },
+        "$type": "color",
+        "$value": "#0000003d"
       }
     },
     "surface": {
@@ -6156,33 +6416,6 @@
         "$type": "color",
         "$value": "{color.grayscale.300}"
       },
-      "brand-primary": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.950}"
-      },
-      "brand-primary-hover": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.800}"
-      },
-      "brand-primary-pressed": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.black}"
-      },
       "accent-yellow": {
         "$extensions": {
           "com.figma.scopes": [
@@ -6267,15 +6500,6 @@
         "$value": "{color.grayscale.100}"
       },
       "inverse": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.950}"
-      },
-      "brand-primary": {
         "$extensions": {
           "com.figma.scopes": [
             "ALL_SCOPES"
@@ -6422,15 +6646,6 @@
         },
         "$type": "color",
         "$value": "{color.grayscale.800}"
-      },
-      "brand-primary": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.100}"
       },
       "text-link": {
         "$extensions": {
@@ -6588,15 +6803,6 @@
         "$type": "color",
         "$value": "{color.grayscale.700}"
       },
-      "brand-primary": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.100}"
-      },
       "disabled": {
         "$extensions": {
           "com.figma.scopes": [
@@ -6662,16 +6868,6 @@
         "$value": "{color.system.red.500}"
       },
       "chart": {
-        "brand": {
-          "$extensions": {
-            "com.figma.scopes": [
-              "STROKE_COLOR"
-            ]
-          },
-          "$type": "color",
-          "$value": "{color.grayscale.100}",
-          "$description": "Chart stroke — line, outline, axis series mark. Same value as background/chart/brand; this one styles a border/stroke."
-        },
         "neutral": {
           "$extensions": {
             "com.figma.scopes": [
@@ -6679,7 +6875,7 @@
             ]
           },
           "$type": "color",
-          "$value": "{color.grayscale.500}",
+          "$value": "{color.grayscale.400}",
           "$description": "Chart stroke — line, outline, axis series mark. Same value as background/chart/neutral; this one styles a border/stroke."
         },
         "positive": {
@@ -6739,7 +6935,7 @@
           ]
         },
         "$type": "color",
-        "$value": "{border.brand-primary}"
+        "$value": "{border.accent-blue}"
       }
     },
     "background": {
@@ -6923,33 +7119,6 @@
         "$type": "color",
         "$value": "{color.grayscale.800}"
       },
-      "brand-primary": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.950}"
-      },
-      "brand-primary-hover": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.800}"
-      },
-      "brand-primary-pressed": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.black}"
-      },
       "disabled": {
         "$extensions": {
           "com.figma.scopes": [
@@ -6970,16 +7139,6 @@
         "$value": "{color.system.orange.500}"
       },
       "chart": {
-        "brand": {
-          "$extensions": {
-            "com.figma.scopes": [
-              "FRAME_FILL",
-              "SHAPE_FILL"
-            ]
-          },
-          "$type": "color",
-          "$value": "{color.grayscale.100}"
-        },
         "neutral": {
           "$extensions": {
             "com.figma.scopes": [
@@ -6988,7 +7147,7 @@
             ]
           },
           "$type": "color",
-          "$value": "{color.grayscale.500}"
+          "$value": "{color.grayscale.400}"
         },
         "positive": {
           "$extensions": {
@@ -7093,6 +7252,61 @@
         },
         "$type": "color",
         "$value": "{color.grayscale.500}"
+      },
+      "shadow-sunken": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "EFFECT_COLOR"
+          ]
+        },
+        "$type": "color",
+        "$value": "#0000000f",
+        "$description": "Inner shadow (inset) — the one depth below the page."
+      },
+      "shadow-flat": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "EFFECT_COLOR"
+          ]
+        },
+        "$type": "color",
+        "$value": "#00000000"
+      },
+      "shadow-subtle": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "EFFECT_COLOR"
+          ]
+        },
+        "$type": "color",
+        "$value": "#0000000f"
+      },
+      "shadow-raised": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "EFFECT_COLOR"
+          ]
+        },
+        "$type": "color",
+        "$value": "#0000001f"
+      },
+      "shadow-lifted": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "EFFECT_COLOR"
+          ]
+        },
+        "$type": "color",
+        "$value": "#0000001f"
+      },
+      "shadow-dramatic": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "EFFECT_COLOR"
+          ]
+        },
+        "$type": "color",
+        "$value": "#0000003d"
       }
     },
     "surface": {
@@ -7214,33 +7428,6 @@
         "$type": "color",
         "$value": "{color.grayscale.300}"
       },
-      "brand-primary": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.950}"
-      },
-      "brand-primary-hover": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.800}"
-      },
-      "brand-primary-pressed": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.black}"
-      },
       "accent-yellow": {
         "$extensions": {
           "com.figma.scopes": [
@@ -7332,15 +7519,6 @@
         },
         "$type": "color",
         "$value": "{color.grayscale.100}"
-      },
-      "brand-primary": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.950}"
       },
       "accent-yellow": {
         "$extensions": {
