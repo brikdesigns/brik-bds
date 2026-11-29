@@ -135,7 +135,7 @@ Every state belongs to one of three layers, and each state has one class word, o
 | Transient | hover | the pointer is over it | `:hover` | none | solid `-hover` fill |
 | Transient | pressed | a pointer or key is down | `:active` | none | solid `-pressed` fill |
 | Transient | focus | the keyboard is here | `:focus-visible` | none (`--highlighted` for virtual focus) | outline ring, and nothing else draws it |
-| Availability | disabled | it cannot be used | native `disabled`, else `aria-disabled` | `--disabled` (non-native controls only) | `--text-disabled` / `--border-disabled` / `--background-disabled` token swap ([ADR-028](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-028-disabled-state-treatment.md)) |
+| Availability | disabled | it cannot be used | native `disabled`, else `aria-disabled` | `--disabled` (non-native controls only) | `--bds-text-disabled` / `--bds-border-disabled` / `--bds-background-disabled` token swap ([ADR-028](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-028-disabled-state-treatment.md)) |
 | Availability | read-only | visible, not editable | `readonly` / `aria-readonly` | `--readonly` | hover and press fills removed; `cursor: default` |
 | Availability | loading | busy | `aria-busy` | `--loading` | spinner; keeps its place in the tab order |
 | Persistent | selected | the value currently chosen | `:checked` / `aria-checked` / `aria-pressed` / `aria-selected`, chosen by cardinality ([ADR-045](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-045-selection-semantics-follow-cardinality.md)) | `--selected` | brand fill or tint |
