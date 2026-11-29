@@ -130,6 +130,7 @@
     "tokens/compat/renamed-knobs.json",
     "design-tokens/foundations.json",
     "scripts/canonical-class-check.mjs",
+    "scripts/lib/bds-lint-ignore.cjs",
     "scripts/canonical-class-check.d.ts",
     "scripts/cascade-contract-check.mjs",
     "scripts/cascade-contract-check.d.ts",
