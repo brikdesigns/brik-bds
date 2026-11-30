@@ -57,8 +57,8 @@
 .bds-empty-state__title {
   font-family: var(--bds-font-family-heading);
   font-size: var(--bds-heading-md);
-  font-weight: var(--bds-font-weight-heading);
-  line-height: var(--bds-font-line-height-heading);
+  font-weight: var(--bds-font-weight-semibold);
+  line-height: var(--bds-font-line-height-snug);
   color: var(--bds-text-primary);
   margin: 0;
   text-align: center;
@@ -69,8 +69,8 @@
 .bds-empty-state__description {
   font-family: var(--bds-font-family-body);
   font-size: var(--bds-body-md);
-  font-weight: var(--bds-font-weight-body);
-  line-height: var(--bds-font-line-height-body);
+  font-weight: var(--bds-font-weight-regular);
+  line-height: var(--bds-font-line-height-normal);
   color: var(--bds-text-primary);
   margin: 0;
   text-align: center;

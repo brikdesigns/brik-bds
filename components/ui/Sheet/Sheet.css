@@ -102,8 +102,8 @@
 .bds-sheet__title {
   font-family: var(--bds-font-family-heading);
   font-size: var(--bds-heading-md);
-  font-weight: var(--bds-font-weight-heading);
-  line-height: var(--bds-font-line-height-heading);
+  font-weight: var(--bds-font-weight-semibold);
+  line-height: var(--bds-font-line-height-snug);
   color: var(--bds-text-primary);
   margin: 0;
 }
@@ -112,8 +112,8 @@
 .bds-sheet__subtitle {
   font-family: var(--bds-font-family-label);
   font-size: var(--bds-label-xs);
-  font-weight: var(--bds-font-weight-label);
-  line-height: var(--bds-font-line-height-label);
+  font-weight: var(--bds-font-weight-medium);
+  line-height: var(--bds-font-line-height-snug);
   color: var(--bds-text-muted);
   text-transform: var(--bds-text-transform-subtitle);
   letter-spacing: var(--bds-letter-spacing-wide);
@@ -124,7 +124,7 @@
 .bds-sheet__description {
   font-family: var(--bds-font-family-body);
   font-size: var(--bds-body-sm);
-  line-height: var(--bds-font-line-height-body);
+  line-height: var(--bds-font-line-height-normal);
   color: var(--bds-text-secondary);
   margin: 0;
 }
@@ -151,7 +151,7 @@
   padding: var(--bds-padding-sm) 0;
   font-family: var(--bds-font-family-label);
   font-size: var(--bds-body-sm);
-  font-weight: var(--bds-font-weight-label);
+  font-weight: var(--bds-font-weight-medium);
   color: var(--bds-text-muted);
   cursor: pointer;
   transition: color 0.15s, border-color 0.15s;
