@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- report-meta: contract in docs/reports/README.md (ADR-046) -->
+<meta name="report-status" content="active">
+<meta name="report-type" content="assessment">
+<meta name="report-themes" content="design-system,agent-ops">
+<meta name="report-subject" content="bds">
+<meta name="report-owner" content="nstaner">
+<meta name="report-generated" content="2026-11-30">
+<meta name="report-supersedes" content="none">
+<meta name="report-cadence" content="once">
+<meta name="report-source" content="manual">
+<!-- /report-meta -->
+<title>Typography Token and Link Drift</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font: 15px/1.55 -apple-system, "Segoe UI", sans-serif; max-width: 72rem; margin: 2rem auto; padding: 0 1rem; color: #222; background: #fff; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.2rem; margin-top: 2.25rem; border-bottom: 1px solid #ddd; padding-bottom: .25rem; }
+  table { border-collapse: collapse; width: 100%; margin: .75rem 0; font-size: 14px; }
+  th, td { border: 1px solid #ccc; padding: .35rem .5rem; text-align: left; vertical-align: top; }
+  th { background: #f4f4f4; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: .92em; background: #f3f3f3; padding: 0 .2em; overflow-wrap: anywhere; }
+  .answer { background: #eef6ff; border-left: 4px solid #2b6cb0; padding: .75rem 1rem; margin: 1rem 0; }
+  .quote { background: #fff4e5; border-left: 4px solid #dd6b20; padding: .5rem 1rem; margin: .75rem 0; }
+  .wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+
+<h1>Typography Token and Link Drift — 2026-11-30</h1>
+<p>Companion to <a href="token-formula-reassessment-2026-11-18.html">Token Formula Reassessment (2026-11-18)</a>, which covered colour and the name pipeline. This one covers weight, line-height and text links.</p>
+
+<div class="answer">
+<p><strong>Every gap has one root: a ruling was made in a PR, an issue or a component and never written where agents read before naming, so the next agent re-decided it.</strong></p>
+<ul>
+<li>Weight and line-height have two valid names each (role alias and scale step). Both pass every gate. BDS copies one, the portal copies the other.</li>
+<li>Text links have no written "one style everywhere" rule, so <code>CellLink</code> inherited the cell's weight and every external link picked its own glyph.</li>
+<li>Issues filed: <a href="https://github.com/brikdesigns/brik-bds/issues/3429">#3429</a> (retire aliases), <a href="https://github.com/brikdesigns/brik-bds/issues/3430">#3430</a> (links are one style + <code>external</code>), <a href="https://github.com/brikdesigns/brik-bds/issues/3431">#3431</a> (decisions ledger + concise docs).</li>
+</ul>
+</div>
+
+<h2>1. Weight and line-height: the aliases vary by nothing</h2>
+<table>
+<tr><th>Fact</th><th>Evidence</th></tr>
+<tr><td>8 role aliases point at a scale step</td><td><code>tokens/figma-tokens.css:274-291</code> — <code>font-weight-label → medium</code>, <code>font-line-height-label → snug</code>, …</td></tr>
+<tr><td>Identical in all 5 typography modes</td><td><code>design-tokens/foundations.json</code> typography/{default,compact,comfortable,spacious,expressive}</td></tr>
+<tr><td>No brand kit overrides them</td><td><code>grep -rlE 'font-(weight|line-height)[/.-](label|body|heading|display)' design-tokens/brand-kits design-tokens/themes</code> → empty</td></tr>
+<tr><td>Size roles DO vary by mode (kept)</td><td><code>tokens/modes-typography.css:21,33</code> — <code>heading-lg</code> = size-500 vs size-700</td></tr>
+<tr><td>Two ADRs contradict</td><td>ADR-029 § 3–4 mints <code>font-weight-heading</code> as semantic; ADR-043 § 2 says <code>font-*</code> is Primitive <code>{scale}-{step}</code></td></tr>
+<tr><td>Lint cannot see it</td><td><code>scripts/lint-naming-canon.mjs:529</code> — rule 1 skips families with word steps. Positive control: injected <code>--bds-space-label</code> flagged, <code>--bds-font-weight-zzlabel</code> not</td></tr>
+</table>
+
+<h3>Usage split (counts this session)</h3>
+<table>
+<tr><th>Family</th><th>BDS components: role / scale</th><th>Portal src: role / scale</th></tr>
+<tr><td>font-weight</td><td>141 / 47</td><td>10 / 26</td></tr>
+<tr><td>font-line-height</td><td>170 / 16</td><td>4 / 25</td></tr>
+</table>
+<p>Docs teach scale names only (<code>typography.mdx:144-150</code>). Portal <code>src/lib/tokens.ts:108-117</code> offers both. <code>TextLink.css:19-20</code> mixes them.</p>
+
+<div class="quote">OPERATOR SAID 2026-11-30 (chat): "We should never override or deviate from our root scales however for spacing, font-weight, breakpoints and other global scales rooted in our foundations."</div>
+
+<h3>Ruling</h3>
+<table>
+<tr><th>Token</th><th>Tier</th><th>Shape</th><th>Varies by</th></tr>
+<tr><td>font-size</td><td>Semantic role</td><td><code>--bds-{heading|body|label|display}-{step}</code></td><td>typography mode</td></tr>
+<tr><td>font-weight</td><td>Foundations scale</td><td><code>--bds-font-weight-{step}</code></td><td>nothing — never rebound</td></tr>
+<tr><td>font-line-height</td><td>Foundations scale</td><td><code>--bds-font-line-height-{step}</code></td><td>nothing — never rebound</td></tr>
+<tr><td>font-family</td><td>Brand tier</td><td><code>--bds-font-family-{role}</code></td><td>brand kit</td></tr>
+</table>
+<p>A type style is composed in code: size role + weight step + line-height step (ADR-029 § 2 already says so).</p>
+
+<h2>2. Text links: one global style, not per container</h2>
+<table>
+<tr><th>Surface</th><th>Weight today</th><th>Evidence</th></tr>
+<tr><td>TextLink</td><td>500</td><td><code>components/ui/TextLink/TextLink.css:19</code></td></tr>
+<tr><td>Breadcrumb link</td><td>500 (label)</td><td><code>Breadcrumb.css:33</code></td></tr>
+<tr><td>CellLink</td><td>inherits → 400 in a table body</td><td><code>CellLink.css:4,17</code> <code>font: inherit</code></td></tr>
+<tr><td>Footer / TopNav link</td><td>400</td><td><code>Footer.css:113</code>, <code>TopNavigation.css:41</code></td></tr>
+<tr><td>Ruling that already existed</td><td>name column = TextLink, medium</td><td><code>.claude/standards/component-build.md:373</code></td></tr>
+</table>
+<p>Why CellLink diverged: #1280 framed the problem as a table cell ("visually a TextLink" but the brief is about cells), the agent reused the cell idiom (<code>font: inherit</code>), and the ruling lived under table patterns, not under TextLink. brik-client-portal#7420 (2026-11-27) only edited <code>&lt;TextLink&gt;</code> elements, so it could not reach CellLink.</p>
+
+<div class="quote">OPERATOR SAID 2026-11-30 (chat): "Text link is a global style much like buttons … Our text links wouldn't have varying style logic in the container they reside in - table cell, field, page-header." · "yes we meant ph:arrow-up-right".</div>
+
+<h3>External links in the portal — 116 <code>target="_blank"</code> sites</h3>
+<table>
+<tr><th>Element</th><th>Glyph</th><th>Count</th></tr>
+<tr><td>TextLink</td><td>arrow-up-right</td><td>56</td></tr>
+<tr><td>Button</td><td>none</td><td>16 (some are downloads — exempt by decision)</td></tr>
+<tr><td>Button</td><td>arrow-square-out</td><td>15</td></tr>
+<tr><td>CellLink</td><td>none</td><td>10</td></tr>
+<tr><td>Button</td><td>arrow-up-right</td><td>7</td></tr>
+<tr><td>Link (next)</td><td>none</td><td>4</td></tr>
+<tr><td>TextLink</td><td>none (missed by #7420)</td><td>2 — <code>agreements/[id]/page.tsx:211</code>, <code>release-shipped-section.tsx:38</code></td></tr>
+<tr><td>Button</td><td>arrow-right</td><td>2</td></tr>
+<tr><td>CellLink / Link</td><td>arrow-up-right / arrow-square-out</td><td>3</td></tr>
+<tr><td>span</td><td>none</td><td>1 — <code>BrandGuideView.tsx:1264</code></td></tr>
+</table>
+<p>Root cause: BDS has no <code>external</code> prop, and no doc names the glyph — searched BDS docs, portal docs and brik-rag; the ↗ rule exists only in #7420's commit message.</p>
+
+<h2>3. Why contradictions get in</h2>
+<table>
+<tr><th>Gap</th><th>Evidence</th><th>Fix (#3431)</th></tr>
+<tr><td>No index of what each ADR decides</td><td>52 files in <code>docs/adrs</code>; ADR-029 and ADR-043 both govern <code>font-weight-*</code>, neither cites the other</td><td><code>docs/decisions.md</code>, one line per ruling</td></tr>
+<tr><td>Rulings land in PR bodies and issue briefs</td><td>↗ rule in #7420 only; CellLink weight in #1280 brief</td><td>PR template <code>Extends:</code> line; qa REVISE when missing</td></tr>
+<tr><td>Gates check shape, not decisions</td><td>rule-1 blind spot above</td><td>closed word lists for <code>font-*</code> (#3429)</td></tr>
+<tr><td>Docs grow by append</td><td><code>token-anatomy.mdx</code> 5,190 words / 26 commits; "About Tier 4" extended by #2687, #3028, #3084, #3086</td><td>section = table or ≤3 sentences; token-anatomy rewrite is the pilot</td></tr>
+</table>
+
+<h2>4. Open calls (operator)</h2>
+<ul>
+<li>Delete the 8 Figma variables (<code>typography/*/font-weight/{display,heading,label,body}</code>, <code>font-line-height/{…}</code>) — agent cannot edit the library (#3429 AC 1).</li>
+<li>Download-shaped Buttons keep <code>ph:download-simple</code> and no ↗ — recorded in #3430 AC 5 unless you say otherwise.</li>
+</ul>
+
+</body>
+</html>

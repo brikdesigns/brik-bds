@@ -2,7 +2,7 @@
   "schema": 1,
   "generated_by": "brikdesigns/brik-llm:scripts/reports/report-meta.py",
   "contract": "docs/reports/README.md#metadata-contract",
-  "count": 17,
+  "count": 18,
   "reports": [
     {
       "path": "docs/reports/2026-09-26-foundations-disconnect-assessment.html",
@@ -260,6 +260,22 @@
       "subject": "bds",
       "owner": "nstaner",
       "generated": "2026-11-18",
+      "supersedes": "none",
+      "cadence": "once",
+      "source": "manual"
+    },
+    {
+      "path": "docs/reports/typography-token-and-link-drift-2026-11-30.html",
+      "title": "Typography Token and Link Drift",
+      "status": "active",
+      "type": "assessment",
+      "themes": [
+        "design-system",
+        "agent-ops"
+      ],
+      "subject": "bds",
+      "owner": "nstaner",
+      "generated": "2026-11-30",
       "supersedes": "none",
       "cadence": "once",
       "source": "manual"
