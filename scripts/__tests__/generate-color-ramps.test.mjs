@@ -16,6 +16,7 @@ const REPO_ROOT = resolve(import.meta.dirname, '..', '..');
 const GENERATOR = resolve(REPO_ROOT, 'scripts', 'generate-color-ramps.mjs');
 const OUTPUT = resolve(REPO_ROOT, 'design-tokens', 'color-ramps.generated.json');
 const BRAND_KIT = resolve(REPO_ROOT, 'design-tokens', 'brand-kits', 'brik.json');
+const FOUNDATIONS = resolve(REPO_ROOT, 'design-tokens', 'foundations.json');
 
 const { payload } = buildAll();
 const families = Object.entries(payload).flatMap(([kit, k]) =>
@@ -62,6 +63,9 @@ describe('generate-color-ramps — anchors are preserved byte for byte', () => {
   // Exact, not approximate — the alias layer (#1739) maps the old names onto
   // these stops, so any drift here silently reskins every consumer.
   const kit = JSON.parse(readFileSync(BRAND_KIT, 'utf8'))['primitives/value'].color;
+  // The Brik kit ramps the Foundations grayscale since it dropped its own copy
+  // (brik-bds#3426) — the same fallback buildAll applies.
+  kit.grayscale ??= JSON.parse(readFileSync(FOUNDATIONS, 'utf8'))['primitives/value'].color.grayscale;
 
   it.each(families)('$label round-trips all six named steps', ({ family, stops }) => {
     // Figma carries only the numeric stops (#3279), so the live kit holds the
@@ -248,13 +252,15 @@ describe('generate-color-ramps — a numeric-only Brand Kit (#2337)', () => {
     }
   });
 
-  it('restores all 54 aliases from numeric stops, byte-identical', () => {
+  it('restores all 48 aliases from numeric stops, byte-identical', () => {
+    // 8 kit families × 6 names. Grayscale left the kit for Foundations
+    // (brik-bds#3426), so --apply no longer writes its six into brik.json.
     const original = readFileSync(BRAND_KIT, 'utf8');
     try {
       expect(apply().status).toBe(0);
       const aliased = readFileSync(BRAND_KIT, 'utf8');
       const { text, removed } = stripNamed(aliased);
-      expect(removed).toBe(54);
+      expect(removed).toBe(48);
       writeFileSync(BRAND_KIT, text);
 
       expect(apply().status).toBe(0);
