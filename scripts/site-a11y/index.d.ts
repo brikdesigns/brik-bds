@@ -119,6 +119,7 @@ export interface AuditorConfig {
   complianceProfile?: ComplianceProfile;
   exclude?: string[];
   tags?: string[];
+  disableRules?: string[];
   theme?: (testInfo: TestInfo) => Theme;
   renders?: string | null;
   waitUntil?: GotoRenderedOptions['waitUntil'];

@@ -57,6 +57,8 @@ function readBaseline(baselinePath) {
  *                      `complianceProfile`; neither declared fails the audit (ADR-057)
  *   exclude            extra selectors to exclude, on top of DEFAULT_EXCLUDES
  *   tags               axe tags. Default AXE_TAGS
+ *   disableRules       axe rule ids to turn off, e.g. ['color-contrast'] for a
+ *                      Brik-owned surface the ruling leaves ungated on colour
  *   theme              (testInfo) => 'light' | 'dark'. Default 'light'
  *   renders, waitUntil defaults for `gotoRendered`
  */
@@ -67,6 +69,7 @@ export function createAuditor(config) {
   const profile = resolveProfile(config.complianceProfile, baseline);
   const excludes = [...DEFAULT_EXCLUDES, ...(config.exclude ?? [])];
   const tags = config.tags ?? AXE_TAGS;
+  const disabledRules = config.disableRules ?? [];
   const themeOf = config.theme ?? (() => 'light');
 
   /**
@@ -99,6 +102,7 @@ export function createAuditor(config) {
   async function auditPage(page, testInfo, routeKey) {
     let builder = new AxeBuilder({ page }).withTags(tags);
     for (const selector of excludes) builder = builder.exclude(selector);
+    if (disabledRules.length > 0) builder = builder.disableRules(disabledRules);
     const results = await builder.analyze();
     const theme = themeOf(testInfo);
 
