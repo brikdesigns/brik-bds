@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- report-meta: contract in docs/reports/README.md (ADR-046) -->
+<meta name="report-status" content="active">
+<meta name="report-type" content="assessment">
+<meta name="report-themes" content="design-system">
+<meta name="report-subject" content="bds">
+<meta name="report-owner" content="nstaner">
+<meta name="report-generated" content="2026-11-29">
+<meta name="report-supersedes" content="none">
+<meta name="report-cadence" content="once">
+<meta name="report-source" content="manual">
+<!-- /report-meta -->
+<title>Figma Library Color Overlap — Foundations vs Brik Brand Kit</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font: 15px/1.55 -apple-system, "Segoe UI", sans-serif; max-width: 62rem; margin: 2rem auto; padding: 0 1rem; color: #222; background: #fff; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.2rem; margin-top: 2.25rem; border-bottom: 1px solid #ddd; padding-bottom: .25rem; }
+  h3 { font-size: 1.02rem; margin-top: 1.5rem; }
+  table { border-collapse: collapse; width: 100%; margin: .75rem 0; font-size: 14px; }
+  .scroll { overflow-x: auto; }
+  th, td { border: 1px solid #ccc; padding: .35rem .5rem; text-align: left; vertical-align: top; }
+  th { background: #f4f4f4; }
+  tr.same td { background: #fff8e6; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: .92em; background: #f3f3f3; padding: 0 .2em; }
+  .verdict { background: #fff4e5; border-left: 4px solid #e58a00; padding: .75rem 1rem; }
+  .verdict p { margin: .4rem 0; }
+  .small { font-size: 13px; color: #555; }
+  .sw { display: inline-block; width: .9em; height: .9em; border: 1px solid #999; vertical-align: -.1em; margin-right: .25em; }
+</style>
+</head>
+<body>
+
+<h1>Figma Library Color Overlap — Foundations vs Brik Brand Kit</h1>
+<p><strong>Date:</strong> 2026-11-29 · <strong>Repo:</strong> brik-bds @ <code>1e5c6825</code> (main) · <strong>Read live:</strong> Figma <em>❖ Brik Foundations</em> (<code>Rkdc3SIWJUdgoAkeadgZZe</code>) and <em>❖ Brik Brand Kit</em> (<code>7uPDq1zzZVoEdBe7PTauRS</code>) via the Plugin API, every local variable collection.</p>
+
+<div class="verdict">
+<p><strong>Verdict (HIGH confidence).</strong> The two roles are right on paper, but the Brand Kit was <strong>cloned from Foundations and never pruned</strong>. Its <code>primitives</code> collection has the same collection ID as Foundations' (<code>VariableCollectionId:20313:973</code> in both files).</p>
+<p><strong>56 of the Brand Kit's 149 semantic color names re-declare a Foundations name.</strong> 17 of those 56 are identical copies. 39 differ.</p>
+<p>The Brand Kit wins every collision (<code>scripts/lib/tokens-studio-compose.cjs:19</code>). So an identical copy silently hides any later Foundations fix inside the Brik theme. That is why <code>4ffe0050</code> (#3422) had to set <code>text/disabled</code> “in both Figma Libraries”.</p>
+<p><strong>Likely root cause:</strong> 87 of Foundations' 109 semantic color variables are <em>hidden from publishing</em>. The Brand Kit cannot alias what it cannot see, so it re-declared them.</p>
+</div>
+
+<p class="small"><strong>Positive control.</strong> The committed Library JSON matches live Figma exactly: Foundations 109 semantic / 47 primitive colors, Brand Kit 149 / 101, 56 shared names (<code>design-tokens/foundations.json</code>, <code>design-tokens/brand-kits/brik.json</code>). So every finding below is a Figma design issue, not a stale pull. The 17 / 39 split was computed by script from that JSON and matched a manual count of the Figma dump.</p>
+
+<h2>1. What each library holds</h2>
+<div class="scroll"><table>
+<tr><th>Collection</th><th>Foundations</th><th>Brand Kit</th><th>Pulled to code?</th></tr>
+<tr><td><code>primitives</code> (color)</td><td>47 — grayscale (13), system red/green/yellow/blue/purple/orange at 200/500/800 only (18), social (10), annotation (6)</td><td>101 — grayscale (13, <strong>identical copy</strong>), 8 brand ramps × 11 stops: blue, green, orange, pink, poppy, purple, tan, yellow</td><td>Both</td></tr>
+<tr><td><code>color</code> (light / dark)</td><td>109 — 87 hidden from publishing</td><td>149 — all published</td><td>Both</td></tr>
+<tr><td><code>spacing</code></td><td>19, 4 modes</td><td>18, 1 mode</td><td>Foundations only</td></tr>
+<tr><td><code>border-width</code></td><td>6 (<code>none sm md lg xl huge</code>), 3 modes</td><td>5 (<code>none thin thick thicker thickest</code>), 1 mode</td><td>Foundations only</td></tr>
+<tr><td><code>border-radius</code></td><td>4, 4 modes</td><td>4, 1 mode</td><td>Foundations only</td></tr>
+<tr><td><code>icon</code></td><td>2, 2 modes</td><td>5 (service-line icons)</td><td>Foundations only</td></tr>
+<tr><td>others</td><td>breakpoint, elevation, typography, motion, layout, content-width</td><td>—</td><td>Foundations</td></tr>
+</table></div>
+<p class="small">“Pulled” = present in the Library JSON. <code>brik.json</code> carries only <code>primitives/value</code>, <code>color/light</code>, <code>color/dark</code>. The Brand Kit's spacing, border-width, border-radius and icon collections never reach code.</p>
+
+<h2>2. Overlap findings</h2>
+
+<h3>2a. Grayscale is defined twice</h3>
+<p>The Brand Kit has its own local copy of all 13 grayscale primitives, same hex values. It does not alias Foundations' grayscale. It does use the Foundations library elsewhere: <code>text/error</code>, <code>text/warning</code> and <code>text/text-link</code> alias Foundations' <code>color/system/*</code> as remote variables. So the library link already exists. It is just used for 3 tokens instead of all shared primitives.</p>
+
+<h3>2b. The same hue names point to different colors</h3>
+<div class="scroll"><table>
+<tr><th>Family</th><th>Brand Kit <code>color/{hue}/500</code></th><th>Foundations <code>color/system/{hue}/500</code></th></tr>
+<tr><td>blue</td><td><span class="sw" style="background:#8ebbcc"></span>#8ebbcc</td><td><span class="sw" style="background:#2461b4"></span>#2461b4</td></tr>
+<tr><td>green</td><td><span class="sw" style="background:#bcff8c"></span>#bcff8c</td><td><span class="sw" style="background:#27ae60"></span>#27ae60</td></tr>
+<tr><td>yellow</td><td><span class="sw" style="background:#f4d364"></span>#f4d364</td><td><span class="sw" style="background:#f2c94c"></span>#f2c94c</td></tr>
+<tr><td>orange</td><td><span class="sw" style="background:#e76134"></span>#e76134</td><td><span class="sw" style="background:#f2994a"></span>#f2994a</td></tr>
+<tr><td>purple</td><td><span class="sw" style="background:#9e8bc2"></span>#9e8bc2</td><td><span class="sw" style="background:#9b51e0"></span>#9b51e0</td></tr>
+</table></div>
+<p>In CSS these become <code>--bds-color-blue-500</code> and <code>--bds-color-system-blue-500</code>. One prefix segment is all that tells a brand ramp from a system ramp. The brand ramps are named by bare hue, so they read as generic, not as Brik's.</p>
+
+<h3>2c. 56 shared semantic names</h3>
+<p>Highlighted rows are identical in both libraries. They add no override, only a second place to edit. Values are <em>light / dark</em>.</p>
+<div class="scroll"><table>
+<tr><th>Token</th><th>Foundations</th><th>Brand Kit</th><th>Status</th></tr>
+<tr class="same"><td><code>text/disabled</code></td><td>grayscale.500 / grayscale.500</td><td>grayscale.500 / grayscale.500</td><td>identical</td></tr>
+<tr class="same"><td><code>text/error</code></td><td>system.red.500 / system.red.500</td><td>system.red.500 / system.red.500</td><td>identical</td></tr>
+<tr class="same"><td><code>text/inverse</code></td><td>grayscale.white / grayscale.black</td><td>grayscale.white / grayscale.black</td><td>identical</td></tr>
+<tr><td><code>text/muted</code></td><td>grayscale.500 / grayscale.600</td><td>grayscale.700 / grayscale.600</td><td>diverges</td></tr>
+<tr class="same"><td><code>text/on-color-dark</code></td><td>grayscale.white / grayscale.white</td><td>grayscale.white / grayscale.white</td><td>identical</td></tr>
+<tr><td><code>text/on-color-light</code></td><td>grayscale.950 / grayscale.950</td><td>grayscale.950 / grayscale.black</td><td>diverges</td></tr>
+<tr class="same"><td><code>text/primary</code></td><td>grayscale.950 / grayscale.100</td><td>grayscale.950 / grayscale.100</td><td>identical</td></tr>
+<tr><td><code>text/secondary</code></td><td>grayscale.700 / grayscale.100</td><td>grayscale.800 / grayscale.300</td><td>diverges</td></tr>
+<tr class="same"><td><code>text/text-link</code></td><td>system.blue.500 / system.blue.500</td><td>system.blue.500 / system.blue.500</td><td>identical</td></tr>
+<tr class="same"><td><code>text/warning</code></td><td>system.yellow.500 / system.yellow.500</td><td>system.yellow.500 / system.yellow.500</td><td>identical</td></tr>
+<tr><td><code>border/accent-blue</code></td><td>system.blue.500 / system.blue.500</td><td>blue.500 / blue.500</td><td>diverges</td></tr>
+<tr><td><code>border/accent-green</code></td><td>system.green.500 / system.green.500</td><td>green.500 / green.500</td><td>diverges</td></tr>
+<tr><td><code>border/accent-orange</code></td><td>system.orange.500 / system.orange.500</td><td>orange.500 / orange.500</td><td>diverges</td></tr>
+<tr><td><code>border/accent-purple</code></td><td>system.purple.500 / system.purple.500</td><td>purple.600 / purple.600</td><td>diverges</td></tr>
+<tr><td><code>border/accent-red</code></td><td>system.red.500 / system.red.500</td><td>poppy.500 / poppy.500</td><td>diverges</td></tr>
+<tr><td><code>border/accent-yellow</code></td><td>system.yellow.500 / system.yellow.500</td><td>yellow.500 / yellow.500</td><td>diverges</td></tr>
+<tr><td><code>border/disabled</code></td><td>grayscale.500 / grayscale.500</td><td>grayscale.500 / grayscale.800</td><td>diverges</td></tr>
+<tr><td><code>border/focus</code></td><td>border.accent-blue / border.accent-blue</td><td>blue.700 / blue.500</td><td>diverges</td></tr>
+<tr><td><code>border/inverse</code></td><td>grayscale.white / grayscale.950</td><td>grayscale.white / grayscale.black</td><td>diverges</td></tr>
+<tr><td><code>border/muted</code></td><td>grayscale.100 / grayscale.800</td><td>grayscale.300 / grayscale.700</td><td>diverges</td></tr>
+<tr class="same"><td><code>border/on-color-dark</code></td><td>grayscale.white / grayscale.white</td><td>grayscale.white / grayscale.white</td><td>identical</td></tr>
+<tr class="same"><td><code>border/on-color-light</code></td><td>grayscale.950 / grayscale.950</td><td>grayscale.950 / grayscale.950</td><td>identical</td></tr>
+<tr><td><code>border/primary</code></td><td>grayscale.950 / grayscale.900</td><td>grayscale.950 / grayscale.800</td><td>diverges</td></tr>
+<tr><td><code>border/secondary</code></td><td>grayscale.100 / grayscale.800</td><td>grayscale.300 / grayscale.700</td><td>diverges</td></tr>
+<tr><td><code>background/accent-blue</code></td><td>system.blue.500 / system.blue.500</td><td>blue.500 / blue.500</td><td>diverges</td></tr>
+<tr><td><code>background/accent-green</code></td><td>system.green.500 / system.green.500</td><td>green.500 / green.500</td><td>diverges</td></tr>
+<tr><td><code>background/accent-orange</code></td><td>system.orange.500 / system.orange.500</td><td>orange.400 / orange.400</td><td>diverges</td></tr>
+<tr><td><code>background/accent-purple</code></td><td>system.purple.500 / system.purple.500</td><td>purple.500 / purple.500</td><td>diverges</td></tr>
+<tr><td><code>background/accent-red</code></td><td>system.red.500 / system.red.500</td><td>poppy.500 / poppy.500</td><td>diverges</td></tr>
+<tr><td><code>background/accent-yellow</code></td><td>system.yellow.500 / system.yellow.500</td><td>yellow.500 / yellow.500</td><td>diverges</td></tr>
+<tr class="same"><td><code>background/disabled</code></td><td>grayscale.300 / grayscale.800</td><td>grayscale.300 / grayscale.800</td><td>identical</td></tr>
+<tr><td><code>background/input</code></td><td>grayscale.white / grayscale.black</td><td>grayscale.white / grayscale.950</td><td>diverges</td></tr>
+<tr><td><code>background/inverse</code></td><td>grayscale.950 / grayscale.200</td><td>grayscale.950 / grayscale.100</td><td>diverges</td></tr>
+<tr class="same"><td><code>background/muted</code></td><td>grayscale.300 / grayscale.800</td><td>grayscale.300 / grayscale.800</td><td>identical</td></tr>
+<tr class="same"><td><code>background/on-color-dark</code></td><td>grayscale.white / grayscale.white</td><td>grayscale.white / grayscale.white</td><td>identical</td></tr>
+<tr class="same"><td><code>background/on-color-light</code></td><td>grayscale.950 / grayscale.950</td><td>grayscale.950 / grayscale.950</td><td>identical</td></tr>
+<tr><td><code>background/primary</code></td><td>grayscale.white / grayscale.950</td><td>grayscale.white / grayscale.black</td><td>diverges</td></tr>
+<tr><td><code>background/secondary</code></td><td>grayscale.100 / grayscale.black</td><td>grayscale.100 / grayscale.500</td><td>diverges</td></tr>
+<tr><td><code>background/secondary-hover</code></td><td>grayscale.200 / grayscale.800</td><td>grayscale.300 / grayscale.800</td><td>diverges</td></tr>
+<tr><td><code>background/secondary-pressed</code></td><td>grayscale.300 / grayscale.950</td><td>grayscale.800 / grayscale.950</td><td>diverges</td></tr>
+<tr><td><code>surface/accent-blue</code></td><td>system.blue.200 / system.blue.200</td><td>blue.300 / blue.200</td><td>diverges</td></tr>
+<tr><td><code>surface/accent-green</code></td><td>system.green.200 / system.green.200</td><td>green.200 / green.100</td><td>diverges</td></tr>
+<tr><td><code>surface/accent-orange</code></td><td>system.orange.200 / system.orange.200</td><td>orange.200 / orange.100</td><td>diverges</td></tr>
+<tr><td><code>surface/accent-purple</code></td><td>system.purple.200 / system.purple.200</td><td>purple.200 / purple.200</td><td>diverges</td></tr>
+<tr><td><code>surface/accent-red</code></td><td>system.red.200 / system.red.200</td><td>poppy.500 / poppy.500</td><td>diverges</td></tr>
+<tr><td><code>surface/accent-yellow</code></td><td>system.yellow.200 / system.yellow.200</td><td>yellow.200 / yellow.200</td><td>diverges</td></tr>
+<tr class="same"><td><code>surface/inverse</code></td><td>grayscale.950 / grayscale.950</td><td>grayscale.950 / grayscale.950</td><td>identical</td></tr>
+<tr><td><code>surface/primary</code></td><td>grayscale.white / grayscale.950</td><td>grayscale.white / grayscale.black</td><td>diverges</td></tr>
+<tr class="same"><td><code>surface/secondary</code></td><td>grayscale.100 / grayscale.950</td><td>grayscale.100 / grayscale.950</td><td>identical</td></tr>
+<tr><td><code>page/accent-orange</code></td><td>system.orange.500 / system.orange.500</td><td>orange.500 / orange.500</td><td>diverges</td></tr>
+<tr><td><code>page/accent-purple</code></td><td>system.purple.500 / system.purple.500</td><td>purple.500 / purple.500</td><td>diverges</td></tr>
+<tr><td><code>page/accent-red</code></td><td>system.red.500 / system.red.500</td><td>poppy.500 / poppy.500</td><td>diverges</td></tr>
+<tr><td><code>page/accent-yellow</code></td><td>system.yellow.500 / system.yellow.500</td><td>yellow.500 / yellow.500</td><td>diverges</td></tr>
+<tr class="same"><td><code>page/inverse</code></td><td>grayscale.950 / grayscale.100</td><td>grayscale.950 / grayscale.100</td><td>identical</td></tr>
+<tr class="same"><td><code>page/primary</code></td><td>grayscale.white / grayscale.black</td><td>grayscale.white / grayscale.black</td><td>identical</td></tr>
+<tr><td><code>page/secondary</code></td><td>grayscale.100 / grayscale.black</td><td>grayscale.100 / grayscale.800</td><td>diverges</td></tr>
+</table></div>
+
+<h3>2d. <code>accent-red</code> means “brand” in the Brik theme</h3>
+<p>The Brand Kit maps all four <code>{background,border,surface,page}/accent-red</code> to <code>poppy/500</code>, the same value as <code>*/brand-primary</code>. So in Brik, “accent-red” is a second name for the brand color. Also, <code>surface/accent-red</code> is the saturated 500 stop. Every other Brand Kit <code>surface/accent-*</code> uses a light 100–300 tint, so this one breaks the pattern.</p>
+
+<h3>2e. Duplicates inside each library</h3>
+<div class="scroll"><table>
+<tr><th>Library</th><th>Names that resolve to the same value in both modes</th></tr>
+<tr><td>Foundations</td><td><code>text/text-link</code> = <code>text/link</code> (system blue 500)<br><code>text/error</code> = <code>text/negative</code> = <code>text/accent-red</code> (red 500)<br><code>background/accent-red</code> = <code>background/negative</code> = <code>background/chart/negative</code>; same pattern for green / positive, yellow / warning, blue / info<br><code>surface/accent-{green,yellow,blue,red}</code> = <code>surface/{positive,warning,info,negative}</code><br><code>border/muted</code> = <code>border/secondary</code></td></tr>
+<tr><td>Brand Kit</td><td><code>surface/accent</code> = <code>surface/brand-secondary</code> (tan 100 / grayscale 950)<br><code>page/service-green</code>, <code>page/service-blue</code> — named by hue next to role-named <code>page/service-marketing</code> / <code>page/service-information</code>. Only reference in the repo: <code>tokens/theme-brand-brik.generated.css</code></td></tr>
+</table></div>
+<p class="small"><code>--bds-text-text-link</code> has 0 users in <code>components/ui</code>. <code>--bds-text-link</code> has 4. Consumer repos were not searched.</p>
+
+<h3>2f. Two suffix vocabularies for service colors (Brand Kit)</h3>
+<ul>
+<li><code>background/service-*-on-light</code> / <code>-on-dark</code>, and the same on <code>text/</code>: <code>-on-light</code> is a dark color made for light grounds. Example: <code>background/service-brand-on-light</code> = yellow 950.</li>
+<li><code>surface/service-*-light</code> / <code>-dark</code> / <code>-inverse</code>: <code>-light</code> is a light fill. Example: <code>surface/service-brand-light</code> = yellow 100.</li>
+<li>Near-identical suffixes mean opposite things. Also, 9 of the 10 <code>-on-dark</code> tokens change value between modes (e.g. yellow 100 → yellow 300); only <code>text/service-information-on-dark</code> holds. The suffix already names the ground, so a mode change should not be needed.</li>
+</ul>
+
+<h2>3. Gaps</h2>
+<ul>
+<li><strong>Brand Kit collections that never reach code.</strong> Spacing (18), border-width (5), border-radius (4), icon (5). Designers who bind them get values code never sees. Border-width names don't even match Foundations (<code>thin/thick/thicker/thickest</code> vs <code>sm…huge</code>).</li>
+<li><strong>Foundations status ramps are thin.</strong> System hues have only 200 / 500 / 800 stops. Status tokens have no hover or pressed states. <code>background/{positive,negative,warning}</code> are the same value in light and dark.</li>
+<li><strong>Two greens (and blues, yellows…) per theme.</strong> The Brand Kit does not redefine status tokens, so the Brik theme's <code>positive</code> is system green #27ae60 while its <code>accent-green</code> is brand green #bcff8c. Both names suggest “the green”. The cascade fallback itself is correct; the naming is the issue.</li>
+<li><strong>Scopes are wide open.</strong> All 148 color primitives (47 + 101) are <code>ALL_SCOPES</code>, so raw ramps show in every Figma picker. Semantics: 93 of 109 (Foundations) and 136 of 149 (Brand Kit) are also <code>ALL_SCOPES</code>. Only chart, shadow and (Brand Kit) focus tokens are scoped.</li>
+</ul>
+
+<h2>4. What agents are told vs what is live</h2>
+<div class="scroll"><table>
+<tr><th>Claim agents read</th><th>Source</th><th>Live state</th><th>Verdict</th></tr>
+<tr><td>Foundations must not carry brand values</td><td><code>docs-site/content/docs/getting-started/figma-library-architecture.mdx:25</code></td><td>Foundations primitives are grayscale, system, social, annotation only</td><td>Accurate</td></tr>
+<tr><td>Brand Kit owns brand ramps, brand overrides “on the same canonical names”, and the color light/dark modes</td><td>same file :11, :22</td><td>True. But no rule says “override only when the value differs”, and the Brand Kit also holds 4 non-color collections</td><td>Incomplete</td></tr>
+<tr><td>Both libraries are “managed via the Tokens Studio plugin”</td><td>same file :14</td><td>The pull reads native Figma Variables (<code>scripts/pull-variables-headless.mjs:122</code>)</td><td>Stale</td></tr>
+<tr><td>Foundations grayscale has drifted (darkest #333333 vs Brand Kit #1b1b1b)</td><td>brik-rag memory chunk (top 5 for “Foundations library vs Brand Kit”)</td><td><code>grayscale/950</code> = #1b1b1b in both files and both JSONs</td><td>Stale</td></tr>
+<tr><td>Rules for brand-ramp naming, service suffixes, or publish visibility</td><td>searched in the library doc and brik-rag</td><td>None found</td><td>Missing</td></tr>
+</table></div>
+
+<h2>5. Opportunities, in order</h2>
+<div class="scroll"><table>
+<tr><th>#</th><th>Change</th><th>Confidence</th><th>Visual effect</th></tr>
+<tr><td>1</td><td>Delete the 17 identical overrides from the Brand Kit <code>color</code> collection. The Brik theme then inherits them from Foundations, so each fix is one edit.</td><td>HIGH</td><td>None — values are identical. Check: <code>theme-brand-brik.generated.css</code> shrinks, computed values unchanged.</td></tr>
+<tr><td>2</td><td>Brand Kit aliases Foundations grayscale through the library, and its local grayscale is deleted. Decide whether to publish Foundations semantic color so the Brand Kit can alias it too.</td><td>HIGH on the problem, MEDIUM on the fix — why the 87 were hidden is unverified (maybe to keep pickers clean)</td><td>None if aliases resolve to the same hex</td></tr>
+<tr><td>3</td><td>Collapse Foundations duplicates: retire <code>text/text-link</code> into <code>text/link</code>; decide whether <code>accent-*</code> and status tokens should stay separate names.</td><td>HIGH for text-link (0 users in components/ui); consumer repos not yet searched</td><td>None</td></tr>
+<tr><td>4</td><td>One service suffix vocabulary in the Brand Kit, and retire <code>page/service-green</code> / <code>page/service-blue</code>.</td><td>MEDIUM</td><td>None for renames; breaking CSS names</td></tr>
+<tr><td>5</td><td>Set scopes: color primitives get no scopes (hidden from pickers); semantics scoped by role (text → text fill, border → stroke, etc.).</td><td>HIGH</td><td>Figma-only; no CSS output change</td></tr>
+<tr><td>6</td><td>Remove or relocate the Brand Kit's spacing, border-width, border-radius, icon collections.</td><td>MEDIUM — need to know if Brik designs bind them</td><td>Figma-only</td></tr>
+<tr><td>7</td><td>Rename brand ramps off bare hue names, and fix <code>surface/accent-red</code> to a tint.</td><td>MEDIUM</td><td><strong>Open call:</strong> renames <code>--bds-color-{hue}-*</code> used by consumers; the accent-red fix changes Brik visuals</td></tr>
+<tr><td>8</td><td>Update the library-architecture doc (Tokens Studio line, override rule, naming rules) and retire the stale grayscale-drift memory.</td><td>HIGH</td><td>Docs only</td></tr>
+</table></div>
+
+<p class="small">Method: one read-only Plugin API script per file listed every local collection (name, ID, modes, types). A second script dumped every COLOR variable with its value per mode (alias name or hex), scopes and publish visibility. No Figma or repo values were changed.</p>
+
+</body>
+</html>
