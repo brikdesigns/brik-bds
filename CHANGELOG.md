@@ -18,6 +18,17 @@ a consumer greps this file before bumping.
 
 ## Unreleased
 
+**Breaking (consumer CSS + TS):** the 8 typography role aliases are deleted — weight and line-height are root scales with no role alias ([#3429](https://github.com/brikdesigns/brik-bds/issues/3429), ADR-029 § Amendment). The Figma variables are gone, so the names no longer resolve; `weight.heading` / `weight.label` / `weight.body` and `lineHeight.<role>` leave `tokens/index.ts`. A role composes a step:
+
+| Old | New |
+|---|---|
+| `--bds-font-weight-display` / `--bds-font-weight-heading` | `--bds-font-weight-semibold` |
+| `--bds-font-weight-label` | `--bds-font-weight-medium` |
+| `--bds-font-weight-body` | `--bds-font-weight-regular` |
+| `--bds-font-line-height-display` | `--bds-font-line-height-tight` |
+| `--bds-font-line-height-heading` / `--bds-font-line-height-label` | `--bds-font-line-height-snug` |
+| `--bds-font-line-height-body` | `--bds-font-line-height-normal` |
+
 **Breaking (consumer API + CSS):** deprecated aliases with no consumer use are removed ([#3320](https://github.com/brikdesigns/brik-bds/issues/3320)). A consumer search of `NPM_CONSUMERS` found none passing them; `SocialIcon` `tone`, `Field` `tier`, `Stack` `direction` and `ServiceLine` `service` stay because a consumer still does.
 
 | Removed | Use instead |

@@ -13,8 +13,8 @@
   margin-bottom: var(--bds-gap-sm);
   font-family: var(--bds-font-family-label);
   font-size: var(--bds-label-sm);
-  font-weight: var(--bds-font-weight-label);
-  line-height: var(--bds-font-line-height-label);
+  font-weight: var(--bds-font-weight-medium);
+  line-height: var(--bds-font-line-height-snug);
   color: var(--bds-text-secondary);
 }
 

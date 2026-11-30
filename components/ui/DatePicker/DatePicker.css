@@ -25,8 +25,8 @@
 
 .bds-date-picker__label {
   font-family: var(--bds-font-family-label);
-  font-weight: var(--bds-font-weight-label);
-  line-height: var(--bds-font-line-height-label);
+  font-weight: var(--bds-font-weight-medium);
+  line-height: var(--bds-font-line-height-snug);
   text-transform: var(--bds-text-transform-field-label);
 }
 
@@ -45,8 +45,8 @@
   width: 100%;
   padding: 0 var(--bds-padding-xs);
   font-family: var(--bds-font-family-body);
-  font-weight: var(--bds-font-weight-body);
-  line-height: var(--bds-font-line-height-body);
+  font-weight: var(--bds-font-weight-regular);
+  line-height: var(--bds-font-line-height-normal);
   color: var(--bds-text-primary);
   background-color: var(--bds-background-input);
   border: var(--bds-border-width-md) solid var(--bds-border-input);
@@ -108,7 +108,7 @@
 .bds-date-picker__helper {
   font-family: var(--bds-font-family-body);
   font-size: var(--bds-body-sm);
-  line-height: var(--bds-font-line-height-body);
+  line-height: var(--bds-font-line-height-normal);
   color: var(--bds-text-muted);
 }
 
@@ -140,7 +140,7 @@
 .bds-date-picker__month-label {
   font-family: var(--bds-font-family-label);
   font-size: var(--bds-body-sm);
-  font-weight: var(--bds-font-weight-label);
+  font-weight: var(--bds-font-weight-medium);
   color: var(--bds-text-primary);
 }
 
@@ -190,7 +190,7 @@
 .bds-date-picker__day-label {
   font-family: var(--bds-font-family-label);
   font-size: var(--bds-body-xs);
-  font-weight: var(--bds-font-weight-label);
+  font-weight: var(--bds-font-weight-medium);
   color: var(--bds-text-muted);
   text-align: center;
   padding: var(--bds-gap-xs) 0;

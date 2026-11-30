@@ -56,8 +56,8 @@
   margin-bottom: var(--bds-gap-sm);
   font-family: var(--bds-font-family-label);
   font-size: var(--bds-body-xs);
-  font-weight: var(--bds-font-weight-label);
-  line-height: var(--bds-font-line-height-label);
+  font-weight: var(--bds-font-weight-medium);
+  line-height: var(--bds-font-line-height-snug);
   color: var(--bds-text-secondary);
   text-transform: var(--bds-text-transform-subtitle);
   letter-spacing: var(--bds-letter-spacing-wide);
@@ -107,8 +107,8 @@
   padding: var(--bds-padding-tiny) var(--bds-padding-tiny) 0;
   font-family: var(--bds-font-family-label);
   font-size: var(--bds-body-xs);
-  font-weight: var(--bds-font-weight-label);
-  line-height: var(--bds-font-line-height-label);
+  font-weight: var(--bds-font-weight-medium);
+  line-height: var(--bds-font-line-height-snug);
   color: var(--bds-text-secondary);
   text-transform: var(--bds-text-transform-subtitle);
   letter-spacing: var(--bds-letter-spacing-wide);
@@ -130,7 +130,7 @@
   text-align: left;
   font-family: var(--bds-font-family-body);
   font-size: var(--bds-body-md);
-  line-height: var(--bds-font-line-height-body);
+  line-height: var(--bds-font-line-height-normal);
   color: var(--bds-text-primary);
   text-transform: var(--bds-text-transform-label);
   text-decoration: none;
@@ -201,8 +201,8 @@
 .bds-menu__description {
   font-family: var(--bds-font-family-body);
   font-size: var(--bds-body-xs);
-  font-weight: var(--bds-font-weight-body);
-  line-height: var(--bds-font-line-height-body);
+  font-weight: var(--bds-font-weight-regular);
+  line-height: var(--bds-font-line-height-normal);
   color: var(--bds-text-secondary);
   text-transform: none;
 }

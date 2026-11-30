@@ -51,9 +51,11 @@ const CLEAN_TOKENS = `:root {
   --bds-duration-200: 200ms;
 
   /* CSS keyword families — no numeric or t-shirt step, so § 3 does not reach
-     them and \`bold\` / \`wide\` / \`normal\` stay legal. */
+     them and \`wide\` stays legal. Weight and line-height are CLOSED word
+     scales (familySteps, #3429): \`bold\` / \`light\` / \`normal\` are on the
+     list, a role word is not. */
   --bds-font-weight-bold: 700;
-  --bds-font-weight-thin: 100;
+  --bds-font-weight-light: 300;
   --bds-font-line-height-normal: 1.5;
   --bds-letter-spacing-wide: 0.05em;
   --bds-breakpoint-wide: 1440px;
@@ -287,13 +289,35 @@ describe('rule 1 — step vocabulary (ADR-033 § 3)', () => {
   });
 
   it('does NOT flag a CSS keyword in a family that takes no steps', () => {
-    // `--font-weight-bold` / `--letter-spacing-wide` / `--font-line-height-normal`
-    // use words § 3 retires as STEP words, but none of those families ships a
-    // single numeric or t-shirt step, so § 3 does not reach them.
+    // `--letter-spacing-wide` / `--breakpoint-wide` use a word § 3 retires as a
+    // STEP word, but neither family ships a single numeric or t-shirt step, so
+    // § 3 does not reach them.
     const { code, out } = run();
-    expect(out).not.toMatch(/font-weight-(bold|thin)/);
-    expect(out).not.toMatch(/letter-spacing-wide|font-line-height-normal|breakpoint-wide/);
+    expect(out).not.toMatch(/letter-spacing-wide|breakpoint-wide/);
     expect(code).toBe(0);
+  });
+
+  // #3429 (ADR-029 § Amendment): weight and line-height are root scales keyed
+  // in `familySteps`, so rule 1 judges them as a CLOSED list even though no
+  // member is numeric or t-shirt. The scale words pass; a role alias — the
+  // exact names #3429 deleted — fails and names the list.
+  it('judges a familySteps word scale as closed — the scale passes, a role alias fails (#3429)', () => {
+    const clean = run({ tokens: withTokens(
+      '--bds-font-weight-medium: 500;',
+      '--bds-font-weight-semibold: 600;',
+      '--bds-font-line-height-snug: 1.25;',
+      '--bds-font-line-height-tight: 1.1;',
+    ) });
+    expect(clean.out).not.toMatch(/font-weight-|font-line-height-/);
+    expect(clean.code).toBe(0);
+
+    const { code, out } = run({ tokens: withTokens(
+      '--bds-font-weight-label: var(--bds-font-weight-medium);',
+      '--bds-font-line-height-heading: var(--bds-font-line-height-snug);',
+    ) });
+    expect(code).toBe(1);
+    expect(out).toMatch(/--bds-font-weight-label — step `label` is outside --bds-font-weight-\*'s closed scale \(light \| regular \| medium \| semibold \| bold \| extrabold \| black\)/);
+    expect(out).toMatch(/--bds-font-line-height-heading — step `heading` is outside --bds-font-line-height-\*'s closed scale/);
   });
 
   it('longest slot wins — --border-width-thin is a property step, not a colour', () => {

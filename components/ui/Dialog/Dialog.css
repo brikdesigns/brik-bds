@@ -29,8 +29,8 @@
 .bds-dialog__title {
   font-family: var(--bds-font-family-heading);
   font-size: var(--bds-heading-sm);
-  font-weight: var(--bds-font-weight-heading);
-  line-height: var(--bds-font-line-height-heading);
+  font-weight: var(--bds-font-weight-semibold);
+  line-height: var(--bds-font-line-height-snug);
   color: var(--bds-text-primary);
   margin: 0;
 }
@@ -40,7 +40,7 @@
 .bds-dialog__description {
   font-family: var(--bds-font-family-body);
   font-size: var(--bds-body-md);
-  line-height: var(--bds-font-line-height-body);
+  line-height: var(--bds-font-line-height-normal);
   color: var(--bds-text-secondary);
   margin: 0;
 }

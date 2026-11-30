@@ -475,11 +475,10 @@ export const fontLineHeights = {
 } as const;
 
 /**
- * Semantic font weights, exposed as `var()` references (never literal
- * numbers) so weight remains themeable through the same cascade as size
- * and color. `heading` is the single weight every `heading.*` preset below
- * uses — one source for "heading weight," see `--bds-font-weight-heading` in
- * dist/tokens.css (aliases `--bds-font-weight-semibold`).
+ * Font weight scale, exposed as `var()` references (never literal numbers)
+ * so weight stays on the Foundations cascade. Weight is a root scale with no
+ * role aliases: a role (heading, label, body) picks a step inside its preset
+ * below, never through a `weight.<role>` key (#3429).
  */
 export const weight = {
   light: 'var(--bds-font-weight-light)',
@@ -491,22 +490,20 @@ export const weight = {
   bold: 'var(--bds-font-weight-bold)',
   extrabold: 'var(--bds-font-weight-extrabold)',
   black: 'var(--bds-font-weight-black)',
-  heading: 'var(--bds-font-weight-heading)',
-  display: 'var(--bds-font-weight-display)',
-  label: 'var(--bds-font-weight-label)',
-  body: 'var(--bds-font-weight-body)',
 } as const;
 
 /**
- * Semantic line heights per type role, exposed as `var()` references like
- * `weight`. One source for "<role> line height" — see
- * `--bds-font-line-height-<role>` in dist/tokens.css.
+ * Line height scale, exposed as `var()` references like `weight`. Same rule:
+ * a root scale, no role aliases — the presets below compose a step (#3429).
  */
 export const lineHeight = {
-  display: 'var(--bds-font-line-height-display)',
-  heading: 'var(--bds-font-line-height-heading)',
-  label: 'var(--bds-font-line-height-label)',
-  body: 'var(--bds-font-line-height-body)',
+  none: 'var(--bds-font-line-height-none)',
+  tight: 'var(--bds-font-line-height-tight)',
+  snug: 'var(--bds-font-line-height-snug)',
+  moderate: 'var(--bds-font-line-height-moderate)',
+  normal: 'var(--bds-font-line-height-normal)',
+  relaxed: 'var(--bds-font-line-height-relaxed)',
+  loose: 'var(--bds-font-line-height-loose)',
 } as const;
 
 // ─── Shared typography presets ────────────────────────────────────────
@@ -516,16 +513,18 @@ export const lineHeight = {
 // consumers can swap their local exports for these verbatim. Plain
 // serializable objects — SSR/RSC-safe, no client boundary required.
 //
-// Every `heading.*` entry uses `weight.heading` (`--bds-font-weight-heading`,
-// = semibold/600) — no bold(700) in a heading preset, full stop.
+// Role → scale composition (the one table; CSS components follow it):
+//   display  semibold / tight     heading  semibold / snug
+//   label    medium   / snug      body     regular  / normal
+// No bold(700) in a heading preset, full stop.
 
 export const text = {
   /** body/md · 16/150 — default body text */
   body: {
     fontFamily: 'var(--bds-font-family-body)',
     fontSize: 'var(--bds-body-md)',
-    fontWeight: weight.body,
-    lineHeight: lineHeight.body,
+    fontWeight: weight.regular,
+    lineHeight: lineHeight.normal,
     color: 'var(--bds-text-primary)',
   } satisfies CSSProperties,
 
@@ -533,8 +532,8 @@ export const text = {
   bodyLg: {
     fontFamily: 'var(--bds-font-family-body)',
     fontSize: 'var(--bds-body-lg)',
-    fontWeight: weight.body,
-    lineHeight: lineHeight.body,
+    fontWeight: weight.regular,
+    lineHeight: lineHeight.normal,
     color: 'var(--bds-text-primary)',
   } satisfies CSSProperties,
 
@@ -542,8 +541,8 @@ export const text = {
   bodySmall: {
     fontFamily: 'var(--bds-font-family-body)',
     fontSize: 'var(--bds-body-sm)',
-    fontWeight: weight.body,
-    lineHeight: lineHeight.body,
+    fontWeight: weight.regular,
+    lineHeight: lineHeight.normal,
     color: 'var(--bds-text-secondary)',
   } satisfies CSSProperties,
 
@@ -551,8 +550,8 @@ export const text = {
   bodyXs: {
     fontFamily: 'var(--bds-font-family-body)',
     fontSize: 'var(--bds-body-xs)',
-    fontWeight: weight.body,
-    lineHeight: lineHeight.body,
+    fontWeight: weight.regular,
+    lineHeight: lineHeight.normal,
     color: 'var(--bds-text-muted)',
   } satisfies CSSProperties,
 
@@ -560,8 +559,8 @@ export const text = {
   muted: {
     fontFamily: 'var(--bds-font-family-body)',
     fontSize: 'var(--bds-body-md)',
-    fontWeight: weight.body,
-    lineHeight: lineHeight.body,
+    fontWeight: weight.regular,
+    lineHeight: lineHeight.normal,
     color: 'var(--bds-text-secondary)',
   } satisfies CSSProperties,
 } as const;
@@ -571,8 +570,8 @@ export const heading = {
   page: {
     fontFamily: 'var(--bds-font-family-heading)',
     fontSize: 'var(--bds-heading-lg)',
-    fontWeight: weight.heading,
-    lineHeight: lineHeight.heading,
+    fontWeight: weight.semibold,
+    lineHeight: lineHeight.snug,
     color: 'var(--bds-text-primary)',
     margin: 0,
   } satisfies CSSProperties,
@@ -581,7 +580,7 @@ export const heading = {
   section: {
     fontFamily: 'var(--bds-font-family-heading)',
     fontSize: 'var(--bds-heading-sm)',
-    fontWeight: weight.heading,
+    fontWeight: weight.semibold,
     color: 'var(--bds-text-primary)',
     margin: 0,
   } satisfies CSSProperties,
@@ -590,7 +589,7 @@ export const heading = {
   subsection: {
     fontFamily: 'var(--bds-font-family-heading)',
     fontSize: 'var(--bds-heading-tiny)',
-    fontWeight: weight.heading,
+    fontWeight: weight.semibold,
     color: 'var(--bds-text-primary)',
     margin: 0,
   } satisfies CSSProperties,
@@ -599,7 +598,7 @@ export const heading = {
   card: {
     fontFamily: 'var(--bds-font-family-heading)',
     fontSize: 'var(--bds-heading-sm)',
-    fontWeight: weight.heading,
+    fontWeight: weight.semibold,
     color: 'var(--bds-text-primary)',
     margin: 0,
   } satisfies CSSProperties,
@@ -608,7 +607,7 @@ export const heading = {
   lg: {
     fontFamily: 'var(--bds-font-family-heading)',
     fontSize: 'var(--bds-heading-lg)',
-    fontWeight: weight.heading,
+    fontWeight: weight.semibold,
     lineHeight: 'var(--bds-font-line-height-tight)',
     color: 'var(--bds-text-primary)',
     margin: 0,
@@ -618,8 +617,8 @@ export const heading = {
   md: {
     fontFamily: 'var(--bds-font-family-heading)',
     fontSize: 'var(--bds-heading-md)',
-    fontWeight: weight.heading,
-    lineHeight: lineHeight.heading,
+    fontWeight: weight.semibold,
+    lineHeight: lineHeight.snug,
     color: 'var(--bds-text-primary)',
     margin: 0,
   } satisfies CSSProperties,
@@ -628,8 +627,8 @@ export const heading = {
   sm: {
     fontFamily: 'var(--bds-font-family-heading)',
     fontSize: 'var(--bds-heading-sm)',
-    fontWeight: weight.heading,
-    lineHeight: lineHeight.heading,
+    fontWeight: weight.semibold,
+    lineHeight: lineHeight.snug,
     color: 'var(--bds-text-primary)',
     margin: 0,
   } satisfies CSSProperties,
@@ -640,7 +639,7 @@ export const label = {
   subtitle: {
     fontFamily: 'var(--bds-font-family-label)',
     fontSize: 'var(--bds-label-sm)',
-    fontWeight: weight.label,
+    fontWeight: weight.medium,
     color: 'var(--bds-text-secondary)',
     textTransform: 'uppercase' as const,
     letterSpacing: 'var(--bds-letter-spacing-wide)',
@@ -650,7 +649,7 @@ export const label = {
   sm: {
     fontFamily: 'var(--bds-font-family-label)',
     fontSize: 'var(--bds-label-sm)',
-    fontWeight: weight.label,
+    fontWeight: weight.medium,
     color: 'var(--bds-text-primary)',
   } satisfies CSSProperties,
 
@@ -658,7 +657,7 @@ export const label = {
   md: {
     fontFamily: 'var(--bds-font-family-label)',
     fontSize: 'var(--bds-label-md)',
-    fontWeight: weight.label,
+    fontWeight: weight.medium,
     color: 'var(--bds-text-primary)',
   } satisfies CSSProperties,
 
@@ -667,7 +666,7 @@ export const label = {
     fontFamily: 'var(--bds-font-family-label)',
     fontSize: 'var(--bds-label-sm)',
     fontWeight: weight.semibold,
-    lineHeight: lineHeight.label,
+    lineHeight: lineHeight.snug,
     color: 'var(--bds-text-primary)',
     whiteSpace: 'nowrap' as const,
     margin: 0,

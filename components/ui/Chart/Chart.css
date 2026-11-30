@@ -36,8 +36,8 @@
   margin: 0;
   font-family: var(--bds-font-family-heading);
   font-size: var(--bds-heading-sm);
-  font-weight: var(--bds-font-weight-heading);
-  line-height: var(--bds-font-line-height-heading);
+  font-weight: var(--bds-font-weight-semibold);
+  line-height: var(--bds-font-line-height-snug);
   color: var(--bds-text-primary);
 }
 
@@ -92,7 +92,7 @@
   gap: var(--bds-gap-xs);
   font-family: var(--bds-font-family-label);
   font-size: var(--bds-label-sm);
-  line-height: var(--bds-font-line-height-label);
+  line-height: var(--bds-font-line-height-snug);
   color: var(--bds-text-primary);
 }
 
@@ -170,7 +170,7 @@
 .bds-chart__center-value {
   font-family: var(--bds-font-family-heading);
   font-size: var(--bds-heading-sm);
-  font-weight: var(--bds-font-weight-heading);
+  font-weight: var(--bds-font-weight-semibold);
   fill: var(--bds-text-primary);
 }
 
@@ -214,7 +214,7 @@
   box-shadow: var(--bds-shadow-raised);
   font-family: var(--bds-font-family-body);
   font-size: var(--bds-body-sm);
-  line-height: var(--bds-font-line-height-body);
+  line-height: var(--bds-font-line-height-normal);
   color: var(--bds-text-primary);
   pointer-events: none;
   z-index: var(--bds-z-dropdown);

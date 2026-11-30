@@ -1,6 +1,6 @@
 # ADR-029 — Single-attribute tokens; compose multi-property styles in code
 
-**Status:** Proposed
+**Status:** Proposed; **Amended** 2026-11-30 (#3429 — §3–4 reversed: weight and line-height carry no role alias)
 **Date:** 2026-08-13
 **Supersedes:** —
 **Superseded by:** —
@@ -52,3 +52,29 @@ The two facts compose to a dead end: to adopt composite tokens, BDS would have t
 - **Sync Figma text/effect *styles* (Styles API) into composite tokens.** Rejected: the Styles API is a separate surface the whole variables pipeline does not read; wiring it is a second sync path and a second source of truth. Not worth it for values already reachable as atomic variables.
 - **Delete `--font-weight-heading`, hardcode `--font-weight-semibold` in every heading preset.** Rejected: removes the single heading-weight retheme point and a public-API token, breaking downstream consumers, to "fix" a token that is legitimately correct — the drift is Figma missing it, not the token being wrong.
 - **Move to Tokens Studio for composite support.** Rejected here as out of scope: it replaces the Figma-Variables-native pipeline wholesale; not justified by one orphan weight token.
+
+## Amendment — 2026-11-30 (#3429): weight and line-height are root scales, no role alias
+
+§3–4 are reversed. `--font-weight-{heading,display,label,body}` and `--font-line-height-{display,heading,label,body}` are deleted in Figma and in code.
+
+| Then (§3–4) | Now |
+|---|---|
+| A shared attribute may be a single-attribute semantic alias (`font-weight/heading → semibold`) | Weight and line-height are Foundations **root scales** (`font-weight/{light…black}`, `font-line-height/{none…loose}`). A role picks a step inside its preset or component; no `--font-weight-<role>` exists. |
+| Keep `--font-weight-heading` as the "retheme point" | There is no retheme point: a theme overrides **colour and font-family only**, never a root scale. The alias varied by nothing across all five typography modes. |
+
+Why: two valid names for one value (`-label` and `-medium`) is the drift the report measured — components and docs split between them, and the lint could not see word-only families. Figma holds only the scales now (operator deleted the 8 variables 2026-11-30), so the sync's prune guard, not an ADR line, is what keeps a role alias from returning.
+
+Composition (the one table; `tokens/index.ts` presets and component CSS follow it):
+
+| Role | Weight | Line height |
+|---|---|---|
+| display | semibold | tight |
+| heading | semibold | snug |
+| label | medium | snug |
+| body | regular | normal |
+
+Enforcement: `tokens/naming-grammar.json` `steps.familySteps` closes `--font-weight-` and `--font-line-height-`; `lint-naming-canon` rule 1 now treats a `familySteps` family as step-taking, so `--bds-font-weight-zzlabel` fails where before it passed.
+
+Operator ruling: OPERATOR SAID 2026-11-30 (chat): "We should never override or deviate from our root scales however for spacing, font-weight, breakpoints and other global scales rooted in our foundations."
+
+Report: [typography-token-and-link-drift-2026-11-30](../reports/typography-token-and-link-drift-2026-11-30.html).

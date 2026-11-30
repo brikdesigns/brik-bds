@@ -149,6 +149,19 @@ Primitive scale from 10px to 515px. Components reference these only through the 
 | `--bds-font-line-height-relaxed` | 175% |
 | `--bds-font-line-height-loose` | 200% |
 
+## Role composition
+
+Weight and line height are root scales with no role alias — there is no `--bds-font-weight-label`. A role composes a step, in the `tokens/index.ts` presets and in component CSS alike:
+
+| Role | Weight | Line height |
+|---|---|---|
+| display | `semibold` | `tight` |
+| heading | `semibold` | `snug` |
+| label | `medium` | `snug` |
+| body | `regular` | `normal` |
+
+A theme overrides colour and font family only, never a scale (ADR-029, amended #3429).
+
 ## Related
 
 - [Color tokens](/docs/foundation/color) — pair text-* tokens with semantic backgrounds

@@ -99,7 +99,7 @@
 .bds-meter__value {
   font-family: var(--bds-font-family-heading);
   font-size: var(--bds-heading-lg);
-  font-weight: var(--bds-font-weight-heading);
+  font-weight: var(--bds-font-weight-semibold);
   color: var(--bds-text-primary);
 }
 

@@ -501,10 +501,15 @@ function stepVocabulary(tail) {
  * A family TAKES STEPS if it is measured to carry at least one numeric or
  * t-shirt step. Measured, not declared: a declared list of step-taking families
  * is a second source of truth, and two sources for one fact is how the docs came
- * to disagree with the registry. It is also what keeps `--font-weight-bold` and
- * `--letter-spacing-wide` green — `bold` and `wide` are the CSS keyword values
- * of those properties, and neither family ships a single numeric or t-shirt
- * step, so neither takes steps and § 3 does not reach them.
+ * to disagree with the registry. It is also what keeps `--letter-spacing-wide`
+ * green — `wide` is a CSS keyword value of that property, and the family ships
+ * no numeric or t-shirt step, so it takes none and § 3 does not reach it.
+ *
+ * The one declared exception: a family keyed in FAMILY_STEPS carries a CLOSED
+ * word scale (`--font-weight-`, `--font-line-height-`, `--shadow-`), so it
+ * takes steps whether or not a numeric rung is present. Without this a
+ * word-only family was invisible to rule 1, which is how `--font-weight-label`
+ * sat beside `--font-weight-medium` for three months (#3429).
  */
 /** Body-keyed family -> the System-ID-led spelling a reader sees. */
 const shown = (family) => `--${ID}-${family.slice(2)}`;
@@ -525,7 +530,9 @@ function stepFindings(byName) {
 
   const findings = [];
   for (const [family, members] of families) {
-    const takesSteps = members.some((m) => m.vocab === 'numeric' || m.vocab === 't-shirt');
+    const closedScale = Object.prototype.hasOwnProperty.call(FAMILY_STEPS, family);
+    const takesSteps =
+      closedScale || members.some((m) => m.vocab === 'numeric' || m.vocab === 't-shirt');
     if (!takesSteps) continue;
     for (const m of members) {
       if (m.vocab !== 'word') continue;
@@ -538,7 +545,9 @@ function stepFindings(byName) {
         id: m.name,
         detail: retired
           ? `step \`${m.tail}\` is retired for ${shown(family)}* → \`${to}\``
-          : `step \`${m.tail}\` is outside ${shown(family)}*'s vocabulary (numeric | t-shirt | none)`,
+          : closedScale
+            ? `step \`${m.tail}\` is outside ${shown(family)}*'s closed scale (${[...FAMILY_STEPS[family]].join(' | ')})`
+            : `step \`${m.tail}\` is outside ${shown(family)}*'s vocabulary (numeric | t-shirt | none)`,
       });
     }
   }

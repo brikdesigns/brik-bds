@@ -9,7 +9,9 @@ import { spawnSync } from 'node:child_process';
 // the token, and the next regeneration dropped `--font-weight-heading` from
 // every Style Dictionary output. Nothing failed, because nothing compared the
 // merge against its own sources. `--check` is that comparison; these tests
-// exercise it in both directions.
+// exercise it in both directions. (`font-weight/heading` itself is gone since
+// #3429, so the planted token is the heading SIZE alias the same collection
+// still carries.)
 
 const REPO_ROOT = resolve(import.meta.dirname, '..', '..');
 const MERGE = resolve(REPO_ROOT, 'scripts', 'merge-tokens-studio.js');
@@ -42,10 +44,8 @@ describe('merge-tokens-studio --check', () => {
     restore = { path: FOUNDATIONS, content };
 
     const foundations = JSON.parse(content);
-    expect(foundations['typography/default']['font-weight'].heading.$value).toBe(
-      '{font-weight.semibold}',
-    );
-    delete foundations['typography/default']['font-weight'];
+    expect(foundations['typography/default'].heading.lg.$value).toBe('{font-size.600}');
+    delete foundations['typography/default'].heading;
     writeFileSync(FOUNDATIONS, `${JSON.stringify(foundations, null, 2)}\n`);
 
     const result = runCheck();
@@ -60,7 +60,7 @@ describe('merge-tokens-studio --check', () => {
     const content = readFileSync(MERGED, 'utf8');
     restore = { path: MERGED, content };
 
-    writeFileSync(MERGED, content.replace('{font-weight.semibold}', '{font-weight.bold}'));
+    writeFileSync(MERGED, content.replace('{font-size.600}', '{font-size.700}'));
 
     const result = runCheck();
     expect(result.status).toBe(1);

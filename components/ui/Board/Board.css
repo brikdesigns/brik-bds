@@ -82,20 +82,20 @@
 .bds-board-column__title {
   font-family: var(--bds-font-family-label);
   font-size: var(--bds-label-sm);
-  font-weight: var(--bds-font-weight-label);
+  font-weight: var(--bds-font-weight-medium);
   color: var(--bds-text-secondary);
   text-transform: var(--bds-text-transform-subtitle);
   letter-spacing: 0.04em;
-  line-height: var(--bds-font-line-height-label);
+  line-height: var(--bds-font-line-height-snug);
   margin: 0;
 }
 
 .bds-board-column__count {
   font-family: var(--bds-font-family-label);
   font-size: var(--bds-body-xs);
-  font-weight: var(--bds-font-weight-label);
+  font-weight: var(--bds-font-weight-medium);
   color: var(--bds-text-secondary);
-  line-height: var(--bds-font-line-height-label);
+  line-height: var(--bds-font-line-height-snug);
 }
 
 .bds-board-column__items {
@@ -141,9 +141,9 @@
 .bds-board-header__name {
   font-family: var(--bds-font-family-heading);
   font-size: var(--bds-heading-tiny);
-  font-weight: var(--bds-font-weight-heading);
+  font-weight: var(--bds-font-weight-semibold);
   color: var(--bds-text-on-color-dark);
-  line-height: var(--bds-font-line-height-heading);
+  line-height: var(--bds-font-line-height-snug);
   margin: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -234,9 +234,9 @@
 .bds-board-card__title {
   font-family: var(--bds-font-family-label);
   font-size: var(--bds-label-lg);
-  font-weight: var(--bds-font-weight-label);
+  font-weight: var(--bds-font-weight-medium);
   color: var(--bds-text-primary);
-  line-height: var(--bds-font-line-height-label);
+  line-height: var(--bds-font-line-height-snug);
   margin: 0;
 }
 
