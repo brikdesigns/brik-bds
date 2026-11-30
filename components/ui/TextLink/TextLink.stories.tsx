@@ -87,6 +87,21 @@ export const Default: Story = {
   },
 };
 
+/**
+ * `external` renders `ph:arrow-up-right` in the after slot and sets
+ * `target="_blank"` + `rel="noopener noreferrer"` — the one external affordance.
+ *
+ * @summary External link — arrow-up-right glyph, new tab
+ */
+export const External: Story = {
+  args: { href: 'https://example.com', external: true, children: 'Open docs' },
+  play: async ({ canvasElement }) => {
+    const link = canvasElement.querySelector('a');
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  },
+};
+
 /* ═══════════════════════════════════════════════════════════════
    WITH-ICON — Q4 irreducible per ADR-010. `iconBefore` / `iconAfter`
    are ReactNode slots (control:false), so the icon case can't be

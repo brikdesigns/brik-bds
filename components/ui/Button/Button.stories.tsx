@@ -130,6 +130,20 @@ export const Default: Story = {
   },
 };
 
+/**
+ * Link form with `external` — arrow-up-right glyph after the label, new tab.
+ *
+ * @summary External link button — arrow-up-right glyph, new tab
+ */
+export const External: Story = {
+  args: { variant: 'outline', size: 'md', href: 'https://example.com', external: true, children: 'Read docs' },
+  play: async ({ canvasElement }) => {
+    const link = within(canvasElement).getByRole('link', { name: 'Read docs' });
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  },
+};
+
 /* ═══════════════════════════════════════════════════════════════
    ICON-ONLY — Q4 irreducible. Icon-only mode can't be reached from the
    Playground because `icon` is a ReactNode (`control: false`), so this

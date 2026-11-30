@@ -9,6 +9,10 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { CellLink } from './CellLink';
 
+vi.mock('@iconify/react', () => ({
+  Icon: ({ icon }: { icon: string }) => createElement('i', { 'data-icon': icon }),
+}));
+
 const render = (props: Record<string, unknown>, label = 'Acme') =>
   renderToStaticMarkup(createElement(CellLink as never, props, label));
 
@@ -107,5 +111,17 @@ describe('CellLink', () => {
       expect(html.toLowerCase()).not.toContain('onactivate');
       expect(anchorOf({ onActivate: () => {} }).props).not.toHaveProperty('onActivate');
     });
+  });
+
+  it('renders the TextLink style class (#3430)', () => {
+    expect(render({ href: '/a' })).toContain('bds-text-link');
+    expect(render({})).toContain('bds-text-link');
+  });
+
+  it('external renders arrow-up-right and the security pair (#3430)', () => {
+    const html = render({ href: 'https://example.com', external: true });
+    expect(html).toContain('target="_blank"');
+    expect(html).toContain('rel="noopener noreferrer"');
+    expect(html).toContain('data-icon="ph:arrow-up-right"');
   });
 });

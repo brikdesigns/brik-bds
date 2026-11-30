@@ -7,6 +7,7 @@ import {
   type ReactNode,
   type Ref,
 } from 'react';
+import { Icon } from '@iconify/react';
 import { bdsClass, resolveRetiredValue } from '../../utils';
 import './Button.css';
 
@@ -121,9 +122,15 @@ type AnchorElementProps = {
    * unless `href` is set.
    */
   linkComponent?: JSXElementConstructor<AnchorLinkProps>;
+  /**
+   * Link leaves the app. Renders `ph:arrow-up-right` after the label (text
+   * buttons) and sets `target="_blank"` + `rel="noopener noreferrer"`. Same
+   * contract as `TextLink`'s `external`.
+   */
+  external?: boolean;
 } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | StyleAndContentKeys>;
 
-type ButtonElementProps = { href?: undefined; linkComponent?: never } & Omit<
+type ButtonElementProps = { href?: undefined; linkComponent?: never; external?: never } & Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
   StyleAndContentKeys
 >;
@@ -249,6 +256,9 @@ export const Button = forwardRef<ButtonRef, ButtonProps>(function Button(props, 
       {(rest as TextContentProps).iconBefore}
       {(rest as TextContentProps).children}
       {(rest as TextContentProps).iconAfter}
+      {(rest as AnchorElementProps).external && (
+        <Icon icon="ph:arrow-up-right" aria-hidden="true" />
+      )}
     </span>
   );
 
@@ -263,6 +273,7 @@ export const Button = forwardRef<ButtonRef, ButtonProps>(function Button(props, 
       href,
       label,
       linkComponent: LinkComponent = 'a',
+      external,
       iconBefore: _ib,
       iconAfter: _ia,
       icon: _ic,
@@ -276,6 +287,7 @@ export const Button = forwardRef<ButtonRef, ButtonProps>(function Button(props, 
         className={classes}
         aria-label={iconOnly ? label : label || undefined}
         aria-busy={loading || undefined}
+        {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
         {...anchorProps}
       >
         {contentNode}
