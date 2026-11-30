@@ -867,15 +867,6 @@
   },
   "color/light": {
     "page": {
-      "primary": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.white}"
-      },
       "secondary": {
         "$extensions": {
           "com.figma.scopes": [
@@ -893,15 +884,6 @@
         },
         "$type": "color",
         "$value": "{color.poppy.500}"
-      },
-      "inverse": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.950}"
       },
       "service-brand": {
         "$extensions": {
@@ -1112,33 +1094,6 @@
         "$type": "color",
         "$value": "{color.grayscale.white}"
       },
-      "on-color-dark": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.white}"
-      },
-      "muted": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.300}"
-      },
-      "on-color-light": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.950}"
-      },
       "brand-primary-hover": {
         "$extensions": {
           "com.figma.scopes": [
@@ -1158,16 +1113,6 @@
         "$type": "color",
         "$value": "{color.poppy.800}",
         "$description": "Primary button pressed background"
-      },
-      "disabled": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.300}",
-        "$description": "Disabled button background (all variants)"
       },
       "service-brand": {
         "$extensions": {
@@ -1431,15 +1376,6 @@
         "$type": "color",
         "$value": "{color.grayscale.white}"
       },
-      "secondary": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.100}"
-      },
       "brand-primary": {
         "$extensions": {
           "com.figma.scopes": [
@@ -1448,15 +1384,6 @@
         },
         "$type": "color",
         "$value": "{color.poppy.500}"
-      },
-      "inverse": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.950}"
       },
       "brand-primary-hover": {
         "$extensions": {
@@ -1741,15 +1668,6 @@
       }
     },
     "text": {
-      "primary": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.950}"
-      },
       "secondary": {
         "$extensions": {
           "com.figma.scopes": [
@@ -1768,15 +1686,6 @@
         "$type": "color",
         "$value": "{color.poppy.500}"
       },
-      "inverse": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.white}"
-      },
       "muted": {
         "$extensions": {
           "com.figma.scopes": [
@@ -1786,24 +1695,6 @@
         "$type": "color",
         "$value": "{color.grayscale.700}"
       },
-      "on-color-dark": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.white}"
-      },
-      "text-link": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.system.blue.500}"
-      },
       "on-color-light": {
         "$extensions": {
           "com.figma.scopes": [
@@ -1812,25 +1703,6 @@
         },
         "$type": "color",
         "$value": "{color.grayscale.950}"
-      },
-      "disabled": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.500}",
-        "$description": "Disabled button text (all variants)"
-      },
-      "warning": {
-        "$type": "color",
-        "$value": "{color.system.yellow.500}",
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        }
       },
       "service-brand": {
         "$extensions": {
@@ -1975,15 +1847,6 @@
         },
         "$type": "color",
         "$value": "{color.tan.700}"
-      },
-      "error": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.system.red.500}"
       }
     },
     "border": {
@@ -2004,15 +1867,6 @@
         },
         "$type": "color",
         "$value": "{color.poppy.500}"
-      },
-      "on-color-dark": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.white}"
       },
       "secondary": {
         "$extensions": {
@@ -2040,15 +1894,6 @@
         },
         "$type": "color",
         "$value": "{color.grayscale.white}"
-      },
-      "on-color-light": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.950}"
       },
       "disabled": {
         "$extensions": {
@@ -2238,15 +2083,6 @@
   },
   "color/dark": {
     "page": {
-      "primary": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.black}"
-      },
       "secondary": {
         "$extensions": {
           "com.figma.scopes": [
@@ -2264,15 +2100,6 @@
         },
         "$type": "color",
         "$value": "{color.poppy.500}"
-      },
-      "inverse": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.100}"
       },
       "service-brand": {
         "$extensions": {
@@ -2483,33 +2310,6 @@
         "$type": "color",
         "$value": "{color.grayscale.950}"
       },
-      "on-color-dark": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.white}"
-      },
-      "muted": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.800}"
-      },
-      "on-color-light": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.950}"
-      },
       "brand-primary-hover": {
         "$extensions": {
           "com.figma.scopes": [
@@ -2529,16 +2329,6 @@
         "$type": "color",
         "$value": "{color.poppy.800}",
         "$description": "Primary button pressed background (dark mode)"
-      },
-      "disabled": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.800}",
-        "$description": "Disabled background (dark mode)"
       },
       "service-brand": {
         "$extensions": {
@@ -2802,15 +2592,6 @@
         "$type": "color",
         "$value": "{color.grayscale.black}"
       },
-      "secondary": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.950}"
-      },
       "brand-primary": {
         "$extensions": {
           "com.figma.scopes": [
@@ -2819,15 +2600,6 @@
         },
         "$type": "color",
         "$value": "{color.poppy.500}"
-      },
-      "inverse": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.950}"
       },
       "brand-primary-hover": {
         "$extensions": {
@@ -3112,15 +2884,6 @@
       }
     },
     "text": {
-      "primary": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.100}"
-      },
       "secondary": {
         "$extensions": {
           "com.figma.scopes": [
@@ -3139,15 +2902,6 @@
         "$type": "color",
         "$value": "{color.poppy.500}"
       },
-      "inverse": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.black}"
-      },
       "muted": {
         "$extensions": {
           "com.figma.scopes": [
@@ -3157,24 +2911,6 @@
         "$type": "color",
         "$value": "{color.grayscale.600}"
       },
-      "on-color-dark": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.white}"
-      },
-      "text-link": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.system.blue.500}"
-      },
       "on-color-light": {
         "$extensions": {
           "com.figma.scopes": [
@@ -3183,25 +2919,6 @@
         },
         "$type": "color",
         "$value": "{color.grayscale.black}"
-      },
-      "disabled": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.500}",
-        "$description": "Disabled text (dark mode)"
-      },
-      "warning": {
-        "$type": "color",
-        "$value": "{color.system.yellow.500}",
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        }
       },
       "service-brand": {
         "$extensions": {
@@ -3346,15 +3063,6 @@
         },
         "$type": "color",
         "$value": "{color.tan.400}"
-      },
-      "error": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.system.red.500}"
       }
     },
     "border": {
@@ -3375,15 +3083,6 @@
         },
         "$type": "color",
         "$value": "{color.poppy.500}"
-      },
-      "on-color-dark": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.white}"
       },
       "secondary": {
         "$extensions": {
@@ -3411,15 +3110,6 @@
         },
         "$type": "color",
         "$value": "{color.grayscale.black}"
-      },
-      "on-color-light": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.950}"
       },
       "disabled": {
         "$extensions": {
