@@ -11,8 +11,8 @@
  * #1737's acceptance criteria say the anchors come from
  * `design-tokens/foundations.json`. They do not. That file's
  * `primitives/value.color` holds only `grayscale`, `system`, and `annotation`
- * — the brand families (blue, green, orange, pink, poppy, purple, tan, yellow,
- * grayscale) live in the Brand Kit Library, `design-tokens/brand-kits/*.json`,
+ * — the brand families (blue, green, orange, pink, poppy, purple, tan, yellow)
+ * live in the Brand Kit Library, `design-tokens/brand-kits/*.json`,
  * per the two-library split in docs-site getting-started/figma-library-
  * architecture.mdx. Reading the Brand Kit is also what makes this generator
  * reusable for a future client kit rather than Brik-only.
@@ -81,6 +81,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { hexToOklch, oklchToHex, mixOklch } from './lib/oklch.mjs';
 import { contrastRatio } from './lib/wcag.mjs';
+import FOUNDATIONS from '../design-tokens/foundations.json' with { type: 'json' };
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -287,6 +288,10 @@ export function buildAll() {
   for (const file of kitFiles) {
     const kitName = path.basename(file, '.json');
     const families = readKitFamilies(path.join(KITS_DIR, file));
+    // A kit that names no grays of its own ramps the Foundations grayscale —
+    // the same fallback compile-client-theme.mjs applies. The Brik kit dropped
+    // its local copy in brik-bds#3426; the values are identical.
+    families.grayscale ??= structuredClone(FOUNDATIONS['primitives/value'].color.grayscale);
     const colors = {};
 
     for (const familyName of Object.keys(families).sort()) {
