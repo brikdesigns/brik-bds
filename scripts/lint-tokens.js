@@ -1756,6 +1756,39 @@ function checkInlineVarTsx(line, lineNum, file) {
 }
 
 /**
+ * Rule 10: external link without `external` (brikdesigns/brik-bds#3430).
+ * TextLink / CellLink / Button (href form) own the one external affordance —
+ * `ph:arrow-up-right` + target/rel — through their `external` prop. A caller
+ * passing `target="_blank"` without it picks its own glyph (or none).
+ * File-level: a JSX opening tag can span lines. Download links are not external.
+ */
+function checkExternalLinkProp(content, file) {
+  const violations = [];
+  const tagRe = /<(TextLink|CellLink|Button|LinkButton)\b((?:[^<>{}]|\{[^{}]*\})*)>/g;
+  let m;
+  while ((m = tagRe.exec(content)) !== null) {
+    const attrs = m[2];
+    if (!/\btarget\s*=\s*(?:"_blank"|'_blank'|\{\s*['"]_blank['"]\s*\})/.test(attrs)) continue;
+    if (/\bexternal\b/.test(attrs)) continue;
+    const before = content.slice(0, m.index);
+    const lineNum = before.split('\n').length;
+    const lineStart = before.lastIndexOf('\n') + 1;
+    const lineText = content.slice(lineStart, content.indexOf('\n', m.index) === -1 ? undefined : content.indexOf('\n', m.index));
+    if (lineText.includes(LINT_IGNORE_MARKER) && !isBareLintIgnore(lineText)) continue;
+    violations.push({
+      rule: 'external-link-prop',
+      severity: 'error',
+      file,
+      line: lineNum,
+      column: m.index - lineStart + 1,
+      message: `<${m[1]}> passes target="_blank" without the \`external\` prop`,
+      suggestion: 'Use `external` — it renders ph:arrow-up-right and sets target="_blank" rel="noopener noreferrer". Download links (ph:download-simple) are exempt: append a bds-lint-ignore comment.',
+    });
+  }
+  return violations;
+}
+
+/**
  * Rule 9: bare `bds-lint-ignore` — the marker must carry a reason
  * (brikdesigns/brik-bds#1469). This is the authoritative bare-marker gate. The
  * sibling gates (token-coverage, slot-pattern-check, canonical-class-check)
@@ -2107,6 +2140,7 @@ function main() {
   for (const file of tsxFiles) {
     const content = fs.readFileSync(file, 'utf8');
     const lines = content.split('\n');
+    if (!/\.test\.tsx$/.test(file)) allViolations.push(...checkExternalLinkProp(content, file));
     const isStory = /\.stories\.tsx$/.test(file);
     const isTest = /\.test\.tsx$/.test(file);
     const isComponent = !isStory;
@@ -2580,6 +2614,7 @@ function main() {
 if (require.main === module) main();
 
 module.exports = {
+  checkExternalLinkProp,
   buildValueMaps,
   checkCssRawValues,
   CSS_RAW_VALUE_PROPS,

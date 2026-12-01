@@ -1,4 +1,5 @@
 import { forwardRef, type AnchorHTMLAttributes, type ReactNode } from 'react';
+import { Icon } from '@iconify/react';
 import { bdsClass, resolveRetiredValue } from '../../utils';
 import './TextLink.css';
 
@@ -55,6 +56,13 @@ export interface TextLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   iconBefore?: ReactNode;
   /** Optional icon after text */
   iconAfter?: ReactNode;
+  /**
+   * Link leaves the app. Renders the `ph:arrow-up-right` glyph in the after slot
+   * and sets `target="_blank"` + `rel="noopener noreferrer"`. The one external
+   * affordance — never pass `target="_blank"` on its own. Download links keep
+   * their own `ph:download-simple` glyph and do not use this prop.
+   */
+  external?: boolean;
 }
 
 /**
@@ -82,6 +90,7 @@ export const TextLink = forwardRef<HTMLAnchorElement, TextLinkProps>(
       children,
       iconBefore,
       iconAfter,
+      external = false,
       className = '',
       ...props
     },
@@ -101,10 +110,20 @@ export const TextLink = forwardRef<HTMLAnchorElement, TextLinkProps>(
     );
 
     return (
-      <a ref={ref} className={combinedClassName} {...props}>
+      <a
+        ref={ref}
+        className={combinedClassName}
+        {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+        {...props}
+      >
         {iconBefore && <span className="link-icon-before bds-text-link-icon-before">{iconBefore}</span>}
         {children}
-        {iconAfter && <span className="link-icon-after bds-text-link-icon-after">{iconAfter}</span>}
+        {(iconAfter || external) && (
+          <span className="link-icon-after bds-text-link-icon-after">
+            {iconAfter}
+            {external && <Icon icon="ph:arrow-up-right" aria-hidden="true" />}
+          </span>
+        )}
       </a>
     );
   }

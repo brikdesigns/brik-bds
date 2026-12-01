@@ -69,6 +69,21 @@ TextLink has no semantic *style* variant axis — size, emphasis, and underline-
 
 When a link carries an `iconBefore` / `iconAfter`, the underline is drawn as **one seamless line** under the icon, the gap, and the text — the icon underlines with the words, not just the words alone. This is automatic for any icon-bearing TextLink under `hover` and `always`, and fully suppressed under `none`; no prop is required beyond the underline axis.
 
+## Standard
+
+TextLink is one global style. The same link renders identically in a table cell (`CellLink`), a field and a page header — container never changes the style.
+
+| Property | Value | Applies in |
+|---|---|---|
+| Weight | `--bds-font-weight-medium` (500) | all containers |
+| Colour | `--bds-text-link` at rest, `--bds-text-brand-primary` on hover | all containers |
+| Underline | on hover; one seamless line under icon + text | all containers |
+| External | `external` → `ph:arrow-up-right` after the label, `target="_blank"` + `rel="noopener noreferrer"` | all containers; `Button` (href) and `CellLink` share it |
+
+`CellLink` extends TextLink: its CSS is layout only. Never pass `target="_blank"` on its own — use `external`. Download links keep `ph:download-simple` and are exempt.
+
+<Canvas of={Stories.External} />
+
 ## Patterns
 
 ### In paragraph
@@ -99,6 +114,6 @@ An icon-bearing link (`iconBefore` / `iconAfter`) underlines as **one seamless l
 
 ## Notes
 
-> **Note** — For external links, set `target="_blank"` **and** `rel="noopener noreferrer"` together. The component doesn't add these automatically — the security pair is the consumer's responsibility. The Storybook Controls expose both for inline testing.
+> **Note** — For external links, use `external` (see [Standard](#standard)). It sets `target="_blank"` and `rel="noopener noreferrer"` together and renders the glyph. `lint-tokens` rejects `target="_blank"` without it on TextLink, CellLink and Button.
 
 > **Note** — **No `disabled` state today.** TextLink is an `<a>` element; HTML `disabled` doesn't apply to anchors. The accessible pattern is `aria-disabled="true"` + remove `href` + muted styling — not currently implemented. Tracked separately; consumers needing a disabled link should render plain text (or a [`Button variant="ghost"`](/?path=/docs/components-button--docs)) instead.

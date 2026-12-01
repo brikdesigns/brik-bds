@@ -6,7 +6,9 @@ import {
   type ReactNode,
   type Ref,
 } from 'react';
+import { Icon } from '@iconify/react';
 import { bdsClass } from '../../utils';
+import '../TextLink/TextLink.css';
 import './CellLink.css';
 
 interface CellLinkBaseProps {
@@ -16,6 +18,8 @@ interface CellLinkBaseProps {
   iconBefore?: ReactNode;
   /** Trailing slot — a `Tag`, an external-link glyph. */
   iconAfter?: ReactNode;
+  /** Anchor form only — same `external` contract as `TextLink`. */
+  external?: boolean;
 }
 
 export type CellLinkAnchorProps = CellLinkBaseProps &
@@ -32,17 +36,16 @@ export type CellLinkAnchorProps = CellLinkBaseProps &
   };
 
 export type CellLinkButtonProps = CellLinkBaseProps &
-  Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'type'> & { href?: undefined; onActivate?: never };
+  Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'type'> & { href?: undefined; onActivate?: never; external?: never };
 
 export type CellLinkProps = CellLinkAnchorProps | CellLinkButtonProps;
 
 /**
  * CellLink — the row-identifier link inside a table or sheet cell.
  *
- * Neutral text at rest, brand on hover — color is the only affordance, never an
- * underline. It tracks the cell's own font size and weight (no `size` or
- * `weight` prop) so a linked cell and a plain-text cell in one column can
- * never drift apart.
+ * CellLink IS a `TextLink` — it renders the `.bds-text-link` style (weight,
+ * colour, hover, underline rule) so a link looks the same in a cell, a field or
+ * a page header. Its own CSS is layout only (flex, truncation, max-width).
  *
  * Pass `href` to navigate (renders `<a>`). Omit it and pass `onClick` for a
  * row that opens a sheet or runs a callback (renders `<button type="button">`).
@@ -50,18 +53,22 @@ export type CellLinkProps = CellLinkAnchorProps | CellLinkButtonProps;
  * open a sheet over the list on a plain left-click (e.g. with `useSheetStack`):
  * `href` stays rendered, and modified or middle clicks still open the route in
  * a new tab.
- * Reserve `TextLink` (brand blue) for a real call-to-action.
  *
  * @summary Neutral row-identifier link or button for table cells
  */
 export const CellLink = forwardRef<HTMLAnchorElement | HTMLButtonElement, CellLinkProps>(
-  ({ iconBefore, iconAfter, className, children, ...props }, ref) => {
-    const classes = bdsClass('bds-cell-link', className);
+  ({ iconBefore, iconAfter, external, className, children, ...props }, ref) => {
+    const classes = bdsClass('bds-text-link', 'bds-cell-link', className);
     const content = (
       <>
-        {iconBefore && <span className="bds-cell-link__icon">{iconBefore}</span>}
+        {iconBefore && <span className="bds-text-link-icon-before bds-cell-link__icon">{iconBefore}</span>}
         {children}
-        {iconAfter && <span className="bds-cell-link__icon">{iconAfter}</span>}
+        {(iconAfter || external) && (
+          <span className="bds-text-link-icon-after bds-cell-link__icon">
+            {iconAfter}
+            {external && <Icon icon="ph:arrow-up-right" aria-hidden="true" />}
+          </span>
+        )}
       </>
     );
 
@@ -80,6 +87,7 @@ export const CellLink = forwardRef<HTMLAnchorElement | HTMLButtonElement, CellLi
         <a
           ref={ref as Ref<HTMLAnchorElement>}
           className={classes}
+          {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
           {...anchorProps}
           onClick={handleClick}
         >

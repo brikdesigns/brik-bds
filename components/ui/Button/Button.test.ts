@@ -5,10 +5,14 @@
  *
  * JSX is avoided (the `components` vitest project globs `*.test.ts`).
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Button } from './Button';
+
+vi.mock('@iconify/react', () => ({
+  Icon: ({ icon }: { icon: string }) => createElement('i', { 'data-icon': icon }),
+}));
 
 const html = (props: Record<string, unknown>) =>
   renderToStaticMarkup(createElement(Button as never, props, 'Label'));
@@ -49,7 +53,7 @@ describe('Button selected -> aria-pressed', () => {
  * The class is `bds-button--variant-{value}`. The retired `danger*` / `destructive`
  * values still fold in for one minor.
  */
-import { vi, beforeEach, afterEach } from 'vitest';
+import { beforeEach, afterEach } from 'vitest';
 import { composeButtonClasses } from './Button';
 
 describe('Button flat variant (#3275)', () => {
@@ -86,5 +90,20 @@ describe('Button flat variant (#3275)', () => {
 
   it('renders through <Button>', () => {
     expect(html({ variant: 'negative-ghost' })).toContain('bds-button--variant-negative-ghost');
+  });
+});
+
+describe('Button external (#3430)', () => {
+  it('renders the arrow-up-right glyph and the security pair on an href button', () => {
+    const markup = html({ href: 'https://example.com', external: true });
+    expect(markup).toContain('target="_blank"');
+    expect(markup).toContain('rel="noopener noreferrer"');
+    expect(markup).toContain('data-icon="ph:arrow-up-right"');
+  });
+
+  it('adds nothing without external', () => {
+    const markup = html({ href: '/x' });
+    expect(markup).not.toContain('target=');
+    expect(markup).not.toContain('arrow-up-right');
   });
 });

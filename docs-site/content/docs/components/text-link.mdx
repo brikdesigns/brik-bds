@@ -54,10 +54,10 @@ Open in a new tab with proper security attributes. Always use `rel="noopener nor
 
 ### With icons
 
-`iconBefore` and `iconAfter` work the same as Button. A trailing arrow is the canonical "external" affordance.
+`iconBefore` and `iconAfter` work the same as Button. For a link that leaves the app, use `external` — it renders the `ph:arrow-up-right` glyph and sets `target="_blank"` with `rel="noopener noreferrer"`. Never pass `target="_blank"` on its own.
 
 ```tsx
-<TextLink href="https://example.com" iconAfter={<ExternalLinkIcon />}>
+<TextLink href="https://example.com" external>
   Read on GitHub
 </TextLink>
 ```
@@ -90,6 +90,7 @@ Open in a new tab with proper security attributes. Always use `rel="noopener nor
 | `size` | `'sm' \| 'md'` | `'md'` |
 | `iconBefore` | `ReactNode` | — |
 | `iconAfter` | `ReactNode` | — |
+| `external` | `boolean` | `false` |
 | `emphasis` | `TextLinkEmphasis` | `'brand'` |
 | `underline` | `TextLinkUnderline` | `'hover'` |
 

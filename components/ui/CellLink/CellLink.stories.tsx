@@ -28,12 +28,26 @@ export default meta;
 type Story = StoryObj<typeof CellLink>;
 
 /**
- * Anchor form — neutral at rest, brand on hover, no underline.
+ * Anchor form — a TextLink: same weight, colour and hover as a link anywhere.
  *
- * @summary Neutral row-identifier link, brand on hover
+ * @summary Row-identifier link, styled as TextLink
  */
 export const Default: Story = {
   args: { href: '#', children: 'Acme Corporation' },
+};
+
+/**
+ * Same `external` contract as `TextLink` — arrow-up-right glyph, new tab.
+ *
+ * @summary External row link — arrow-up-right glyph, new tab
+ */
+export const External: Story = {
+  args: { href: 'https://example.com', external: true, children: 'Acme Corporation' },
+  play: async ({ canvasElement }) => {
+    const link = canvasElement.querySelector('a');
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  },
 };
 
 /**
@@ -70,7 +84,7 @@ export const Activate: Story = {
 };
 
 /**
- * The link tracks the cell's own font size, so the linked and plain cells in a
+ * The link tracks the cell's font size and renders TextLink's weight, so the linked and plain cells in a
  * column always match.
  *
  * @summary Cell link inside a table row
@@ -106,5 +120,7 @@ export const InTable: Story = {
     const link = root.getByRole('link', { name: 'Acme Corporation' });
     const plain = root.getByText('Growth');
     await expect(getComputedStyle(link).fontSize).toBe(getComputedStyle(plain).fontSize);
+    // #3430 — a link is one style everywhere: 500 in a table body, same as TextLink.
+    await expect(getComputedStyle(link).fontWeight).toBe('500');
   },
 };

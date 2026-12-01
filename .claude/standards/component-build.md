@@ -370,7 +370,7 @@ Table cells accept any ReactNode. Consistent patterns per column type:
 ```
 Status column       Badge or StatusBadge (never raw text for status)
 Action column       IconButton (md, right-aligned, flex row with gap-xs)
-Name/title column   TextLink (font-weight-medium, text-primary color)
+Name/title column   CellLink (a TextLink — style in TextLink.mdx § Standard)
 Metadata column     Plain text (text-secondary, body-sm)
 Tag column          Tag component (sm size)
 ```
