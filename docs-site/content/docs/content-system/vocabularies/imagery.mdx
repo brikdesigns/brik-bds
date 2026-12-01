@@ -1,0 +1,106 @@
+---
+title: Imagery
+description: The seven closed vocabularies that record a client's imagery type, its source, and the modifiers that decide which brand-guide imagery sections the client gets.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+import {
+  IMAGERY_TYPE_DESCRIPTIONS,
+  PHOTOGRAPHY_SOURCE_DESCRIPTIONS,
+  ILLUSTRATION_SOURCE_DESCRIPTIONS,
+  ILLUSTRATION_STYLE_DESCRIPTIONS,
+  IMAGERY_DIMENSION_DESCRIPTIONS,
+  ICON_SOURCE_DESCRIPTIONS,
+  ICON_STYLE_DESCRIPTIONS,
+} from '@brikdesigns/bds/content-system';
+
+export const VocabTable = ({ descriptions }) => (
+  <table>
+    <thead>
+      <tr>
+        <th>Value</th>
+        <th>Meaning</th>
+      </tr>
+    </thead>
+    <tbody>
+      {Object.entries(descriptions).map(([value, meaning]) => (
+        <tr key={value}>
+          <td><code>{value}</code></td>
+          <td>{meaning}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+);
+
+A client's imagery is recorded on three layers. **Type** says which imagery leads. **Source** says where it comes from. **Modifiers** refine the style. The client portal stores them on the client profile, and the brand guide shows only the imagery sections a client's choices call for.
+
+These vocabularies live in `content-system/vocabularies/imagery.ts`. Each ships a `*_VALUES` array, a type guard, and a `*_DESCRIPTIONS` record; the tables below render from those records. Never hardcode the values in consumer code.
+
+[Image Mood](/docs/content-system/vocabularies/image-mood) is a separate axis: it describes how imagery is composed and lit, not where it comes from.
+
+## Imagery type
+
+One per client. `IMAGERY_TYPE_VALUES`.
+
+<VocabTable descriptions={IMAGERY_TYPE_DESCRIPTIONS} />
+
+## Photography source
+
+Asked when the type is `photography`. `PHOTOGRAPHY_SOURCE_VALUES`.
+
+<VocabTable descriptions={PHOTOGRAPHY_SOURCE_DESCRIPTIONS} />
+
+<Callout type="warn">
+  Photography has no AI source. Brik's AI-imagery policy bans AI-generated photorealistic images presented as photos. AI generation is an illustration source only.
+</Callout>
+
+## Illustration source
+
+Asked when the type is `illustration`. `ILLUSTRATION_SOURCE_VALUES`.
+
+<VocabTable descriptions={ILLUSTRATION_SOURCE_DESCRIPTIONS} />
+
+## Illustration style
+
+The illustration's style family. `ILLUSTRATION_STYLE_VALUES`.
+
+<VocabTable descriptions={ILLUSTRATION_STYLE_DESCRIPTIONS} />
+
+## Dimension
+
+Whether illustration or icons are drawn flat or rendered in 3D. A `3d` choice adds the 3D section to the brand guide. `IMAGERY_DIMENSION_VALUES`.
+
+<VocabTable descriptions={IMAGERY_DIMENSION_DESCRIPTIONS} />
+
+## Icon source
+
+Asked for every client, whatever the type. Any value except `none` adds the Icons section to the brand guide. `ICON_SOURCE_VALUES`.
+
+<VocabTable descriptions={ICON_SOURCE_DESCRIPTIONS} />
+
+## Icon style
+
+How the icon glyphs are drawn. `ICON_STYLE_VALUES`.
+
+<VocabTable descriptions={ICON_STYLE_DESCRIPTIONS} />
+
+## Programmatic access
+
+```ts
+import {
+  IMAGERY_TYPE_VALUES,
+  PHOTOGRAPHY_SOURCE_DESCRIPTIONS,
+  isImageryType,
+  type ImageryType,
+} from '@brikdesigns/bds/content-system';
+
+function parseImageryType(raw: string): ImageryType | null {
+  return isImageryType(raw) ? raw : null;
+}
+```
+
+## Related
+
+- [Image Mood](/docs/content-system/vocabularies/image-mood) covers how imagery is composed and lit.
+- [Content System overview](/docs/content-system)

@@ -1,4 +1,9 @@
 {
   "title": "Vocabularies",
-  "pages": ["visual-style", "image-mood", "color-primitive-tier"]
+  "pages": [
+    "visual-style",
+    "image-mood",
+    "imagery",
+    "color-primitive-tier"
+  ]
 }

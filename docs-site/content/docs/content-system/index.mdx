@@ -43,6 +43,7 @@ content-system/
 │   ├── voice.ts           8 traits
 │   ├── visual-style.ts    11 traits
 │   ├── image-mood.ts      6 photography moods
+│   ├── imagery.ts         imagery type, source, and modifiers
 │   └── industry.ts        slug registry
 ├── schema/         TypeScript types for pack authoring
 ├── industries/     Industry packs — data + narrative ({slug}.ts + .mdx)
@@ -65,6 +66,7 @@ Compliance docs are plain markdown that ships with the package so consumer repos
 | [Brand](/docs/content-system/brand/brik) | Brik's own voice/tone substrate — distinct from the abstract Voices catalog |
 | [Compliance](/docs/content-system/compliance/healthcare-ada) | Canonical compliance standards (Healthcare ADA, etc.) |
 | [Vocabularies → Image Mood](/docs/content-system/vocabularies/image-mood) | Multi-select 1–3 photography moods feeding stock asset queries |
+| [Vocabularies → Imagery](/docs/content-system/vocabularies/imagery) | Imagery type, source, and modifiers that decide a client's brand-guide imagery sections |
 
 ## The three axes
 
@@ -236,6 +238,7 @@ Review cadence is quarterly by default. CI flags packs past their review date (f
 - [Brand](/docs/content-system/brand/brik) — Brik's own meta-voice
 - [Compliance → Healthcare ADA](/docs/content-system/compliance/healthcare-ada) — canonical accessibility standards
 - [Vocabularies → Image Mood](/docs/content-system/vocabularies/image-mood) — photography mood vocabulary
+- [Vocabularies → Imagery](/docs/content-system/vocabularies/imagery) — imagery type, source, and modifiers
 - [Theming Overview](/docs/theming) — how the four theming layers compose and how BCS feeds them
 - [Atmospheres](/docs/theming/atmospheres) — mood overlay selected per industry pack
 - [Layout Archetypes](/docs/theming/layout-archetypes) — site-header and site-footer patterns selected per industry pack

@@ -47,6 +47,37 @@ export {
 } from './image-mood';
 
 export {
+  IMAGERY_TYPE_VALUES,
+  IMAGERY_TYPE_DESCRIPTIONS,
+  isImageryType,
+  PHOTOGRAPHY_SOURCE_VALUES,
+  PHOTOGRAPHY_SOURCE_DESCRIPTIONS,
+  isPhotographySource,
+  ILLUSTRATION_SOURCE_VALUES,
+  ILLUSTRATION_SOURCE_DESCRIPTIONS,
+  isIllustrationSource,
+  ILLUSTRATION_STYLE_VALUES,
+  ILLUSTRATION_STYLE_DESCRIPTIONS,
+  isIllustrationStyle,
+  IMAGERY_DIMENSION_VALUES,
+  IMAGERY_DIMENSION_DESCRIPTIONS,
+  isImageryDimension,
+  ICON_SOURCE_VALUES,
+  ICON_SOURCE_DESCRIPTIONS,
+  isIconSource,
+  ICON_STYLE_VALUES,
+  ICON_STYLE_DESCRIPTIONS,
+  isIconStyle,
+  type ImageryType,
+  type PhotographySource,
+  type IllustrationSource,
+  type IllustrationStyle,
+  type ImageryDimension,
+  type IconSource,
+  type IconStyle,
+} from './imagery';
+
+export {
   PAYMENT_METHOD_VALUES,
   isPaymentMethod,
   type PaymentMethod,
