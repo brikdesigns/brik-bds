@@ -3,7 +3,34 @@ import { describe, it, expect } from 'vitest';
 import {
   collectStoryExports,
   findStoryRefViolations,
+  findBannedSectionViolations,
 } from '../lint-storybook-recipe.js';
+
+// #2040: exact-match let `## When to use it` and `## When to use X vs. Y` past
+// the ban, so docs-site narrative leaked back into Storybook and drifted.
+describe('findBannedSectionViolations — #2040 near-miss headings', () => {
+  it('flags a banned heading extended with more words', () => {
+    const v = findBannedSectionViolations([
+      { text: '## When to use it', line: 40 },
+      { text: '## When to use RelationshipField vs. MultiSelect', line: 29 },
+    ]);
+    expect(v.map((x) => x.line)).toEqual([40, 29]);
+    expect(v[0].rule).toBe('banned-section');
+  });
+
+  it('still flags the exact heading, case-insensitively', () => {
+    expect(findBannedSectionViolations([{ text: '## when not to use', line: 3 }])).toHaveLength(1);
+  });
+
+  it('does not flag a heading that only shares a word prefix', () => {
+    const v = findBannedSectionViolations([
+      { text: '## Usages', line: 1 },
+      { text: '## Tokenized props', line: 2 },
+      { text: '## Props', line: 3 },
+    ]);
+    expect(v).toHaveLength(0);
+  });
+});
 
 describe('collectStoryExports', () => {
   it('collects capitalised named exports and skips the CSF meta', () => {

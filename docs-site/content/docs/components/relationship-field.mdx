@@ -15,6 +15,14 @@ RelationshipField is the right primitive when a picked list's **order is part of
 
 For selections where order is incidental — the set matters, not the sequence — use [MultiSelect](/docs/components/multi-select) (locked vocabulary) or [AddableCatalogList](/docs/components/addable-catalog-list) (vocabulary + free-text escape) instead.
 
+| Component | Order matters? | Free-text additions? | Read mode |
+| --- | --- | --- | --- |
+| `RelationshipField` | **Yes** — array position is the saved value | No — pick from `options` only | Icon-text `ServiceTag` / `Tag` `TagGroup` |
+| `MultiSelect` | No — selection is a set | No — pick from `options` only | N/A (edit-only chip control) |
+| `AddableCatalogList` | No — selection is a set | Yes — catalog pick or free-text, with `source` attribution | `AddableEntryList` read mode |
+
+See [ADR-031](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-031-relationship-field-ordering-and-read-mode-convention.md).
+
 ## Import
 
 ```tsx
