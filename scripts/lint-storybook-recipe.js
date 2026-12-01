@@ -152,6 +152,31 @@ function findStoryRefViolations(mdxContent, exportNames, componentName) {
   return violations;
 }
 
+/**
+ * A heading is banned when it equals a banned heading or extends one with more
+ * words — `## When to use it` is still `## When to use` (#2040).
+ * @param {Array<{text: string, line: number}>} h2s
+ * @returns {Array<{rule: string, message: string, line: number}>}
+ */
+function findBannedSectionViolations(h2s) {
+  const violations = [];
+  for (const h of h2s) {
+    const text = h.text.toLowerCase();
+    const banned = BANNED_SECTIONS.find((b) => {
+      const bl = b.toLowerCase();
+      return text === bl || text.startsWith(`${bl} `);
+    });
+    if (banned) {
+      violations.push({
+        rule: 'banned-section',
+        message: `\`${h.text}\` matches banned \`${banned}\` — narrative belongs on design.brikdesigns.com (linked via ComponentLinks)`,
+        line: h.line,
+      });
+    }
+  }
+  return violations;
+}
+
 // ---------------------------------------------------------------------------
 // Per-file lint
 // ---------------------------------------------------------------------------
@@ -314,16 +339,7 @@ function lintFile(filePath) {
   }
 
   // Rule: banned sections
-  for (const banned of BANNED_SECTIONS) {
-    const idx = h2Texts.findIndex((h) => h.toLowerCase() === banned.toLowerCase());
-    if (idx !== -1) {
-      violations.push({
-        rule: 'banned-section',
-        message: `\`${banned}\` is banned — narrative belongs on design.brikdesigns.com (linked via ComponentLinks)`,
-        line: h2s[idx].line,
-      });
-    }
-  }
+  violations.push(...findBannedSectionViolations(h2s));
 
   // Rule: no skipped heading levels (H1 → H3 jump)
   let lastLevel = 0;
@@ -479,6 +495,6 @@ function main() {
 }
 
 // Pure helpers are exported for the contract test; main() runs only as a CLI.
-module.exports = { collectStoryExports, findStoryRefViolations };
+module.exports = { collectStoryExports, findStoryRefViolations, findBannedSectionViolations };
 
 if (require.main === module) main();

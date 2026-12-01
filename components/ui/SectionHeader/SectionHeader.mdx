@@ -37,12 +37,6 @@ export const MeasureScale = () => (
 
 SectionHeader is the primitive that groups a **section intro**: a centered, measure-capped `ContentBlock` sitting inside a band. It composes `ContentBlock` for the `title` / `subtitle` / `description` / `actions` rhythm (ADR-023) and adds only the horizontal concerns `ContentBlock` deliberately doesn't own (ADR-023 §5) — inline measure (`measure`, `--content-width-text-*`, ADR-041) and column alignment (`align`).
 
-## When to use it
-
-- **`SectionHeader`** is the intro to a marketing or product section inside a page: centered by default, capped to a readable measure, sits in a wide band (e.g. `content-width-xl`).
-- **`ContentBlock`** is the bare slot rhythm with no measure or alignment opinion; use it directly when a Layout primitive or Container already owns width and centering (e.g. inside a `Card`).
-- **`PageHeader`** is the page-level header (breadcrumbs, `<h1>`, metadata, tabs) — a different layer, not a section intro.
-
 ## Default
 
 <Canvas of={Stories.Default} />
