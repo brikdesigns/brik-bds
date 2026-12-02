@@ -129,6 +129,8 @@ concurrency:
 
 jobs:
   ac-close-gate:
+    # Budget: existing job on ubuntu-slim (brik-bds#2770), no new trigger; on a
+    # merged PR only, one bot App token mint (~1s) before the gate (brik-llm#5899).
     runs-on: ubuntu-slim
     if: github.event.action != 'closed' || github.event.pull_request.merged
     steps:
@@ -143,7 +145,9 @@ jobs:
       # non-PR issue. This workflow listens on `pull_request` only. No loop.
       - name: Mint the bot App token
         id: app-token
-        if: github.event.action == 'closed'
+        # A Dependabot-authored PR gets no Actions secrets, so the mint would
+        # fail on an empty app-id; it keeps GITHUB_TOKEN (brik-llm#5899).
+        if: github.event.action == 'closed' && github.actor != 'dependabot[bot]'
         uses: actions/create-github-app-token@v3
         with:
           app-id: ${{ secrets.BRIK_CI_BOT_APP_ID }}
