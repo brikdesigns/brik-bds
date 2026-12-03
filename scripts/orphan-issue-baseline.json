@@ -13,5 +13,12 @@
     "meta:project if it is genuinely a Project, or put",
     "`<!-- orphan-ok: <reason> -->` in its body per the discovery contract."
   ],
-  "issues": []
+  "issues": [],
+  "strays": [
+    828,
+    2113,
+    2275,
+    2297,
+    3225
+  ]
 }
