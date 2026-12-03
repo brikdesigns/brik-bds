@@ -24,6 +24,8 @@ Every committed report under docs/reports/ carries these nine tags:
     report-cadence     once | on-demand | daily | weekly | monthly
     report-source      repo-relative path of the generator, or manual
 
+plus, from FOLLOWUPS_FROM on, one or more `report-follow-up` rows (see below).
+
 Themes reuse the GitHub `theme:*` labels so a report and a ticket filter the
 same way: accessibility, agent-ops, backlog, design-system, documentation,
 observability, performance, release, security-hardening, tech-debt, ui-cleanup.
@@ -41,11 +43,12 @@ This file is a WATCHED TWIN (scripts/audit/overlap-twin-drift.py::TWINS). The
 canonical copy is brik-llm's. Edit it there, then re-sync the consumers.
 
 Usage (global flags go before the subcommand):
-    report-meta.py [--json] check              # exit 1 on any violation
+    report-meta.py [--json] check [--offline]  # exit 1 on any violation
     report-meta.py [--dry-run] manifest [--write]
     report-meta.py parse FILE...               # JSON {path: meta}
     report-meta.py [--dry-run] [--json] stamp FILE --status S --type T --themes L --subject S
                    [--owner O] [--generated D] [--supersedes P] [--cadence C] [--source P]
+                   [--follow-up ROW]...     # repeat; a first stamp needs at least one
     Every subcommand takes --root DIR (default: the repo containing the cwd).
 
 `check` fails on: a missing, duplicated or invalid tag; a theme outside the
@@ -53,6 +56,14 @@ vocabulary or repeated; a subject that disagrees with the report's folder; a
 title that starts with `[ARCHIVED]` (status carries it); a supersedes PATH
 pointing at a missing report, or one that is not `archived`; a source path that
 does not exist; a non-kebab filename; a stale manifest.
+
+Reports dated on or after FOLLOWUPS_FROM also carry a Follow-ups block (brik-llm#5972):
+one `<meta name="report-follow-up" content="…">` per ask the report makes, inside the
+same marked block. A row is `<repo>#N` or `<owner>/<repo>#N` (an issue that exists),
+`digest:<repo>#N` (an issue labelled `meta:digest`), or `dropped: <reason>`. A report
+with no asks carries the single row `none`. A report dated before FOLLOWUPS_FROM is
+grandfathered: it may omit the block, but a row it does carry is still checked.
+Existence is looked up with `gh api`; `--offline` skips the lookup and says so.
 
 A supersedes URL names a predecessor this repo does not hold — a claude.ai
 artifact, a Notion page, another repo's store — so nothing here can mark it
@@ -108,6 +119,18 @@ NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*\.html$")
 # open would swallow a typo'd path into the unchecked branch (brik-llm#4422).
 SUPERSEDES_URL_RE = re.compile(r"^https://[^\s\"'<>]+$")
 ARCHIVED_PREFIX = "[ARCHIVED]"
+
+# The Follow-ups block (brik-llm#5972). A report dated before the day it landed
+# is grandfathered by `report-generated`, so no existing report is rewritten.
+FOLLOWUP_TAG = "report-follow-up"
+FOLLOWUPS_FROM = "2026-12-04"
+FOLLOWUP_NONE = "none"
+DEFAULT_ORG = "brikdesigns"
+ISSUE_REF = r"(?:(?P<owner>[A-Za-z0-9][A-Za-z0-9-]{0,38})/)?(?P<repo>[A-Za-z0-9._-]+)#(?P<num>\d+)"
+ISSUE_RE = re.compile(rf"^{ISSUE_REF}$")
+DIGEST_RE = re.compile(rf"^digest:\s*{ISSUE_REF}$")
+DROPPED_RE = re.compile(r"^dropped:\s*(?P<why>\S.*)$")
+DIGEST_LABEL = "meta:digest"
 
 BLOCK_OPEN = "<!-- report-meta: contract in docs/reports/README.md (ADR-046) -->"
 BLOCK_CLOSE = "<!-- /report-meta -->"
@@ -180,7 +203,56 @@ def folder_subject(rel: str) -> str | None:
     return parts[0] if len(parts) > 1 and parts[0] in SUBJECTS else None
 
 
-def validate(root: Path, rel: str, meta: dict[str, list[str]], title: str) -> list[str]:
+def issue_lookup(owner: str, repo: str, num: str) -> tuple[bool, set[str]] | None:
+    """(exists, labels) for an issue, or None when `gh` cannot answer.
+
+    Only a 404 means "no such issue"; a timeout, a missing `gh` or a 403 is
+    "unverified", never a failure — a gate must not go red on its own blindness.
+    """
+    try:
+        out = subprocess.run(["gh", "api", f"repos/{owner}/{repo}/issues/{num}",
+                              "--jq", "[.labels[].name] | join(\",\")"],
+                             capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if out.returncode == 0:
+        return True, {x for x in out.stdout.strip().split(",") if x}
+    return (False, set()) if "404" in out.stderr else None
+
+
+def followup_errors(meta: dict[str, list[str]], generated: str | None,
+                    lookup=issue_lookup, unverified: list[str] | None = None) -> list[str]:
+    rows = meta.get(FOLLOWUP_TAG, [])
+    required = bool(generated) and DATE_RE.match(generated) is not None and generated >= FOLLOWUPS_FROM
+    if not rows:
+        return [f"missing <meta name=\"{FOLLOWUP_TAG}\"> — a report dated {FOLLOWUPS_FROM} or later lists every ask as a "
+                f"row (<repo>#N | digest:<repo>#N | dropped: <reason>), or the single row `{FOLLOWUP_NONE}`"] if required else []
+    errs: list[str] = []
+    if FOLLOWUP_NONE in rows and len(rows) > 1:
+        errs.append(f"{FOLLOWUP_TAG} `{FOLLOWUP_NONE}` stands alone; the report also lists {len(rows) - 1} other row(s)")
+    for row in rows:
+        if row == FOLLOWUP_NONE:
+            continue
+        if DROPPED_RE.match(row):
+            continue
+        digest = DIGEST_RE.match(row)
+        m = digest or ISSUE_RE.match(row)
+        if not m:
+            errs.append(f"{FOLLOWUP_TAG}=\"{row}\" — expected <repo>#N, digest:<repo>#N, dropped: <reason>, or {FOLLOWUP_NONE}")
+            continue
+        found = lookup(m["owner"] or DEFAULT_ORG, m["repo"], m["num"])
+        if found is None:
+            if unverified is not None:
+                unverified.append(row)
+        elif not found[0]:
+            errs.append(f"{FOLLOWUP_TAG}=\"{row}\" — no such issue")
+        elif digest and DIGEST_LABEL not in found[1]:
+            errs.append(f"{FOLLOWUP_TAG}=\"{row}\" — a digest row must name a {DIGEST_LABEL} issue")
+    return errs
+
+
+def validate(root: Path, rel: str, meta: dict[str, list[str]], title: str,
+             lookup=issue_lookup, unverified: list[str] | None = None) -> list[str]:
     errs: list[str] = []
     name = Path(rel).name
     if not NAME_RE.match(name):
@@ -191,9 +263,10 @@ def validate(root: Path, rel: str, meta: dict[str, list[str]], title: str) -> li
             errs.append(f"missing <meta name=\"{f}\">")
         elif len(vals) > 1:
             errs.append(f"{f} appears {len(vals)} times")
-    for extra in sorted(set(meta) - set(FIELDS)):
+    for extra in sorted(set(meta) - set(FIELDS) - {FOLLOWUP_TAG}):
         errs.append(f"unknown tag {extra} (the contract has {len(FIELDS)} fields)")
     m = flat(meta)
+    errs.extend(followup_errors(meta, m.get("report-generated"), lookup, unverified))
 
     def bad(field, ok, expect):
         if field in m and not ok(m[field]):
@@ -263,12 +336,18 @@ def manifest_doc(rows: list[dict]) -> str:
     return json.dumps(doc, indent=2, ensure_ascii=False) + "\n"
 
 
-def cmd_check(root: Path, as_json: bool = False) -> int:
+def _offline_lookup(owner: str, repo: str, num: str) -> None:
+    return None
+
+
+def cmd_check(root: Path, as_json: bool = False, offline: bool = False) -> int:
     rows = collect(root)
     problems: list[tuple[str, str]] = []
+    unverified: list[str] = []
+    lookup = _offline_lookup if offline else issue_lookup
     by_path = {r["path"]: flat(r["meta"]) for r in rows}
     for r in rows:
-        for e in validate(root, r["path"], r["meta"], r["title"]):
+        for e in validate(root, r["path"], r["meta"], r["title"], lookup, unverified):
             problems.append((r["path"], e))
         tgt = by_path[r["path"]].get("report-supersedes", "none")
         # `tgt in by_path` is also what exempts the URL form: a predecessor
@@ -281,8 +360,12 @@ def cmd_check(root: Path, as_json: bool = False) -> int:
         problems.append((MANIFEST_REL, "missing — run: scripts/reports/report-meta.py manifest --write"))
     elif mf.read_text(encoding="utf-8") != expected:
         problems.append((MANIFEST_REL, "stale — run: scripts/reports/report-meta.py manifest --write"))
+    if unverified:
+        print(f"report-meta: UNVERIFIED — {len(unverified)} follow-up row(s) not looked up "
+              f"({'--offline' if offline else '`gh` could not answer'}): {', '.join(sorted(set(unverified)))}",
+              file=sys.stderr)
     if as_json:
-        print(json.dumps({"ok": not problems, "count": len(rows),
+        print(json.dumps({"ok": not problems, "count": len(rows), "unverified_followups": sorted(set(unverified)),
                           "problems": [{"path": p, "error": e} for p, e in problems]},
                          ensure_ascii=False))
         return 1 if problems else 0
@@ -298,10 +381,14 @@ def cmd_check(root: Path, as_json: bool = False) -> int:
     return 1
 
 
-def render_block(values: dict[str, str]) -> str:
+def render_block(values: dict[str, str], followups: tuple[str, ...] = (FOLLOWUP_NONE,)) -> str:
+    """The marked block. The default `none` is for the generated dashboards that
+    make no asks; `stamp` never defaults it, so a human report must name its rows."""
     lines = [BLOCK_OPEN]
     for f in FIELDS:
         lines.append(f'<meta name="{f}" content="{html.escape(values[f], quote=True)}">')
+    for row in followups:
+        lines.append(f'<meta name="{FOLLOWUP_TAG}" content="{html.escape(row, quote=True)}">')
     lines.append(BLOCK_CLOSE)
     return "\n".join(lines) + "\n"
 
@@ -381,11 +468,16 @@ def cmd_stamp(root: Path, args) -> int:
     if not BLOCK_RE.search(text) and existing:
         print(f"report-meta: {args.file} has report-* tags outside a stamped block; remove them first", file=sys.stderr)
         return 2
-    new_text = insert_block(text, render_block(values))
+    followups = tuple(args.follow_up) if args.follow_up else tuple(parse_file(path)[0].get(FOLLOWUP_TAG, []))
+    if not followups:
+        print(f"report-meta: stamp needs --follow-up ROW (repeat per ask): <repo>#N, digest:<repo>#N, "
+              f"dropped: <reason>, or `{FOLLOWUP_NONE}` when the report makes no asks", file=sys.stderr)
+        return 2
+    new_text = insert_block(text, render_block(values, followups))
     rel = str(path.relative_to(root)) if path.is_relative_to(root) else str(path)
     p = _MetaParser()
     p.feed(new_text)
-    errs = validate(root, rel, p.meta, (p.title or "").strip())
+    errs = validate(root, rel, p.meta, (p.title or "").strip(), _offline_lookup)
     if not args.dry_run:
         path.write_text(new_text, encoding="utf-8")
     if args.json:
@@ -408,7 +500,9 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--json", action="store_true",
                     help="machine-readable output for check and stamp (manifest and parse are always JSON)")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("check", help="exit 1 when any committed report breaks the contract")
+    cp = sub.add_parser("check", help="exit 1 when any committed report breaks the contract")
+    cp.add_argument("--offline", action="store_true",
+                    help="skip the `gh` lookup of follow-up issue rows (reported UNVERIFIED, not passed)")
     mp = sub.add_parser("manifest", help="print, or --write, docs/reports/manifest.json")
     mp.add_argument("--write", action="store_true")
     pp = sub.add_parser("parse", help="JSON {path: {field: value}} for the given files")
@@ -426,11 +520,14 @@ def main(argv: list[str]) -> int:
                          "outside the store, or none")
     sp.add_argument("--cadence", choices=CADENCES)
     sp.add_argument("--source", help="repo-relative generator path, or manual")
+    sp.add_argument("--follow-up", action="append", metavar="ROW",
+                    help="an ask the report makes: <repo>#N, digest:<repo>#N, or dropped: <reason>; "
+                         f"`{FOLLOWUP_NONE}` when there are none. Repeat per row; replaces the existing rows")
     args = ap.parse_args(argv)
 
     root = git_root(Path(args.root) if args.root else Path.cwd())
     if args.cmd == "check":
-        return cmd_check(root, args.json)
+        return cmd_check(root, args.json, args.offline)
     if args.cmd == "manifest":
         doc = manifest_doc(collect(root))
         if args.write and args.dry_run:
