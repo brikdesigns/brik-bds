@@ -1320,6 +1320,34 @@ check_issue_claim() {
 # Returns: 0 released · 3 nothing of mine here (no marker, or another
 # session's, left in place) · 1 could not read or delete · 2 bad ref or no
 # session id.
+# _ic_sweep_my_markers <owner> <repo> <num> <my_session>
+# Delete every OTHER claim marker this session wrote on the issue (brik-llm#4554
+# 2026-10-10 §2: session bc8b91f8 held two markers, release deleted only the
+# newest — `_ic_find_claim` takes `last`). Each is re-read before its delete, as
+# release_issue_claim does, so a marker a rival rewrote in place is left alone.
+# Best-effort: an unreadable thread or a failed delete sweeps nothing more and
+# never changes release_issue_claim's verdict.
+_ic_sweep_my_markers() {
+  local owner="$1" repo="$2" num="$3" my_session="$4" ids sid sbody swept=0
+  command -v jq >/dev/null 2>&1 || return 0
+  _IC_COMMENTS_KEY=""
+  _ic_fetch_comments "$owner" "$repo" "$num" || return 0
+  [ "$_IC_COMMENTS_FAILED_KEY" = "$owner/$repo#$num" ] && return 0
+  ids="$(printf '%s\n' "$_IC_COMMENTS_NDJSON" \
+    | jq -r --arg m "$CLAIM_MARKER" 'select((.body // "") | startswith($m)) | .id' 2>/dev/null)" || return 0
+  # A here-string, not `for sid in $ids`: zsh does not word-split (same as #2798).
+  while IFS= read -r sid; do
+    _ic_is_digits "$sid" || continue
+    sbody="$(gh api "repos/$owner/$repo/issues/comments/$sid" --jq '.body' 2>/dev/null)" || continue
+    [ "$(parse_claim_session "$sbody")" = "$my_session" ] || continue
+    gh api -X DELETE "repos/$owner/$repo/issues/comments/$sid" >/dev/null 2>&1 || continue
+    swept=$((swept + 1))
+  done <<<"$ids"
+  _IC_COMMENTS_KEY=""
+  [ "$swept" -gt 0 ] && echo "  · ${owner}/${repo}#${num}: also deleted ${swept} older claim marker(s) this session left"
+  return 0
+}
+
 release_issue_claim() {
   local ref="${1:-}" my_session resolved owner repo num
   my_session="$(claim_session_id)"
@@ -1343,6 +1371,7 @@ release_issue_claim() {
   their_session="$(parse_claim_session "$body")"
   if [ "$their_session" != "$my_session" ]; then
     echo "  · ${owner}/${repo}#${num}: claimed by session ${their_session:-unknown} — left in place"
+    _ic_sweep_my_markers "$owner" "$repo" "$num" "$my_session"
     return 3
   fi
 
@@ -1352,6 +1381,7 @@ release_issue_claim() {
   }
   if [ "$(parse_claim_session "$current")" != "$my_session" ]; then
     echo "  · ${owner}/${repo}#${num}: re-claimed by another session since the read — left in place"
+    _ic_sweep_my_markers "$owner" "$repo" "$num" "$my_session"
     return 3
   fi
   gh api -X DELETE "repos/$owner/$repo/issues/comments/$id" >/dev/null 2>&1 || {
@@ -1359,6 +1389,7 @@ release_issue_claim() {
     return 1
   }
   echo -e "${_IC_GREEN}✓ Released the claim on ${owner}/${repo}#${num}.${_IC_NC}"
+  _ic_sweep_my_markers "$owner" "$repo" "$num" "$my_session"
   return 0
 }
 
