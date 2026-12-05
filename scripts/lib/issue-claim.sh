@@ -172,6 +172,17 @@ CLAIM_RENEW_THROTTLE_SECONDS="${CLAIM_RENEW_THROTTLE_SECONDS:-600}"
 # neither row — the pre-#4606 shape, unchanged for an ordinary ticket claim.
 CLAIM_SCOPE="${CLAIM_SCOPE:-}"
 
+# Opt-in, empty by default: work the claim still owes after its PR merges
+# (brik-client-portal#7826). Under CLAIM_RELEASE_ON_MERGE=1 a merged PR frees the
+# lane, but a promotion that carries a migration stem or a data-op is not done at
+# its merge — each `migrate.yml only=` / `data-ops.yml` dispatch runs after it,
+# and those are the prod writes the lane exists to serialise. Set by the caller
+# (`promote.sh`, on an operator-go body) and rendered as a `Pending dispatch`
+# row; a reader then keeps the claim on a MERGED PR. Everything else still
+# releases it: a CLOSED PR, the holder's hand-off, an explicit
+# `claim-write.sh --release`, and the lease running out.
+CLAIM_PENDING_DISPATCH="${CLAIM_PENDING_DISPATCH:-}"
+
 # A hold is the claim /hand-off leaves on its `Next:` item (brik-llm#5832). A
 # posted hand-off releases its claims, so the item looks free until the operator
 # runs /resume, and a session pulling from the NOW lane in that gap takes it. The
@@ -257,7 +268,12 @@ claim_marker_body() {
   # The marker states the release rule the reader will actually be judged by,
   # so it tracks CLAIM_RELEASE_ON_MERGE rather than hard-coding the default.
   local release_rule merged_note
-  if [ "${CLAIM_RELEASE_ON_MERGE:-0}" = "1" ]; then
+  local pending_row=""
+  if [ "${CLAIM_RELEASE_ON_MERGE:-0}" = "1" ] && [ -n "${CLAIM_PENDING_DISPATCH:-}" ]; then
+    release_rule="every branch above has its PR closed without merging, the holder releases it"
+    merged_note="This lane runs with ${BT}CLAIM_RELEASE_ON_MERGE=1${BT}, but its merge is not its completion: the ${BT}Pending dispatch${BT} row runs after it."
+    pending_row="| Pending dispatch | ${CLAIM_PENDING_DISPATCH} |"
+  elif [ "${CLAIM_RELEASE_ON_MERGE:-0}" = "1" ]; then
     release_rule="every branch above has its PR merged or closed"
     merged_note="This lane runs with ${BT}CLAIM_RELEASE_ON_MERGE=1${BT}: the claim is scoped to one PR, and that PR's merge IS its completion."
   else
@@ -314,6 +330,7 @@ ${session_row:+${session_row}
 }| Since | ${stamp} |
 ${scope_row:+${scope_row}
 }${expect_row:+${expect_row}
+}${pending_row:+${pending_row}
 }
 Another session's \`new-task.sh\` will refuse this ticket until this issue closes, ${release_rule}, or the claim ages out (${CLAIM_STALE_SECONDS}s). Rewritten in place on each pickup — never a second comment. ${merged_note}
 
@@ -395,6 +412,16 @@ parse_claim_expected_release() {
     *) return 1 ;;
   esac
   printf '%s\n' "$body" | sed -n 's/^| Expected release | \(.*\) |$/\1/p' | head -1
+}
+
+# What the claim still owes after its PR merges, or empty (#7826).
+parse_claim_pending_dispatch() {
+  local body="${1:-}"
+  case "$body" in
+    *"$CLAIM_MARKER"*) : ;;
+    *) return 1 ;;
+  esac
+  printf '%s\n' "$body" | sed -n 's/^| Pending dispatch | \(.*\) |$/\1/p' | head -1
 }
 
 # ISO-8601 Zulu → epoch seconds. BSD date (macOS, both operator machines) and
@@ -964,7 +991,7 @@ _ic_pr_state() {
 # closed by a PR that closed rather than merged, or closed by hand.
 _ic_claim_release_reason() {
   local owner="${1:?}" repo="${2:?}" num="${3:?}" branches="${4:-}" since="${5:-}"
-  local session="${6:-}" handoff_at=""
+  local session="${6:-}" pending="${7:-}" handoff_at=""
   if [ -n "$since" ] && [ "$_IC_COMMENTS_KEY" = "$owner/$repo#$num" ] \
      && handoff_at="$(printf '%s\n' "$_IC_COMMENTS_NDJSON" | claim_handoff_after "$since" "$session")"; then
     printf 'that session handed off at %s, after claiming' "$handoff_at"
@@ -999,6 +1026,9 @@ _ic_claim_release_reason() {
     # keeps the claim standing.
     [ -n "$brepo" ] || brepo="${owner}/${repo}"
     pr="$(_ic_pr_state "$brepo" "$br")" || return 1
+    # A merged promotion that still owes its post-merge dispatches holds the
+    # lane (#7826): CLAIM_RELEASE_ON_MERGE reaches only a claim with none.
+    [ -n "$pending" ] && [ "$pr" = "MERGED" ] && return 1
     claim_is_released unknown "$pr" || return 1
     n=$(( n + 1 ))
   done
@@ -1198,7 +1228,8 @@ check_issue_claim() {
       # hand-off that placed it.
       if [ -z "$their_hold" ] \
          && release_reason="$(_ic_claim_release_reason "$owner" "$repo" "$num" \
-                            "$their_branch" "$stamp" "$their_session")"; then
+                            "$their_branch" "$stamp" "$their_session" \
+                            "$(parse_claim_pending_dispatch "$body")")"; then
         echo -e "${_IC_YELLOW}⚠  A claim by ${their_host} / ${their_branch} is no longer live — ${release_reason}.${_IC_NC}" >&2
         echo -e "${_IC_YELLOW}   Taking the ticket; no NEW_TASK_STEAL_CLAIM needed.${_IC_NC}" >&2
       else
@@ -1224,6 +1255,9 @@ check_issue_claim() {
         their_expected="$(parse_claim_expected_release "$body")"
         [ -n "$their_scope" ] && echo "    Scope:  ${their_scope}"
         [ -n "$their_expected" ] && echo "    Ends:   ${their_expected} (unless renewed)"
+        local their_pending
+        their_pending="$(parse_claim_pending_dispatch "$body")"
+        [ -n "$their_pending" ] && echo "    Owes:   ${their_pending} (held past its merge, #7826)"
         echo ""
         # Same host and my branch in their set: rule 2 alone would have called
         # this mine. It is another session CONTINUING that branch (#4260).
@@ -1469,7 +1503,8 @@ hold_issue_claim() {
 # fails for any reason leaves the stamp exactly as it was, and the timer decides
 # as it did before.
 #
-# Only the `Since` row is rewritten. Host, Branch and Session are passed through
+# Only the `Since` row is rewritten, plus the stamp in `Expected release` when the
+# marker carries one (#7826). Host, Branch and Session are passed through
 # untouched rather than re-rendered through claim_marker_body, so a renewal can
 # never reformat a marker written by a different version of this lib.
 
@@ -1548,12 +1583,30 @@ renew_issue_claim() {
   [ -z "$(parse_claim_hold "$body")" ] || { _ic_renew_touch "$stamp_file" "$now"; return 3; }
 
   stamp="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  # Expected release moves with Since (#7826), by the window the claimant wrote
+  # (old Expected release − old Since), never this caller's CLAIM_STALE_SECONDS:
+  # the heartbeat renews the 1h lane from a shell that holds the 12h default.
+  # Either stamp unparseable leaves the row as it was.
+  local expect="" old_since old_expect since_epoch expect_epoch now_epoch
+  old_since="$(parse_claim "$body" | cut -f3)"
+  old_expect="$(parse_claim_expected_release "$body")"
+  old_expect="${old_expect%% *}"
+  if [ -n "$old_expect" ] \
+     && since_epoch="$(claim_stamp_to_epoch "$old_since" 2>/dev/null)" \
+     && expect_epoch="$(claim_stamp_to_epoch "$old_expect" 2>/dev/null)" \
+     && now_epoch="$(claim_stamp_to_epoch "$stamp" 2>/dev/null)"; then
+    expect="$(claim_epoch_to_stamp $(( now_epoch + expect_epoch - since_epoch )) 2>/dev/null)" || expect=""
+  fi
   # awk, not sed: a claim body is arbitrary text from the API and a sed
   # replacement string would have to escape every & and backslash in it. Only the
   # FIRST Since row is touched, so a marker quoting another marker cannot be
-  # rewritten twice.
-  new_body="$(printf '%s\n' "$body" | awk -v stamp="$stamp" '
+  # rewritten twice; the same holds for Expected release, and only its stamp is
+  # replaced, so the suffix after it survives.
+  new_body="$(printf '%s\n' "$body" | awk -v stamp="$stamp" -v expect="$expect" '
     !done && /^\| Since \| .* \|$/ { print "| Since | " stamp " |"; done = 1; next }
+    expect != "" && !edone && /^\| Expected release \| [^ ]+ .*\|$/ {
+      sub(/^\| Expected release \| [^ ]+/, "| Expected release | " expect); edone = 1
+    }
     { print }
   ')"
   [ -n "$new_body" ] || return 1
