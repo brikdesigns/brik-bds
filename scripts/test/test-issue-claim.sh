@@ -257,6 +257,26 @@ assert_eq "unsetting CLAIM_SCOPE restores the default (no Scope row) — read pe
 assert_not "parse_claim_scope rejects a body that is not a claim" parse_claim_scope "just a normal comment"
 assert_not "parse_claim_expected_release rejects a body that is not a claim" parse_claim_expected_release "just a normal comment"
 
+echo "── CLAIM_PENDING_DISPATCH — a merged promotion that still owes dispatches (brik-client-portal#7826) ──"
+assert_eq "an ordinary claim renders no Pending dispatch row" \
+  "" "$(parse_claim_pending_dispatch "$(claim_marker_body h task/dev-1 2026-10-10T00:00:00Z)")"
+# shellcheck disable=SC2034  # read by the sourced lib, not by this file
+CLAIM_PENDING_DISPATCH="2 migration stem(s), 1 data-op"
+assert_eq "without CLAIM_RELEASE_ON_MERGE=1 the knob renders nothing — a merged PR never released that claim anyway" \
+  "" "$(parse_claim_pending_dispatch "$(claim_marker_body h task/dev-1 2026-10-10T00:00:00Z)")"
+# shellcheck disable=SC2034  # read by the sourced lib, not by this file
+CLAIM_RELEASE_ON_MERGE=1
+PENDING_BODY="$(claim_marker_body h task/release-promote-1 2026-10-10T00:00:00Z)"
+assert_eq "under CLAIM_RELEASE_ON_MERGE=1 it round-trips as a Pending dispatch row" \
+  "2 migration stem(s), 1 data-op" "$(parse_claim_pending_dispatch "$PENDING_BODY")"
+assert_eq "…and the marker no longer promises release on merge" \
+  "no" "$(case "$PENDING_BODY" in *"its PR merged or closed"*) echo yes ;; *) echo no ;; esac)"
+assert_eq "…the Pending dispatch row does not disturb the three-field parse_claim contract" \
+  "$(printf 'h\ttask/release-promote-1\t2026-10-10T00:00:00Z')" "$(parse_claim "$PENDING_BODY")"
+unset CLAIM_PENDING_DISPATCH CLAIM_RELEASE_ON_MERGE
+assert_not "parse_claim_pending_dispatch rejects a body that is not a claim" \
+  parse_claim_pending_dispatch "just a normal comment"
+
 echo "── claim_handoff_after (#4414) ──"
 HO_NDJSON="$(printf '%s\n' \
   '{"id":1,"login":"x","created_at":"2026-10-06T17:49:00Z","body":"<!-- claim -->\n| Since | 2026-10-06T17:49:00Z |"}' \
@@ -534,6 +554,29 @@ RC=$?
 assert_eq "a fresh pending-branch claim by another session REFUSES (rc 1) — it neither hangs (124) nor reads as released (0)" \
   "1" "$RC"
 assert_not "…and no gh call carried a raw space" grep -q ' — not' "$GH_LOG"
+
+# ── the release reader: a pending dispatch outlives the merge (#7826) ──
+# The pure half above proves the row renders; this proves the reader that
+# decides a rival's lane honours it, through the same PR lookup a real run makes.
+cat >"$FAKE/gh" <<'EOF'
+#!/usr/bin/env bash
+case "$1 $2" in
+  "api repos/o/r/issues/7")  echo open ;;
+  "api repos/o/r/pulls"*)    echo "${GH_PR_STATE:-MERGED}" ;;
+esac
+EOF
+chmod +x "$FAKE/gh"
+release_reason_run() {  # <pending> → reason, or "held"
+  PATH="$FAKE:$PATH" CLAIM_RELEASE_ON_MERGE=1 capped bash -c \
+    "source '$LIB'; _ic_claim_release_reason o r 7 'o/r:task/release-promote-1' '' '' \"\$1\" || echo held" _ "$1"
+}
+assert_eq "control — a merged promotion with nothing pending frees the lane (the #4434 AC4 rule, unchanged)" \
+  "its PR is merged or closed" "$(release_reason_run '')"
+assert_eq "a merged promotion with a Pending dispatch keeps the lane — its prod writes run after the merge" \
+  "held" "$(release_reason_run '1 migration stem(s)')"
+assert_eq "…a CLOSED promotion still frees it — an unmerged promotion dispatches nothing" \
+  "its PR is merged or closed" "$(GH_PR_STATE=CLOSED release_reason_run '1 migration stem(s)')"
+unset -f release_reason_run
 rm -rf "$FAKE"
 
 # ── a second session continuing a claimed branch (brik-llm#4260) ──────────────
@@ -867,6 +910,25 @@ assert_ok "the unrenewed 25h-old claim WAS stale — a live session read as aban
   claim_is_stale "$OLD" "$NOW" 43200
 assert_not "…and the renewed one reads LIVE against the real clock" \
   claim_is_stale "$(parse_claim "$RENEWED" | cut -f3)" "$(date +%s)" 43200
+
+# ── Expected release moves with Since, by the claim's own window (#7826) ──
+# Rendered with a 1h window; the renewal runs with the 12h default, as the
+# heartbeat does, so the second assertion fails if the row is recomputed from
+# the caller's CLAIM_STALE_SECONDS instead of the marker.
+rm -rf "$RSTAMPS"; : >"$RPATCH"
+LANE_MINE="$(CLAIM_SCOPE="1 commit(s)" CLAIM_STALE_SECONDS=3600 claim_marker_body brik-mini task/release-promote-1 "$OLD" me)"
+mk_comment 4245 "$LANE_MINE" >"$RBODY"
+assert_eq "renews a lane claim that carries Expected release → 0" "0" "$(renew_run o/r#7)"
+LANE_RENEWED="$(cat "$RPATCH")"
+LR_SINCE="$(claim_stamp_to_epoch "$(parse_claim "$LANE_RENEWED" | cut -f3)")"
+LR_EXPECT="$(parse_claim_expected_release "$LANE_RENEWED")"
+assert_eq "…Expected release is the NEW Since + the claim's 1h, not the caller's 12h" \
+  "3600" "$(( $(claim_stamp_to_epoch "${LR_EXPECT%% *}") - LR_SINCE ))"
+assert_eq "…and keeps its suffix" "(unless renewed)" "${LR_EXPECT#* }"
+assert_eq "…every other row comes back byte-identical" \
+  "$(grep -v -e '^| Since | ' -e '^| Expected release | ' <<<"$LANE_MINE")" \
+  "$(grep -v -e '^| Since | ' -e '^| Expected release | ' <<<"$LANE_RENEWED")"
+rm -rf "$RSTAMPS"; mk_comment 4242 "$MINE" >"$RBODY"; renew_run o/r#7 >/dev/null
 
 # ── the throttle: zero reads, zero writes, inside the window ─────────
 : >"$RLOG"
