@@ -1,6 +1,6 @@
 {
   "name": "@brikdesigns/bds",
-  "version": "0.262.0",
+  "version": "0.262.1",
   "description": "Brik Design System — React components, Figma-synced tokens, and Content System (BCS) vocabulary",
   "private": false,
   "main": "dist/lib-entry.cjs",
@@ -22,7 +22,8 @@
     },
     "./content-system": {
       "types": "./dist/content-system/index.d.ts",
-      "import": "./dist/content-system/index.mjs"
+      "import": "./dist/content-system/index.mjs",
+      "default": "./dist/content-system/index.mjs"
     },
     "./blueprints-astro": {
       "types": "./content-system/blueprints/astro/index.ts",
