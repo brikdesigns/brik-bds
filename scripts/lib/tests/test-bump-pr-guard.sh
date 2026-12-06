@@ -139,6 +139,28 @@ echo "── a failed query or empty version supersedes nothing ──"
 OUT="$(superseded_bump_prs "0.192.2" list_fails 2>/dev/null)"; check "failed query echoes nothing" "" "$OUT"
 OUT="$(superseded_bump_prs "" list_stale_bumps)"; check "empty version echoes nothing" "" "$OUT"
 
+# ── #3453: a newer submodule bump supersedes an older open one, by ancestry ──
+# Stub ancestry: aaaaaaa is an ancestor of ccccccc; ddddddd diverged.
+stub_ancestor() { [ "$1" = "aaaaaaa" ] && case "$2" in ccccccc*) true ;; *) false ;; esac; }
+list_sub_bumps() {
+  printf 'bds-update/2026-11-28-aaaaaaa\thttps://github.com/brikdesigns/brik-llm/pull/5861\n'
+  printf 'bds-update/2026-12-01-ddddddd\thttps://github.com/brikdesigns/brik-llm/pull/6000\n'
+  printf 'bds-update/2026-12-05-ccccccc\thttps://github.com/brikdesigns/brik-llm/pull/6034\n'
+  printf 'bds-update/2026-09-20-v0.192.0\thttps://github.com/brikdesigns/brik-llm/pull/1738\n'
+  printf 'task/some-feature\thttps://github.com/brikdesigns/brik-llm/pull/900\n'
+}
+echo "── only ANCESTOR submodule-track bump PRs are superseded ──"
+OUT="$(superseded_submodule_bump_prs "ccccccc" stub_ancestor list_sub_bumps)"; RC=$?
+check "returns 0" "0" "$RC"
+check "closes the ancestor only; keeps diverged, same-SHA, npm-track, other work" "https://github.com/brikdesigns/brik-llm/pull/5861" "$OUT"
+OUT="$(superseded_submodule_bump_prs "ccccccc1234567" stub_ancestor list_sub_bumps)"
+check "a longer new SHA still skips its own short-SHA PR" "https://github.com/brikdesigns/brik-llm/pull/5861" "$OUT"
+echo "── failed query, failed ancestry, or empty SHA supersedes nothing ──"
+no_ancestor() { return 1; }
+OUT="$(superseded_submodule_bump_prs "ccccccc" no_ancestor list_sub_bumps)"; check "unreachable ancestry echoes nothing" "" "$OUT"
+OUT="$(superseded_submodule_bump_prs "ccccccc" stub_ancestor list_fails 2>/dev/null)"; check "failed query echoes nothing" "" "$OUT"
+OUT="$(superseded_submodule_bump_prs "" stub_ancestor list_sub_bumps)"; check "empty SHA echoes nothing" "" "$OUT"
+
 # ── #2633 option a: only a patch bump auto-clears a consumer's version freeze ──
 echo "── is_patch_bump ──"
 is_patch_bump "0.192.1" "0.192.2";  check "0.192.1 → 0.192.2 is a patch" "0" "$?"

@@ -177,6 +177,12 @@ frozen_reason() {
 # push, fetch, submodule update). Local ops (checkout/add/status/branch/…) stay
 # on plain git so we don't spawn an agent for nothing. Off the mini, the desktop
 # agent works — call git directly.
+# True when <old> is a strict ancestor of <new> in the BDS checkout — the
+# ordering superseded_submodule_bump_prs needs, since SHAs do not sort (#3453).
+bds_is_ancestor() {
+  git -C "$BDS_DIR" merge-base --is-ancestor "$1" "$2" 2>/dev/null
+}
+
 # Lists a consumer's OPEN PRs as `<headRefName><TAB><url>` — the input shape
 # existing_bump_pr (scripts/lib/bump-pr-guard.sh) reads. Run from the consumer
 # checkout so gh resolves the repo from that repo's own remote.
@@ -507,6 +513,19 @@ EOF
     --label "$area_label")
   ok "PR: $pr_url"
   ANY_UPDATED=true
+
+  # Close older submodule bumps this one supersedes — their pointer change
+  # conflicts with whatever merged after them (#3453). Ancestry, not sort order,
+  # decides "older"; the branch is kept so a human follow-up stays recoverable.
+  local stale
+  while IFS= read -r stale; do
+    [ -n "$stale" ] || continue
+    if gh pr close "$stale" --comment "Superseded by $pr_url (bds@$BDS_VERSION). Closed by \`brik-bds/scripts/propagate.sh\` (brik-bds#3453)." >/dev/null 2>&1; then
+      ok "Closed superseded PR: $stale"
+    else
+      warn "Couldn't close superseded PR $stale — close it by hand"
+    fi
+  done < <(superseded_submodule_bump_prs "$SHORT_HASH" bds_is_ancestor open_prs_of "$path")
 
   # Remove worktree + local branch — PR is on the remote; local ref no longer needed
   cd "$BDS_DIR"
