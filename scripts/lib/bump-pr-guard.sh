@@ -91,6 +91,36 @@ superseded_bump_prs() {
   return 0
 }
 
+# superseded_submodule_bump_prs <new_sha> <is_ancestor_cmd> <pr_list_cmd...>
+#
+# The submodule-track twin of superseded_bump_prs (#3453). Those branches end in
+# the BDS short SHA (bds-update/<date>-<sha>), and SHAs do not sort, so "older"
+# is decided by ancestry: <is_ancestor_cmd> <old> <new> must exit 0 when <old>
+# is an ancestor of <new>. Echoes the URL of every open submodule-track PR
+# whose SHA is a strict ancestor of <new_sha>. A diverged or newer SHA, the
+# same SHA, an npm-track branch, and an unreachable ancestry check all echo
+# nothing — a PR left open is a triage cost, a wrongly closed one is lost work.
+superseded_submodule_bump_prs() {
+  local new_sha="$1" is_ancestor="$2"
+  shift 2
+  [ -n "$new_sha" ] || return 0
+  local head url old
+  while IFS=$'\t' read -r head url; do
+    case "$head" in
+      bds-update/*-*)
+        old="${head##*-}"
+        [[ "$old" =~ ^[0-9a-f]{7,40}$ ]] || continue
+        case "$new_sha" in "$old"*) continue ;; esac
+        case "$old" in "$new_sha"*) continue ;; esac
+        if "$is_ancestor" "$old" "$new_sha"; then
+          echo "$url"
+        fi
+        ;;
+    esac
+  done < <("$@" 2>/dev/null)
+  return 0
+}
+
 # is_patch_bump <from> <to>
 #
 # Returns 0 when <to> is a newer patch of the same major.minor as <from>
