@@ -68,6 +68,7 @@
 
 import { readFileSync, existsSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import lintIgnore from './lib/bds-lint-ignore.cjs';
 
 /**
  * Replace `/* … *​/` block-comment content with spaces while preserving every
@@ -280,6 +281,27 @@ function scanImportLayers({ stripped, file, exemptTokens = [] }) {
 export function scanCascadeContract({ css, file = '<input>', exemptTokens = [] }) {
   const fileBrandScoped = BRAND_SCOPE_FILE_RE.test(file);
   const stripped = maskComments(css);
+  const rawLines = css.split('\n');
+
+  /**
+   * Inline waiver for one Rule 1 declaration (brik-bds#3458): a
+   * `/* bds-lint-ignore token-family — <reason> (#NNN) *​/` comment on the
+   * declaration's line or the line directly above. It must carry a reason that
+   * cites an issue, the same bar lint-tokens sets for `token-family`.
+   * Returns null (no directive), 'ok', or 'no-issue'.
+   */
+  const inlineWaiver = (declLine) => {
+    const above = rawLines[declLine - 2];
+    // The line above counts only when it is a comment line of its own — a
+    // trailing comment on the previous declaration belongs to that declaration.
+    for (const text of [rawLines[declLine - 1], above?.trim().startsWith('/*') ? above : null]) {
+      if (!text || !lintIgnore.hasLintIgnore(text)) continue;
+      const reason = lintIgnore.lintIgnoreReason(text);
+      if (!reason) continue;
+      return lintIgnore.lintIgnoreCitesIssue(text) ? 'ok' : 'no-issue';
+    }
+    return null;
+  };
 
   const violations = [...scanImportLayers({ stripped, file, exemptTokens })];
   // Selector stack: each frame { selectors: string, brand: boolean }.
@@ -290,6 +312,9 @@ export function scanCascadeContract({ css, file = '<input>', exemptTokens = [] }
   let buf = '';
   let line = 1;
   let bufStartLine = 1;
+  // Line of the first non-blank char of the pending declaration (a masked
+  // trailing comment from the previous line leaves blanks in `buf`).
+  let declLine = 1;
 
   const brandScopedNow = () => fileBrandScoped || stack.some((f) => f.brand);
 
@@ -305,7 +330,9 @@ export function scanCascadeContract({ css, file = '<input>', exemptTokens = [] }
     // ── Rule 1: redefinition ──
     if (prop.startsWith('--')) {
       const klass = redefinitionClass(prop);
-      if (klass && !isExempt(prop, exemptTokens)) {
+      const waiver = klass ? inlineWaiver(declLine) : null;
+      if (klass && !isExempt(prop, exemptTokens) && waiver !== 'ok') {
+        const noIssue = waiver === 'no-issue' ? ' The bds-lint-ignore waiver cites no issue.' : '';
         if (klass === 'scale') {
           violations.push({
             rule: 'no-redefinition',
@@ -316,7 +343,7 @@ export function scanCascadeContract({ css, file = '<input>', exemptTokens = [] }
             message:
               `Consumer redefines BDS scale token \`${prop}\`. The type scale is ` +
               `shared — vary \`--font-family-*\` or emit a typography Mode, never ` +
-              `redefine the scale. (cascade adoption contract / ADR-013)`,
+              `redefine the scale. (cascade adoption contract / ADR-013)` + noIssue,
           });
         } else if (klass === 'brandable' && !brandScopedNow()) {
           violations.push({
@@ -328,7 +355,7 @@ export function scanCascadeContract({ css, file = '<input>', exemptTokens = [] }
             message:
               `Consumer redefines BDS semantic token \`${prop}\` outside Brand-Kit ` +
               `scope. Brand override belongs in a \`theme-{client}.css\` / ` +
-              `\`.theme-{client}\` block, not a bare \`:root\`. (ADR-013)`,
+              `\`.theme-{client}\` block, not a bare \`:root\`. (ADR-013)` + noIssue,
           });
         }
       }
@@ -395,6 +422,7 @@ export function scanCascadeContract({ css, file = '<input>', exemptTokens = [] }
       bufStartLine = line;
     } else {
       if (buf === '') bufStartLine = line;
+      if (buf.trim() === '' && ch.trim() !== '') declLine = line;
       buf += ch;
     }
   }
