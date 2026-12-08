@@ -79,10 +79,10 @@ SUBMODULE_CONSUMERS=(
 #     before path/npm access, so a frozen entry with no real dependency is
 #     safe; it is registered only so the freeze short-circuit has a name to
 #     match, same shape as renew-pms.
-#   treehouse-pediatric-dentistry, rebel-cfo → real npm deps (^0.198.0, ^0.204.0
-#     on 2026-12-08) but ~60 minors behind and carrying no area:infra label, so
-#     each is FROZEN below, not auto-bumped; a human lands the first catch-up
-#     bump, then thaws the one line. Both still show in check-drift.mjs.
+#   treehouse-pediatric-dentistry, rebel-cfo → registered below, real npm deps.
+#     Frozen 2026-12-08 at 0.198.0 / 0.204.0 with no area:infra label; thawed
+#     the same day after a manual catch-up to 0.262.2 (visual-diffed, 0 pixels
+#     changed) and an area:infra label in each repo. brik-bds#3456.
 #   memphis-dental                         → no package.json entry, no .gitmodules;
 #     not a BDS consumer by any wiring found, so no entry either track. Its
 #     own CLAUDE.md cites BDS compliance docs as canon with no matching
@@ -124,8 +124,6 @@ NPM_CONSUMERS=(
 #     so the push would fail anyway.
 FROZEN_CONSUMERS=(
   "renew-pms|RETIRED 2026-07-29 (frozen since 2026-07-05) — dead and unsupported, permanently; not a liftable freeze. See brik-llm/operations/retired-repos.txt"
-  "treehouse-pediatric-dentistry|Not yet auto-bumped — ~60 minors behind (0.198.0) and no area:infra label; needs a manual catch-up bump first. Liftable. brik-bds#2638"
-  "rebel-cfo|Not yet auto-bumped — ~58 minors behind (0.204.0) and no area:infra label; needs a manual catch-up bump first. Liftable. brik-bds#2638"
   "seniorhomeessentials|Deliberate non-consumer, not a bug. Its own CLAUDE.md documents a self-contained theme in src/styles/global.css so the 1-page build needs no @brikdesigns/bds private-package token; token names follow BDS convention by hand. Liftable if that decision changes."
 )
 
