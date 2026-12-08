@@ -79,16 +79,19 @@ SUBMODULE_CONSUMERS=(
 #     before path/npm access, so a frozen entry with no real dependency is
 #     safe; it is registered only so the freeze short-circuit has a name to
 #     match, same shape as renew-pms.
-#   memphis-dental, treehouse-pediatric-dentistry
-#                                           → no package.json entry, no .gitmodules;
-#     not a BDS consumer by any wiring found, so no entry either track. Their
+#   treehouse-pediatric-dentistry, rebel-cfo → real npm deps (^0.198.0, ^0.204.0
+#     on 2026-12-08) but ~60 minors behind and carrying no area:infra label, so
+#     each is FROZEN below, not auto-bumped; a human lands the first catch-up
+#     bump, then thaws the one line. Both still show in check-drift.mjs.
+#   memphis-dental                         → no package.json entry, no .gitmodules;
+#     not a BDS consumer by any wiring found, so no entry either track. Its
 #     own CLAUDE.md cites BDS compliance docs as canon with no matching
 #     dependency — a doc/code discrepancy, routed to brik-llm#3906 (digest),
 #     not fixed here (out of scope for a propagation script).
 #   nickstanerson.com                      → static HTML/CSS/JS, no package.json,
 #     no npm tooling at all; not an npm consumer candidate.
-#   rebel-cfo, _newclient                  → not real git repos yet (scaffold/
-#     placeholder only); no entry until they exist.
+#   _newclient                             → not a real git repo yet (scaffold/
+#     placeholder only); no entry until it exists.
 NPM_CONSUMERS=(
   "brik-client-portal|/Users/nickstanerson/Documents/GitHub/product/brik-client-portal|staging|area:infra|"
   "renew-pms|/Users/nickstanerson/Documents/GitHub/product/renew-pms|staging|area:infra|"
@@ -97,6 +100,8 @@ NPM_CONSUMERS=(
   "vale-partners|/Users/nickstanerson/Documents/GitHub/web/vale-partners|staging|area:infra|"
   "tncld|/Users/nickstanerson/Documents/GitHub/web/tncld|staging|area:infra|"
   "seniorhomeessentials|/Users/nickstanerson/Documents/GitHub/web/seniorhomeessentials|staging|area:infra|"
+  "treehouse-pediatric-dentistry|/Users/nickstanerson/Documents/GitHub/web/treehouse-pediatric-dentistry|staging|area:infra|"
+  "rebel-cfo|/Users/nickstanerson/Documents/GitHub/web/rebel-cfo|staging|area:infra|"
 )
 
 # Frozen consumers: name|reason
@@ -119,6 +124,8 @@ NPM_CONSUMERS=(
 #     so the push would fail anyway.
 FROZEN_CONSUMERS=(
   "renew-pms|RETIRED 2026-07-29 (frozen since 2026-07-05) — dead and unsupported, permanently; not a liftable freeze. See brik-llm/operations/retired-repos.txt"
+  "treehouse-pediatric-dentistry|Not yet auto-bumped — ~60 minors behind (0.198.0) and no area:infra label; needs a manual catch-up bump first. Liftable. brik-bds#2638"
+  "rebel-cfo|Not yet auto-bumped — ~58 minors behind (0.204.0) and no area:infra label; needs a manual catch-up bump first. Liftable. brik-bds#2638"
   "seniorhomeessentials|Deliberate non-consumer, not a bug. Its own CLAUDE.md documents a self-contained theme in src/styles/global.css so the 1-page build needs no @brikdesigns/bds private-package token; token names follow BDS convention by hand. Liftable if that decision changes."
 )
 

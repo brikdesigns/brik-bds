@@ -22,7 +22,6 @@ const BDS_HEAD_SHA = sh('git rev-parse HEAD').slice(0, 7);
 
 const SUBMODULE_CONSUMERS = [
   { name: 'brik-llm',    repo: 'brikdesigns/brik-llm',       submodulePath: 'foundations/brik-bds' },
-  { name: 'brikdesigns', repo: 'brikdesigns/brikdesigns', submodulePath: 'brik-bds' },
 ];
 
 // renew-pms is not here on purpose — it is a retired repo (dead, unsupported,
@@ -30,6 +29,16 @@ const SUBMODULE_CONSUMERS = [
 // Canonical list: brik-llm/operations/retired-repos.txt.
 const NPM_CONSUMERS = [
   { name: 'brik-client-portal', repo: 'brikdesigns/brik-client-portal', branch: 'staging' },
+  // brikdesigns migrated submodule → npm (see scripts/propagate.sh NPM_CONSUMERS).
+  { name: 'brikdesigns', repo: 'brikdesigns/brikdesigns', branch: 'staging' },
+  // web/* client sites (brik-bds#2638). Keep in step with propagate.sh: every
+  // web/* repo with a @brikdesigns/bds dependency is listed here, frozen or not
+  // — drift is read-only, so a frozen consumer still reports.
+  { name: 'birdwell-mutlak', repo: 'brikdesigns/birdwell-mutlak', branch: 'staging' },
+  { name: 'vale-partners', repo: 'brikdesigns/vale-partners', branch: 'staging' },
+  { name: 'tncld', repo: 'brikdesigns/tncld', branch: 'staging' },
+  { name: 'treehouse-pediatric-dentistry', repo: 'brikdesigns/treehouse-pediatric-dentistry', branch: 'staging' },
+  { name: 'rebel-cfo', repo: 'brikdesigns/rebel-cfo', branch: 'staging' },
 ];
 
 // ─── Helpers ─────────────────────────────────────────────────────
