@@ -216,3 +216,37 @@ describe('robustness', () => {
     expect(rules(css)).toEqual(['no-redefinition']);
   });
 });
+
+describe('Rule 1 — inline bds-lint-ignore directive (brik-bds#3458)', () => {
+  it('waives one brandable redefinition when the declaration line carries a reasoned directive citing an issue', () => {
+    const css = `:root {\n  --bds-text-primary: #111; /* bds-lint-ignore token-family — pinned on one selector (#123) */\n}`;
+    expect(scan(css)).toHaveLength(0);
+  });
+
+  it('waives when the directive sits on the line directly above the declaration', () => {
+    const css = `.x {\n  /* bds-lint-ignore token-family — pinned on one selector (#123) */\n  --bds-text-primary: #111;\n}`;
+    expect(scan(css)).toHaveLength(0);
+  });
+
+  it('does not waive a sibling declaration on another line', () => {
+    const css = `:root {\n  --bds-text-primary: #111; /* bds-lint-ignore token-family — pinned (#123) */\n  --bds-text-secondary: #222;\n}`;
+    const v = scan(css);
+    expect(v).toHaveLength(1);
+    expect(v[0].token).toBe('--bds-text-secondary');
+  });
+
+  it('rejects a bare directive (no reason)', () => {
+    const css = `:root {\n  --bds-text-primary: #111; /* bds-lint-ignore */\n}`;
+    expect(rules(css)).toEqual(['no-redefinition']);
+  });
+
+  it('rejects a directive whose reason cites no issue', () => {
+    const css = `:root {\n  --bds-text-primary: #111; /* bds-lint-ignore token-family — just because */\n}`;
+    expect(scan(css)[0].message).toMatch(/cites no issue/);
+  });
+
+  it('waives a scale redefinition the same way', () => {
+    const css = `:root {\n  --bds-heading-lg: 2rem; /* bds-lint-ignore token-family — pinned (#123) */\n}`;
+    expect(scan(css)).toHaveLength(0);
+  });
+});

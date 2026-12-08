@@ -86,6 +86,13 @@ describe('tier4-shape', () => {
     for (const word of segments.allowedAbbreviations) expect(segments.bannedSegments).not.toContain(word);
   });
 
+  it('bans the retired segments ink and paper (brik-bds#3458)', () => {
+    const { segments } = require(resolve(REPO_ROOT, 'tokens', 'naming-grammar.json'));
+    expect(segments.bannedSegments).toEqual(expect.arrayContaining(['ink', 'paper']));
+    expect(tier4ShapeProblems('--bds-hero-ink-color', ['hero']).join()).toMatch(/ink/);
+    expect(tier4ShapeProblems('--bds-hero-paper-color', ['hero']).join()).toMatch(/paper/);
+  });
+
   it('exempts a baselined name, and fails a baseline entry that no longer violates', () => {
     const s = scan({ 'Hero.css': '.h {\n  color: var(--bds-hero-bg);\n}\n' });
     const hook = (v) => ofHook(v, '--bds-hero-bg').filter((x) => x.rule === 'tier4-shape');
