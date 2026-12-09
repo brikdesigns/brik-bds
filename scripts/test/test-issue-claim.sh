@@ -781,6 +781,18 @@ OUT="$(claim_out ':')"
 assert_ok "the holder's own refresh succeeds, rc 0" grep -q '^rc=0$' <<<"$OUT"
 assert_ok "…PATCHes in place" grep -q -- '-X PATCH repos/o/r/issues/comments/42' "$GH_LOG"
 assert_ok "…and keeps the Resumed from row it had" grep -qF "| Resumed from | \`$DUP_AT\` |" "$GH_LOG"
+
+# Its Scope survives the same refresh: claim-write.sh records the item's files
+# there, and the new-task.sh after it sets no CLAIM_SCOPE (brik-llm#6120).
+jq -cn --arg b "$(CLAIM_SCOPE='files: `src/a.ts`' claim_marker_body "$(hostname -s)" task/mine "$(date -u +%Y-%m-%dT%H:%M:%SZ)" me)" \
+  '{id: 42, login: "nstaner", created_at: "2026-12-09T12:46:00Z", body: $b}' >"$GH_COMMENTS"
+: >"$GH_LOG"
+OUT="$(claim_out ':')"
+assert_ok "the holder's refresh with no CLAIM_SCOPE succeeds, rc 0" grep -q '^rc=0$' <<<"$OUT"
+assert_ok "…and keeps the Scope row it had" grep -qF '| Scope | files: `src/a.ts` |' "$GH_LOG"
+: >"$GH_LOG"
+OUT="$(claim_out "export CLAIM_SCOPE='files: \`src/b.ts\`'")"
+assert_ok "…while a CLAIM_SCOPE the caller sets replaces it" grep -qF '| Scope | files: `src/b.ts` |' "$GH_LOG"
 rm -rf "$FAKE"
 
 echo "── _ic_warn_if_bot_identity (brik-llm#4063) ──"

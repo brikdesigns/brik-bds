@@ -1327,7 +1327,12 @@ check_issue_claim() {
   # passes none), or a second pickup could no longer see it (brik-llm#6116).
   local new_resumed="${BRIK_RESUME_HANDOFF:-}"
   [ -z "$new_resumed" ] && [ "$mine" -eq 1 ] && [ -z "$their_hold" ] && new_resumed="$their_resumed"
-  new_body="$(claim_marker_body "$my_host" "$new_branches" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$my_session" "$(claim_peer_name)" "" "$new_resumed")"
+  # So does its Scope: claim-write.sh records the item's files there, and the
+  # new-task.sh that follows sets no CLAIM_SCOPE (brik-llm#6120).
+  local new_scope="${CLAIM_SCOPE:-}"
+  [ -z "$new_scope" ] && [ "$mine" -eq 1 ] && [ -z "$their_hold" ] \
+    && new_scope="$(parse_claim_scope "$body" 2>/dev/null)"
+  new_body="$(CLAIM_SCOPE="$new_scope" claim_marker_body "$my_host" "$new_branches" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$my_session" "$(claim_peer_name)" "" "$new_resumed")"
   local has_old=0
   [ -n "$id" ] && [ "$id" != "$found" ] && has_old=1
   if [ "$has_old" -eq 1 ] && [ "$mine" -eq 1 ]; then
