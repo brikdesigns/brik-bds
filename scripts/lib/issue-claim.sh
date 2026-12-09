@@ -249,7 +249,8 @@ _ic_entry_repo()   { case "${1:-}" in *:*) printf '%s' "${1%%:*}" ;; *) printf '
 
 claim_marker_body() {
   local host="${1:?}" branches="${2:?}" stamp="${3:?}" session="${4:-}" peer="${5:-}" hold_for="${6:-}"
-  local BT='`' cell="" rest="$branches" entry session_row="" peer_row=""
+  local resumed_from="${7:-}"
+  local BT='`' cell="" rest="$branches" entry session_row="" peer_row="" resumed_row=""
   while [ -n "$rest" ]; do
     case "$rest" in
       *,*) entry="${rest%%,*}"; rest="${rest#*,}" ;;
@@ -265,6 +266,9 @@ claim_marker_body() {
   # The harness peer name (brik-llm#4607): the address SendMessage takes, which
   # the session id is not. Omitted when unknown, same as the Session row.
   [ -n "$peer" ] && peer_row="| Peer | ${BT}${peer}${BT} |"
+  # The hand-off a /resume pickup came from (brik-llm#6116): a second pickup of
+  # the same hand-off reads it and stops, instead of building beside the first.
+  [ -n "$resumed_from" ] && resumed_row="| Resumed from | ${BT}${resumed_from}${BT} |"
   # The marker states the release rule the reader will actually be judged by,
   # so it tracks CLAIM_RELEASE_ON_MERGE rather than hard-coding the default.
   local release_rule merged_note
@@ -328,7 +332,8 @@ ${CLAIM_MARKER}
 ${session_row:+${session_row}
 }${peer_row:+${peer_row}
 }| Since | ${stamp} |
-${scope_row:+${scope_row}
+${resumed_row:+${resumed_row}
+}${scope_row:+${scope_row}
 }${expect_row:+${expect_row}
 }${pending_row:+${pending_row}
 }
@@ -392,6 +397,17 @@ parse_claim_hold() {
     *) return 1 ;;
   esac
   printf '%s\n' "$body" | sed -n 's/^| Hold for | `\(.*\)` |$/\1/p' | head -1
+}
+
+# Echo the hand-off created_at a /resume pickup claimed from; empty for any
+# other claim (brik-llm#6116).
+parse_claim_resumed() {
+  local body="${1:-}"
+  case "$body" in
+    *"$CLAIM_MARKER"*) : ;;
+    *) return 1 ;;
+  esac
+  printf '%s\n' "$body" | sed -n 's/^| Resumed from | `\(.*\)` |$/\1/p' | head -1
 }
 
 parse_claim_scope() {
@@ -1176,7 +1192,7 @@ check_issue_claim() {
   my_repo="$(_ic_repo_slug 2>/dev/null || true)"
   my_entry="${my_repo:+${my_repo}:}${my_branch}"
 
-  local found id body parsed their_host their_branch their_session their_hold="" stamp now age
+  local found id body parsed their_host their_branch their_session their_hold="" their_resumed="" stamp now age
   local mine=0 release_reason=""
   # Primed HERE, not inside the substitution below: a subshell's assignment to
   # _IC_COMMENTS_NDJSON is lost, and then report_issue_comments would pay for a
@@ -1202,6 +1218,7 @@ check_issue_claim() {
     stamp="$(printf '%s' "$parsed" | cut -f3)"
     their_session="$(parse_claim_session "$body")"
     their_hold="$(parse_claim_hold "$body")"
+    their_resumed="$(parse_claim_resumed "$body")"
     now="$(date -u +%s)"
 
     if claim_is_foreign "$their_host" "$their_branch" "$my_host" "$my_branch" \
@@ -1241,6 +1258,11 @@ check_issue_claim() {
         echo "    Branch: ${their_branch}"
         [ -n "$their_session" ] && echo "    Session: ${their_session}"
         [ -n "$their_hold" ] && echo "    Held for the /resume of the hand-off posted ${their_hold} (hold, ${CLAIM_HOLD_SECONDS}s)"
+        # One hand-off, one pickup (brik-llm#6116): the same hand-off resumed
+        # twice is a duplicate window, never a rival to route around.
+        if [ -n "$their_resumed" ] && [ "${BRIK_RESUME_HANDOFF:-}" = "$their_resumed" ]; then
+          echo "    DUPLICATE PICKUP: resumed from the same hand-off (${their_resumed}). Close this session; do not re-run /resume."
+        fi
         # SendMessage addresses a peer by name, not by session id (brik-llm#4607).
         local their_peer
         their_peer="$(parse_claim_peer "$body")"
@@ -1301,7 +1323,11 @@ check_issue_claim() {
   if [ "$mine" -eq 1 ] && [ -n "${their_branch:-}" ]; then
     new_branches="$(claim_branch_union "$their_branch" "$my_entry")"
   fi
-  new_body="$(claim_marker_body "$my_host" "$new_branches" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$my_session" "$(claim_peer_name)")"
+  # The pickup's hand-off stamp survives the holder's own refresh (new-task.sh
+  # passes none), or a second pickup could no longer see it (brik-llm#6116).
+  local new_resumed="${BRIK_RESUME_HANDOFF:-}"
+  [ -z "$new_resumed" ] && [ "$mine" -eq 1 ] && [ -z "$their_hold" ] && new_resumed="$their_resumed"
+  new_body="$(claim_marker_body "$my_host" "$new_branches" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$my_session" "$(claim_peer_name)" "" "$new_resumed")"
   local has_old=0
   [ -n "$id" ] && [ "$id" != "$found" ] && has_old=1
   if [ "$has_old" -eq 1 ] && [ "$mine" -eq 1 ]; then

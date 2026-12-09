@@ -257,6 +257,17 @@ assert_eq "unsetting CLAIM_SCOPE restores the default (no Scope row) — read pe
 assert_not "parse_claim_scope rejects a body that is not a claim" parse_claim_scope "just a normal comment"
 assert_not "parse_claim_expected_release rejects a body that is not a claim" parse_claim_expected_release "just a normal comment"
 
+echo "── Resumed from (brik-llm#6116) ──"
+assert_eq "an ordinary claim renders no Resumed from row" \
+  "" "$(parse_claim_resumed "$(claim_marker_body h task/dev-1 2026-10-10T00:00:00Z s)")"
+assert_eq "a pickup's hand-off stamp round-trips through the rendered marker" \
+  "2026-12-09T03:32:00Z" \
+  "$(parse_claim_resumed "$(claim_marker_body h task/dev-1 2026-10-10T00:00:00Z s p "" 2026-12-09T03:32:00Z)")"
+assert_eq "…and the row leaves the three-field parse untouched" \
+  "h	task/dev-1	2026-10-10T00:00:00Z" \
+  "$(parse_claim "$(claim_marker_body h task/dev-1 2026-10-10T00:00:00Z s p "" 2026-12-09T03:32:00Z)")"
+assert_not "parse_claim_resumed rejects a body that is not a claim" parse_claim_resumed "just a normal comment"
+
 echo "── CLAIM_PENDING_DISPATCH — a merged promotion that still owes dispatches (brik-client-portal#7826) ──"
 assert_eq "an ordinary claim renders no Pending dispatch row" \
   "" "$(parse_claim_pending_dispatch "$(claim_marker_body h task/dev-1 2026-10-10T00:00:00Z)")"
@@ -742,6 +753,34 @@ jq -cn --arg b "$(claim_marker_body rival-host task/theirs "$(date -u +%Y-%m-%dT
   '{id: 42, login: "nstaner", created_at: "2026-10-05T15:23:37Z", body: $b}' >"$GH_COMMENTS"
 assert_eq "a live rival claim under --fail-closed is still rc 1, not 2 — claimed and unread stay distinct" "1" \
   "$(claim_rc "$GHP" ':' o/r#7 --fail-closed)"
+
+echo "── check_issue_claim — one hand-off, one pickup (brik-llm#6116) ──"
+# stdout is the refusal; claim_rc drops it, so this twin keeps it.
+claim_out() {  # <prelude> → refusal text, then "rc=<n>"
+  ( cd "$FAKE" && PATH="$GHP" CLAIM_SESSION_ID=me capped "$BASH" -c \
+      'source "$1"; eval "$2"; check_issue_claim o/r#7 task/mine; echo "rc=$?"' _ "$LIB" "$1" 2>/dev/null )
+}
+DUP_AT="2026-12-09T03:32:00Z"
+jq -cn --arg b "$(claim_marker_body rival-host task/theirs "$(date -u +%Y-%m-%dT%H:%M:%SZ)" rival-session rival-peer "" "$DUP_AT")" \
+  '{id: 42, login: "nstaner", created_at: "2026-12-09T12:46:00Z", body: $b}' >"$GH_COMMENTS"
+OUT="$(claim_out "export BRIK_RESUME_HANDOFF='$DUP_AT'")"
+assert_ok "a rival resumed from the SAME hand-off is named a duplicate pickup" grep -q 'DUPLICATE PICKUP' <<<"$OUT"
+assert_ok "…and still refused, rc 1" grep -q '^rc=1$' <<<"$OUT"
+OUT="$(claim_out "export BRIK_RESUME_HANDOFF='2026-12-09T09:00:00Z'")"
+assert_not "a rival resumed from a DIFFERENT hand-off is an ordinary rival, not a duplicate" grep -q 'DUPLICATE PICKUP' <<<"$OUT"
+assert_ok "…and refused all the same, rc 1" grep -q '^rc=1$' <<<"$OUT"
+OUT="$(claim_out ':')"
+assert_not "new-task.sh (no BRIK_RESUME_HANDOFF) never reads a resumed claim as a duplicate" grep -q 'DUPLICATE PICKUP' <<<"$OUT"
+
+# The holder's own refresh — new-task.sh after the /resume claim — carries no
+# stamp. Dropping the row there would blind every later pickup.
+jq -cn --arg b "$(claim_marker_body "$(hostname -s)" task/mine "$(date -u +%Y-%m-%dT%H:%M:%SZ)" me "" "" "$DUP_AT")" \
+  '{id: 42, login: "nstaner", created_at: "2026-12-09T12:46:00Z", body: $b}' >"$GH_COMMENTS"
+: >"$GH_LOG"
+OUT="$(claim_out ':')"
+assert_ok "the holder's own refresh succeeds, rc 0" grep -q '^rc=0$' <<<"$OUT"
+assert_ok "…PATCHes in place" grep -q -- '-X PATCH repos/o/r/issues/comments/42' "$GH_LOG"
+assert_ok "…and keeps the Resumed from row it had" grep -qF "| Resumed from | \`$DUP_AT\` |" "$GH_LOG"
 rm -rf "$FAKE"
 
 echo "── _ic_warn_if_bot_identity (brik-llm#4063) ──"
