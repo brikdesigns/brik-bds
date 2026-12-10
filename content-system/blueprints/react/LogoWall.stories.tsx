@@ -135,7 +135,7 @@ export const LinkedLogos: Story = {
 };
 
 /**
- * `section.logoSize: 'lg'` — the carded-strip scale (~2x the default logo).
+ * `section.logoSize: 'lg'` — the carded-strip scale — each logo is contained in a 250x150 box.
  *
  * @summary Large logos — `logoSize: 'lg'`
  */
@@ -148,5 +148,10 @@ export const LargeLogos: Story = {
   play: async ({ canvasElement }) => {
     const strip = canvasElement.querySelector('.bds-logo-wall__strip');
     await expect(strip?.getAttribute('data-logo-size')).toBe('lg');
+    const img = strip?.querySelector('img') as HTMLImageElement;
+    const style = getComputedStyle(img);
+    await expect(style.width).toBe('250px');
+    await expect(style.height).toBe('150px');
+    await expect(style.objectFit).toBe('contain');
   },
 };

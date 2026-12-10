@@ -622,7 +622,7 @@ export interface BlueprintSectionContent {
   readonly contentMotion?: BlueprintContentMotion;
   /**
    * Logo scale for `logo_wall` (`sm` = today's strip, `lg` = the carded-strip
-   * scale, logos ~2x taller). Omitted → `sm`. Additive, optional —
+   * scale, each logo contained in a 250x150 box). Omitted → `sm`. Additive, optional —
    * blueprints that don't read it are unaffected.
    */
   readonly logoSize?: 'sm' | 'lg';

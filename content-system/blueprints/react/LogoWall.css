@@ -7,8 +7,10 @@
  * block only owns the static strip and the heading.
  *
  * CSS custom properties:
- *   --bds-logo-wall-logo-height   (default: var(--bds-size-600); var(--bds-size-1200) at logoSize lg)
- *   --bds-logo-wall-gap           (default: var(--bds-size-1000))
+ *   --bds-logo-wall-logo-height     (default: var(--bds-size-600); default size only)
+ *   --bds-logo-wall-logo-box-width  (default: 250px; logoSize lg only)
+ *   --bds-logo-wall-logo-box-height (default: 150px; logoSize lg only)
+ *   --bds-logo-wall-gap             (default: var(--bds-size-1000))
  */
 
 .bds-logo-wall__title {
@@ -62,8 +64,21 @@
   flex-shrink: 0;
 }
 
-/* logoSize `lg` — the carded-strip scale (~2x the default 24px logo). */
+/* logoSize `lg` — the carded-strip scale: each logo is contained in a fixed
+   250x150 box, so wide and tall marks share one footprint. The box width/height
+   are layout dimensions BDS has no size token for (the largest --bds-size-* is
+   2200 = 100px); same precedent as the 720px in CalloutPanel.css and the 160px
+   in StatsBar.css. The token linter bans a raw fallback inside var(), so the
+   dimensions are declared as the hooks' own defaults and consumers override
+   them on a more specific selector. */
+.bds-logo-wall__strip[data-logo-size='lg'] {
+  --bds-logo-wall-logo-box-width: 250px;
+  --bds-logo-wall-logo-box-height: 150px;
+}
+
 .bds-logo-wall__strip[data-logo-size='lg']:not([data-motion='marquee']) img,
 .bds-logo-wall__strip[data-logo-size='lg']:not([data-motion='marquee']) svg {
-  height: var(--bds-logo-wall-logo-height, var(--bds-size-1200));
+  width: var(--bds-logo-wall-logo-box-width);
+  height: var(--bds-logo-wall-logo-box-height);
+  object-fit: contain;
 }

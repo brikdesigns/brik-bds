@@ -734,6 +734,30 @@
       ],
       "setIn": []
     },
+    "--bds-logo-wall-logo-box-height": {
+      "kind": "knob",
+      "readBy": [
+        "logo-wall"
+      ],
+      "readIn": [
+        "content-system/blueprints/react/LogoWall.css"
+      ],
+      "setIn": [
+        "content-system/blueprints/react/LogoWall.css"
+      ]
+    },
+    "--bds-logo-wall-logo-box-width": {
+      "kind": "knob",
+      "readBy": [
+        "logo-wall"
+      ],
+      "readIn": [
+        "content-system/blueprints/react/LogoWall.css"
+      ],
+      "setIn": [
+        "content-system/blueprints/react/LogoWall.css"
+      ]
+    },
     "--bds-logo-wall-logo-height": {
       "kind": "knob",
       "readBy": [
