@@ -1,7 +1,7 @@
 {
   "kind": "blueprint-roadmap",
   "version": "1.0.0",
-  "last_reviewed": "2026-09-08",
+  "last_reviewed": "2026-12-09",
   "review_cadence": "quarterly",
   "_comment": "Designed-but-unbuilt blueprint layouts. NOT inventory: nothing here dispatches on either rail, and no consumer may read this file as an available-key set. Deliberately schema-distinct from blueprint-library.json — the array is `candidates`, and there is no `is_active` flag to misread. A candidate graduates by being built on the canonical Astro rail (ADR-037), entered in both BLUEPRINT_REGISTRY twins and WIRED_BLUEPRINT_KEYS, then moved into blueprint-library.json.",
   "candidates": [
