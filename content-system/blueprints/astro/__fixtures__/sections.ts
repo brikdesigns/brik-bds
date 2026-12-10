@@ -520,10 +520,10 @@ const speakerCardGrid: Section = {
     illustrationOpportunity: null,
   },
   items: [
-    { title: 'Dr. Avery Quinn', description: 'Pediatric dentist, Northside Clinic', imageUrl: 'https://placehold.co/320x320/png', href: '#' },
-    { title: 'Jordan Ellis', description: 'Director of Operations, Summit Health', imageUrl: 'https://placehold.co/320x320/png' },
-    { title: 'Dr. Priya Raman', description: 'Researcher, Lakeview University', imageUrl: 'https://placehold.co/320x320/png' },
-    { title: 'Sam Okafor', description: 'Practice consultant', imageUrl: 'https://placehold.co/320x320/png' },
+    { title: 'Dr. Avery Quinn', description: 'Pediatric dentist, Northside Clinic', imageUrl: placeholderImage(320, 320, '#eaf1fb', '#1f3d70', 'Avery Quinn'), href: '#' },
+    { title: 'Jordan Ellis', description: 'Director of Operations, Summit Health', imageUrl: placeholderImage(320, 320, '#eaf1fb', '#1f3d70', 'Jordan Ellis') },
+    { title: 'Dr. Priya Raman', description: 'Researcher, Lakeview University', imageUrl: placeholderImage(320, 320, '#eaf1fb', '#1f3d70', 'Priya Raman') },
+    { title: 'Sam Okafor', description: 'Practice consultant', imageUrl: placeholderImage(320, 320, '#eaf1fb', '#1f3d70', 'Sam Okafor') },
   ],
 };
 
