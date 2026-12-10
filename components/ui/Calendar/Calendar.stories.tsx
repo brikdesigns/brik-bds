@@ -132,7 +132,7 @@ export const InteractionTestNavigation: Story = {
 /** @summary Today pill in month view, none in week columns */
 export const InteractionTestTodayPill: Story = {
   tags: ['!manifest', 'interaction-test'],
-  args: { initialDate: new Date() },
+  args: { initialDate: undefined },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const pill = '.bds-calendar__day-number--today';
