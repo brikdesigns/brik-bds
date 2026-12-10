@@ -119,7 +119,7 @@ style={text.body}
 |---|---|
 | Which layer an element is: Blueprint, Layout, Container, Block, Control or Component | [Composition Layers](https://design.brikdesigns.com/docs/build-standards/composition-layers) |
 | Which heading token (by layer) and which HTML element (by outline position) | [Headings](https://design.brikdesigns.com/docs/build-standards/headings) |
-| Which product page shape: Record read, Record edit, Collection, Profile or Section hub (marketing pages use blueprints) | [Page Archetypes](https://design.brikdesigns.com/docs/build-standards/page-archetypes) |
+| Which product page shape: Record read, Record edit, Collection, Profile, Section hub or Dashboard (marketing pages use blueprints) | [Page Archetypes](https://design.brikdesigns.com/docs/build-standards/page-archetypes) |
 | Which display for the data | [Display Choice](https://design.brikdesigns.com/docs/build-standards/display-choice) |
 | Which gap between siblings | [Content Rhythm](https://design.brikdesigns.com/docs/build-standards/content-rhythm) |
 | Slot and prop names (`title` vs `header`) | [Slot Vocabulary](https://design.brikdesigns.com/docs/build-standards/slot-vocabulary) |
