@@ -219,7 +219,7 @@ The page-side entry is a single `Button` in the `DataSection.actions` slot, not 
 
 ### Footer-driven navigation
 
-The canonical pattern for table-row sheets in catalog admins (services, offerings, service lines, industry pages). The sheet opens in `mode="read"` from a `[View]` action in a table row, shows a snapshot of core fields, and the footer's `[View details]` navigates to the full read page while `[Edit]` navigates to the edit page (see View details + edit target above). Read-only catalog tables drop both `viewDetailsAction` and `onEdit` — the row navigates straight to the read page.
+The canonical pattern for table-row sheets in catalog admins (services, offerings, service lines, industry pages). The sheet opens in `mode="read"` from a text link in a table row (a row's `[View]` button opens the page record instead), shows a snapshot of core fields, and the footer's `[View details]` navigates to the full read page while `[Edit]` navigates to the edit page (see View details + edit target above). Read-only catalog tables drop both `viewDetailsAction` and `onEdit` — the row navigates straight to the read page.
 
 The `editTarget` prop documents which pattern is in play (`'page'` navigates, `'inline'` flips the sheet in place) — `data-edit-target` on the sheet root lets tests assert consumer intent.
 
