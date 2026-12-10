@@ -442,6 +442,12 @@ export interface BlueprintSectionContent {
   readonly sectionKey: string;
   readonly sectionType: string;
   readonly body: string | null;
+  /**
+   * `logo_wall`: short description rendered under the title. Opt-in and separate
+   * from `body` (which generated sections fill for every type, and `logo_wall`
+   * does not render). Omitted → no description. Additive, optional.
+   */
+  readonly description?: string;
   readonly items: readonly {
     readonly title: string;
     readonly description: string;
@@ -454,6 +460,11 @@ export interface BlueprintSectionContent {
      * a separate items shape.
      */
     readonly href?: string;
+    /**
+     * `logo_wall`: open `href` in a new tab (`target="_blank"` +
+     * `rel="noopener noreferrer"`). Omitted → same tab, as today. Additive, optional.
+     */
+    readonly external?: boolean;
     readonly imageUrl?: string;
     /**
      * Headline figure for a `bento` stat cell (`features_bento_asymmetric`),
@@ -610,6 +621,12 @@ export interface BlueprintSectionContent {
    */
   readonly contentMotion?: BlueprintContentMotion;
   /**
+   * Logo scale for `logo_wall` (`sm` = today's strip, `lg` = the carded-strip
+   * scale, logos ~2x taller). Omitted → `sm`. Additive, optional —
+   * blueprints that don't read it are unaffected.
+   */
+  readonly logoSize?: 'sm' | 'lg';
+  /**
    * Structure axis — per-section content placement (ADR-039 §Decision 1).
    * `BlueprintDispatcher` applies it over the registry default; unset keeps
    * the block's own default. Read by blocks that declare an `align` prop.
@@ -688,6 +705,12 @@ export interface ClientFacts {
   }[];
 
   readonly heroImageUrl: string | null;
+  /**
+   * Accessible name for `heroImageUrl`. Omitted/empty keeps the hero image
+   * decorative (`alt=""`) — the h1 carries the meaning. Set it only when the
+   * image itself informs. Additive, optional.
+   */
+  readonly heroImageAlt?: string | null;
   /**
    * Hero video source for the media axis (`media: 'video' | 'bg-video'`,
    * #2493). Absent/null when the client ships no hero video — the block falls

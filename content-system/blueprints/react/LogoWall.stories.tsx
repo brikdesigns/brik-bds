@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect } from 'storybook/test';
 
 import { LogoWall } from './LogoWall';
 import type { BlueprintProps } from '../astro/types';
@@ -90,4 +91,62 @@ export const Default: Story = {
  */
 export const Marquee: Story = {
   args: propsFor(marqueeSection),
+};
+
+/**
+ * `section.description` renders as a description under the title.
+ *
+ * @summary Description — `section.description` under the title
+ */
+export const WithDescription: Story = {
+  args: propsFor({
+    ...staticSection,
+    sectionKey: 'logo-wall-description',
+    description: 'Local partners who make the season possible.',
+  }),
+  play: async ({ canvasElement }) => {
+    const description = canvasElement.querySelector('.bds-logo-wall__description');
+    await expect(description?.textContent).toBe('Local partners who make the season possible.');
+  },
+};
+
+/**
+ * `item.href` + `item.external` — the logo links out in a new tab
+ * (`target="_blank"`, `rel="noopener noreferrer"`) and the link is named by the
+ * logo alt. Unlinked logos render as before.
+ *
+ * @summary Linked logos — new-tab target, named by alt
+ */
+export const LinkedLogos: Story = {
+  args: propsFor({
+    ...staticSection,
+    sectionKey: 'logo-wall-links',
+    items: logoItems.map((item, i) =>
+      i < 3 ? { ...item, href: `https://example.com/${i}`, external: true } : item,
+    ),
+  }),
+  play: async ({ canvasElement }) => {
+    const links = canvasElement.querySelectorAll('a');
+    await expect(links).toHaveLength(3);
+    await expect(links[0].getAttribute('target')).toBe('_blank');
+    await expect(links[0].getAttribute('rel')).toBe('noopener noreferrer');
+    await expect(links[0].getAttribute('aria-label')).toBe('Northwind');
+  },
+};
+
+/**
+ * `section.logoSize: 'lg'` — the carded-strip scale (~2x the default logo).
+ *
+ * @summary Large logos — `logoSize: 'lg'`
+ */
+export const LargeLogos: Story = {
+  args: propsFor({
+    ...staticSection,
+    sectionKey: 'logo-wall-large',
+    logoSize: 'lg',
+  }),
+  play: async ({ canvasElement }) => {
+    const strip = canvasElement.querySelector('.bds-logo-wall__strip');
+    await expect(strip?.getAttribute('data-logo-size')).toBe('lg');
+  },
 };

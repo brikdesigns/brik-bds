@@ -286,11 +286,12 @@ function HeroFromSection({ section, clientFacts, layout = 'split', blueprintKey 
   //
   // Decorative-default alt: the h1 conveys meaning; the hero image is
   // atmospheric. Assistive tech skips it and reads the headline instead.
+  // `clientFacts.heroImageAlt` opts in when the image informs.
   const media =
     layout === 'split' ? (
       heroImage ? (
         <div className="bds-hero__media">
-          <BlockMedia media="image" src={heroImage} alt="" ratio={ratio} loading="eager" />
+          <BlockMedia media="image" src={heroImage} alt={clientFacts.heroImageAlt ?? ''} ratio={ratio} loading="eager" />
         </div>
       ) : (
         <div
