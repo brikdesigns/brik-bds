@@ -1,0 +1,115 @@
+/* Section rhythm + centred container: ../section-shell.css (ADR-021). */
+
+  .bp-ticket-card__header {
+    max-width: var(--bds-content-width-text-md);
+    margin-inline: auto;
+    margin-bottom: var(--bds-padding-xl);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  /* Content rhythm (ADR-023 §3): subtitle→title tight, title→description medium. */
+  .bp-ticket-card__header > * + * {
+    margin-top: var(--bds-gap-md);
+  }
+
+  .bp-ticket-card__subtitle + .bp-ticket-card__title {
+    margin-top: var(--bds-gap-sm);
+  }
+
+  .bp-ticket-card__subtitle {
+    margin: 0;
+    font-family: var(--bds-font-family-subtitle);
+    font-size: var(--bds-subtitle-lg);
+    font-weight: var(--bds-font-weight-medium);
+    letter-spacing: 0.08em;
+    text-transform: var(--bds-text-transform-subtitle, uppercase);
+    color: var(--bds-text-brand-primary);
+  }
+
+  .bp-ticket-card__title {
+    margin: 0;
+    font-family: var(--bds-font-family-heading);
+    font-size: clamp(var(--bds-heading-lg), 3.5vw, var(--bds-heading-xl));
+    font-weight: var(--bds-font-weight-semibold);
+    line-height: var(--bds-font-line-height-tight);
+    color: var(--bds-text-primary);
+  }
+
+  .bp-ticket-card__description {
+    margin: 0;
+    font-family: var(--bds-font-family-body);
+    font-size: var(--bds-body-md);
+    line-height: var(--bds-font-line-height-normal);
+    color: var(--bds-text-secondary);
+  }
+
+  /* ── Grid: 1 → 2 → 3, items wrap ──────────────────────────────── */
+  .bp-ticket-card__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--bds-gap-xl);
+  }
+
+  @media (min-width: 768px) {
+    .bp-ticket-card__list {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 992px) {
+    .bp-ticket-card__list {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  /* ── Card ─────────────────────────────────────────────────────── */
+  .bp-ticket-card__card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--bds-gap-md);
+    min-width: 0;
+    padding: var(--bds-padding-xl);
+    background: var(--bds-surface-primary);
+    border: var(--bds-border-width-sm) solid var(--bds-border-secondary);
+    border-radius: var(--bds-border-radius-lg);
+  }
+
+  /* The action sits at the foot of every card, so a row of unequal cards
+     keeps its buttons aligned. */
+  .bp-ticket-card__card > .bds-button {
+    margin-top: auto;
+  }
+
+  .bp-ticket-card__name {
+    margin: 0;
+    font-family: var(--bds-font-family-label);
+    font-size: var(--bds-label-lg);
+    font-weight: var(--bds-font-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--bds-text-secondary);
+  }
+
+  .bp-ticket-card__price {
+    margin: 0;
+    font-family: var(--bds-font-family-heading);
+    font-size: var(--bds-display-md);
+    font-weight: var(--bds-font-weight-bold);
+    line-height: 1;
+    color: var(--bds-text-primary);
+  }
+
+  .bp-ticket-card__description {
+    margin: 0;
+    font-family: var(--bds-font-family-body);
+    font-size: var(--bds-body-md);
+    line-height: var(--bds-font-line-height-normal);
+    color: var(--bds-text-secondary);
+  }

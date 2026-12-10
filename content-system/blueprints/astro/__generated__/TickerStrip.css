@@ -1,0 +1,20 @@
+.bp-ticker-strip {
+    padding-block: var(--bds-padding-md);
+    background: var(--bds-surface-secondary);
+    border-block: var(--bds-border-width-sm) solid var(--bds-border-secondary);
+  }
+
+.bp-ticker-strip__item {
+    font-family: var(--bds-font-family-label);
+    font-size: var(--bds-label-lg);
+    font-weight: var(--bds-font-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    color: var(--bds-text-primary);
+    text-decoration: none;
+  }
+
+  a.bp-ticker-strip__item:hover {
+    text-decoration: underline;
+  }

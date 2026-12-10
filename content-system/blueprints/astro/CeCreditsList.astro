@@ -1,0 +1,207 @@
+---
+/**
+ * CeCreditsList — a list of sessions / courses with the continuing-education
+ * credit each one earns. Astro-only block on the canonical rail (ADR-037,
+ * brik-client-portal#8070): `rails: ["astro"]` in blueprint-library.json, so
+ * there is no React twin.
+ *
+ * Why a new block (ADR-037 one-file-per-block amendment): the item shape is a
+ * row — title, detail and a credit amount on the trailing edge — which none of
+ * the card-grid blocks render. It is a list, not a grid.
+ *
+ * `blueprintKey` is supplied by `BlueprintDispatcher.astro` and rendered as
+ * `data-blueprint-key`; composing this block directly emits no key marker.
+ *
+ * Contract: BlueprintProps.
+ *   - section.title / subtitle / body — header (h2 / eyebrow / lead)
+ *   - section.items[]                 — one row per session, in order:
+ *       item.title        = session or course name
+ *       item.description  = detail line (provider, accreditation, format)
+ *       item.stat?        = credit amount, e.g. `1.5 CE`; shown on the trailing
+ *                           edge, and omitted when not supplied
+ *       item.href?        = link wrapping the session name
+ *
+ * Token pairs — paired family ↔ size only:
+ *   subtitle    : --bds-font-family-subtitle + --bds-subtitle-lg + --bds-text-transform-subtitle
+ *   title (h2)  : --bds-font-family-heading  + clamp(--bds-heading-lg, ..., --bds-heading-xl)
+ *   lead        : --bds-font-family-body     + --bds-body-md
+ *   row title   : --bds-font-family-heading  + --bds-heading-sm
+ *   row detail  : --bds-font-family-body     + --bds-body-md
+ *   credit      : --bds-font-family-heading  + --bds-heading-md
+ *
+ * required_facts: []. Section-driven.
+ *
+ * a11y: h2 + aria-labelledby; the rows are an unordered list.
+ */
+import type { BlueprintProps, KnownBlueprintKey } from './types';
+import { resolveSectionTitles } from './types';
+
+// Shared section shell (ADR-021) — global, unscoped; Astro dedupes it.
+import '../section-shell.css';
+
+interface Props extends BlueprintProps {
+  /** Supplied by `BlueprintDispatcher.astro`; rendered as `data-blueprint-key`. */
+  blueprintKey?: KnownBlueprintKey;
+}
+
+const { section, blueprintKey } = Astro.props;
+const titles = resolveSectionTitles(section);
+const titleId = `${section.sectionKey}-title`;
+---
+
+<section
+  class="bds-blueprint-section bp-credits-list"
+  aria-labelledby={titleId}
+  data-blueprint-key={blueprintKey}
+>
+  <div class="bds-blueprint-section__container">
+    <header class="bp-credits-list__header">
+      {titles.subtitle && (
+        <p class="bp-credits-list__subtitle">{titles.subtitle}</p>
+      )}
+      <h2 id={titleId} class="bp-credits-list__title">{titles.title ?? 'Continuing education credits'}</h2>
+      {section.body && (
+        <p class="bp-credits-list__description">{section.body}</p>
+      )}
+    </header>
+
+    <ul class="bp-credits-list__list">
+      {section.items.map((item) => {
+        const credit = item.stat;
+        return (
+        <li class="bp-credits-list__row">
+          <div class="bp-credits-list__text">
+            <h3 class="bp-credits-list__row-title">
+              {item.href ? <a href={item.href}>{item.title}</a> : item.title}
+            </h3>
+            {item.description && (
+              <p class="bp-credits-list__row-body">{item.description}</p>
+            )}
+          </div>
+          {credit && (
+            <p class="bp-credits-list__credit">{credit}</p>
+          )}
+        </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* Section rhythm + centred container: ../section-shell.css (ADR-021). */
+
+  .bp-credits-list__header {
+    max-width: var(--bds-content-width-text-md);
+    margin-inline: auto;
+    margin-bottom: var(--bds-padding-xl);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  /* Content rhythm (ADR-023 §3): subtitle→title tight, title→description medium. */
+  .bp-credits-list__header > * + * {
+    margin-top: var(--bds-gap-md);
+  }
+
+  .bp-credits-list__subtitle + .bp-credits-list__title {
+    margin-top: var(--bds-gap-sm);
+  }
+
+  .bp-credits-list__subtitle {
+    margin: 0;
+    font-family: var(--bds-font-family-subtitle);
+    font-size: var(--bds-subtitle-lg);
+    font-weight: var(--bds-font-weight-medium);
+    letter-spacing: 0.08em;
+    text-transform: var(--bds-text-transform-subtitle, uppercase);
+    color: var(--bds-text-brand-primary);
+  }
+
+  .bp-credits-list__title {
+    margin: 0;
+    font-family: var(--bds-font-family-heading);
+    font-size: clamp(var(--bds-heading-lg), 3.5vw, var(--bds-heading-xl));
+    font-weight: var(--bds-font-weight-semibold);
+    line-height: var(--bds-font-line-height-tight);
+    color: var(--bds-text-primary);
+  }
+
+  .bp-credits-list__description {
+    margin: 0;
+    font-family: var(--bds-font-family-body);
+    font-size: var(--bds-body-md);
+    line-height: var(--bds-font-line-height-normal);
+    color: var(--bds-text-secondary);
+  }
+
+  /* ── List ─────────────────────────────────────────────────────── */
+  .bp-credits-list__list {
+    list-style: none;
+    margin: 0 auto;
+    padding: 0;
+    max-width: var(--bds-content-width-text-md);
+  }
+
+  .bp-credits-list__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--bds-gap-md);
+    padding-block: var(--bds-padding-md);
+    border-bottom: var(--bds-border-width-sm) solid var(--bds-border-secondary);
+  }
+
+  .bp-credits-list__row:first-child {
+    border-top: var(--bds-border-width-sm) solid var(--bds-border-secondary);
+  }
+
+  .bp-credits-list__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--bds-gap-tiny);
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .bp-credits-list__row-title {
+    margin: 0;
+    font-family: var(--bds-font-family-heading);
+    font-size: var(--bds-heading-sm);
+    font-weight: var(--bds-font-weight-semibold);
+    line-height: var(--bds-font-line-height-tight);
+    color: var(--bds-text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .bp-credits-list__row-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .bp-credits-list__row-title a:hover {
+    text-decoration: underline;
+  }
+
+  .bp-credits-list__row-body {
+    margin: 0;
+    font-family: var(--bds-font-family-body);
+    font-size: var(--bds-body-md);
+    line-height: var(--bds-font-line-height-normal);
+    color: var(--bds-text-secondary);
+  }
+
+  .bp-credits-list__credit {
+    margin: 0;
+    flex: none;
+    font-family: var(--bds-font-family-heading);
+    font-size: var(--bds-heading-md);
+    font-weight: var(--bds-font-weight-bold);
+    line-height: var(--bds-font-line-height-tight);
+    color: var(--bds-text-primary);
+    white-space: nowrap;
+  }
+</style>

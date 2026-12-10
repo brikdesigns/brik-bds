@@ -1,0 +1,122 @@
+/* Section rhythm + centred container: ../section-shell.css (ADR-021). */
+
+  .bp-speaker-grid__header {
+    max-width: var(--bds-content-width-text-md);
+    margin-inline: auto;
+    margin-bottom: var(--bds-padding-xl);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  /* Content rhythm (ADR-023 §3): subtitle→title tight, title→description medium. */
+  .bp-speaker-grid__header > * + * {
+    margin-top: var(--bds-gap-md);
+  }
+
+  .bp-speaker-grid__subtitle + .bp-speaker-grid__title {
+    margin-top: var(--bds-gap-sm);
+  }
+
+  .bp-speaker-grid__subtitle {
+    margin: 0;
+    font-family: var(--bds-font-family-subtitle);
+    font-size: var(--bds-subtitle-lg);
+    font-weight: var(--bds-font-weight-medium);
+    letter-spacing: 0.08em;
+    text-transform: var(--bds-text-transform-subtitle, uppercase);
+    color: var(--bds-text-brand-primary);
+  }
+
+  .bp-speaker-grid__title {
+    margin: 0;
+    font-family: var(--bds-font-family-heading);
+    font-size: clamp(var(--bds-heading-lg), 3.5vw, var(--bds-heading-xl));
+    font-weight: var(--bds-font-weight-semibold);
+    line-height: var(--bds-font-line-height-tight);
+    color: var(--bds-text-primary);
+  }
+
+  .bp-speaker-grid__description {
+    margin: 0;
+    font-family: var(--bds-font-family-body);
+    font-size: var(--bds-body-md);
+    line-height: var(--bds-font-line-height-normal);
+    color: var(--bds-text-secondary);
+  }
+
+  /* ── Grid: 1 → 2 → N (N = `columns`, set by `--cols-*`) ── */
+  .bp-speaker-grid__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--bds-gap-xl);
+  }
+
+  @media (min-width: 768px) {
+    .bp-speaker-grid__list {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 992px) {
+    .bp-speaker-grid--cols-3 .bp-speaker-grid__list {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .bp-speaker-grid--cols-4 .bp-speaker-grid__list {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  /* ── Card ─────────────────────────────────────────────────────── */
+  .bp-speaker-grid__card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--bds-gap-sm);
+    min-width: 0;
+    padding: var(--bds-padding-lg);
+    text-align: center;
+    background: var(--bds-surface-primary);
+    border: var(--bds-border-width-sm) solid var(--bds-border-secondary);
+    border-radius: var(--bds-border-radius-lg);
+  }
+
+  .bp-speaker-grid__photo {
+    width: 100%;
+    max-width: calc(var(--bds-size-1000) * 3);
+    aspect-ratio: 1;
+    border-radius: var(--bds-border-radius-circle);
+    object-fit: cover;
+  }
+
+  .bp-speaker-grid__name {
+    margin: 0;
+    font-family: var(--bds-font-family-heading);
+    font-size: var(--bds-heading-sm);
+    font-weight: var(--bds-font-weight-semibold);
+    line-height: var(--bds-font-line-height-tight);
+    color: var(--bds-text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .bp-speaker-grid__name a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .bp-speaker-grid__name a:hover {
+    text-decoration: underline;
+  }
+
+  .bp-speaker-grid__role {
+    margin: 0;
+    font-family: var(--bds-font-family-body);
+    font-size: var(--bds-body-sm);
+    line-height: var(--bds-font-line-height-normal);
+    color: var(--bds-text-secondary);
+  }

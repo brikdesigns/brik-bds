@@ -731,6 +731,18 @@ const sections: BlueprintSection[] = [
     { title: 'Step two', description: 'Second thing that happens.' },
     { title: 'Step three', description: 'Third thing that happens.' },
   ] }),
+  sec('speaker_card_grid', { sectionKey: 'd_speakers', sectionType: 'team', title: 'Speakers', items: [
+    { title: 'Sample Speaker', description: 'Role, Organisation' },
+  ] }),
+  sec('ce_credits_list', { sectionKey: 'd_credits', sectionType: 'content_block', title: 'Credits', items: [
+    { title: 'Sample session', description: 'Provider and format.', stat: '1 CE' },
+  ] }),
+  sec('ticket_card', { sectionKey: 'd_tickets', sectionType: 'services', title: 'Tickets', items: [
+    { title: 'General admission', description: 'Full access.', stat: '$100', href: '/tickets' },
+  ] }),
+  sec('ticker_strip', { sectionKey: 'd_ticker', sectionType: 'content_block', title: 'Highlights', items: [
+    { title: 'Sample ticker item', description: '' },
+  ] }),
 ];
 ---
 <html lang="en">
@@ -780,6 +792,10 @@ const DISPATCH_FIXTURE_KEYS = [
   'faq_accordion_grouped',
   'testimonials_card_grid',
   'process_steps_numbered',
+  'speaker_card_grid',
+  'ce_credits_list',
+  'ticket_card',
+  'ticker_strip',
 ];
 
 /**
@@ -1140,6 +1156,10 @@ const expectedFiles = [
   'content-system/blueprints/astro/FaqAccordion.astro',
   'content-system/blueprints/astro/TestimonialsCardGrid.astro',
   'content-system/blueprints/astro/ProcessStepsNumbered.astro',
+  'content-system/blueprints/astro/SpeakerCardGrid.astro',
+  'content-system/blueprints/astro/CeCreditsList.astro',
+  'content-system/blueprints/astro/TicketCard.astro',
+  'content-system/blueprints/astro/TickerStrip.astro',
   'content-system/blueprints/astro/entry-body.ts',
   // Dispatch surface (PR #7)
   'content-system/blueprints/astro/BlueprintDispatcher.astro',

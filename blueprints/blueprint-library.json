@@ -2,7 +2,7 @@
   "version": "3.0.0",
   "last_reviewed": "2026-09-09",
   "review_cadence": "quarterly",
-  "_comment": "Shipped blueprint inventory — every entry dispatches on both rails unless it declares `rails` (#2308, #2304); collection_index, collection_entry, faq_accordion_grouped, hero_centered, hero_statement, features_alternating_split and features_bento_asymmetric, testimonials_card_grid and process_steps_numbered declare `[\"astro\"]` (#872, #3186, #3187, #3189, #3188, #3190, #3191). `is_active: true` means renderable, not catalogued: the designed-but-unbuilt layouts live in blueprint-roadmap.json, which is schema-distinct and carries no is_active flag. Consumers read this file only.",
+  "_comment": "Shipped blueprint inventory — every entry dispatches on both rails unless it declares `rails` (#2308, #2304); collection_index, collection_entry, faq_accordion_grouped, hero_centered, hero_statement, features_alternating_split and features_bento_asymmetric, testimonials_card_grid and process_steps_numbered, speaker_card_grid, ce_credits_list, ticket_card and ticker_strip declare `[\"astro\"]` (#872, #3186, #3187, #3189, #3188, #3190, #3191, brik-client-portal#8070). `is_active: true` means renderable, not catalogued: the designed-but-unbuilt layouts live in blueprint-roadmap.json, which is schema-distinct and carries no is_active flag. Consumers read this file only.",
   "blueprints": [
     {
       "key": "hero_split",
@@ -709,6 +709,133 @@
       "is_active": true,
       "version": "1.0.0",
       "last_reviewed": "2026-11-04",
+      "required_facts": [],
+      "atmospheres": [
+        "none"
+      ],
+      "rails": [
+        "astro"
+      ]
+    },
+    {
+      "key": "speaker_card_grid",
+      "name": "Speaker Card Grid",
+      "section_type": "team",
+      "industries": [
+        "universal",
+        "healthcare",
+        "saas",
+        "corporate"
+      ],
+      "moods": [
+        "professional",
+        "approachable",
+        "trustworthy",
+        "modern"
+      ],
+      "layout_spec": "Page-surface speaker section: a centred section header (eyebrow, heading, lead) above a grid of speaker cards. Each card is centred: a round headshot when one is supplied (no generated fallback), the speaker's name as a heading, and one muted role-and-affiliation line. The name optionally links to a profile. Desktop columns follow the columns axis (2, 3 or 4; default 4), tablet is two columns and mobile one. Cards have a hairline border and a soft radius; no hover motion.",
+      "css_hints": ".bp-speaker-grid__list { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--bds-gap-xl); } .bp-speaker-grid__card { display: flex; flex-direction: column; align-items: center; padding: var(--bds-padding-lg); border: var(--bds-border-width-sm) solid var(--bds-border-secondary); border-radius: var(--bds-border-radius-lg); } .bp-speaker-grid__photo { aspect-ratio: 1; border-radius: var(--bds-border-radius-circle); object-fit: cover; }",
+      "source": "brik-client-portal#8070 — a speaker card grid for event-style sections, added on the canonical rail (ADR-037)",
+      "tier": "internal",
+      "is_active": true,
+      "version": "1.0.0",
+      "last_reviewed": "2026-12-10",
+      "required_facts": [],
+      "atmospheres": [
+        "none"
+      ],
+      "rails": [
+        "astro"
+      ]
+    },
+    {
+      "key": "ce_credits_list",
+      "name": "Continuing Education Credits List",
+      "section_type": "content_block",
+      "industries": [
+        "universal",
+        "healthcare",
+        "legal",
+        "finance",
+        "corporate"
+      ],
+      "moods": [
+        "professional",
+        "trustworthy",
+        "corporate",
+        "modern"
+      ],
+      "layout_spec": "Page-surface credits section: a centred section header (eyebrow, heading, lead) above a single-column list of sessions, held to a readable measure. Each row has a hairline divider; the session name is a heading with an optional link and a muted detail line beneath, and the credit amount (e.g. 1.5 CE) sits on the trailing edge in a heavier weight. On a narrow screen the credit wraps beneath the text. A row without a credit amount simply omits it. No images or icons.",
+      "css_hints": ".bp-credits-list__list { max-width: var(--bds-content-width-text-md); margin-inline: auto; } .bp-credits-list__row { display: flex; flex-wrap: wrap; justify-content: space-between; padding-block: var(--bds-padding-md); border-bottom: var(--bds-border-width-sm) solid var(--bds-border-secondary); } .bp-credits-list__credit { font-family: var(--bds-font-family-heading); font-size: var(--bds-heading-md); font-weight: var(--bds-font-weight-bold); white-space: nowrap; }",
+      "source": "brik-client-portal#8070 — a continuing-education credits list for event-style sections, added on the canonical rail (ADR-037)",
+      "tier": "internal",
+      "is_active": true,
+      "version": "1.0.0",
+      "last_reviewed": "2026-12-10",
+      "required_facts": [],
+      "atmospheres": [
+        "none"
+      ],
+      "rails": [
+        "astro"
+      ]
+    },
+    {
+      "key": "ticket_card",
+      "name": "Ticket Card",
+      "section_type": "services",
+      "industries": [
+        "universal",
+        "saas",
+        "ecommerce",
+        "healthcare",
+        "hospitality"
+      ],
+      "moods": [
+        "energetic",
+        "approachable",
+        "bold",
+        "modern"
+      ],
+      "layout_spec": "Page-surface ticket / tier section, serving both an event ticket and a pricing tier: a centred section header (eyebrow, heading, lead) above a row of cards. Each card has the tier name as a small uppercase label, the price as large display text, a muted line on what is included and, at the foot, a primary button link. The button label is shared by every card (section CTA label) and each card links to its own purchase URL, falling back to the section CTA URL; a card with neither renders without a button. Desktop is up to three across, tablet two, mobile one; buttons align along the card foot. Price text is authored, never computed.",
+      "css_hints": ".bp-ticket-card__list { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--bds-gap-xl); } .bp-ticket-card__card { display: flex; flex-direction: column; gap: var(--bds-gap-md); padding: var(--bds-padding-xl); border: var(--bds-border-width-sm) solid var(--bds-border-secondary); border-radius: var(--bds-border-radius-lg); } .bp-ticket-card__card > .bds-button { margin-top: auto; } .bp-ticket-card__price { font-family: var(--bds-font-family-heading); font-size: var(--bds-display-md); font-weight: var(--bds-font-weight-bold); }",
+      "source": "brik-client-portal#8070 — a ticket / tier card row (one blueprint for ticket and pricing), added on the canonical rail (ADR-037)",
+      "tier": "internal",
+      "is_active": true,
+      "version": "1.0.0",
+      "last_reviewed": "2026-12-10",
+      "required_facts": [],
+      "atmospheres": [
+        "none"
+      ],
+      "rails": [
+        "astro"
+      ]
+    },
+    {
+      "key": "ticker_strip",
+      "name": "Ticker Strip",
+      "section_type": "content_block",
+      "industries": [
+        "universal",
+        "healthcare",
+        "saas",
+        "ecommerce",
+        "hospitality"
+      ],
+      "moods": [
+        "energetic",
+        "bold",
+        "modern",
+        "playful"
+      ],
+      "layout_spec": "Full-width scrolling text strip: one line of short items (dates, venue, announcements) in uppercase label type, scrolling continuously through the Marquee primitive with an edge fade, pausing on hover. It sits on a secondary surface between hairline top and bottom borders. Under prefers-reduced-motion the scroll stops and the items wrap into one centred row (by construction, via the primitive). No visible heading; the section carries an accessible label. Text items only; for logos use logo_wall.",
+      "css_hints": ".bp-ticker-strip { padding-block: var(--bds-padding-md); background: var(--bds-surface-secondary); border-block: var(--bds-border-width-sm) solid var(--bds-border-secondary); } .bp-ticker-strip__item { font-family: var(--bds-font-family-label); font-size: var(--bds-label-lg); font-weight: var(--bds-font-weight-semibold); text-transform: uppercase; white-space: nowrap; } /* scroll owned by the bds-marquee primitive */",
+      "source": "brik-client-portal#8070 — a text ticker strip built on the Marquee primitive, added on the canonical rail (ADR-037, ADR-039)",
+      "tier": "internal",
+      "is_active": true,
+      "version": "1.0.0",
+      "last_reviewed": "2026-12-10",
       "required_facts": [],
       "atmospheres": [
         "none"

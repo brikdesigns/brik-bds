@@ -44,6 +44,10 @@ export type KnownBlueprintKey =
   | 'testimonials_featured_large'
   | 'testimonials_card_grid'
   | 'process_steps_numbered'
+  | 'speaker_card_grid'
+  | 'ce_credits_list'
+  | 'ticket_card'
+  | 'ticker_strip'
   | 'cta_centered'
   | 'cta_split_contact'
   | 'logo_wall'
@@ -87,6 +91,10 @@ export const WIRED_BLUEPRINT_KEYS = [
   'testimonials_featured_large',
   'testimonials_card_grid',
   'process_steps_numbered',
+  'speaker_card_grid',
+  'ce_credits_list',
+  'ticket_card',
+  'ticker_strip',
   'cta_split_contact',
   'cta_centered',
   'logo_wall',

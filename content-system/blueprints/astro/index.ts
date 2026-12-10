@@ -91,6 +91,10 @@ export { default as StatsBar }                  from './StatsBar.astro';
 export { default as TestimonialsFeaturedLarge } from './TestimonialsFeaturedLarge.astro';
 export { default as TestimonialsCardGrid } from './TestimonialsCardGrid.astro';
 export { default as ProcessStepsNumbered } from './ProcessStepsNumbered.astro';
+export { default as SpeakerCardGrid } from './SpeakerCardGrid.astro';
+export { default as CeCreditsList } from './CeCreditsList.astro';
+export { default as TicketCard } from './TicketCard.astro';
+export { default as TickerStrip } from './TickerStrip.astro';
 
 // `<LogoWall>` — logo / partner / trust strip; the first block to adopt the
 // content-motion axis (ADR-039 §Decision 2, #2529). Its logo strip renders

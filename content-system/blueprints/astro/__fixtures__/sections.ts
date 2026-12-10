@@ -502,6 +502,96 @@ const processStepsNumbered5: Section = {
   ],
 };
 
+// ── SpeakerCardGrid / CeCreditsList / TicketCard / TickerStrip (brik-client-portal#8070) ──
+// Astro-only blocks (`rails: ["astro"]`), so these fixtures have no React twin.
+
+const speakerCardGrid: Section = {
+  sectionKey: 'speaker-card-grid-default',
+  sectionType: 'team',
+  title: 'Meet the speakers',
+  subtitle: 'Faculty',
+  body: 'Clinicians and researchers sharing what is working in their practice.',
+  cta: null,
+  visualNotes: {
+    blueprintKey: 'speaker_card_grid',
+    moodKeywords: ['professional', 'approachable'],
+    layoutBlueprint: 'speaker_card_grid',
+    imageOpportunity: null,
+    illustrationOpportunity: null,
+  },
+  items: [
+    { title: 'Dr. Avery Quinn', description: 'Pediatric dentist, Northside Clinic', imageUrl: placeholderImage(320, 320, '#eaf1fb', '#1f3d70', 'Avery Quinn'), href: '#' },
+    { title: 'Jordan Ellis', description: 'Director of Operations, Summit Health', imageUrl: placeholderImage(320, 320, '#eaf1fb', '#1f3d70', 'Jordan Ellis') },
+    { title: 'Dr. Priya Raman', description: 'Researcher, Lakeview University', imageUrl: placeholderImage(320, 320, '#eaf1fb', '#1f3d70', 'Priya Raman') },
+    { title: 'Sam Okafor', description: 'Practice consultant', imageUrl: placeholderImage(320, 320, '#eaf1fb', '#1f3d70', 'Sam Okafor') },
+  ],
+};
+
+const ceCreditsList: Section = {
+  sectionKey: 'ce-credits-list-default',
+  sectionType: 'content_block',
+  title: 'Earn continuing education credits',
+  subtitle: 'Credits',
+  body: 'Each session carries the credit shown, awarded on attendance.',
+  cta: null,
+  visualNotes: {
+    blueprintKey: 'ce_credits_list',
+    moodKeywords: ['professional', 'trustworthy'],
+    layoutBlueprint: 'ce_credits_list',
+    imageOpportunity: null,
+    illustrationOpportunity: null,
+  },
+  items: [
+    { title: 'Opening keynote', description: 'Plenary session, in person', stat: '1 CE', href: '#' },
+    { title: 'Managing anxious patients', description: 'Workshop, in person', stat: '1.5 CE' },
+    { title: 'Infection control update', description: 'Lecture, in person and online', stat: '2 CE' },
+    { title: 'Closing panel', description: 'Panel discussion', stat: '0.5 CE' },
+  ],
+};
+
+const ticketCard: Section = {
+  sectionKey: 'ticket-card-default',
+  sectionType: 'services',
+  title: 'Get your ticket',
+  subtitle: 'Tickets',
+  body: 'Choose the pass that fits how you want to attend.',
+  cta: { label: 'Get tickets', url: '#tickets' },
+  visualNotes: {
+    blueprintKey: 'ticket_card',
+    moodKeywords: ['energetic', 'approachable'],
+    layoutBlueprint: 'ticket_card',
+    imageOpportunity: null,
+    illustrationOpportunity: null,
+  },
+  items: [
+    { title: 'General', description: 'All sessions and the exhibit hall.', stat: '$199', href: '#general' },
+    { title: 'Professional', description: 'General access plus workshops and the networking dinner.', stat: '$349', href: '#professional' },
+    { title: 'Group', description: 'Five general passes at a shared rate.', stat: '$799' },
+  ],
+};
+
+const tickerStrip: Section = {
+  sectionKey: 'ticker-strip-default',
+  sectionType: 'content_block',
+  title: 'Event highlights',
+  subtitle: null,
+  body: null,
+  cta: null,
+  visualNotes: {
+    blueprintKey: 'ticker_strip',
+    moodKeywords: ['energetic', 'bold'],
+    layoutBlueprint: 'ticker_strip',
+    imageOpportunity: null,
+    illustrationOpportunity: null,
+  },
+  items: [
+    { title: 'March 14-15', description: '' },
+    { title: 'Riverside Convention Center', description: '' },
+    { title: '12 CE credits available', description: '' },
+    { title: 'Early pricing ends March 1', description: '', href: '#' },
+  ],
+};
+
 const testimonialsFeaturedLarge: Section = {
   sectionKey: 'testimonials-featured-default',
   sectionType: 'testimonials',
@@ -709,6 +799,10 @@ const SECTIONS: Record<string, Section> = {
   ProcessStepsNumbered: processStepsNumbered,
   'ProcessStepsNumbered:steps-3': processStepsNumbered3,
   'ProcessStepsNumbered:steps-5': processStepsNumbered5,
+  SpeakerCardGrid: speakerCardGrid,
+  CeCreditsList: ceCreditsList,
+  TicketCard: ticketCard,
+  TickerStrip: tickerStrip,
 };
 
 /** Resolves the fixture for a block, optionally narrowed to one layout. */
