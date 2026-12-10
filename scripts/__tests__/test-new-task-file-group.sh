@@ -17,7 +17,8 @@
 # Run: bash scripts/__tests__/test-new-task-file-group.sh
 
 set -u
-unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR \
+      GIT_NAMESPACE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
 
 SCRIPTS="$(cd "$(dirname "$0")/.." && pwd)"
 NT="${NEW_TASK_UNDER_TEST:-$SCRIPTS/new-task.sh}"
