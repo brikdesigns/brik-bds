@@ -15,11 +15,8 @@
  *      it doesn't belong to (e.g. background-color: var(--text-*)). See
  *      docs/TOKEN-PR-CHECKLIST.md for the property↔family table. Its
  *      `bds-lint-ignore` waiver must cite a tracking issue (#1754).
- *   6. Raw inline var(--…) in component TSX — styles belong in the component's
- *      .css file (BEM under bds-), never a CSSProperties object. See the
- *      component-build standard §"Styles live in CSS". Errors repo-wide (the
- *      #892 burn-down is complete). Escape hatch: `bds-lint-ignore` for
- *      runtime-calculated values that genuinely cannot live in CSS.
+ *   6. Retired (#3470 §4 row 1). Raw inline var(--…) in component TSX is
+ *      owned by scripts/lint-inline-var.mjs, which ran on the same files.
  *
  * Usage:
  *   node scripts/lint-tokens.js              # full report (errors + warnings)
@@ -1712,50 +1709,6 @@ function checkTokenFamilyPairing(line, lineNum, file, isComponent) {
 }
 
 /**
- * Rule 6: Raw inline var(--…) in component TSX
- *
- * The component-build standard (§"Styles live in CSS") forbids CSSProperties
- * objects in component .tsx — appearance belongs in the component's .css file
- * as bds- BEM classes. A raw `var(--…)` string in a .tsx is the fingerprint of
- * an inline style object, so this rule flags every such reference.
- *
- * Every consuming inline var() in a component .tsx is an error — the #892
- * burn-down is complete, so there is no longer a grandfathered baseline.
- *
- * Only runs for component .tsx (callers exclude .stories.tsx / .test.tsx, where
- * inline style is allowed for layout helpers). Skips comment lines and any line
- * carrying `bds-lint-ignore` — the escape hatch for runtime-calculated values
- * (percentages, positions) that genuinely cannot live in static CSS.
- */
-function checkInlineVarTsx(line, lineNum, file) {
-  const violations = [];
-
-  const trimmed = line.trim();
-  if (trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/*') || trimmed.startsWith('`')) {
-    return violations;
-  }
-  if (line.includes('bds-lint-ignore')) return violations;
-
-  const severity = 'error';
-
-  const regex = /var\((--[\w-]+)/g;
-  let match;
-  while ((match = regex.exec(line)) !== null) {
-    violations.push({
-      rule: 'inline-var',
-      severity,
-      file,
-      line: lineNum,
-      column: match.index + 1,
-      message: `Raw inline "var(${match[1]})" in component TSX — styles belong in the .css file`,
-      suggestion: `Move this declaration into the component's .css as a bds- BEM class (see component-build standard §"Styles live in CSS"). Runtime-calculated value? Append a bds-lint-ignore comment.`,
-    });
-  }
-
-  return violations;
-}
-
-/**
  * Rule 10: external link without `external` (brikdesigns/brik-bds#3430).
  * TextLink / CellLink / Button (href form) own the one external affordance —
  * `ph:arrow-up-right` + target/rel — through their `external` prop. A caller
@@ -2142,7 +2095,6 @@ function main() {
     const lines = content.split('\n');
     if (!/\.test\.tsx$/.test(file)) allViolations.push(...checkExternalLinkProp(content, file));
     const isStory = /\.stories\.tsx$/.test(file);
-    const isTest = /\.test\.tsx$/.test(file);
     const isComponent = !isStory;
 
     for (let i = 0; i < lines.length; i++) {
@@ -2155,12 +2107,6 @@ function main() {
       allViolations.push(...checkUnknownTokens(line, lineNum, file, tokens, isComponent));
       allViolations.push(...checkDeprecatedTokens(line, lineNum, file));
       allViolations.push(...checkTokenFamilyPairing(line, lineNum, file, isComponent));
-
-      // Rule 6: raw inline var() — component .tsx only (stories/tests may use
-      // inline style for layout helpers).
-      if (isComponent && !isTest) {
-        allViolations.push(...checkInlineVarTsx(line, lineNum, file));
-      }
 
       // Rule 7 + 8: Tier 4 hook discipline (#1043) — apply to component source too.
       allViolations.push(...checkFallbackLiterals(line, lineNum, file, isComponent, lines));
