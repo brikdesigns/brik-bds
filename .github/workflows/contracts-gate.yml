@@ -396,6 +396,11 @@ jobs:
         if: always()
         run: bash scripts/__tests__/test-new-task-flag-order.sh < /dev/null
 
+      # A claimed item's file group refuses a second session (brik-llm#6138).
+      - name: new-task.sh refuses an item whose file group is claimed
+        if: always()
+        run: bash scripts/__tests__/test-new-task-file-group.sh < /dev/null
+
       # ─── new-task-headless-check (brik-llm#2963, from #2812) ─────────────────
       # new-task.sh's own warn-then-continue prompts must not block or abort when
       # stdin is closed / NEW_TASK_YES=1 — the defect that reached tncld and
@@ -581,6 +586,7 @@ jobs:
           shellcheck --severity=warning \
                      scripts/new-task.sh \
                      scripts/__tests__/test-new-task-flag-order.sh \
+                     scripts/__tests__/test-new-task-file-group.sh \
                      scripts/test/test-new-task-headless.sh
 
       - name: shellcheck — pr-label resolver
