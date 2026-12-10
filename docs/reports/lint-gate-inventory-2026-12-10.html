@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- report-meta: contract in docs/reports/README.md (ADR-046) -->
+<meta name="report-status" content="active">
+<meta name="report-type" content="audit">
+<meta name="report-themes" content="tech-debt,design-system">
+<meta name="report-subject" content="bds">
+<meta name="report-owner" content="nstaner">
+<meta name="report-generated" content="2026-12-10">
+<meta name="report-supersedes" content="none">
+<meta name="report-cadence" content="once">
+<meta name="report-source" content="manual">
+<meta name="report-follow-up" content="brikdesigns/brik-bds#3470">
+<!-- /report-meta -->
+<title>Lint and Gate Inventory</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font: 15px/1.55 -apple-system, "Segoe UI", sans-serif; max-width: 72rem; margin: 2rem auto; padding: 0 1rem; color: #222; background: #fff; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.2rem; margin-top: 2.25rem; border-bottom: 1px solid #ddd; padding-bottom: .25rem; }
+  table { border-collapse: collapse; width: 100%; margin: .75rem 0; font-size: 14px; }
+  th, td { border: 1px solid #ccc; padding: .35rem .5rem; text-align: left; vertical-align: top; }
+  th { background: #f4f4f4; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: .92em; background: #f3f3f3; padding: 0 .2em; overflow-wrap: anywhere; }
+  pre { background: #f6f6f6; border: 1px solid #ddd; padding: .75rem; overflow-x: auto; font-size: 12.5px; line-height: 1.4; }
+  .answer { background: #eef6ff; border-left: 4px solid #2b6cb0; padding: .75rem 1rem; margin: 1rem 0; }
+  .quote { background: #fff4e5; border-left: 4px solid #dd6b20; padding: .5rem 1rem; margin: .75rem 0; }
+  .wrap { overflow-x: auto; }
+  .dim { color: #666; }
+  tr.orphan td { background: #fff7e6; }
+  details { margin: .75rem 0; } summary { cursor: pointer; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<h1>Lint and Gate Inventory — 2026-12-10</h1>
+
+<div class="quote">
+<p>OPERATOR SAID 2026-12-10 (claude-vscode chat, session d3b55936): "On a seperate topic we can adddress in a handoff is do we have a linter issue? Too many linters, too many checks, conflicting ruling?"</p>
+</div>
+
+<div class="answer">
+<p><strong>Not many conflicts. There is a wiring problem, and some rules are owned twice. Confidence: HIGH for every row a probe tested.</strong></p>
+<ul>
+<li><strong>80 checks</strong> in brik-bds @ <code>1af8d005</code>: 78 scripts and 2 npm-only commands, across 57 jobs in 37 workflows. 40 of the 80 run in CI only.</li>
+<li><strong>1 proven conflict.</strong> A bare <code>bds-lint-ignore</code> fails <code>lint-tokens</code> but passes <code>canonical-check</code>.</li>
+<li><strong>2 proven overlaps.</strong> An invented token name is flagged by two gates, and an inline <code>var()</code> in TSX is flagged by two gates. Each overlap prints the same failure twice.</li>
+<li><strong>The wiring is the larger issue.</strong> <code>npm run validate</code> runs nowhere, but 3 files say it gates. 3 of the 80 checks run nowhere at all.</li>
+<li><strong>Too many checks?</strong> 16 of the 80 run on both pre-push and CI. That repeat run is the cost you feel locally. Its duration was not measured.</li>
+</ul>
+</div>
+
+<h2>1. How the list was built</h2>
+<p><strong>Command:</strong> <code>node inventory.mjs &lt;repo-root&gt; --json &gt; inventory.json</code>. The full source is in Appendix A. The script stays out of <code>scripts/</code> because adding an audit script needs the operator to name a class first (CLAUDE.md gate rule).</p>
+<table>
+<tr><th>Step</th><th>What it does</th></tr>
+<tr><td>Contexts</td><td>It reads every place a check can run: <code>.husky/pre-commit</code>, <code>pre-push</code> and <code>commit-msg</code>; the <code>scripts/validate-all.js</code> steps (pre-push runs them as <code>validate:full</code>); <code>scripts/pr-checklist.sh</code>; <code>.claude/hooks/*</code>; the <code>package.json</code> <code>bin</code> and <code>exports</code> (run by consumers); and each job's <code>run:</code> steps in all 37 workflows. A <code>changes</code> job is a path filter, so the files it names are not counted as run.</td></tr>
+<tr><td>Reachability</td><td>Follows <code>npm run</code>, including its <code>pre</code>/<code>post</code> hooks, and ES imports and requires between scripts. A context counts only if it actually runs the script. An <code>echo</code>, <code>git diff</code> pathspec or <code>shellcheck</code> line does not count.</td></tr>
+<tr><td>What counts as a check</td><td>Any script under <code>scripts/</code> or <code>.github/scripts/</code> that is either:
+<ul>
+<li>named lint / check / validate / audit / verify / health / gate / guard / scan / drift, or</li>
+<li>invoked with <code>--check</code>, <code>--ci</code>, <code>--errors-only</code>, <code>--staged</code>, <code>--strict</code> or <code>--verify</code>, or</li>
+<li>a consumer export whose header says it checks, gates, lints or audits.</li>
+</ul>
+Files starting with <code>build-</code>, <code>gen-</code>, <code>render-</code>, <code>sync-</code> or <code>write-</code> count only in their check mode.</td></tr>
+<tr><td>Positive control</td><td>A planted <code>scripts/lint-zz-probe.mjs</code> (one comment line, wired nowhere) came back as a row with <code>orphan=true</code>, giving 81 checks against 80 without it. The file was then deleted and the real run followed.</td></tr>
+<tr><td>Limits</td><td>
+<ul>
+<li>"Reads" is static. It lists the path literals and file extensions found in the script's source.</li>
+<li>"Flags" is the script's header comment.</li>
+<li>Inline hook logic that calls no script is listed separately in §5.</li>
+<li>The 22 workflow jobs that call no repo script are listed in Appendix B, not as check rows.</li>
+</ul>
+</td></tr>
+</table>
+
+<h2>2. Proven overlaps, conflict and gaps</h2>
+<p>Every row was found by planting input files in a scratch copy of the worktree and running each check in its CI form. Input lines refer to the probe files in Appendix C. The probes were deleted before commit.</p>
+<div class="wrap"><table>
+<tr><th>Kind</th><th>Input</th><th>Flagged by</th><th>Passed by</th><th>Where each runs</th></tr>
+<tr><td><strong>Conflict</strong></td><td><code>color: var(--bds-text-made-up-two); /* bds-lint-ignore */</code> (ZzProbe.css:7)</td><td><code>lint-tokens</code> <code>[bare-lint-ignore]</code>. <code>lint-content-rhythm</code> also rejects a bare marker (<code>lint-content-rhythm.mjs:36-37</code>).</td><td><code>canonical-check</code>. It skips any line that contains the marker (<code>canonical-check.mjs:202</code>, <code>:416</code>), so made-up-two is missing from its output. With a reason given (ZzProbe.css:8), both checks skip the line.</td><td>Both run in CI and pre-push. <code>canonical-check</code> is also a consumer <code>bin</code>, so in a consumer repo a bare marker silently waives an invented token.</td></tr>
+<tr><td><strong>Overlap</strong></td><td><code>color: var(--bds-text-made-up);</code> (ZzProbe.css:2)</td><td><code>lint-tokens</code> <code>[unknown-token]</code> (registry: 758 tokens loaded) and <code>canonical-check</code> (registry: <code>dist/tokens.css</code>, 663 canonical)</td><td>—</td><td>Both run in CI (<code>tokens-gate.yml:368</code>, <code>canonical-check</code> workflow) and pre-push (<code>validate-all.js:23</code>, <code>:37</code>). The two registries differ in size. A name that is in one registry but not the other would rule differently, but that is <strong>unverified</strong>: no probe tested it.</td></tr>
+<tr><td><strong>Overlap</strong></td><td><code>style={{ color: 'var(--bds-text-primary)' }}</code> (ZzProbe.tsx:2)</td><td><code>lint-tokens</code> rule 6 <code>[inline-var]</code> (<code>lint-tokens.js:18-21</code>) and <code>lint-inline-var</code></td><td>—</td><td>Both run in pre-commit (<code>.husky/pre-commit:110</code>, <code>:118</code>), pre-push (<code>validate-all.js:23</code>, <code>:34</code>) and CI (<code>tokens-gate.yml:368</code>, <code>components-gate.yml:358</code>). One line produces two failures in three places.</td></tr>
+<tr><td>Gap</td><td><code>font-family: Arial, sans-serif;</code></td><td>nothing</td><td><code>lint-tokens</code>, <code>canonical-check</code>, <code>lint-naming-canon</code>, <code>cascade-contract-check</code> (its typography-family rule compares families, <code>cascade-contract-check.mjs:26</code>)</td><td>Live count: 1 (<code>content-system/blueprints/react/BlueprintFallback.css:57</code>, a monospace stack)</td></tr>
+<tr><td>Gap</td><td><code>color: #ff0000;</code>, tested in both multi-line and single-line rules</td><td>nothing</td><td><code>lint-tokens</code>, but <code>docs-site/content/docs/getting-started/cascade.mdx:181</code> says it flags "Hex values in component CSS"</td><td>Live count: 0</td></tr>
+<tr><td>Gap</td><td><code>.x { margin: 12px; }</code>, a rule body on one line</td><td>nothing. The same declaration on its own line is flagged by <code>lint-tokens</code> <code>[css-raw-value]</code> ("maps exactly to var(--bds-padding-sm)").</td><td><code>lint-tokens</code></td><td>Live count: 0</td></tr>
+</table></div>
+<p>The live counts come from <code>git grep</code> over <code>components/ui/**/*.css</code> and <code>content-system/blueprints/**/*.css</code>, excluding waived lines. All three patterns matched a planted control line before the real count was taken.</p>
+<p><strong>Single-owner rules (no overlap).</strong> Each of these inputs was flagged by exactly one check:</p>
+<table>
+<tr><th>Input (ZzProbe.css line)</th><th>Only check that flags it</th></tr>
+<tr><td>disabled <code>opacity</code> (10)</td><td><code>lint-disabled-fade</code></td></tr>
+<tr><td>off-scale <code>padding: 13px</code> (5)</td><td><code>lint-tokens</code></td></tr>
+<tr><td>token family in the wrong property slot (3, 6)</td><td><code>lint-tokens</code></td></tr>
+<tr><td>margin on a text role (12)</td><td><code>lint-content-rhythm</code></td></tr>
+<tr><td>unknown font token (15)</td><td><code>lint-tokens</code></td></tr>
+</table>
+<p><strong>Corrects #3470's premise.</strong> The issue calls the three-way font-family split a "confirmed conflict". No two font checks rule differently on the same input. The split is a gap: no check catches a literal family name in component CSS.</p>
+<p><strong>Not probed</strong>, so these groups have no overlap claim either way:</p>
+<ul>
+<li>stories: <code>lint-story-shape</code>, <code>lint-storybook-recipe</code>, <code>lint-jsdoc</code></li>
+<li>MDX: <code>lint-mdx-*</code>, <code>lint-doc-links</code></li>
+<li>contrast: <code>validate-themes</code>, <code>lint-brand-fill-text</code>, <code>lint-brand-text-size</code>, <code>lint-consumer-pairings</code></li>
+<li><code>canonical-class-check</code>, which needs <code>dist/styles.css</code></li>
+</ul>
+
+<h2>3. Wiring: checks that run nowhere, and claims that are false</h2>
+<table>
+<tr><th>Finding</th><th>Evidence</th></tr>
+<tr><td><code>npm run validate</code> runs nowhere</td><td>Defined at <code>package.json:272</code>. No hook or workflow calls it. Two comments already say so: <code>components-gate.yml:482</code> and <code>render-astro-blueprints.mjs:21</code>. Pre-push runs a different list, <code>validate:full</code> (<code>package.json:273</code> → <code>scripts/validate-all.js</code>).</td></tr>
+<tr><td>3 files say <code>validate</code> gates</td><td>
+<ul>
+<li><code>release.yml:16</code> says "the same <code>npm run validate</code> that pre-commit runs". Pre-commit does not run it, and release runs 5 steps of its own (<code>release.yml:84-89</code>).</li>
+<li><code>content-system/blueprints/astro/types.ts:64</code> says "pre-push (<code>npm run validate</code>)".</li>
+<li><code>cascade.mdx:181</code> says "BDS pre-commit + CI (<code>npm run validate</code>)".</li>
+</ul>
+</td></tr>
+<tr><td>3 of 80 checks run nowhere</td><td>
+<ul>
+<li><code>lint-atmosphere-tokens.mjs</code>: only in <code>validate</code>, which runs nowhere.</li>
+<li><code>build-brand-brik-theme.mjs --check</code>: <code>build:brand-brik:check</code> (<code>package.json:280</code>) is called by no hook or workflow.</li>
+<li><code>health.js</code>: a manual reporter (<code>package.json:252-253</code>). Its gated half is <code>health-gate.js</code> in tokens-gate.</li>
+</ul>
+</td></tr>
+<tr><td>16 of 80 run on pre-push and in CI</td><td><code>bcs-vocab-check.mjs</code> <code>canonical-check.mjs</code> <code>generate-component-axes.mjs</code> <code>lint-component-props.mjs</code> <code>lint-doc-links.js</code> <code>lint-inline-var.mjs</code> <code>lint-jsdoc.js</code> <code>lint-mdx-coverage.mjs</code> <code>lint-mdx-deprecations.mjs</code> <code>lint-mdx-headings.mjs</code> <code>lint-mdx-tokens.mjs</code> <code>lint-theme-divergence.mjs</code> <code>lint-tokens.js</code> <code>token-cascade-vocab-check.mjs</code> <code>validate-blueprints.mjs</code> <code>npm run typecheck</code></td></tr>
+<tr><td>12 of 80 run on pre-commit and in CI</td><td><code>audit/md-creation-gate.sh</code> <code>gen-service-icons.mjs</code> <code>lint-blueprint-naming.mjs</code> <code>lint-content-rhythm.mjs</code> <code>lint-inline-var.mjs</code> <code>lint-jsdoc.js</code> <code>lint-page-grid.mjs</code> <code>lint-story-shape.js</code> <code>lint-storybook-recipe.js</code> <code>lint-tokens.js</code> <code>slot-pattern-check.mjs</code> <code>npm run typecheck</code></td></tr>
+<tr><td>6 of 80 run in more than one CI job</td><td><code>canonical-check.mjs</code> (canonical-check/canonical-check, canonical-class-check/canonical-class-check); <code>check-dist-custom-media.mjs</code> (canonical-class-check/canonical-class-check, docs-gate/docssite); <code>health-gate.js</code> (tokens-gate/lints, update-health-baseline/update-baseline); <code>lint-token-purpose-slots.mjs</code> (naming-canon-check/naming-canon-check, tokens-gate/lints); <code>lint-tokens.js</code> (release/publish, tokens-gate/lints); <code>validate-themes.js</code> (canonical-class-check/canonical-class-check, docs-gate/docssite)</td></tr>
+<tr><td>2 pre-commit steps can skip silently</td><td>
+<ul>
+<li>gitleaks runs only if it is installed (<code>.husky/pre-commit:41-53</code>). It also has its own workflow, <code>gitleaks.yml</code>.</li>
+<li>The anti-slop scan runs only if the skill file exists on that machine (<code>.husky/pre-commit:249-251</code>).</li>
+</ul>
+</td></tr>
+</table>
+
+<h2>4. Consolidation proposal — accept row by row</h2>
+<p>Nothing is retired or added in #3470. Each row would be its own PR. Costs are estimates (estimation.md sizes) and were not measured.</p>
+<div class="wrap"><table>
+<tr><th>#</th><th>Proposal</th><th>Verdict</th><th>Cost</th><th>Risk if done</th><th>Risk if not</th></tr>
+<tr><td>1</td><td>Inline <code>var()</code> in TSX: keep <code>lint-inline-var</code> and drop rule 6 from <code>lint-tokens</code></td><td><strong>retire</strong> rule 6</td><td>S. Delete the rule and its tests, after first diffing the two scopes (<code>lint-tokens</code> scans stories too).</td><td>If the scopes differ, files covered only by rule 6 lose cover.</td><td>Every offence keeps printing twice in three places.</td></tr>
+<tr><td>2</td><td>Move <code>canonical-check</code> onto the shared waiver grammar (<code>scripts/lib/bds-lint-ignore.cjs</code>)</td><td><strong>merge into</strong> the shared grammar</td><td>S. First count the bare markers it accepts today, here and in consumers.</td><td>Consumer repos with bare markers start failing on a BDS bump.</td><td>A bare marker keeps waiving invented tokens in consumers.</td></tr>
+<tr><td>3</td><td>Unknown token name: <code>lint-tokens</code> and <code>canonical-check</code></td><td><strong>keep both</strong></td><td>none</td><td>—</td><td><code>canonical-check</code> is the consumer-facing tool and <code>lint-tokens</code> carries family and scale rules. Merging them is M: two registries (758 vs 663) to reconcile.</td></tr>
+<tr><td>4</td><td><code>npm run validate</code></td><td><strong>retire</strong>, or alias it to <code>validate:full</code></td><td>S. Fix the 3 false comments in §3.</td><td>Someone who runs <code>validate</code> by hand gets a different list.</td><td>Docs keep promising a gate that does not exist.</td></tr>
+<tr><td>5</td><td><code>lint-atmosphere-tokens</code></td><td><strong>wire</strong> into <code>validate-all.js</code> or tokens-gate, or <strong>retire</strong></td><td>XS</td><td>Wiring it may surface existing violations.</td><td>The check gates nothing.</td></tr>
+<tr><td>6</td><td><code>build:brand-brik:check</code></td><td><strong>wire</strong> into tokens-gate, or <strong>retire</strong> the <code>--check</code> mode</td><td>XS</td><td>Same as row 5.</td><td>Drift in the generated Brik theme goes unflagged.</td></tr>
+<tr><td>7</td><td><code>release.yml</code> validate step</td><td><strong>keep</strong>; fix the comment at line 16</td><td>XS</td><td>—</td><td>The comment misleads.</td></tr>
+<tr><td>8</td><td>Pre-push <code>validate:full</code> repeats 16 CI checks</td><td><strong>keep</strong> until measured</td><td>S to time a push on a clean tree</td><td>Trimming it moves failures later, into CI.</td><td>The local wait stays as it is. Its size is <strong>unverified</strong>.</td></tr>
+<tr><td>9</td><td>Gaps: literal font family, hex in CSS, single-line rule bodies</td><td><strong>no change</strong>; fix the <code>cascade.mdx:181</code> hex claim</td><td>XS (doc only)</td><td>—</td><td>Live counts are 1, 0 and 0. A new rule needs the operator to name the class.</td></tr>
+<tr><td>10</td><td><code>health.js</code></td><td><strong>keep</strong> (manual reporter)</td><td>none</td><td>—</td><td>—</td></tr>
+</table></div>
+
+<h2>5. Inline hook steps (logic with no script)</h2>
+<table>
+<tr><th>Hook step</th><th>Where</th><th>Flags</th></tr>
+<tr><td>Test-identity guard</td><td><code>.husky/pre-commit:3</code></td><td>commits authored as a test fixture identity (#1634)</td></tr>
+<tr><td>Base-branch commit guard</td><td><code>.husky/pre-commit:14</code></td><td>direct commits to <code>main</code> or <code>staging</code> (#1568)</td></tr>
+<tr><td>Secret scan (gitleaks)</td><td><code>.husky/pre-commit:41</code></td><td>staged secrets; skipped when gitleaks is not installed</td></tr>
+<tr><td>Component completeness</td><td><code>.husky/pre-commit</code>, after gitleaks</td><td>a <code>components/ui/*</code> directory missing <code>index.ts</code> or its barrel export</td></tr>
+<tr><td>Anti-slop CRITICAL</td><td><code>.husky/pre-commit:249</code></td><td>silent failures and hallucinated imports; skipped when the skill is missing</td></tr>
+<tr><td>Ref scope and dependency guard</td><td><code>.husky/pre-push:1</code>, <code>:23</code></td><td>tags-only pushes skip <code>validate:full</code>; stale installs (#812)</td></tr>
+</table>
+
+<h2>6. Every check (80)</h2>
+<p>Rows highlighted in amber run nowhere. "Flags" is the script's header comment, cut at 300 characters.</p>
+<div class="wrap"><table>
+<tr><th>Check</th><th>Flags</th><th>Reads</th><th>Runs in</th></tr>
+<tr><td><code>audit-grid.js</code></td><td>BDS 4-Point Grid Audit Reads the Style Dictionary CSS output and reports which token VALUES align with the 4-point mathematical grid (all values divisible by 4px). Audits: spacing, sizing, border-radius, font-size (informational). Font sizes use a type scale and are reported separately — they follow</td><td>— <span class="dim">[css]</span></td><td>pre-push</td></tr>
+<tr><td><code>audit/md-creation-gate.sh</code></td><td>md-creation-gate.sh — the commit-time half of the markdown-creation net. Blocks a .md file ARRIVING at a path — added or renamed there — when it carries a retired prefix or lands outside a sanctioned documentation home. Operational know-how goes to brik-rag; Nick-specific preferences to</td><td><code>.github/</code> <code>blueprints/</code> <code>docs/adrs</code> <code>docs/runbooks</code> <code>tokens/</code> <span class="dim">[md]</span></td><td>pre-commit<br>CI md-creation-gate/md-creation-gate</td></tr>
+<tr><td><code>audit/standards-rag-drift.sh</code></td><td>standards-rag-drift.sh — Block commits/PRs that edit .claude/standards/*.md without updating the paired brik-rag corpus. Adapted from brik-llm's scripts/audit/coding-standards-rag-drift.sh — same hash-file pattern, generalised to the multi-file standards set. Local: pre-commit hook runs `scripts/run</td><td><code>scripts/.standards-hashes</code> <code>scripts/run-standards-ingest.sh</code> <span class="dim">[md]</span></td><td>CI contracts-gate/contracts</td></tr>
+<tr><td><code>audit/unguarded-grep-scan.py</code></td><td>—</td><td>—</td><td>CI unguarded-grep-scan/unguarded-grep-scan</td></tr>
+<tr><td><code>bcs-vocab-check.mjs</code></td><td>bcs-vocab-check — BCS vocabulary drift gate for docs-site MDX. Fails when any value appearing in a vocabulary-keyed table column or a labelled prose reference in docs-site content MDX is not present in the corresponding locked enum from content-system/vocabularies/. This is the durable answer to the</td><td><code>content-system/blueprints</code> <code>content-system/vocabularies</code> <span class="dim">[md, mdx]</span></td><td>pre-push<br>CI docs-gate/lints</td></tr>
+<tr class="orphan"><td><code>build-brand-brik-theme.mjs</code></td><td>Compile Brik's Brand Kit as a client theme, into `.theme-brand-brik` (brik-bds#2910). `:root` ships Foundations alone (merge-tokens-studio.js, no --slug). Brik is compiled through the same path a client theme takes — compileClientTheme, scripts/compile-client-theme.mjs — and scoped to the class cons</td><td>— <span class="dim">[css, json]</span></td><td><strong>nowhere</strong></td></tr>
+<tr><td><code>canonical-check.mjs</code></td><td>canonical-check — Canonical token-name enforcement for the Brik Design System. Validates that `--text-*`, `--surface-*`, `--background-*`, semantic `--border-*`, and `--color-*` token names referenced in source code (or emitted at runtime by a generator) exist in the canonical BDS allowlist</td><td><code>dist/tokens.css</code> <span class="dim">[astro, css, json, tsx]</span></td><td>pre-push<br>CI canonical-check/canonical-check<br>CI canonical-class-check/canonical-class-check<br>consumer export</td></tr>
+<tr><td><code>canonical-class-check.mjs</code></td><td>canonical-class-check — Canonical CSS-class enforcement for the Brik Design System. Validates that component-tier class names referenced in source code (or defined in consumer CSS) either consume the canonical `bds-*` allowlist parsed from `dist/styles.css`, or do not collide with a canonical</td><td><code>dist/styles.css</code> <span class="dim">[astro, css, html, tsx]</span></td><td>CI canonical-class-check/canonical-class-check<br>consumer export</td></tr>
+<tr><td><code>cascade-contract-check.mjs</code></td><td>cascade-contract-check — enforce the BDS token adoption contract in consumers. ADR-013 §2. The companion to canonical-check: - canonical-check → forbids INVENTED token names (`--surface-paper`). - cascade-contract-check → forbids REDEFINING canonical tokens, and catches typography family↔size mismat</td><td><code>dist/styles.css</code> <code>dist/tokens.css</code> <span class="dim">[css, mdx]</span></td><td>CI cascade-contract-check/cascade-contract-check<br>consumer export</td></tr>
+<tr><td><code>check-bds-binding.mjs</code></td><td>check-bds-binding — fails a consumer that overrides a pre-ADR-043 token name (#2720). From 0.195.0, BDS components read only `--bds-*` names (ADR-043). The prefix bridge that aliased each old name to its `--bds-` name was removed in #2711, so an old name no longer resolves at all and an OVERRIDE of </td><td><code>dist/</code> <code>scripts/check-bds-binding.mjs</code> <span class="dim">[astro, css, json]</span></td><td>consumer export</td></tr>
+<tr><td><code>check-dist-custom-media.mjs</code></td><td>Built-output half of the ADR-044 gate (#2644). lint-tokens checks the SOURCE names; this checks they were RESOLVED. A browser ignores an unresolved `@media (--bds-down-tablet)` — the rule silently never applies in any consumer — so a build path that skips postcss.config.mjs must fail here.</td><td>— <span class="dim">[css]</span></td><td>CI canonical-class-check/canonical-class-check<br>CI docs-gate/docssite</td></tr>
+<tr><td><code>check-docs-surfaces.mjs</code></td><td>Docs-host surface drift check — every agent-readable endpoint this repo's CLAUDE.md documents on design.brikdesigns.com must actually be live. #2632 shipped `/bds-manifest.json` (route: docs-site/app/bds-manifest.json/route.ts) then reverted it, then re-shipped it, with nothing catching the gap in</td><td>— <span class="dim">[json, md]</span></td><td>CI docs-gate/lints</td></tr>
+<tr><td><code>check-drift.mjs</code></td><td>BDS Consumer Drift Check Compares consumer @brikdesigns/bds versions (npm track) and submodule SHAs (submodule track) to current BDS HEAD. Reports drift in a GitHub Actions workflow summary and (optionally) Slack. Phase 1 (current): informational only — always exits 0. Phase 2 (post-v0.5): warns in </td><td><code>package.json</code> <span class="dim">[json, md]</span></td><td>CI drift-alarm/check-drift</td></tr>
+<tr><td><code>check-esm-bundle.mjs</code></td><td>check-esm-bundle.mjs — assert the published package is import-clean for plain Node-ESM consumers (Netlify functions, Astro/Vite SSR, turbopack). Three failure classes this gate covers: 1. require() inlined into the ESM root entry. `@brikdesigns/bds` is consumed as ESM by SSR/prerender builds. If a</td><td><code>content-system/blueprints</code> <code>content-system/index.mjs</code> <code>package.json</code> <span class="dim">[json]</span></td><td>CI esm-bundle-check/esm-bundle-check</td></tr>
+<tr><td><code>check-install-freshness.mjs</code></td><td>check-install-freshness.mjs — is the installed tree the one package-lock.json describes? Replaces the mtime comparison the pre-push guard used to make (`[ package-lock.json -nt node_modules/.package-lock.json ]`). That predicate is content-blind: git rewrites package-lock.json on merge, pull, checko</td><td>— <span class="dim">[json]</span></td><td>pre-push</td></tr>
+<tr><td><code>check-unknown-blueprint-keys.mjs</code></td><td>check-unknown-blueprint-keys.mjs — ADR-039 §Enforcement guardrail 3 (#2496). `BlueprintDispatcher` routes a `blueprintKey` that is not in `BLUEPRINT_REGISTRY` to `&lt;BlueprintFallback&gt;`, which stamps a `data-blueprint-unknown-key` attribute on its wrapper (a section the model asked for but no blueprin</td><td><code>dist/</code> <span class="dim">[astro, html]</span></td><td>CI components-gate/astro</td></tr>
+<tr><td><code>check-widget-drift.mjs</code></td><td>check-widget-drift — verify a consumer's vendored copy of a BrikDevBar vanilla widget matches the canonical source shipped in @brikdesigns/bds. The canonical widgets live in components/ui/BrikDevBar/widgets/ and are published as package assets (see package.json `exports`). Consumers that</td><td>—</td><td>consumer export</td></tr>
+<tr><td><code>gen-contact-icons.mjs</code></td><td>gen-contact-icons.mjs — Bundled contact-mark registry for BDS &lt;ContactIcon&gt;. Reads the 5 per-mark two-path masters in `components/ui/ContactIcon/icons/ *.svg` and emits `components/ui/ContactIcon/contact-icons.generated.ts`: a map of mark → inner SVG markup (a `.bds-contact-icon__bg` path + a</td><td><code>components/ui</code> <code>scripts/gen-social-icons.mjs</code> <span class="dim">[css]</span></td><td>CI assets-gate/registries</td></tr>
+<tr><td><code>gen-icon-collection.mjs</code></td><td>gen-icon-collection — Curated offline Phosphor subset for a BDS `&lt;Icon&gt;` consumer. Scans source for `ph:*` icon references, extracts just those icons from `@iconify-json/ph` (the full 4.4 MB / 9k-icon set), and emits a trimmed IconifyJSON collection. A consumer's `addCollection` call then registers</td><td><code>components/icons.generated.json</code> <code>components/ui</code> <span class="dim">[json, tsx]</span></td><td>CI components-gate/lints</td></tr>
+<tr><td><code>gen-logos.mjs</code></td><td>gen-logos.mjs — Bundled brand-logo registry for BDS &lt;Logo&gt;. Reads the full-color source marks in `assets/logo-{set}-{name}.svg`, strips the root `width`/`height` (so CSS owns sizing — the `viewBox` is preserved), and emits `components/ui/Logo/logos.generated.ts`: an inline-SVG map plus a</td><td><code>components/ui</code></td><td>CI assets-gate/registries</td></tr>
+<tr><td><code>gen-service-icons.mjs</code></td><td>gen-service-icons.mjs — Bundled service-glyph registry for BDS &lt;ServiceTag&gt;. Reads the curated per-service marks in `components/ui/ServiceTag/icons/{line}/ *.svg` and emits `components/ui/ServiceTag/service-icons.generated.ts`: a map of glyph key → inner SVG markup. &lt;ServiceTag&gt; renders this inline </td><td><code>components/ui</code></td><td>pre-commit<br>CI assets-gate/registries</td></tr>
+<tr><td><code>gen-social-icons.mjs</code></td><td>gen-social-icons.mjs — Bundled social-mark registry for BDS &lt;SocialIcon&gt;. Reads the 6 per-platform two-path masters in `components/ui/SocialIcon/icons/ *.svg` and emits `components/ui/SocialIcon/social-icons.generated.ts`: a map of platform → inner SVG markup (a `.bds-social-icon__bg` path + a</td><td><code>components/ui</code> <code>scripts/gen-contact-icons.mjs</code> <span class="dim">[css]</span></td><td>CI assets-gate/registries</td></tr>
+<tr><td><code>gen-widget-tokens.mjs</code></td><td>gen-widget-tokens.mjs — keep the DevBar widgets' inlined color primitives in sync with `tokens/figma-tokens.css`. The BrikDevBar widgets (inspect / feedback / events / shell) are standalone zero-dependency IIFEs injected into mockup and product pages. They build their chrome CSS from a `const T = {…</td><td><code>tokens/figma-tokens.css</code> <code>tokens/theme-brand-brik.generated.css</code> <span class="dim">[css, json]</span></td><td>CI tokens-gate/lints</td></tr>
+<tr><td><code>generate-color-ramps.mjs</code></td><td>generate-color-ramps.mjs — 11-step numeric color ramps for BDS (brik-bds#1737). Reads every Brand Kit under `design-tokens/brand-kits/*.json` and emits `design-tokens/color-ramps.generated.json`: for each color family, an 11-step scale keyed `50, 100, 200 … 900, 950`, produced by interpolation — nev</td><td><code>design-tokens/brand-kits</code> <code>design-tokens/color-ramps.generated.json</code> <code>design-tokens/foundations.json</code> <code>tokens/contrast-pairings.json</code> <span class="dim">[json]</span></td><td>CI tokens-gate/lints</td></tr>
+<tr><td><code>generate-component-axes.mjs</code></td><td>generate-component-axes.mjs — Typegen for the BDS component axis matrix. Reads every `components/ui/*\/*.tsx`, finds exported type aliases whose names end in Variant | Appearance | Size | Status and whose values are string-literal unions, then emits `dist/component-axes.json`. Also emits the `@modes</td><td><code>content-system/vocabularies</code> <code>dist/component-axes.json</code> <code>scripts/lint-blueprint-naming.mjs</code> <span class="dim">[json, tsx]</span></td><td>pre-push<br>CI components-gate/lints</td></tr>
+<tr><td><code>health-gate.js</code></td><td>BDS Health Gate (#2366) Turns the three passive Health-Dashboard reporters — completeness, grid, token coverage — into a blocking ratchet. Runs each in --json (the same way build-health-data.js aggregates them), reads the committed floors from tokens/health-baseline.json, and exits 1 if any metric f</td><td>— <span class="dim">[json]</span></td><td>CI tokens-gate/lints<br>CI update-health-baseline/update-baseline</td></tr>
+<tr class="orphan"><td><code>health.js</code></td><td>BDS Design System Health Check Reports on metrics NOT covered by other scripts: - Component completeness (story, MDX, CSS for each component) - Portal adoption (which BDS components are used in consuming projects) - Bundle size (dist/ output) - Dependency freshness (outdated packages)</td><td>— <span class="dim">[css, mdx, tsx]</span></td><td><strong>nowhere</strong></td></tr>
+<tr class="orphan"><td><code>lint-atmosphere-tokens.mjs</code></td><td>BDS Atmosphere Token Lint (brik-bds#2372) Atmosphere decoration colours (orbs, glows, vignettes, spotlights) must derive from the client's brand hue or a canonical `--background-accent-*` role via `color-mix()`. They may NOT: 1. Declare an off-canon `--ambient-*` / `--atmosphere-*` custom-property</td><td>— <span class="dim">[css]</span></td><td><strong>nowhere</strong></td></tr>
+<tr><td><code>lint-blueprint-naming.mjs</code></td><td>BDS Blueprint Naming Lint Enforces the rules in `docs-site/content/docs/primitives/naming-conventions.mdx` against the blueprints in `content-system/blueprints/{react,astro}/`. Catches the drift patterns that agents introduced in the first generation of blueprints: 1. Banned BEM slot suffixes (`__ey</td><td><code>blueprints/blueprint-library.json</code> <code>blueprints/blueprint-roadmap.json</code> <code>components/ui</code> <code>content-system/blueprints</code> <code>docs-site/content</code> <code>scripts/validate-blueprints.mjs</code> <span class="dim">[astro, css, json, mdx, tsx]</span></td><td>pre-commit<br>CI release/publish</td></tr>
+<tr><td><code>lint-brand-fill-text.js</code></td><td>lint-brand-fill-text — text ON the Poppy brand fill must be white. ADR-015 (§ Amendment 2026-09-12) + tokens/contrast-pairings.json: On --surface-/-background-brand-primary the on-color text is ALWAYS --text-on-color-dark (mode-invariant white), at normal weight. Darkening it to --text-primary, or u</td><td>— <span class="dim">[css]</span></td><td>CI tokens-gate/lints</td></tr>
+<tr><td><code>lint-brand-text-size.js</code></td><td>lint-brand-text-size — enforce ADR-015's brand-text usage rule. ADR-015 (§ Advisory claim) + tokens/contrast-pairings.json state: "small body copy NEVER uses --text-brand-primary, it uses --text-primary." That rule was advisory-only — the contrast gate scores token *pairings*, not</td><td>— <span class="dim">[css]</span></td><td>CI tokens-gate/lints</td></tr>
+<tr><td><code>lint-component-props.mjs</code></td><td>lint-component-props — verifies hand-curated component prop tables in the docs-site against the TypeScript source, so a documented prop can't drift from the component it describes. ── Why ────────────────────────────────────────────────────────────────────── The docs-site audit (#1358) found 23/36 c</td><td><code>components/index.ts</code> <code>package.json</code> <span class="dim">[astro, json, mdx, tsx]</span></td><td>pre-push<br>CI docs-gate/lints</td></tr>
+<tr><td><code>lint-consumer-pairings.mjs</code></td><td>lint-consumer-pairings — fails a consumer repo whose CSS composes a color pairing the BDS contrast contract does not clear (#1155). The contract (`tokens/contrast-pairings.json`, gated by `npm run contrast-gate`) scores BDS's OWN token resolutions. A consumer that reassigns a `--bds-surface-*` /</td><td><code>dist/contrast-pairings.resolved.json</code> <code>tokens/contrast-pairings.json</code> <span class="dim">[astro, css, json]</span></td><td>consumer export</td></tr>
+<tr><td><code>lint-consumer-shadows.mjs</code></td><td>lint-consumer-shadows — fails a consumer repo that re-creates a BDS component (#2702). Consumers redefine BDS primitives under BDS names (a local `Field`, `Divider`, `Skeleton`, `Icon`) or hand-apply a BDS root class (`className="bds-button …"` on a `next/link`), and nothing catches it. Two rules:</td><td><code>dist/bds-manifest.json</code> <span class="dim">[astro, json]</span></td><td>consumer export</td></tr>
+<tr><td><code>lint-content-rhythm.mjs</code></td><td>lint-content-rhythm — bans hardcoded px/rem/em spacing between text-role elements in component CSS. The content-rhythm standard (ADR-023 §3, published at design.brikdesigns.com/docs/build-standards/content-rhythm) requires vertical spacing between content to come from the mode-tied `--gap-*` scale, </td><td><code>components/</code> <code>components/ui</code> <span class="dim">[css]</span></td><td>pre-commit<br>CI components-gate/lints</td></tr>
+<tr><td><code>lint-deleted-token-consumers.mjs</code></td><td>lint-deleted-token-consumers — fail when a PR deletes a published token name that a consumer repo still references. `dist/tokens.css` is the org-wide allowlist, and deleting a name from it is a BREAKING change for every repo that already shipped a `var()` at that name. The break is silent in the wor</td><td><code>dist/tokens.css</code> <code>docs/reports</code> <code>tokens/**</code> <code>tokens/*.css</code> <span class="dim">[astro, css, html, json, md, mdx, tsx]</span></td><td>CI tokens-gate/deleted-token-sweep</td></tr>
+<tr><td><code>lint-disabled-fade.mjs</code></td><td>Disabled-treatment check — every disabled control paints with the Figma disabled trio, and nothing fades. ADR-028 once allowed two mechanisms: the **token swap** (`--bds-background-disabled` / `--bds-text-disabled` / `--bds-border-disabled`) for a control that paints its own fill, and an **opacity f</td><td>— <span class="dim">[css]</span></td><td>CI tokens-gate/lints</td></tr>
+<tr><td><code>lint-doc-links.js</code></td><td>BDS Doc Link Checker Fails when a documentation MDX file references a target that does not resolve. This is the gate for the class of rot that shipped 8 dead cross-links on the Image page (PR #1223): `image.mdx` linked to `/docs/components/frame` (×6) and `/docs/components/marketing-illustration`</td><td><code>components/card</code> <code>scripts/lint-doc-links.js</code> <span class="dim">[json, mdx, tsx]</span></td><td>pre-push<br>CI docs-gate/doclinks</td></tr>
+<tr><td><code>lint-foundation-figma-collections.mjs</code></td><td>lint-foundation-figma-collections.mjs Keeps the Foundation docs aligned to the Figma variable collections — the naming source of truth. Three prior manual passes fixed drift instances and none held, because nothing tied the prose back to `tokens-studio.json`. This is that tie. Asserts, against `desi</td><td><code>design-tokens/tokens-studio.json</code> <span class="dim">[css, json, mdx]</span></td><td>CI docs-gate/lints</td></tr>
+<tr><td><code>lint-gate-pathspecs.mjs</code></td><td>lint-gate-pathspecs.mjs — assert every classifier pathspec in every workflow still points at something that exists. Why this gate exists (brik-bds#2326): The group gates (#2098) moved each member's `paths:` filter from TRIGGER level to a job-level `git diff --name-only ... -- &lt;pathspec&gt;` classifier.</td><td><code>.github/required-checks.json</code> <code>.github/workflows</code> <code>design-tokens/**</code> <code>docs-site/content</code> <code>tokens/**</code> <span class="dim">[json, yaml, yml]</span></td><td>CI contracts-gate/contracts</td></tr>
+<tr><td><code>lint-hand-rolled-sections.mjs</code></td><td>lint-hand-rolled-sections — ADR-039 §Enforcement guardrail 2 (#2495). The operator constraint ADR-039 exists to hold: "we can't afford to have agents hand-rolling components." A generated site section is meant to be a blueprint composed through props (`&lt;BlueprintDispatcher sections={…} /&gt;`, or a</td><td><code>content-system/blueprints</code> <span class="dim">[astro]</span></td><td>pre-commit</td></tr>
+<tr><td><code>lint-icon-weight-parity.mjs</code></td><td>lint-icon-weight-parity — does a consumer's bundled icon collection cover the glyph its OWN default weight will actually request at runtime? `gen-icon-collection --check` only asserts a collection matches what it would itself regenerate. That is silent about a consumer whose generator</td><td><code>components/icons.generated.json</code> <code>components/ui</code> <span class="dim">[json, tsx]</span></td><td>CI components-gate/lints<br>consumer export</td></tr>
+<tr><td><code>lint-inline-var.mjs</code></td><td>lint-inline-var — bans raw inline `var(--…)` token consumption in component TSX. CLAUDE.md + the component-build standard mandate CSS-over-inline: a component's CSS file (BEM under `bds-`, keyed on state via class / `[data-*]` / `[aria-*]`) owns styling. Inline `style={{ … 'var(--token)' … }}` objec</td><td><code>components/</code> <span class="dim">[mdx, tsx]</span></td><td>pre-commit<br>pre-push<br>CI components-gate/lints</td></tr>
+<tr><td><code>lint-jsdoc.js</code></td><td>BDS JSDoc / story-metadata linter. Enforces four rules so consumer-repo Storybook MCP queries get authored answers instead of regex-extracted fragments: 1. Every component's main export has a preceding JSDoc containing `@summary` (matched against `components/ui/&lt;Name&gt;/&lt;Name&gt;.tsx`).</td><td>— <span class="dim">[tsx]</span></td><td>pre-commit<br>pre-push<br>CI release/publish</td></tr>
+<tr><td><code>lint-mdx-coverage.mjs</code></td><td>MDX coverage lint — every PUBLIC component export has a docs page that mentions it. For each `components/ui/&lt;Name&gt;/` that ships stories, the component's public API is its `index.ts` re-exports (not raw `.tsx` exports — those include internal building blocks like DataView's skeletons that consumers c</td><td><code>components/ui</code> <span class="dim">[mdx, tsx]</span></td><td>pre-push<br>CI docs-gate/lints</td></tr>
+<tr><td><code>lint-mdx-deprecations.mjs</code></td><td>lint-mdx-deprecations — a component deprecated at the component level in source must carry a deprecation callout on its docs page, so a deprecated component can't keep being documented as first-class. ── Why ────────────────────────────────────────────────────────────────────── The docs-site audit (</td><td><code>components/ui</code> <code>docs-site/content</code> <span class="dim">[mdx, tsx]</span></td><td>pre-push<br>CI docs-gate/lints</td></tr>
+<tr><td><code>lint-mdx-headings.mjs</code></td><td>lint-mdx-headings — enforces the docs-site heading hard rule, so a cluttered heading can't drift back in after the Wave 2 sweep. ── Why ────────────────────────────────────────────────────────────────────── The docs-site audit (#1358) found ~85 compound headings — em-dash qualifiers,</td><td><code>components/ui</code> <span class="dim">[md, mdx]</span></td><td>pre-push<br>CI docs-gate/lints</td></tr>
+<tr><td><code>lint-mdx-tokens.mjs</code></td><td>lint-mdx-tokens — validates BDS token NAMES used in documentation MDX against the canonical registry, so a phantom token can't be documented as real. ── Why ────────────────────────────────────────────────────────────────────── The docs-site audit (#1358) found the systemic accuracy failure: whereve</td><td><code>components/ui</code> <code>dist/tokens.css</code> <code>docs-site/content</code> <code>scripts/build-dist-tokens.js</code> <code>scripts/lint-tokens.js</code> <code>tokens/*.css</code> <span class="dim">[css, mdx]</span></td><td>pre-push<br>CI docs-gate/lints</td></tr>
+<tr><td><code>lint-merge-queue-readiness.mjs</code></td><td>lint-merge-queue-readiness.mjs — is every required-check workflow ready to run under a GitHub merge queue? Why this exists (brik-bds#2413, part of #2412): A merge queue validates a PR by building a `merge_group` and re-running the branch's required status checks against the rebased head. GitHub coup</td><td><code>.github/required-checks.json</code> <code>.github/workflows</code> <span class="dim">[json, yaml, yml]</span></td><td>CI contracts-gate/readiness</td></tr>
+<tr><td><code>lint-mode-emission-coverage.mjs</code></td><td>lint-mode-emission-coverage — fail CI when a multi-modal Figma collection has no corresponding emitted `[data-mode-*]` block (BDS #932, parent #340). The drift that motivated #340: `design-tokens/tokens-studio.json` carried spacing / typography / border-radius / elevation as multi-modal collections</td><td><code>design-tokens/tokens-studio.json</code> <code>dist/tokens.css</code> <span class="dim">[css, json]</span></td><td>CI tokens-gate/lints</td></tr>
+<tr><td><code>lint-naming-canon.mjs</code></td><td>lint-naming-canon — enforce ADR-033's vocabulary: one word per concept, one prop name per axis, one step vocabulary per tier. ── Why this exists ──────────────────────────────────────────────────────── ADR-008/017/030 govern the *shape* of a name and token-anatomy governs its *structure*. Nothing go</td><td><code>.storybook/</code> <code>components/</code> <code>components/ui</code> <code>content-system/</code> <code>dist/tokens.css</code> <code>docs-site/</code> <code>docs-site/lib</code> <code>docs/adrs</code> <code>scripts/lib</code> <code>stories/</code> <code>tokens/</code> <code>tokens/gap-fills.css</code> <code>tokens/naming-canon-baseline.json</code> <span class="dim">[css, json, md, mdx, tsx]</span></td><td>CI naming-canon-check/naming-canon-check</td></tr>
+<tr><td><code>lint-naming-grammar-docs.mjs</code></td><td>lint-naming-grammar-docs — token-anatomy.mdx must print the formula strings tokens/naming-grammar.json declares, verbatim (brik-bds#2669 AC #5). The expected strings are DERIVED from the grammar's tiers, not restated, so editing a tier body in the grammar without editing the page fails here.</td><td>— <span class="dim">[json]</span></td><td>CI naming-canon-check/naming-canon-check</td></tr>
+<tr><td><code>lint-orphan-issues.mjs</code></td><td>Fails CI when ANY open issue has no parent (brikdesigns#1528, widened #1612). Ported from brikdesigns' scripts/lint-orphan-issues.mjs by brik-llm#4937. The rules are unchanged; only REPO, the baseline and the CI wiring differ. Issue refs below without an owner are brikdesigns' own, as in the source.</td><td><code>scripts/orphan-issue-baseline.json</code> <span class="dim">[html, json, md, yml]</span></td><td>CI contracts-gate/contracts</td></tr>
+<tr><td><code>lint-page-grid.mjs</code></td><td>lint-page-grid — enforces the ADR-025 width-container recipe: a page container's inline inset comes from the canonical `--page-inset` token (renamed from `--gutter-page`, ADR-025; the alias was removed post-migration). The page-grid standard (ADR-025, published at design.brikdesigns.com/docs/build-s</td><td><code>components/</code> <code>components/ui</code> <code>content-system/</code> <span class="dim">[astro, css]</span></td><td>pre-commit<br>CI components-gate/lints</td></tr>
+<tr><td><code>lint-story-shape.js</code></td><td>Storybook Story-Shape Linter (ADR-006 §Enforcement) Two tiers of checks: 1. HARD (gating) — banned story export names. Per ADR-006 Part B + the story-vs-control matrix (ADR-010), a story export must be named after the state it demonstrates — never after a render-mode gallery. Gallery exports</td><td><code>components/ui</code> <code>content-system/blueprints</code> <span class="dim">[tsx]</span></td><td>pre-commit<br>CI storybook-story-shape-check/storybook-story-shape-check</td></tr>
+<tr><td><code>lint-storybook-recipe.js</code></td><td>Storybook Page Recipe Linter (ADR-007) Validates every components/ui/(asterisk)/(asterisk).mdx file against the recipe defined in docs/adrs/ADR-007-storybook-page-recipe.md. Reports violations grouped by severity. Phase 1 (now): informational — exits 0 even with violations so CI stays</td><td>— <span class="dim">[mdx, tsx]</span></td><td>pre-commit<br>CI storybook-recipe-check/storybook-recipe-check</td></tr>
+<tr><td><code>lint-test-git-env.mjs</code></td><td>lint-test-git-env.mjs — every bash test must unset the inherited git environment, and must sandbox-assert before it writes a git identity. brik-llm#1672, enforcing the lesson from #1539. brik-llm#3155 (parent #1861) added the identity-write rule below; #3156 then adopted it across all 14 pre-existin</td><td><code>scripts/test</code></td><td>pre-push</td></tr>
+<tr><td><code>lint-theme-divergence.mjs</code></td><td>Theme Divergence Check — every Brand Kit override of a generated token must say why. `tokens/theme-brand-brik.css` (retired by #2927) re-declared tokens that Style Dictionary already emits into `tokens/figma-tokens.css` (light) and `tokens/figma-tokens-dark.css` (dark), overlaid by the generated Bri</td><td><code>tokens/figma-tokens-dark.css</code> <code>tokens/figma-tokens.css</code> <code>tokens/theme-brand-brik.css</code> <code>tokens/theme-brand-brik.generated.css</code> <span class="dim">[css]</span></td><td>pre-push<br>CI tokens-gate/lints</td></tr>
+<tr><td><code>lint-token-purpose-slots.mjs</code></td><td>lint-token-purpose-slots — census every purpose slot that ships in `dist/tokens.css`, and fail when one is neither registered here nor documented in token-anatomy. ── Why this exists ──────────────────────────────────────────────────────── docs/foundation/token-anatomy documents ONE formula — the co</td><td><code>dist/tokens.css</code> <span class="dim">[css, json, mdx]</span></td><td>CI naming-canon-check/naming-canon-check<br>CI tokens-gate/lints</td></tr>
+<tr><td><code>lint-token-self-reference.mjs</code></td><td>lint-token-self-reference — fail when a custom property substitutes itself. `--box-shadow-md: var(--box-shadow-md);` is a dependency cycle. Per CSS Custom Properties §3.2 Resolving Dependency Cycles, every custom property in a cycle is invalid at computed-value time, so the name resolves to the</td><td><code>tokens/bridge.css</code> <span class="dim">[css]</span></td><td>CI tokens-gate/lints</td></tr>
+<tr><td><code>lint-token-shadowing.mjs</code></td><td>lint-token-shadowing — fail when a token is declared twice in the same scope with different values, so the earlier declaration is dead. `dist/tokens.css` is eight source files concatenated (see build-dist-tokens.js:7): figma-tokens, figma-tokens-dark, theme-brand-brik, modes-*, gap-fills, ratios, fl</td><td><code>dist/tokens.css</code> <span class="dim">[css]</span></td><td>CI tokens-gate/lints</td></tr>
+<tr><td><code>lint-token-tiers.mjs</code></td><td>lint-token-tiers — enforce tier DIRECTION: a token may reference a Semantic token only when the reference is tier-legal. The token model has four tiers (docs-site token-anatomy → Tier): Raw (1), Primitive (2), Semantic (3), Component (4). The rule is "higher tiers reference lower tiers via var()" — </td><td><code>tokens/*.css</code> <code>tokens/compat</code> <span class="dim">[css]</span></td><td>CI tokens-gate/lints</td></tr>
+<tr><td><code>lint-tokens.js</code></td><td>BDS Token Validation Linter Validates CSS variable usage in BDS components against Style Dictionary token outputs. Catches six types of violations: 1. Primitive token usage (use semantic tokens instead) 2. Hardcoded CSS values (use tokens) — .tsx style objects (checkHardcodedValues)</td><td><code>.storybook/</code> <code>components/ui</code> <code>content-system/blueprints</code> <code>stories/</code> <span class="dim">[astro, css, json, tsx]</span></td><td>pre-commit<br>pre-push<br>CI release/publish<br>CI tokens-gate/lints<br>pr-checklist</td></tr>
+<tr><td><code>merge-tokens-studio.js</code></td><td>Compose per-Library token files into the unified tokens-studio.json that Style Dictionary consumes. Reads: design-tokens/foundations.json — Foundations Library design-tokens/brand-kits/{slug}.json — one Brand Kit Library, only with --slug Writes: design-tokens/tokens-studio.json</td><td>— <span class="dim">[json]</span></td><td>CI tokens-gate/lints</td></tr>
+<tr><td><code>render-astro-blueprints.mjs</code></td><td>Pre-renders the eight Astro blueprint blocks to static HTML + CSS so the React Storybook can display the canonical rail (ADR-039, #2339). Why a codegen step rather than a Storybook story that renders on demand: `astro/container` imports `node:path` (`node_modules/astro/dist/container/</td><td><code>components/ui</code> <code>content-system/blueprints</code> <code>dist/</code> <span class="dim">[astro, css, html, tsx, yml]</span></td><td>CI components-gate/astro</td></tr>
+<tr><td><code>reports/report-meta.py</code></td><td>report-meta.py — The metadata contract for docs/reports, and its gate.</td><td><code>docs/reports</code> <span class="dim">[html, json]</span></td><td>CI report-meta-gate/report-meta-gate</td></tr>
+<tr><td><code>run-standards-ingest.sh</code></td><td>run-standards-ingest.sh — auto-ingest paired BDS standards into brik-rag. Pairing rule (glob-driven, not table-driven): .claude/standards/&lt;name&gt;.md ↔ scripts/ingest-&lt;name&gt;-standard.sh Missing pair = hard fail. A future standard added without a paired script fails this gate at commit time, so brik-ra</td><td>— <span class="dim">[md]</span></td><td>CI contracts-gate/contracts</td></tr>
+<tr><td><code>site-a11y/audit.mjs</code></td><td>The shared site a11y gate (brik-llm#5076, ADR-051 D6). One axe pass, one baseline matcher and one ADR-032 grader for every Brik client site. A site's spec supplies only what is its own: the route list, site-specific exclusions, and where its baseline lives. Before this, six sites each carried a copy</td><td>— <span class="dim">[json]</span></td><td>consumer export</td></tr>
+<tr><td><code>site-a11y/index.mjs</code></td><td>@brikdesigns/bds/site-a11y — the shared site a11y gate (brik-llm#5076). Needs `@playwright/test` and `@axe-core/playwright` in the consuming site (optional peer dependencies). The pure halves — `baseline-match.mjs` and `grade.mjs` — import neither.</td><td>—</td><td>consumer export</td></tr>
+<tr><td><code>slot-pattern-check.mjs</code></td><td>slot-pattern-check — Structural BEM-slot enforcement for the Brik Design System. Enforces the ADR-008 §4 grammar for `bds-*` class names by *shape*, not by an enumerated list. This is the "pattern gate" that supersedes the closed `SLOT-ALLOWLIST.md` enumeration (ADR-008 §2) — see ADR-017.</td><td>— <span class="dim">[css, md, tsx]</span></td><td>pre-commit<br>CI components-gate/lints</td></tr>
+<tr><td><code>stylelint-plugin.mjs</code></td><td>stylelint-plugin — editor-time wrapper over BDS's consumer token checks (#3210). `canonical-check` and `cascade-contract-check` run from CLI / CI / pre-commit, so an invented or redefined token shows up after the commit. This plugin runs the SAME scan functions under Stylelint so a consumer's editor</td><td>— <span class="dim">[css]</span></td><td>consumer export</td></tr>
+<tr><td><code>token-cascade-vocab-check.mjs</code></td><td>token-cascade-vocab-check — retired token-cascade vocabulary gate for docs-site MDX. Fails when retired token-cascade layering terms reappear in docs-site content MDX prose. PR #736 locked the six-concept token vocabulary (Anatomy / Tier / Library / Layer / Mode / Tenet) and swept the retired terms </td><td>— <span class="dim">[md, mdx]</span></td><td>pre-push<br>CI docs-gate/lints</td></tr>
+<tr><td><code>validate-all.js</code></td><td>BDS Full Validation Suite Runs all checks in sequence and reports pass/fail for each. Used by pre-push hook and manual validation. Usage: node scripts/validate-all.js npm run validate:full</td><td>—</td><td>pre-push</td></tr>
+<tr><td><code>validate-blueprints.mjs</code></td><td>Blueprint Library Validator Loads `blueprints/blueprint-library.json` (the shipped inventory) and `blueprints/blueprint-roadmap.json` (designed-but-unbuilt candidates) and validates both against the locked vocabularies declared in `content-system/blueprints/vocabularies.ts`. Exits non-zero on any is</td><td><code>blueprints/blueprint-library.json</code> <code>blueprints/blueprint-roadmap.json</code> <code>content-system/blueprints</code> <code>dist/</code> <code>scripts/lint-disabled-fade.mjs</code> <span class="dim">[astro, css, json, tsx]</span></td><td>pre-push<br>CI release/publish</td></tr>
+<tr><td><code>validate-themes.js</code></td><td>BDS Contrast Pairing Report Static CSS reporter for the accessible color-pairing set (tokens/contrast-pairings.json). Resolves every pairing's foreground + background token in the Brik LIGHT and DARK default themes and prints its ratio against its WCAG target (AAA 7:1 / AA 4.5:1 / AA-large 3:1).</td><td>— <span class="dim">[css, json]</span></td><td>CI canonical-class-check/canonical-class-check<br>CI docs-gate/docssite</td></tr>
+<tr><td><code>verify-blueprints-astro-exports.mjs</code></td><td>verify-blueprints-astro-exports.mjs Proves that `@brikdesigns/bds/blueprints-astro` resolves correctly in a real Astro 5 consumer, AS INSTALLED FROM A PACKED TARBALL of this repo — i.e. exactly what a client site will see after `npm install @brikdesigns/bds`. Also exercises shipped blueprint</td><td><code>content-system/blueprints</code> <code>dist/content-system</code> <code>dist/dispatched</code> <code>dist/ghl-form</code> <code>dist/index.html</code> <code>dist/interior</code> <code>package.json</code> <span class="dim">[astro, css, html, json]</span></td><td>CI components-gate/astro</td></tr>
+<tr><td><code>worktree-guard.sh</code></td><td>worktree-guard.sh — verify the primary worktree isn't sitting on a task branch. CANONICAL COPY lives in brik-llm. brik-bds, brik-client-portal and brikdesigns carry byte-identical copies; the consumer set and the drift gate that keeps them in sync are scripts/audit/overlap-twin-drift.py (brik-llm). </td><td>—</td><td>agent hook</td></tr>
+<tr><td><code>wrap-component-layers.mjs</code></td><td>wrap-component-layers.mjs Wraps every component CSS file in `components/ui/**\/*.css` with `@layer bds-components { ... }` so client projects can reliably override component styles without specificity fights. Safe to re-run — skips files that already contain `@layer bds-components`.</td><td>— <span class="dim">[css]</span></td><td>CI components-gate/lints</td></tr>
+<tr><td><code>npm run test</code></td><td>vitest run</td><td>—</td><td>CI components-gate/test</td></tr>
+<tr><td><code>npm run typecheck</code></td><td>tsc --noEmit</td><td>—</td><td>pre-commit<br>pre-push<br>CI release/publish</td></tr>
+</table></div>
+
+<h2>Appendix A — inventory.mjs</h2>
+<details><summary>Source (221 lines)</summary>
+<pre>#!/usr/bin/env node
+// Inventory every lint/gate check in a brik-bds checkout (brik-bds#3470).
+// Usage: node inventory.mjs &lt;repo-root&gt; [--json]
+// A check is a script file that (a) names a check verb, or (b) is invoked with a
+// check argument (--check, --ci, check, --errors-only, --staged, --strict), or
+// (c) runs inside a git hook; plus npm scripts that are themselves checks with no
+// file of their own (tsc, vitest). For each: reads, flags (header comment), runs-in.
+// Runs-in follows npm run / npm test / pre&lt;name&gt; lifecycle hooks, validate-all.js
+// steps, interpreter-less and $VAR-prefixed paths, ES imports between scripts,
+// .claude/hooks, and package.json bin/exports (consumer-run).
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+
+const root = path.resolve(process.argv[2] || '.');
+const asJson = process.argv.includes('--json');
+const require = createRequire(path.join(root, 'package.json'));
+const yaml = require('yaml');
+const rd = (p) =&gt; fs.readFileSync(path.join(root, p), 'utf8');
+const exists = (p) =&gt; fs.existsSync(path.join(root, p));
+
+const CHECK_NAME = /(^|[-_.])(lint|check|validate|audit|verify|health|gate|guard|scan|drift)([-_.]|$)/i;
+const CHECK_ARG = /^\s*(--check|--ci|check|--errors-only|--staged|--strict|--verify)\b/;
+// Any scripts/… path token, with or without an interpreter or a $VAR/ prefix.
+const PATH_REF = /(?:^|[\s"'(=}\/])((?:\.github\/)?scripts\/[\w./@-]+\.(?:mjs|cjs|js|ts|sh|py))/g;
+// Lines that inspect a script rather than run it.
+const INSPECT = /\b(shellcheck|bash -n|node --check|git diff|git ls-files|paths:|cmp |diff |echo|printf)\b|^\s*['"][^'"]+['"]\s*\\?\s*$/;
+const NPM_REF = /npm\s+(?:run(?:-script)?\s+(?:--?[\w-]+\s+)*([\w:.-]+)|(test)\b)/g;
+const stripComments = (s) =&gt; s.split('\n').filter((l) =&gt; !/^\s*(#|\/\/)/.test(l)).join('\n');
+
+function refs(cmd) {
+  const files = [];
+  const args = {};
+  for (const line of cmd.split('\n')) {
+    if (INSPECT.test(line)) continue;
+    for (const m of line.matchAll(PATH_REF)) {
+      const f = m[1];
+      files.push(f);
+      const rest = line.slice(m.index + m[0].length);
+      (args[f] ||= []).push(rest.trim().slice(0, 60));
+    }
+  }
+  const npm = [...cmd.matchAll(NPM_REF)].map((m) =&gt; m[1] || m[2]);
+  return { files, npm, args };
+}
+
+const pkgJson = JSON.parse(rd('package.json'));
+const pkg = pkgJson.scripts;
+const npmCheck = (k, v) =&gt; CHECK_NAME.test(k) || /:check$/.test(k) || /--check\b/.test(v) || /^test\b|^typecheck$/.test(k);
+
+// ── contexts: where things run ──
+const contexts = []; // { ctx, cmd }
+for (const hook of ['pre-commit', 'pre-push', 'commit-msg']) {
+  if (exists(`.husky/${hook}`)) contexts.push({ ctx: hook, cmd: stripComments(rd(`.husky/${hook}`)) });
+}
+if (exists('scripts/validate-all.js')) {
+  contexts.push({ ctx: 'validate:full', cmd: [...rd('scripts/validate-all.js').matchAll(/cmd:\s*'([^']+)'/g)].map((m) =&gt; m[1]).join('\n') });
+}
+if (exists('scripts/pr-checklist.sh')) contexts.push({ ctx: 'pr-checklist', cmd: stripComments(rd('scripts/pr-checklist.sh')) });
+if (exists('.claude/hooks')) {
+  for (const f of fs.readdirSync(path.join(root, '.claude/hooks'))) contexts.push({ ctx: 'agent-hook', cmd: stripComments(rd(`.claude/hooks/${f}`)).replace(/\$\w+\/scripts\//g, ' scripts/') });
+}
+const consumerFiles = [
+  ...Object.values(pkgJson.bin || {}),
+  ...Object.values(pkgJson.exports || {}).flatMap((e) =&gt; (typeof e === 'string' ? [e] : Object.values(e))),
+].map((p) =&gt; String(p).replace(/^\.\//, '')).filter((p) =&gt; p.startsWith('scripts/'));
+contexts.push({ ctx: 'consumer-export', cmd: consumerFiles.map((f) =&gt; `node ${f}`).join('\n') });
+
+const workflows = [];
+for (const f of fs.readdirSync(path.join(root, '.github/workflows')).filter((f) =&gt; /\.ya?ml$/.test(f)).sort()) {
+  const doc = yaml.parse(rd(`.github/workflows/${f}`)) || {};
+  const on = doc.on ?? doc[true] ?? {};
+  const triggers = typeof on === 'string' ? [on] : Array.isArray(on) ? on : Object.keys(on);
+  for (const [jobId, job] of Object.entries(doc.jobs || {})) {
+    const runs = stripComments((job.steps || []).map((s) =&gt; s.run || '').filter(Boolean).join('\n'));
+    const ctx = `CI:${f.replace(/\.ya?ml$/, '')}/${jobId}`;
+    // A `changes` job is a path filter: the scripts it names are diffed, not run.
+    contexts.push({ ctx, cmd: jobId === 'changes' ? '' : runs });
+    const r = refs(jobId === 'changes' ? '' : runs);
+    workflows.push({ ctx, name: job.name || jobId, triggers, steps: (job.steps || []).length,
+      uses: (job.steps || []).map((s) =&gt; s.uses).filter((u) =&gt; u &amp;&amp; !/^actions\//.test(u)),
+      files: [...new Set(r.files)], npm: [...new Set(r.npm)], reusable: job.uses || null });
+  }
+}
+
+// ── reachability ──
+const reach = new Map(); // file | npm:&lt;name&gt; -&gt; Set(ctx)
+const argsSeen = new Map(); // file -&gt; Set(arg strings)
+const argsByCtx = new Map(); // file -&gt; Map(ctx -&gt; Set(args))
+const addArgs = (f, ctx, a) =&gt; {
+  if (!argsSeen.has(f)) argsSeen.set(f, new Set());
+  if (!argsByCtx.has(f)) argsByCtx.set(f, new Map());
+  if (!argsByCtx.get(f).has(ctx)) argsByCtx.get(f).set(ctx, new Set());
+  a.forEach((x) =&gt; { argsSeen.get(f).add(x); argsByCtx.get(f).get(ctx).add(x); });
+};
+const add = (k, ctx) =&gt; { if (!reach.has(k)) reach.set(k, new Set()); reach.get(k).add(ctx); };
+function walk(cmd, ctx, seen = new Set()) {
+  const { files, npm, args } = refs(cmd);
+  files.forEach((f) =&gt; add(f, ctx));
+  for (const [f, a] of Object.entries(args)) addArgs(f, ctx, a);
+  for (const n of npm) {
+    for (const name of [`pre${n}`, n, `post${n}`]) {
+      if (seen.has(name) || !pkg[name]) continue;
+      seen.add(name);
+      add(`npm:${name}`, ctx);
+      walk(pkg[name], ctx, seen);
+    }
+    if (n === 'validate:full') walk(contexts.find((c) =&gt; c.ctx === 'validate:full').cmd, ctx, seen);
+  }
+}
+for (const c of contexts) walk(c.cmd, c.ctx);
+for (const [k, v] of Object.entries(pkg)) {
+  const r = refs(v);
+  r.files.forEach((f) =&gt; add(f, `npm:${k}`));
+  for (const [f, a] of Object.entries(r.args)) addArgs(f, `npm:${k}`, a);
+}
+
+// ── universe ──
+const listDir = (d) =&gt; (exists(d) ? fs.readdirSync(path.join(root, d), { recursive: true }).map((f) =&gt; path.join(d, f)).filter((f) =&gt; fs.statSync(path.join(root, f)).isFile()) : []);
+const allScripts = [...listDir('scripts'), ...listDir('.github/scripts')].filter((f) =&gt; /\.(mjs|cjs|js|ts|sh|py)$/.test(f));
+// ES imports / requires between scripts: an imported module runs wherever its importer runs.
+const importers = new Map(); // file -&gt; [importer]
+for (const f of allScripts) {
+  const src = rd(f);
+  for (const m of src.matchAll(/(?:from\s+|require\(|import\()\s*['"](\.\.?\/[^'"]+)['"]/g)) {
+    let t = path.normalize(path.join(path.dirname(f), m[1]));
+    if (!/\.\w+$/.test(t)) t += '.js';
+    if (!importers.has(t)) importers.set(t, []);
+    importers.get(t).push(f);
+  }
+}
+for (let i = 0; i &lt; 4; i++) {
+  for (const [t, froms] of importers) for (const fr of froms) for (const c of reach.get(fr) || []) add(t, c);
+}
+
+const candidates = allScripts.filter((f) =&gt; !/\.test\.|\.d\.ts$|__tests__|\/test\/|\/tests\/|\/lib\//.test(f));
+// A build/generate step is a check only in its --check mode, whatever its name says.
+const checkNamed = (f) =&gt; !/^(build|gen|generate|render|sync|write)-/.test(path.basename(f)) &amp;&amp; CHECK_NAME.test(path.basename(f).replace(/\.\w+$/, ''));
+const checkArgUsed = (f) =&gt; [...(argsSeen.get(f) || [])].some((a) =&gt; CHECK_ARG.test(a));
+// A script shipped to consumers (bin / exports) is a check when its header says it
+// checks / gates / lints / audits (stylelint-plugin, site-a11y); a finder or compiler is not.
+const consumerCheck = (f) =&gt; consumerFiles.includes(f) &amp;&amp; /\b(checks?|gate|lint|audit)/i.test(headerOf(rd(f)));
+const isCheckFile = (f) =&gt; checkNamed(f) || checkArgUsed(f) || consumerCheck(f);
+// For a file that is a check only in one mode (gen-x --check), count only the
+// contexts that run it in that mode; an import-reached context counts as its importer's.
+const checkCtxs = (f) =&gt; {
+  const all = reach.get(f) || new Set();
+  if (checkNamed(f) || consumerCheck(f)) return all;
+  const byCtx = argsByCtx.get(f) || new Map();
+  return new Set([...all].filter((c) =&gt; [...(byCtx.get(c) || [])].some((a) =&gt; CHECK_ARG.test(a)) || /^npm:/.test(c) &amp;&amp; /check/.test(c)));
+};
+
+const READ_ROOTS = ['components', 'content-system', 'tokens', 'dist', 'docs-site', 'stories', '.storybook', 'docs', 'design-tokens', 'manifest', '.github', 'blueprints', 'scripts', 'package.json'];
+function readsOf(src) {
+  const hits = new Set();
+  for (const m of src.matchAll(/['"`]([\w./*{}@-]+)['"`]/g)) {
+    const l = m[1].replace(/^\.\//, '');
+    const top = l.split('/')[0];
+    if (READ_ROOTS.includes(top) &amp;&amp; (l.length &gt; top.length || top === 'package.json')) hits.add(l.split('/').slice(0, 2).join('/'));
+  }
+  const exts = new Set([...src.matchAll(/\.(css|tsx|mdx|md|astro|json|ya?ml|html)\b['"`$)]/g)].map((m) =&gt; m[1]));
+  return { paths: [...hits].sort(), exts: [...exts].sort() };
+}
+function headerOf(src) {
+  const body = [];
+  for (const l of src.split('\n').slice(0, 60)) {
+    if (/^#!/.test(l) || (/^\s*$/.test(l) &amp;&amp; body.length === 0) || /^\s*(['"]use strict|import |const |set -)/.test(l) &amp;&amp; body.length === 0) continue;
+    if (/^\s*\*\/\s*$/.test(l)) break;
+    const m = l.match(/^\s*(?:\/\/+|\/\*\*?|\*|#|""")\s?(.*)$/);
+    if (!m) break;
+    const t = m[1].replace(/\*\/\s*$/, '').trim();
+    if (t &amp;&amp; !/^(eslint|@ts-|shellcheck|-\*-|=+$|─+$)/.test(t)) body.push(t);
+    if (body.join(' ').length &gt; 280) break;
+  }
+  return body.join(' ').replace(/\s+/g, ' ').slice(0, 300);
+}
+function classify(ctxs) {
+  const s = [...ctxs];
+  return {
+    preCommit: s.includes('pre-commit'), prePush: s.includes('pre-push'),
+    ci: [...new Set(s.filter((c) =&gt; c.startsWith('CI:')).map((c) =&gt; c.slice(3)))].sort(),
+    agentHook: s.includes('agent-hook'), consumer: s.includes('consumer-export'), prChecklist: s.includes('pr-checklist'),
+    npm: s.filter((c) =&gt; c.startsWith('npm:')).map((c) =&gt; c.slice(4)).sort(),
+  };
+}
+const gated = (r) =&gt; r.preCommit || r.prePush || r.ci.length &gt; 0 || r.agentHook || r.consumer || r.prChecklist;
+
+const rows = [];
+for (const f of candidates.filter(isCheckFile).sort()) {
+  const r = classify(checkCtxs(f));
+  rows.push({ kind: 'script', id: f, flags: headerOf(rd(f)), reads: readsOf(rd(f)), args: [...(argsSeen.get(f) || [])],
+    importedBy: importers.get(f) || [], ...r, orphan: !gated(r) });
+}
+for (const [k, v] of Object.entries(pkg)) {
+  if (!npmCheck(k, v) || /watch/.test(k) || refs(v).files.length || refs(v).npm.length) continue;
+  const r = classify(reach.get(`npm:${k}`) || []);
+  rows.push({ kind: 'npm', id: `npm run ${k}`, flags: v, reads: { paths: [], exts: [] }, args: [], importedBy: [], ...r, orphan: !gated(r) });
+}
+// Hook steps that are inline shell, not a script file.
+const inline = [];
+for (const hook of ['pre-commit', 'pre-push']) {
+  if (!exists(`.husky/${hook}`)) continue;
+  for (const m of rd(`.husky/${hook}`).matchAll(/^# (?:──\s*)?([^─\n]+?)(?:\s*─+)?\s*$/gm)) inline.push({ hook, section: m[1].trim() });
+}
+
+const runPlaces = (r) =&gt; [r.preCommit, r.prePush, r.ci.length &gt; 0].filter(Boolean).length;
+const out = {
+  root, rows, workflows, inlineHookSections: inline,
+  counts: {
+    checks: rows.length, scripts: rows.filter((r) =&gt; r.kind === 'script').length, npmOnly: rows.filter((r) =&gt; r.kind === 'npm').length,
+    workflows: new Set(workflows.map((w) =&gt; w.ctx.split('/')[0])).size, workflowJobs: workflows.length,
+    orphans: rows.filter((r) =&gt; r.orphan).length, multiPlace: rows.filter((r) =&gt; runPlaces(r) &gt; 1).length,
+    multiCiJob: rows.filter((r) =&gt; r.ci.length &gt; 1).length,
+  },
+};
+if (asJson) console.log(JSON.stringify(out, null, 2));
+else {
+  console.log(Object.entries(out.counts).map(([k, v]) =&gt; `${k}=${v}`).join(' '));
+  for (const r of rows) console.log([r.id, r.preCommit ? 'C' : '-', r.prePush ? 'P' : '-', r.ci.join(',') || '-', [r.agentHook &amp;&amp; 'agent', r.consumer &amp;&amp; 'consumer', r.prChecklist &amp;&amp; 'checklist'].filter(Boolean).join(',') || '-', r.orphan ? 'ORPHAN' : ''].join('\t'));
+}
+</pre>
+</details>
+
+<h2>Appendix B — workflow jobs (57)</h2>
+<details><summary>Every job and the repo scripts it runs</summary>
+<div class="wrap"><table>
+<tr><th>Workflow / job</th><th>Triggers</th><th>Runs</th></tr>
+<tr><td><code>ac-close-gate/ac-close-gate</code></td><td>pull_request</td><td><span class="dim">inline shell / actions only</span></td></tr>
+<tr><td><code>assets-gate/changes</code></td><td>pull_request, push, merge_group</td><td><span class="dim">inline shell / actions only</span></td></tr>
+<tr><td><code>assets-gate/registries</code></td><td>pull_request, push, merge_group</td><td><code>npm run gen:contact-icons:check</code> <code>npm run gen:service-icons:check</code> <code>npm run gen:social-icons:check</code> <code>npm run gen:logos:check</code></td></tr>
+<tr><td><code>assets-gate/assets-gate</code></td><td>pull_request, push, merge_group</td><td><code>npm run gen:</code></td></tr>
+<tr><td><code>automerge/arm-automerge</code></td><td>pull_request_target, issue_comment</td><td><code>audit/automerge-eligibility.py</code></td></tr>
+<tr><td><code>base-freshness-check/base-freshness</code></td><td>pull_request, merge_group</td><td><code>lib/base-freshness.sh</code></td></tr>
+<tr><td><code>build-tokens/build-tokens</code></td><td>push, workflow_dispatch</td><td><code>npm run build:all-tokens</code></td></tr>
+<tr><td><code>bump-pr-closing-keyword-guard/closing-keyword-guard</code></td><td>pull_request, merge_group</td><td><span class="dim">inline shell / actions only</span></td></tr>
+<tr><td><code>canonical-check/canonical-check</code></td><td>pull_request, push, merge_group</td><td><code>npm run build:dist-tokens</code> <code>npm run canonical-check</code></td></tr>
+<tr><td><code>canonical-class-check/canonical-class-check</code></td><td>pull_request, push, merge_group</td><td><code>npm run build:lib</code> <code>npm run canonical-class-check</code></td></tr>
+<tr><td><code>cascade-contract-check/cascade-contract-check</code></td><td>pull_request, push, merge_group</td><td><code>npm run cascade-contract-check</code></td></tr>
+<tr><td><code>chromatic/chromatic</code></td><td>schedule, workflow_dispatch</td><td><span class="dim">inline shell / actions only</span></td></tr>
+<tr><td><code>components-gate/changes</code></td><td>pull_request, push, merge_group</td><td><span class="dim">inline shell / actions only</span></td></tr>
+<tr><td><code>components-gate/lints</code></td><td>pull_request, push, merge_group</td><td><code>wrap-component-layers.mjs</code> <code>slot-pattern-check.mjs</code> <code>npm run typegen:axes:check</code> <code>npm run lint-content-rhythm</code> <code>npm run gen:icons:check</code> <code>npm run lint-icon-weight-parity</code> <code>npm run lint-inline-var</code> <code>npm run lint-page-grid</code></td></tr>
+<tr><td><code>components-gate/bundlescan</code></td><td>pull_request, push, merge_group</td><td><code>npm run build-storybook</code></td></tr>
+<tr><td><code>components-gate/astro</code></td><td>pull_request, push, merge_group</td><td><code>npm run verify:astro-stories</code> <code>npm run verify:blueprints-astro</code></td></tr>
+<tr><td><code>components-gate/test</code></td><td>pull_request, push, merge_group</td><td><code>npm run test</code></td></tr>
+<tr><td><code>components-gate/components-gate</code></td><td>pull_request, push, merge_group</td><td><span class="dim">inline shell / actions only</span></td></tr>
+<tr><td><code>contracts-gate/changes</code></td><td>pull_request, push, merge_group</td><td><span class="dim">inline shell / actions only</span></td></tr>
+<tr><td><code>contracts-gate/contracts</code></td><td>pull_request, push, merge_group</td><td><code>lib/tests/test-bump-pr-guard.sh</code> <code>propagate.sh</code> <code>lib/tests/test-binding-check.sh</code> <code>lib/tests/test-propagate-save-exact.sh</code> <code>lib/tests/test-release-tag-guard.sh</code> <code>lib/tests/test-gh-error-classify.sh</code> <code>lib/tests/test-propagate-auth-preflight.sh</code> <code>test/test-issue-claim.sh</code> <code>__tests__/test-slug-claim.sh</code> <code>test/test-identity-guard.sh</code> <code>test/test-overlap-filters.sh</code> <code>test/test-base-freshness.sh</code> <code>test/test-propagate-self-update.sh</code> <code>__tests__/test-issue-links.sh</code> <code>lib/tests/test-mirror-widgets.sh</code> <code>sync-devbar-widgets.sh</code> <code>__tests__/test-new-task-flag-order.sh</code> <code>test/test-new-task-headless.sh</code> <code>test/test-pr-task-preflight-contract.sh</code> <code>__tests__/test-pr-labels.sh</code> <code>test/test-pr-path-overlap.sh</code> <code>test/test-issue-path-overlap.sh</code> <code>test/test-session-budget.sh</code> <code>audit/tests/test_automerge_eligibility.py</code> <code>test/test-sweep-worktree-classification.sh</code> <code>run-standards-ingest.sh</code> <code>audit/standards-rag-drift.sh</code> <code>lib/identity-guard.sh</code> <code>lib/issue-links.sh</code> <code>pr-task.sh</code> <code>new-task.sh</code> <code>lib/pr-labels.sh</code> <code>lib/pr-path-overlap.sh</code> <code>lib/issue-path-overlap.sh</code> <code>lib/session-budget.sh</code> <code>lint-orphan-issues.mjs</code> <code>npm run lint-gate-pathspecs</code></td></tr>
+<tr><td><code>contracts-gate/readiness</code></td><td>pull_request, push, merge_group</td><td><code>lint-merge-queue-readiness.mjs</code></td></tr>
+<tr><td><code>contracts-gate/contracts-gate</code></td><td>pull_request, push, merge_group</td><td><span class="dim">inline shell / actions only</span></td></tr>
+<tr><td><code>docs-gate/changes</code></td><td>pull_request, push, merge_group</td><td><span class="dim">inline shell / actions only</span></td></tr>
+<tr><td><code>docs-gate/lints</code></td><td>pull_request, push, merge_group</td><td><code>npm run build:dist-tokens</code> <code>npm run bcs-vocab-check</code> <code>npm run token-cascade-vocab-check</code> <code>npm run lint-mdx-coverage</code> <code>npm run lint-mdx-deprecations</code> <code>npm run lint-mdx-headings</code> <code>npm run lint-mdx-tokens</code> <code>npm run lint-foundation-figma-collections</code> <code>npm run lint-component-props</code> <code>npm run check-docs-surfaces</code></td></tr>
+<tr><td><code>docs-gate/doclinks</code></td><td>pull_request, push, merge_group</td><td><code>npm run build-storybook</code> <code>npm run lint-doc-links</code></td></tr>
+<tr><td><code>docs-gate/docssite</code></td><td>pull_request, push, merge_group</td><td><code>npm run build:lib</code> <code>npm run build</code></td></tr>
+<tr><td><code>docs-gate/docs-gate</code></td><td>pull_request, push, merge_group</td><td><span class="dim">inline shell / actions only</span></td></tr>
+<tr><td><code>drift-alarm/check-drift</code></td><td>push, schedule, workflow_dispatch</td><td><code>check-drift.mjs</code></td></tr>
+<tr><td><code>esm-bundle-check/esm-bundle-check</code></td><td>pull_request, push, merge_group</td><td><code>npm run build:content-system</code> <code>npm run check:esm</code></td></tr>
+<tr><td><code>fleet-failure-notify/page</code></td><td>workflow_run</td><td><span class="dim">inline shell / actions only</span></td></tr>
+<tr><td><code>gitleaks/gitleaks</code></td><td>pull_request, merge_group</td><td><span class="dim">inline shell / actions only</span></td></tr>
+<tr><td><code>issue-facet-gate/facet-label-gate</code></td><td>issues</td><td><span class="dim">inline shell / actions only</span></td></tr>
+<tr><td><code>md-creation-gate/md-creation-gate</code></td><td>pull_request, merge_group</td><td><code>audit/md-creation-gate.sh</code></td></tr>
+<tr><td><code>merge-reconcile/reconcile</code></td><td>pull_request, issues, schedule, workflow_dispatch</td><td><span class="dim">inline shell / actions only</span></td></tr>
+<tr><td><code>naming-canon-check/naming-canon-check</code></td><td>pull_request, push, merge_group</td><td><code>__tests__/lint-naming-canon.test.mjs</code> <code>__tests__/lint-token-purpose-slots.test.mjs</code> <code>__tests__/naming-grammar.test.mjs</code> <code>npm run build:dist-tokens</code> <code>npm run lint-naming-canon:census</code> <code>npm run lint-naming-grammar-docs</code></td></tr>
+<tr><td><code>pr-issue-link-gate/require-issue-link</code></td><td>pull_request, merge_group</td><td><span class="dim">inline shell / actions only</span></td></tr>
+<tr><td><code>pr-label-gate/require-area-label</code></td><td>pull_request_target, merge_group</td><td><span class="dim">inline shell / actions only</span></td></tr>
+<tr><td><code>release/publish</code></td><td>push, workflow_dispatch</td><td><code>lint-tokens.js</code> <code>npm run lint-jsdoc</code> <code>npm run validate:blueprints</code> <code>npm run lint-blueprints:naming</code> <code>npm run typecheck</code></td></tr>
+<tr><td><code>report-meta-gate/report-meta-gate</code></td><td>pull_request</td><td><code>reports/report-meta.py</code></td></tr>
+<tr><td><code>rsc-smoke/rsc-smoke</code></td><td>pull_request, push, merge_group</td><td><code>npm run build:content-system</code> <code>npm run build:types</code> <code>npm run test:rsc</code></td></tr>
+<tr><td><code>site-a11y/axe</code></td><td>workflow_call</td><td><code>npm run test:a11y</code></td></tr>
+<tr><td><code>stale-citation-sweep/sweep</code></td><td>schedule, issues, workflow_dispatch</td><td><code>npm run build:dist-tokens</code></td></tr>
+<tr><td><code>storybook-recipe-check/storybook-recipe-check</code></td><td>pull_request, push, merge_group</td><td><code>lint-storybook-recipe.js</code></td></tr>
+<tr><td><code>storybook-story-shape-check/storybook-story-shape-check</code></td><td>pull_request, push, merge_group</td><td><code>lint-story-shape.js</code></td></tr>
+<tr><td><code>sync-figma-variables/process-figma-export</code></td><td>push, workflow_dispatch</td><td><code>npm run build:sd-figma</code> <code>npm run build:all-tokens</code></td></tr>
+<tr><td><code>sync-staging/sync</code></td><td>push</td><td><span class="dim">inline shell / actions only</span></td></tr>
+<tr><td><code>tokens-gate/changes</code></td><td>pull_request, push, merge_group</td><td><span class="dim">inline shell / actions only</span></td></tr>
+<tr><td><code>tokens-gate/lints</code></td><td>pull_request, push, merge_group</td><td><code>__tests__/generate-color-ramps.test.mjs</code> <code>__tests__/generate-layout-fluid.test.mjs</code> <code>__tests__/lint-tokens-deprecated.test.mjs</code> <code>__tests__/lint-tokens-tier4.test.mjs</code> <code>__tests__/lint-token-purpose-slots.test.mjs</code> <code>__tests__/lint-token-self-reference.test.mjs</code> <code>__tests__/lint-token-tiers.test.mjs</code> <code>__tests__/lint-token-shadowing.test.mjs</code> <code>__tests__/lint-mode-emission-coverage.test.mjs</code> <code>__tests__/health-gate.test.mjs</code> <code>npm run merge:tokens-studio:check</code> <code>npm run build:sd-figma</code> <code>npm run merge:tokens-studio</code> <code>npm run build:dist-tokens</code> <code>npm run gen:color-ramps:check</code> <code>npm run lint-theme-divergence</code> <code>npm run lint-brand-text</code> <code>npm run lint-brand-fill-text</code> <code>npm run lint-disabled-fade</code> <code>npm run lint-tokens</code> <code>npm run lint-token-purpose-slots</code> <code>npm run lint-token-self-reference</code> <code>npm run lint-token-tiers</code> <code>npm run lint-token-shadowing</code> <code>npm run lint-mode-emission-coverage</code> <code>npm run gen:widget-tokens:check</code> <code>npm run health-gate</code></td></tr>
+<tr><td><code>tokens-gate/deleted-token-sweep</code></td><td>pull_request, push, merge_group</td><td><code>build-dist-tokens.js</code> <code>lint-deleted-token-consumers.mjs</code></td></tr>
+<tr><td><code>tokens-gate/tokens-gate</code></td><td>pull_request, push, merge_group</td><td><span class="dim">inline shell / actions only</span></td></tr>
+<tr><td><code>unguarded-grep-scan/unguarded-grep-scan</code></td><td>pull_request</td><td><code>audit/unguarded-grep-scan.py</code></td></tr>
+<tr><td><code>update-health-baseline/update-baseline</code></td><td>workflow_dispatch</td><td><code>npm run health-gate</code></td></tr>
+<tr><td><code>update-visual-baselines/update-baselines</code></td><td>workflow_dispatch, pull_request</td><td><code>classify-visual-failure.mjs</code></td></tr>
+<tr><td><code>update-visual-baselines/release-label</code></td><td>workflow_dispatch, pull_request</td><td><span class="dim">inline shell / actions only</span></td></tr>
+<tr><td><code>visual/changes</code></td><td>pull_request, push, merge_group, workflow_dispatch</td><td><span class="dim">inline shell / actions only</span></td></tr>
+<tr><td><code>visual/shard</code></td><td>pull_request, push, merge_group, workflow_dispatch</td><td><code>classify-visual-failure.mjs</code></td></tr>
+<tr><td><code>visual/visual</code></td><td>pull_request, push, merge_group, workflow_dispatch</td><td><span class="dim">inline shell / actions only</span></td></tr>
+</table></div>
+</details>
+
+<h2>Appendix C — probe inputs</h2>
+<details><summary>Planted files (deleted before commit)</summary>
+<pre>components/ui/ZzProbe/ZzProbe.css
+ 1  .bds-zz-probe {
+ 2    color: var(--bds-text-made-up);
+ 3    background-color: var(--bds-color-grayscale-50);
+ 4    font-family: Arial, sans-serif;
+ 5    padding: 13px;
+ 6    border-color: var(--bds-text-primary);
+ 7    color: var(--bds-text-made-up-two); /* bds-lint-ignore */
+ 8    color: var(--bds-text-made-up-three); /* bds-lint-ignore — probe reason */
+ 9  }
+10  .bds-zz-probe:disabled { opacity: 0.5; }
+11  .bdsZzProbeBad { color: #ff0000; }
+12  .bds-zz-probe__title + .bds-zz-probe__body { margin-top: 12px; }
+13  .bds-zz-probe__x { color: #ff0000; }
+14  .bds-zz-probe__y { margin: 12px; }
+15  .bds-zz-probe__z { font-family: var(--bds-font-family-made-up); }
+
+components/ui/ZzProbe/ZzProbe.tsx
+ 2  return &lt;div className="bds-zz-probe" style={{ color: 'var(--bds-text-primary)' }} /&gt;
+
+components/ui/ZzProbe2/ZzProbe2.css   (multi-line re-test of lines 4, 13, 14)
+ 1  .bds-zz-probe2 {
+ 2    color: #ff0000;
+ 3    margin: 12px;
+ 4    font-family: Arial, sans-serif;
+ 5  }
+ 6  .bds-zz-probe2__a { margin: 12px; }</pre>
+<p>Checks run in CI form: <code>lint-tokens.js</code> (with and without <code>--errors-only</code>), <code>canonical-check</code>, <code>lint-naming-canon</code>, <code>lint-content-rhythm</code>, <code>lint-inline-var</code>, <code>lint-page-grid</code>, <code>slot-pattern-check</code>, <code>lint-disabled-fade</code>, <code>lint-atmosphere-tokens</code>, <code>lint-brand-fill-text</code>, <code>lint-brand-text-size</code> and <code>cascade-contract-check</code>.</p>
+</details>
+
+</body>
+</html>
