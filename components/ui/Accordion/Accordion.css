@@ -24,6 +24,7 @@
   background: none;
   border: none;
   text-align: left;
+  font-family: var(--bds-font-family-body);
   gap: var(--bds-gap-lg);
 }
 

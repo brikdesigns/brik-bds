@@ -153,6 +153,7 @@
   padding: var(--bds-padding-tiny);
   border-radius: var(--bds-border-radius-sm);
   color: var(--bds-text-secondary);
+  font-family: var(--bds-font-family-label);
   font-size: var(--bds-body-md);
   line-height: 1;
   display: flex;

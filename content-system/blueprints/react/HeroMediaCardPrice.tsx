@@ -17,6 +17,7 @@
 import { type HTMLAttributes, type ReactNode } from 'react';
 
 import { bdsClass } from '../../../components/utils';
+import './Hero.css';
 
 export interface HeroMediaCardPriceProps extends HTMLAttributes<HTMLDivElement> {
   /** Price label (e.g. "Starting at"). Only rendered when `value` is also set, matching the adapter. */
