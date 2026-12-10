@@ -351,6 +351,43 @@ if [ -n "$ISSUE_REF" ]; then
   if ! check_session_budget "$ISSUE_REF" "$OVER_BUDGET"; then
     exit 1
   fi
+  # File-group claim (brik-llm#6120). The claim below covers one issue; on
+  # 2026-12-09 #8017 and #8022 both edited the finance snapshot path, each under
+  # its own clean claim. This refuses when another session holds an item that
+  # shares a file with this one. The lib lives in brik-llm (it reads that repo's
+  # picker), so it is found through the sibling checkout; not found is said,
+  # not passed.
+  CG_LIB=""
+  for _cg in "${SCRIPT_DIR}/../../brik-llm/scripts/lib/claim-group.sh" \
+             "${SCRIPT_DIR}/../../../brik-llm/scripts/lib/claim-group.sh" \
+             "$HOME/Documents/GitHub/brik/brik-llm/scripts/lib/claim-group.sh"; do
+    if [ -f "$_cg" ]; then CG_LIB="$_cg"; break; fi
+  done
+  if [ -z "$CG_LIB" ]; then
+    echo -e "${YELLOW}⚠ brik-llm's scripts/lib/claim-group.sh not found — file-group claim check did NOT run.${NC}" >&2
+  else
+    # shellcheck source=/dev/null
+    . "$CG_LIB"
+    GROUP="$(claim_group_conflicts "$ISSUE_REF" "$BRANCH_NAME")" || true
+    if [ -n "$GROUP" ]; then
+      if [ "${CLAIM_ALLOW_SHARED_GROUP:-0}" = "1" ]; then
+        echo -e "${YELLOW}⚠ CLAIM_ALLOW_SHARED_GROUP=1 — continuing although another session holds an item sharing these files:${NC}" >&2
+        printf '%s\n' "$GROUP" >&2
+      else
+        echo ""
+        while IFS=$'\t' read -r gref gpath ghost gbranch; do
+          [ -n "$gref" ] || continue
+          echo -e "${RED}✗ ${ISSUE_REF} shares ${gpath} with ${gref}, which another session has claimed.${NC}"
+          echo "    Host:   ${ghost}"
+          echo "    Branch: ${gbranch}"
+        done <<<"$GROUP"
+        echo ""
+        echo -e "${YELLOW}  No worktree made. Two sessions editing one file group collide (brik-llm#6120).${NC}"
+        echo -e "${YELLOW}  Wait for its PR, or agree with its holder: CLAIM_ALLOW_SHARED_GROUP=1 overrides, loudly.${NC}"
+        exit 1
+      fi
+    fi
+  fi
   # Refuses when another session holds a live claim; otherwise claims it.
   if ! check_issue_claim "$ISSUE_REF" "$BRANCH_NAME"; then
     exit 1
