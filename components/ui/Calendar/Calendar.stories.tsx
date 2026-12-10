@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { Calendar, type CalendarEvent } from './Calendar';
 import { Select } from '../Select';
 import { Button } from '../Button';
@@ -126,5 +126,20 @@ export const InteractionTestNavigation: Story = {
     await expect(await canvas.findByRole('heading', { name: 'April 2026' })).toBeInTheDocument();
     await userEvent.click(canvas.getByRole('radio', { name: 'Week' }));
     await expect(canvas.getByRole('heading', { level: 2 })).not.toHaveTextContent('April 2026');
+  },
+};
+
+/** @summary Today pill in month view, none in week columns */
+export const InteractionTestTodayPill: Story = {
+  tags: ['!manifest', 'interaction-test'],
+  args: { initialDate: new Date() },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const pill = '.bds-calendar__day-number--today';
+    await waitFor(() => expect(canvasElement.querySelector(pill)).toHaveTextContent(/\d/));
+    await userEvent.click(canvas.getByRole('radio', { name: 'Week' }));
+    await canvas.findByRole('radio', { name: 'Week', checked: true });
+    await expect(canvasElement.querySelector('.fc-timegrid-col-misc .bds-calendar__day-number')).toBeNull();
+    await expect(canvasElement.querySelector(pill)).toBeNull();
   },
 };
