@@ -23,7 +23,7 @@
   font-family: var(--bds-font-family-label);
   font-weight: var(--bds-font-weight-medium);
   line-height: var(--bds-font-line-height-snug);
-  border-radius: var(--bds-border-radius-md);
+  border-radius: var(--bds-button-radius, var(--bds-border-radius-md));
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
@@ -57,7 +57,7 @@
   padding-inline: var(--bds-padding-tiny);
   font-size: var(--bds-label-xs);
   gap: var(--bds-gap-xs);
-  border-radius: var(--bds-border-radius-sm);
+  border-radius: var(--bds-button-radius, var(--bds-border-radius-sm));
 }
 
 .bds-button--size-sm {

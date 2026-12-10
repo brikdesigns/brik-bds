@@ -216,6 +216,16 @@
       ],
       "setIn": []
     },
+    "--bds-button-radius": {
+      "kind": "knob",
+      "readBy": [
+        "button"
+      ],
+      "readIn": [
+        "components/ui/Button/Button.css"
+      ],
+      "setIn": []
+    },
     "--bds-calendar-toolbar-panel-min-width": {
       "kind": "knob",
       "readBy": [
@@ -980,6 +990,17 @@
         "content-system/blueprints/astro/SiteHeader.astro",
         "content-system/blueprints/astro/__generated__/SiteHeader.css"
       ]
+    },
+    "--bds-site-header-logo-height": {
+      "kind": "knob",
+      "readBy": [
+        "site-header"
+      ],
+      "readIn": [
+        "content-system/blueprints/astro/SiteHeader.astro",
+        "content-system/blueprints/astro/__generated__/SiteHeader.css"
+      ],
+      "setIn": []
     },
     "--bds-site-header-mega-columns": {
       "kind": "runtime",

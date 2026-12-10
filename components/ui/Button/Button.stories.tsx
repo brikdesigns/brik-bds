@@ -344,3 +344,35 @@ export const InteractionTestServiceHook: Story = {
     await expect(contrastRatio(themed.color, themed.backgroundColor)).toBeGreaterThanOrEqual(3);
   },
 };
+
+/**
+ * Tier-4 radius hook (ADR-014): an ancestor sets `--bds-button-radius` to the
+ * pill radius and every Button inside rounds without a consumer rule. An unset
+ * Button keeps the `md` radius.
+ *
+ * @summary Verifies an ancestor can set a pill button radius
+ */
+export const InteractionTestPillRadius: Story = {
+  tags: ['!manifest', 'interaction-test'],
+  render: () => (
+    <Row>
+      <Button variant="primary">Default radius</Button>
+      <div
+        style={
+          {
+            '--bds-button-radius': 'var(--bds-border-radius-pill)',
+          } as React.CSSProperties
+        }
+      >
+        <Button variant="primary">Pill radius</Button>
+      </div>
+    </Row>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const base = getComputedStyle(canvas.getByRole('button', { name: 'Default radius' }));
+    const pill = getComputedStyle(canvas.getByRole('button', { name: 'Pill radius' }));
+
+    await expect(pill.borderTopLeftRadius).not.toBe(base.borderTopLeftRadius);
+  },
+};
