@@ -353,6 +353,12 @@ beforeAll(async () => {
     code, kbd, samp, pre, tt {
       font-family: 'IBM Plex Mono', 'Liberation Mono', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace !important;
     }
+    /* Undo storybook-overrides.css's canvas body font: the #2119 audit flags a
+       slot by its computed family matching no token, so a token-font body
+       would let every inheriting slot pass. Keeps the baselines' bare canvas. */
+    body {
+      font-family: initial !important;
+    }
   `;
   document.head.appendChild(style);
   // ~30 faces still decode here, now off the Vite dev server rather than the

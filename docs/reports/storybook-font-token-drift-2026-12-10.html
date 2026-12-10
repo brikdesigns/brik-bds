@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- report-meta: contract in docs/reports/README.md (ADR-046) -->
+<meta name="report-status" content="active">
+<meta name="report-type" content="assessment">
+<meta name="report-themes" content="design-system">
+<meta name="report-subject" content="bds">
+<meta name="report-owner" content="nstaner">
+<meta name="report-generated" content="2026-12-10">
+<meta name="report-supersedes" content="none">
+<meta name="report-cadence" content="once">
+<meta name="report-source" content="manual">
+<meta name="report-follow-up" content="digest:brikdesigns/brik-llm#6054">
+<meta name="report-follow-up" content="dropped: #2119 gate-scope widening needs the operator to name the class (CLAUDE.md gate rule); carried in the session hand-off">
+<!-- /report-meta -->
+<title>Storybook Font Token Drift</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font: 15px/1.55 -apple-system, "Segoe UI", sans-serif; max-width: 72rem; margin: 2rem auto; padding: 0 1rem; color: #222; background: #fff; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.2rem; margin-top: 2.25rem; border-bottom: 1px solid #ddd; padding-bottom: .25rem; }
+  table { border-collapse: collapse; width: 100%; margin: .75rem 0; font-size: 14px; }
+  th, td { border: 1px solid #ccc; padding: .35rem .5rem; text-align: left; vertical-align: top; }
+  th { background: #f4f4f4; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: .92em; background: #f3f3f3; padding: 0 .2em; overflow-wrap: anywhere; }
+  .answer { background: #eef6ff; border-left: 4px solid #2b6cb0; padding: .75rem 1rem; margin: 1rem 0; }
+  .quote { background: #fff4e5; border-left: 4px solid #dd6b20; padding: .5rem 1rem; margin: .75rem 0; }
+  .wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+
+<h1>Storybook Font Token Drift — 2026-12-10</h1>
+
+<div class="quote">
+<p>OPERATOR SAID 2026-12-10 (chat): "We're noticing components not referencing font tokens, the following is using Times, for instance. Let's reassess our storybook component library to identify any drift or broken design token references or opportunties for improvement." (story <code>content-date-time--default</code>)</p>
+</div>
+
+<div class="answer">
+<p><strong>No broken token references. The Times came from the Storybook canvas, which set no body font. Five components really did own no font, and are fixed in the same PR.</strong></p>
+<ul>
+<li>Canvas: every story body computed <code>Times</code> (729 of 731 stories loaded; 2 failed to load). Primitives that inherit on purpose, like DateTime, showed Times only in Storybook. The portal puts Poppins on <code>&lt;body&gt;</code>.</li>
+<li>Real defects: <code>HeroMediaCard</code>, <code>HeroMediaCardImage</code> and <code>HeroMediaCardPrice</code> never imported <code>Hero.css</code>. The DatePicker nav buttons and the Accordion trigger (both <code>&lt;button&gt;</code>) set no font family, so they fell to the UA button font (Arial).</li>
+<li>Static discipline holds: 0 unknown <code>var()</code> references, 0 literal font families, 0 hex colours in component CSS.</li>
+</ul>
+</div>
+
+<h2>1. Method</h2>
+<table>
+<tr><th>Instrument</th><th>What it reads</th><th>Positive control</th></tr>
+<tr><td>Computed-font sweep (Playwright, local Storybook)</td><td>Every story in <code>index.json</code>; each visible element with direct text; flags a computed <code>font-family</code> carrying no token font (Poppins / Courier New / IBM Plex / Hind / Playfair / monospace)</td><td>DateTime's 4 stories flagged <code>Times</code> before the fix</td></tr>
+<tr><td><code>lint-tokens</code> Rule 3 (unknown token)</td><td><code>var(--bds-*)</code> in component CSS</td><td>Planted <code>var(--bds-text-totally-fake)</code> and <code>var(--bds-font-family-nope)</code>: both ERROR</td></tr>
+<tr><td><code>lint-naming-canon</code></td><td><code>dist/tokens.css</code> against Figma-generated names</td><td>A stale local <code>dist/</code> (Nov 30) reported 126 violations; after <code>build:dist-tokens</code>, 0 live</td></tr>
+</table>
+
+<h2>2. Findings</h2>
+<div class="wrap"><table>
+<tr><th>#</th><th>Finding</th><th>Evidence</th><th>Disposition</th></tr>
+<tr><td>1</td><td>Storybook canvas sets no body font, so anything that inherits renders in the UA serif</td><td><code>.storybook/preview.tsx:35-45</code> imports tokens only; portal <code>src/app/layout.tsx:46</code> sets Poppins on body</td><td>Fixed: <code>storybook-overrides.css</code> sets <code>body { font-family: var(--bds-font-family-body) }</code>; <code>vitest.visual.setup.ts</code> resets it to <code>initial</code> so the #2119 missing-type audit and the baselines keep the bare canvas</td></tr>
+<tr><td>2</td><td>Hero media-card parts render unstyled outside <code>&lt;Hero&gt;</code>. They are exported and documented as composable inside <code>&lt;Card href&gt;</code></td><td><code>content-system/blueprints/react/index.ts:83-95</code>; <code>Hero.tsx:86</code> is the only importer of <code>Hero.css</code></td><td>Fixed: <code>import './Hero.css'</code> in all three parts</td></tr>
+<tr><td>3</td><td>DatePicker ‹ › nav buttons fall to the UA button font (Arial)</td><td><code>components/ui/DatePicker/DatePicker.css:149</code></td><td>Fixed: <code>font-family: var(--bds-font-family-label)</code>, matching <code>__month-label</code> and <code>__day-label</code></td></tr>
+<tr><td>3b</td><td>Accordion trigger <code>&lt;button&gt;</code> sets no font family, so caller text in the <code>action</code> slot renders in Arial</td><td><code>components/ui/Accordion/Accordion.css:17</code>; <code>Accordion.tsx:63</code>; found by the after-sweep</td><td>Fixed: <code>font-family: var(--bds-font-family-body)</code> on <code>.bds-accordion-trigger__action</code> only. A first cut on the whole trigger also moved the Default story's pixels by 5% (the icon line's height follows the button font), so it was narrowed to the slot that had the defect</td></tr>
+<tr><td>4</td><td>The #2119 audit misses some text slots. It matches only class suffixes exactly <code>__content|__body|__description|__caption</code>, so <code>__row-body</code>, <code>__brand-extra</code> and root blocks are never audited. A literal <code>font-family: Times</code> passes <code>lint-tokens</code></td><td><code>.storybook/vitest.visual.setup.ts:398-410</code>; planted literal produced no error</td><td>Open: widening a gate needs the operator's naming of the class (CLAUDE.md gate rule). Carried to the hand-off alongside the linter-sprawl question</td></tr>
+<tr><td>5</td><td>3 raw <code>rgba</code> shadows, each lint-ignored with "promote to Figma"</td><td><code>Slider.css:21</code>, <code>Toast.css:13</code>, <code>Sheet.css:43</code></td><td>Improvement, not drift — week's <code>meta:digest</code></td></tr>
+<tr><td>6</td><td>13 <code>lint-tokens</code> warnings, all hardcoded values in <code>*.stories.tsx</code> (BrikDevBar widgets, Card, Icons)</td><td><code>npm run lint-tokens</code></td><td>Improvement — week's <code>meta:digest</code></td></tr>
+</table></div>
+
+<h2>3. Not defects</h2>
+<table>
+<tr><th>Sweep hit</th><th>Why it is fine</th></tr>
+<tr><td><code>bds-filter-bar__status</code>, <code>bds-comment-composer__status</code>, <code>bds-visually-hidden</code></td><td>Visually hidden live regions / screen-reader text (<code>FilterBar.css:36-46</code>, <code>CommentComposer.css:77-86</code>)</td></tr>
+<tr><td><code>bds-card__row-body</code>, <code>bds-footer__brand-extra</code>, <code>bds-sidebar-nav__profile</code>, <code>interactive-list-item</code> glyphs, BlockReveal, Atmospheres</td><td>Slots holding caller content; the story passed raw text, which now inherits the canvas body font like a consumer's would</td></tr>
+<tr><td>Health "Completeness 97% (138/143)"</td><td>The 5 gaps are dev widgets (BrikDevBar, DevFeedbackWidget), CSS-less primitives (Icon, Row) and the <code>shared</code> utility folder</td></tr>
+</table>
+
+<h2>4. Before / after</h2>
+<table>
+<tr><th>Sweep</th><th>Stories loaded</th><th>Canvas body font</th><th>Stories with a non-token text font</th><th>Text elements</th></tr>
+<tr><td>Before (main @ <code>ce48c85f</code>)</td><td>729 of 731</td><td><code>Times</code> on 729</td><td>60</td><td>144</td></tr>
+<tr><td>After (this branch, before the Accordion fix)</td><td>731 of 731</td><td>Poppins on 730; 1 load race (<code>components-badge--neutral</code>, Poppins on re-probe)</td><td>3</td><td>5</td></tr>
+<tr><td>After the Accordion fix (probe of the affected story)</td><td>1 of 1</td><td>Poppins</td><td>2 (story fixtures below)</td><td>Accordion <code>__action</code>: Poppins</td></tr>
+</table>
+<table>
+<tr><th>Remaining hit</th><th>Disposition</th></tr>
+<tr><td><code>containers-accordion--with-trigger-slots</code>: <code>__action</code> text in Arial. <code>.bds-accordion-trigger</code> is a <code>&lt;button&gt;</code> with no font family, so caller text gets the UA button font</td><td>Fixed in this PR (same class as #3). AGENT DECIDED (revisable): include it under the operator's YES — evidence: the after-sweep — revert: drop the <code>Accordion.css</code> hunk</td></tr>
+<tr><td>Popover and deprecated CollapsibleCard stories: raw <code>&lt;button&gt;</code> in the story fixture</td><td>Story fixture, not component</td></tr>
+</table>
+<p>Gate check: with the visual-gate reset applied (<code>body { font-family: initial !important }</code>), DateTime computes <code>Times</code> again while the fixed Hero price and DatePicker nav button stay Poppins. The #2119 audit and the baselines keep seeing the bare canvas.</p>
+
+</body>
+</html>

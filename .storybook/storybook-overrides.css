@@ -16,6 +16,20 @@
  */
 
 /* ============================================
+   CANVAS BODY FONT — the consumer contract
+
+   Every consumer sets a body font (the portal puts Poppins on <body>), and
+   BDS primitives that inherit on purpose — DateTime's `font-family: inherit`,
+   caller text in a slot — read it. With no body font here the canvas fell
+   through to the UA serif (Times). The visual gate resets this in
+   vitest.visual.setup.ts so the #2119 missing-type audit still sees a slot
+   that owns no font.
+   ============================================ */
+body {
+  font-family: var(--bds-font-family-body);
+}
+
+/* ============================================
    STORYBOOK-SCOPED CHROME TOKENS
 
    These --sb-* variables are NOT canonical BDS tokens — they're scoped

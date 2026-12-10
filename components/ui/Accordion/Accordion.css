@@ -64,6 +64,7 @@
 .bds-accordion-trigger__action {
   display: flex;
   align-items: center;
+  font-family: var(--bds-font-family-body);
   color: var(--bds-text-secondary);
   flex-shrink: 0;
 }

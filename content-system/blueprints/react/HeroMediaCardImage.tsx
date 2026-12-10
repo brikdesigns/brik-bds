@@ -12,6 +12,7 @@ import { type HTMLAttributes } from 'react';
 
 import { Frame, type FrameRatio } from '../../../components/ui/Frame/Frame';
 import { bdsClass } from '../../../components/utils';
+import './Hero.css';
 
 export interface HeroMediaCardImageProps extends HTMLAttributes<HTMLElement> {
   /** Image URL. */

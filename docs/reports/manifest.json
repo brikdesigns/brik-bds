@@ -2,7 +2,7 @@
   "schema": 1,
   "generated_by": "brikdesigns/brik-llm:scripts/reports/report-meta.py",
   "contract": "docs/reports/README.md#metadata-contract",
-  "count": 18,
+  "count": 19,
   "reports": [
     {
       "path": "docs/reports/2026-09-26-foundations-disconnect-assessment.html",
@@ -229,6 +229,21 @@
       "subject": "bds",
       "owner": "nstaner",
       "generated": "2026-11-22",
+      "supersedes": "none",
+      "cadence": "once",
+      "source": "manual"
+    },
+    {
+      "path": "docs/reports/storybook-font-token-drift-2026-12-10.html",
+      "title": "Storybook Font Token Drift",
+      "status": "active",
+      "type": "assessment",
+      "themes": [
+        "design-system"
+      ],
+      "subject": "bds",
+      "owner": "nstaner",
+      "generated": "2026-12-10",
       "supersedes": "none",
       "cadence": "once",
       "source": "manual"

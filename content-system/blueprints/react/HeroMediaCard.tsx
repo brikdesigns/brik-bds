@@ -29,6 +29,7 @@ import { type ElementType, type HTMLAttributes, type ReactNode } from 'react';
 
 import { Frame, type FrameRatio } from '../../../components/ui/Frame/Frame';
 import { bdsClass } from '../../../components/utils';
+import './Hero.css';
 
 export interface HeroMediaCardMissing {
   /** Fallback message rendered in place of the card content. */
