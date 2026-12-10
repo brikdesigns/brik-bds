@@ -1,0 +1,83 @@
+---
+/**
+ * TickerStrip — a single scrolling line of short text items (event dates,
+ * announcements, sponsors' names). Astro-only block on the canonical rail
+ * (ADR-037, brik-client-portal#8070): `rails: ["astro"]` in
+ * blueprint-library.json, so there is no React twin.
+ *
+ * Built on the `Marquee` primitive through the shared `_Marquee` partial
+ * (ADR-039 §Decision 2): this block defines no `@keyframes` and no `bds-*`
+ * class. The partial emits `bds-marquee*`, whose CSS stops the scroll and
+ * wraps the items into one centred row under `prefers-reduced-motion: reduce`,
+ * so the strip is reduced-motion-gated by construction.
+ *
+ * Why a new block rather than `LogoWall` with `contentMotion: marquee`: a logo
+ * wall scrolls images; a ticker scrolls text, with its own type treatment and
+ * no logo sizing.
+ *
+ * `blueprintKey` is supplied by `BlueprintDispatcher.astro` and rendered as
+ * `data-blueprint-key`; composing this block directly emits no key marker.
+ *
+ * Contract: BlueprintProps.
+ *   - section.title?                  — accessible label for the strip; not
+ *                                       rendered visibly
+ *   - section.items[]                 — one entry per ticker item, in order:
+ *       item.title        = the text that scrolls
+ *       item.href?        = link wrapping the text
+ *     (`description` is not rendered.)
+ *
+ * Token pairs — paired family ↔ size only:
+ *   item        : --bds-font-family-label + --bds-label-lg
+ *
+ * required_facts: []. Section-driven.
+ *
+ * a11y: a labelled region (aria-label from section.title, else "Highlights").
+ * The partial's duplicate track group is aria-hidden, so the items are
+ * announced once.
+ */
+import type { BlueprintProps, KnownBlueprintKey } from './types';
+import { resolveSectionTitles } from './types';
+import Marquee from './_Marquee.astro';
+
+interface Props extends BlueprintProps {
+  /** Supplied by `BlueprintDispatcher.astro`; rendered as `data-blueprint-key`. */
+  blueprintKey?: KnownBlueprintKey;
+}
+
+const { section, blueprintKey } = Astro.props;
+const titles = resolveSectionTitles(section);
+---
+
+<section
+  class="bp-ticker-strip"
+  aria-label={titles.title ?? 'Highlights'}
+  data-blueprint-key={blueprintKey}
+>
+  <Marquee items={section.items} itemClass="bp-ticker-strip__item" pauseOnHover />
+</section>
+
+<style>
+  .bp-ticker-strip {
+    padding-block: var(--bds-padding-md);
+    background: var(--bds-surface-secondary);
+    border-block: var(--bds-border-width-sm) solid var(--bds-border-secondary);
+  }
+</style>
+
+<!-- The items render inside `_Marquee`, outside this block's scope hash. -->
+<style is:global>
+  .bp-ticker-strip__item {
+    font-family: var(--bds-font-family-label);
+    font-size: var(--bds-label-lg);
+    font-weight: var(--bds-font-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    color: var(--bds-text-primary);
+    text-decoration: none;
+  }
+
+  a.bp-ticker-strip__item:hover {
+    text-decoration: underline;
+  }
+</style>

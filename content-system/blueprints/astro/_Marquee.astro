@@ -6,6 +6,9 @@
  * pure-CSS — so this partial emits the same `bds-marquee*` DOM and the shared
  * `Marquee.css` (→ `dist/styles.css`) drives both rails identically.
  *
+ * An item with no `imageUrl` renders as a text item (`<span>`/`<a>` carrying
+ * `itemClass`), so a text ticker (`TickerStrip.astro`) reuses the same track.
+ *
  * A blueprint never hand-rolls a `@keyframes` or an inline `animation:` — a
  * block selects `contentMotion: marquee` and dispatches its item strip through
  * this partial. Underscore-prefixed: a presentational partial composed by blocks
@@ -46,9 +49,11 @@ interface Props {
   pauseOnHover?: boolean;
   /** Edge fade mask. Default `true`. */
   fade?: boolean;
+  /** Class on the `<span>` an item renders when it has no `imageUrl` (a text ticker item). */
+  itemClass?: string;
 }
 
-const { items, direction = 'ltr', pauseOnHover = false, fade = true } = Astro.props;
+const { items, direction = 'ltr', pauseOnHover = false, fade = true, itemClass } = Astro.props;
 ---
 
 <div
@@ -63,7 +68,9 @@ const { items, direction = 'ltr', pauseOnHover = false, fade = true } = Astro.pr
         which renders `children` verbatim in both groups). */}
     <div class="bds-marquee__group">
       {items.map((item) =>
-        item.href ? (
+        !item.imageUrl ? (
+          item.href ? <a href={item.href} class={itemClass}>{item.title}</a> : <span class={itemClass}>{item.title}</span>
+        ) : item.href ? (
           <a href={item.href}><img src={item.imageUrl} alt={item.imageAlt ?? item.title} loading="lazy" /></a>
         ) : (
           <img src={item.imageUrl} alt={item.imageAlt ?? item.title} loading="lazy" />
@@ -72,7 +79,9 @@ const { items, direction = 'ltr', pauseOnHover = false, fade = true } = Astro.pr
     </div>
     <div class="bds-marquee__group" aria-hidden="true">
       {items.map((item) =>
-        item.href ? (
+        !item.imageUrl ? (
+          item.href ? <a href={item.href} class={itemClass}>{item.title}</a> : <span class={itemClass}>{item.title}</span>
+        ) : item.href ? (
           <a href={item.href}><img src={item.imageUrl} alt={item.imageAlt ?? item.title} loading="lazy" /></a>
         ) : (
           <img src={item.imageUrl} alt={item.imageAlt ?? item.title} loading="lazy" />

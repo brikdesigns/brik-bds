@@ -56,6 +56,10 @@
  *   testimonials_featured_large   → TestimonialsFeaturedLarge
  *   testimonials_card_grid        → TestimonialsCardGrid
  *   process_steps_numbered        → ProcessStepsNumbered
+ *   speaker_card_grid             → SpeakerCardGrid
+ *   ce_credits_list               → CeCreditsList
+ *   ticket_card                   → TicketCard
+ *   ticker_strip                  → TickerStrip
  *   cta_split_contact             → Cta             layout="split"
  *   cta_centered                  → Cta             layout="default"
  *   logo_wall                     → LogoWall
@@ -97,6 +101,10 @@ import StatsBar from './StatsBar.astro';
 import TestimonialsFeaturedLarge from './TestimonialsFeaturedLarge.astro';
 import TestimonialsCardGrid from './TestimonialsCardGrid.astro';
 import ProcessStepsNumbered from './ProcessStepsNumbered.astro';
+import SpeakerCardGrid from './SpeakerCardGrid.astro';
+import CeCreditsList from './CeCreditsList.astro';
+import TicketCard from './TicketCard.astro';
+import TickerStrip from './TickerStrip.astro';
 import LogoWall from './LogoWall.astro';
 import CollectionIndex from './CollectionIndex.astro';
 import CollectionEntry from './CollectionEntry.astro';
@@ -124,6 +132,10 @@ const BLUEPRINT_REGISTRY = {
   testimonials_featured_large: { component: TestimonialsFeaturedLarge, props: {} },
   testimonials_card_grid: { component: TestimonialsCardGrid, props: { blueprintKey: 'testimonials_card_grid' } },
   process_steps_numbered: { component: ProcessStepsNumbered, props: { blueprintKey: 'process_steps_numbered' } },
+  speaker_card_grid: { component: SpeakerCardGrid, props: { blueprintKey: 'speaker_card_grid' } },
+  ce_credits_list: { component: CeCreditsList, props: { blueprintKey: 'ce_credits_list' } },
+  ticket_card: { component: TicketCard, props: { blueprintKey: 'ticket_card' } },
+  ticker_strip: { component: TickerStrip, props: { blueprintKey: 'ticker_strip' } },
   cta_split_contact: { component: Cta, props: { layout: 'split', blueprintKey: 'cta_split_contact' } },
   cta_centered: { component: Cta, props: { layout: 'default', blueprintKey: 'cta_centered' } },
   logo_wall: { component: LogoWall, props: {} },

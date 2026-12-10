@@ -72,6 +72,11 @@ const BLOCKS = [
   { name: 'FaqAccordion', layouts: [null] },
   { name: 'TestimonialsCardGrid', layouts: [null] },
   { name: 'ProcessStepsNumbered', layouts: [null] },
+  // Event-section blocks (`rails: ["astro"]`, brik-client-portal#8070) — no React twin, one slug each.
+  { name: 'SpeakerCardGrid', layouts: [null] },
+  { name: 'CeCreditsList', layouts: [null] },
+  { name: 'TicketCard', layouts: [null] },
+  { name: 'TickerStrip', layouts: [null] },
 ];
 
 /**
