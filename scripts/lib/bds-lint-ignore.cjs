@@ -4,7 +4,7 @@
  * Shared `bds-lint-ignore` marker semantics for the BDS lint gates
  * (lint-tokens, token-coverage, slot-pattern-check, canonical-class-check).
  *
- * `bds-lint-ignore` is the escape hatch for the token / inline-var / slot /
+ * `bds-lint-ignore` is the escape hatch for the token / slot /
  * canonical-class lints — it suppresses the check on its line. But a
  * suppression with no justification is a Class-5 ungated escape hatch: a real
  * gate whose bypass is itself ungated (brikdesigns/brik-bds#1469). So the
