@@ -12,8 +12,9 @@ name: Release
 #   1. Bump `version` in `package.json` as part of the change PR.
 #   2. After PR merges to main: `git tag v0.46.0 && git push origin v0.46.0`
 #      (or `npm version <patch|minor|major>` to bump+tag in one step before PR).
-#   3. This workflow validates that `package.json` matches the tag, runs the
-#      same `npm run validate` that pre-commit runs, and publishes.
+#   3. This workflow validates that `package.json` matches the tag, runs its
+#      own Validate step (lint-tokens, jsdoc, blueprints, typecheck — not
+#      `npm run validate`), and publishes.
 #
 # Re-runnable: a failed publish can be re-triggered via workflow_dispatch with
 # the same version string. The `concurrency` block does NOT cancel in-flight
