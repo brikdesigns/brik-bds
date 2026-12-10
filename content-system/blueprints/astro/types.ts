@@ -61,7 +61,7 @@ export type KnownBlueprintKey =
  * The portal generation preflight (#621) reads it to warn when a generated
  * key is known-but-unwired (renders as fallback).
  *
- * Kept honest two ways, both on pre-push (`npm run validate`):
+ * Kept honest two ways, both on pre-push (`npm run validate:full`):
  *   - `satisfies readonly KnownBlueprintKey[]` (tsc) — every wired key is a
  *     real blueprint key.
  *   - `scripts/validate-blueprints.mjs` — this list, the dispatcher's
