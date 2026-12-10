@@ -8,8 +8,12 @@
 }
 
 /*
- * FullCalendar injects its own stylesheet at runtime; its `--fc-*` variables
- * are the supported theming hook. Scoped to `.bds-calendar` so a second,
+ * FullCalendar injects its own stylesheet at runtime, UNLAYERED, so it beats
+ * every rule in this `@layer` regardless of specificity. Its `.fc-h-event`
+ * paints `background-color: var(--fc-event-bg-color)` etc., so the event
+ * modifiers below set the `--fc-event-*` variables (which FC reads) rather than
+ * relying on a bare `background-color` that FC would override. The `--fc-*`
+ * variables are the supported theming hook. Scoped to `.bds-calendar` so a second,
  * un-themed FullCalendar on the page keeps its defaults.
  */
 .bds-calendar .fc {
@@ -21,6 +25,10 @@
   --fc-event-bg-color: var(--bds-surface-neutral);
   --fc-event-border-color: var(--bds-border-neutral);
   --fc-event-text-color: var(--bds-text-on-color-light);
+  --fc-highlight-color: var(--bds-background-muted);
+  --fc-non-business-color: var(--bds-surface-muted);
+  --fc-event-selected-overlay-color: var(--bds-background-overlay);
+  --fc-small-font-size: var(--bds-body-xs);
   font-family: var(--bds-font-family-body);
   font-size: var(--bds-body-sm);
   color: var(--bds-text-primary);
@@ -77,9 +85,9 @@
   border-radius: var(--bds-border-radius-sm);
   border-width: var(--bds-border-width-sm);
   padding: var(--bds-padding-tiny) var(--bds-padding-xs);
-  background-color: var(--bds-surface-neutral);
-  border-color: var(--bds-border-neutral);
-  color: var(--bds-text-on-color-light);
+  --fc-event-bg-color: var(--bds-surface-neutral);
+  --fc-event-border-color: var(--bds-border-neutral);
+  --fc-event-text-color: var(--bds-text-on-color-light);
 }
 
 .bds-calendar .fc .bds-calendar__event:focus-visible {
@@ -105,47 +113,47 @@
 /* ─── Tone (valence, as Badge) + color (accent hue, as Tag) */
 
 .bds-calendar .fc .bds-calendar__event--tone-positive {
-  background-color: var(--bds-surface-positive);
-  border-color: var(--bds-border-positive);
+  --fc-event-bg-color: var(--bds-surface-positive);
+  --fc-event-border-color: var(--bds-border-positive);
 }
 
 .bds-calendar .fc .bds-calendar__event--tone-warning {
-  background-color: var(--bds-surface-warning);
-  border-color: var(--bds-border-warning);
+  --fc-event-bg-color: var(--bds-surface-warning);
+  --fc-event-border-color: var(--bds-border-warning);
 }
 
 .bds-calendar .fc .bds-calendar__event--tone-negative {
-  background-color: var(--bds-surface-negative);
-  border-color: var(--bds-border-negative);
+  --fc-event-bg-color: var(--bds-surface-negative);
+  --fc-event-border-color: var(--bds-border-negative);
 }
 
 .bds-calendar .fc .bds-calendar__event--color-blue {
-  background-color: var(--bds-surface-accent-blue);
-  border-color: var(--bds-border-accent-blue);
+  --fc-event-bg-color: var(--bds-surface-accent-blue);
+  --fc-event-border-color: var(--bds-border-accent-blue);
 }
 
 .bds-calendar .fc .bds-calendar__event--color-green {
-  background-color: var(--bds-surface-accent-green);
-  border-color: var(--bds-border-accent-green);
+  --fc-event-bg-color: var(--bds-surface-accent-green);
+  --fc-event-border-color: var(--bds-border-accent-green);
 }
 
 .bds-calendar .fc .bds-calendar__event--color-orange {
-  background-color: var(--bds-surface-accent-orange);
-  border-color: var(--bds-border-accent-orange);
+  --fc-event-bg-color: var(--bds-surface-accent-orange);
+  --fc-event-border-color: var(--bds-border-accent-orange);
 }
 
 .bds-calendar .fc .bds-calendar__event--color-purple {
-  background-color: var(--bds-surface-accent-purple);
-  border-color: var(--bds-border-accent-purple);
+  --fc-event-bg-color: var(--bds-surface-accent-purple);
+  --fc-event-border-color: var(--bds-border-accent-purple);
 }
 
 .bds-calendar .fc .bds-calendar__event--color-red {
-  background-color: var(--bds-surface-accent-red);
-  border-color: var(--bds-border-accent-red);
+  --fc-event-bg-color: var(--bds-surface-accent-red);
+  --fc-event-border-color: var(--bds-border-accent-red);
 }
 
 .bds-calendar .fc .bds-calendar__event--color-yellow {
-  background-color: var(--bds-surface-accent-yellow);
-  border-color: var(--bds-border-accent-yellow);
+  --fc-event-bg-color: var(--bds-surface-accent-yellow);
+  --fc-event-border-color: var(--bds-border-accent-yellow);
 }
 }
