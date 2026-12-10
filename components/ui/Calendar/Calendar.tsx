@@ -84,6 +84,8 @@ const VIEW_LABEL: Record<CalendarView, string> = {
 const PLUGINS = [dayGridPlugin, timeGridPlugin, interactionPlugin];
 
 function renderDayNumber(arg: DayCellContentArg) {
+  // timeGrid columns call this with an empty dayNumberText; skip so --today paints no empty pill.
+  if (!arg.dayNumberText) return null;
   return (
     <span
       className={bdsClass('bds-calendar__day-number', arg.isToday && 'bds-calendar__day-number--today')}
