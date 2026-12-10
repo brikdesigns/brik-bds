@@ -56,6 +56,7 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync, realpathSync } from 'node:fs';
 import { resolve, join, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { hasLintIgnore, isBareLintIgnore } from './lib/bds-lint-ignore.cjs';
 
 // ── Defaults ─────────────────────────────────────────────────────────────
 
@@ -185,21 +186,26 @@ export function stripCssComments(input) {
 
 // ── Token extraction ─────────────────────────────────────────────────────
 
+/** True when the line carries a `bds-lint-ignore` marker with a reason. */
+function waivesLine(line) {
+  return hasLintIgnore(line) && !isBareLintIgnore(line);
+}
+
 /**
  * Extract every token name in the allowed prefixes from a body of text.
  * Returns a Set for stable diff semantics.
  *
- * Honors the `bds-lint-ignore` comment directive used elsewhere in BDS
- * (see scripts/lint-tokens.js, scripts/token-coverage.js): any line
- * containing the literal `bds-lint-ignore` is skipped before extraction,
- * matching the rest of the BDS lint toolchain. The TextInput component-
+ * Honors the `bds-lint-ignore` comment directive on the shared grammar
+ * (scripts/lib/bds-lint-ignore.cjs, also used by scripts/lint-tokens.js): a
+ * line whose marker carries a reason is skipped before extraction. A bare
+ * marker waives nothing (brik-bds#3470 §4 row 2). The TextInput component-
  * scoped `--text-input-focus-ring-width` CSS variable is the canonical
  * example of an intentionally non-canonical name annotated this way.
  */
 export function extractTokenReferences(text, prefixes = DEFAULT_PREFIXES) {
   const filtered = text
     .split(/\r?\n/)
-    .filter((line) => !line.includes('bds-lint-ignore'))
+    .filter((line) => !waivesLine(line))
     .join('\n');
   const stripped = stripCssComments(filtered);
   const prefixGroup = prefixes.join('|');
@@ -403,7 +409,7 @@ function escapeRegExp(s) {
 /**
  * Locate every *whole-token* occurrence of `token` in `text`, 1-based.
  * The negative lookahead prevents `--surface` matching inside
- * `--surface-primary`. Lines that are pure `//` comments or carry a
+ * `--surface-primary`. Lines that are pure `//` comments or carry a reasoned
  * `bds-lint-ignore` directive are skipped, mirroring `extractTokenReferences`,
  * so the region we point at is a line the scanner actually counted.
  */
@@ -413,7 +419,7 @@ function locateTokenInText(text, token) {
   const lines = text.split(/\r?\n/);
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    if (/^[ \t]*\/\//.test(line) || line.includes('bds-lint-ignore')) continue;
+    if (/^[ \t]*\/\//.test(line) || waivesLine(line)) continue;
     re.lastIndex = 0;
     let m;
     while ((m = re.exec(line)) !== null) {

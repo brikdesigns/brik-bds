@@ -178,6 +178,16 @@ describe('extractTokenReferences', () => {
     expect(refs.has('--surface-paper')).toBe(true);
   });
 
+  it('does not honor a bare `bds-lint-ignore` (shared waiver grammar, #3470)', () => {
+    const css = [
+      '--text-zz-invented: 1px; /* bds-lint-ignore */',
+      '--surface-zz-invented: #fff; // bds-lint-ignore',
+    ].join('\n');
+    const refs = extractTokenReferences(css);
+    expect(refs.has('--text-zz-invented')).toBe(true);
+    expect(refs.has('--surface-zz-invented')).toBe(true);
+  });
+
   it('does not collapse `-*` glob suffixes inside block comments', () => {
     // Regression: the block-comment stripper must remove the entire comment
     // BEFORE token extraction. Otherwise the regex grabs `--color-grayscale`
