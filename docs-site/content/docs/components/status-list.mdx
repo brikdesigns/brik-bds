@@ -66,7 +66,7 @@ Pass `items`. A row's `description` is a `ReactNode`, so it can hold inline cont
 
 ## Lifecycle
 
-A `StatusList` shows while any row is not `complete`. Once every row is complete, the page replaces it with the output it was tracking; the history stays in a timeline. Inside an `ActivityTimeline` event it is a snapshot, never live state. See [Status and events](/docs/build-standards/status-and-events).
+A `StatusList` shows while any row is not `complete`. Once every row is complete, the page replaces it with the output it was tracking; the history stays in a timeline. It never nests inside an `ActivityTimeline` entry. See [Status and events](/docs/build-standards/status-and-events).
 
 ## API
 

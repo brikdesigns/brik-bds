@@ -18,7 +18,7 @@ The component renders whatever `events` sequence it's given — edit the `events
 
 ## Content
 
-An event's optional `content` slot takes any node and renders it below `detail`, above `timestamp` — a `TagGroup` of changed fields, or a decision body with a `Tag`, text, and a clickable `TextLink`. The consumer composes the nodes; ActivityTimeline stays a pure display component.
+An event's optional `content` slot renders below `detail`, above `timestamp`, and holds a closed allowlist: at most one `Tag`, at most one `Badge`, short body text, at most one `TextLink`, and a `TagGroup` only for changed fields. Never a list or container (`StatusList`, `InteractiveListItem`, `Card`, `Table`, nested `ActivityTimeline`). A phase completing is a `Badge`, a detail line and a `TextLink`. A record's feed shows only that record's events. Full rules: [Entry anatomy](https://design.brikdesigns.com/docs/components/activity-timeline#entry-anatomy). ActivityTimeline stays a pure display component.
 
 <Canvas of={Stories.WithContent} />
 
