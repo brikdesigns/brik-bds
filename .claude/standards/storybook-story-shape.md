@@ -261,7 +261,7 @@ Reference: [#605](https://github.com/brikdesigns/brik-bds/issues/605) (Banner go
 
 ## MCP discipline — mandatory
 
-The Storybook MCP server (`get-documentation`) is what agents in consumer repos (`brik-client-portal`, `renew-pms`, `freedom-client-portal`) hit to pick BDS primitives. Without `@summary` on every export and exactly one surface tag on every meta, agents get every component back as noise with no signal about applicability.
+The Storybook MCP server (`get-documentation`) is what agents in consumer repos (`brik-client-portal`, `brikdesigns`) hit to pick BDS primitives. Without `@summary` on every export and exactly one surface tag on every meta, agents get every component back as noise with no signal about applicability.
 
 ### `@summary` on every export
 
@@ -286,7 +286,7 @@ Under 60 characters per `@summary` — MCP truncates after that.
 | Tag | Use when |
 |---|---|
 | `surface-web` | Marketing / site surfaces — `brikdesigns.com`, Webflow client sites (`Footer`, `NavBar`, `PricingCard`, `Testimonial`, `ServiceBadge`) |
-| `surface-product` | Product app surfaces — portal / renew-pms / freedom (`AddableEntryList`, `FieldGrid`, `FilterBar`, `Sheet`, `SidebarNavigation`) |
+| `surface-product` | Product app surfaces — the portal (`AddableEntryList`, `FieldGrid`, `FilterBar`, `Sheet`, `SidebarNavigation`) |
 | `surface-shared` | Used in both contexts — **default for primitives** (`Button`, `Badge`, `Field`, `Modal`, `Toast`) |
 
 ```tsx
