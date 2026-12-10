@@ -75,10 +75,11 @@ const cta = section.cta && 'url' in section.cta ? section.cta : null;
     <ul class="bp-ticket-card__list">
       {section.items.map((item) => {
         const href = item.href ?? cta?.url;
+        const price = item.stat;
         return (
           <li class="bp-ticket-card__card">
             <h3 class="bp-ticket-card__name">{item.title}</h3>
-            {item.stat && <p class="bp-ticket-card__price">{item.stat}</p>}
+            {price && <p class="bp-ticket-card__price">{price}</p>}
             {item.description && (
               <p class="bp-ticket-card__description">{item.description}</p>
             )}
