@@ -201,6 +201,10 @@ jobs:
             'scripts/__tests__/lint-tokens-deprecated.test.mjs' \
             'scripts/__tests__/lint-tokens-tier4.test.mjs' \
             'content-system/blueprints/**' \
+            'content-system/atmospheres/**' \
+            'scripts/lint-atmosphere-tokens.mjs' \
+            'scripts/build-brand-brik-theme.mjs' \
+            'scripts/compile-client-theme.mjs' \
             'manifest/tier4-hooks.json' \
             '.github/workflows/tokens-gate.yml')"; then
             echo "✗ git diff failed for $BASE_SHA..$HEAD_SHA — cannot classify; failing closed."
@@ -435,6 +439,24 @@ jobs:
       - name: Check inlined widget tokens are in sync
         if: always() && steps.install.outcome == 'success'
         run: npm run gen:widget-tokens:check
+
+      # ─── brand-brik-theme-check (brik-bds#3470 §4 row 6) ────────────────────
+      #
+      # tokens/theme-brand-brik.generated.css is compiled from
+      # design-tokens/brand-kits/brik.json. Until #3470 the --check mode ran
+      # nowhere, so a kit edit without a regenerate shipped a stale theme.
+      - name: Check the Brik brand theme is in sync with its kit
+        if: always() && steps.install.outcome == 'success'
+        run: npm run build:brand-brik:check
+
+      # ─── atmosphere-tokens (brik-bds#2372, #3470 §4 row 5) ──────────────────
+      #
+      # Atmosphere colours derive from brand / accent roles, never a palette
+      # literal or an off-canon family. Until #3470 it ran only in
+      # `npm run validate`, which nothing invokes.
+      - name: Atmosphere token lint
+        if: always() && steps.install.outcome == 'success'
+        run: npm run lint-atmosphere-tokens
 
       # ─── health gate (#2366) ────────────────────────────────────────────────
       #
