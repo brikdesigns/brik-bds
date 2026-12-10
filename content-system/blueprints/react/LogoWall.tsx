@@ -13,6 +13,11 @@
  *   - `imageUrl` — the logo asset (consumer supplies a pre-monochromed SVG/PNG)
  *   - `imageAlt` — accessible name; falls back to `title` (the brand name)
  *   - `href`     — optional link wrapping the logo
+ *   - `external` — optional: open `href` in a new tab (`target="_blank"` +
+ *                  `rel="noopener noreferrer"`); the link takes the logo alt as its name
+ *
+ * Section-level optional slots: `section.description` renders as a description under
+ * the title; `section.logoSize: 'lg'` scales the logos to the carded-strip size.
  *
  * required_facts: []. Section-driven.
  *
@@ -37,10 +42,16 @@ export function LogoWall({ section }: Props) {
   const titleId = `${section.sectionKey}-title`;
   const hasHeading = Boolean(titles.title);
   const motion = section.contentMotion ?? 'none';
+  const logoSize = section.logoSize ?? 'sm';
 
   const logos = section.items.map((item, i) =>
     item.href ? (
-      <a key={`${item.title}-${i}`} href={item.href}>
+      <a
+        key={`${item.title}-${i}`}
+        href={item.href}
+        aria-label={item.external ? (item.imageAlt ?? item.title) : undefined}
+        {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      >
         <img src={item.imageUrl} alt={item.imageAlt ?? item.title} loading="lazy" />
       </a>
     ) : (
@@ -62,7 +73,13 @@ export function LogoWall({ section }: Props) {
           </h2>
         )}
 
-        <div className="bds-logo-wall__strip" data-motion={motion}>
+        {section.description && <p className="bds-logo-wall__description">{section.description}</p>}
+
+        <div
+          className="bds-logo-wall__strip"
+          data-motion={motion}
+          {...(logoSize === 'lg' ? { 'data-logo-size': logoSize } : {})}
+        >
           <BlockContentMotion contentMotion={motion}>{logos}</BlockContentMotion>
         </div>
       </div>

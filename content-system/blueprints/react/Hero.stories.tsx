@@ -265,6 +265,30 @@ export const DispatchedSplit: Story = {
 };
 
 /**
+ * `clientFacts.heroImageAlt` → the alt lands on the hero `<img>`. Omitted, the
+ * image stays decorative (`alt=""`, the stories above).
+ *
+ * @summary Dispatched split — hero image alt
+ */
+export const DispatchedSplitImageAlt: Story = {
+  args: {
+    section: splitSection,
+    clientFacts: {
+      ...baseClientFacts,
+      heroImageUrl: placeholderImage(960, 1200, '#eaf1fb', '#1f3d70', 'Hero'),
+      heroImageAlt: 'Campers paddling a canoe at sunrise',
+    },
+    theme: baseTheme,
+    layout: 'split',
+    blueprintKey: 'hero_split',
+  },
+  play: async ({ canvasElement }) => {
+    const img = canvasElement.querySelector('.bds-hero__media img');
+    await expect(img?.getAttribute('alt')).toBe('Campers paddling a canoe at sunrise');
+  },
+};
+
+/**
  * `section.mediaPosition = 'start'` — the dispatched path reads the axis from
  * the section, as the Astro dispatcher does (#3051).
  *
