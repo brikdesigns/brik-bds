@@ -2,7 +2,7 @@
   "schema": 1,
   "generated_by": "brikdesigns/brik-llm:scripts/reports/report-meta.py",
   "contract": "docs/reports/README.md#metadata-contract",
-  "count": 19,
+  "count": 20,
   "reports": [
     {
       "path": "docs/reports/2026-09-26-foundations-disconnect-assessment.html",
@@ -197,6 +197,22 @@
       "subject": "bds",
       "owner": "nstaner",
       "generated": "2026-11-22",
+      "supersedes": "none",
+      "cadence": "once",
+      "source": "manual"
+    },
+    {
+      "path": "docs/reports/lint-gate-inventory-2026-12-10.html",
+      "title": "Lint and Gate Inventory",
+      "status": "active",
+      "type": "audit",
+      "themes": [
+        "tech-debt",
+        "design-system"
+      ],
+      "subject": "bds",
+      "owner": "nstaner",
+      "generated": "2026-12-10",
       "supersedes": "none",
       "cadence": "once",
       "source": "manual"
