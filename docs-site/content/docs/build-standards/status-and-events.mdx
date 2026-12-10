@@ -1,6 +1,6 @@
 ---
 title: Status and events
-description: Which component renders an event, which renders a status, when a status list gives way to its output, and what may nest in a timeline.
+description: Which component renders an event, which renders a status, when a status list gives way to its output, and what may sit in a timeline entry.
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout';
@@ -48,13 +48,11 @@ A list that stays on the page after the work is done reads as unfinished work. A
 
 ## The nesting rule
 
-A `StatusList` placed in an `ActivityTimeline` event's `content` slot is a **snapshot** as of that event's `occurred_at`. It is never live state.
+An `ActivityTimeline` entry never nests a list component. A list inside an entry conflates two components: the entry is one event, and a list is a set of subjects. A `StatusList` or `InteractiveListItem` in `content` is a violation, and so is a `Card`, a `Table` or another `ActivityTimeline`.
 
-- Build it from the events up to that time, not from the subject's current rows.
-- A snapshot that updates later rewrites the history it sits in.
-- The live list, while one is still needed, sits on the page outside the timeline.
-
-The `StatusListSnapshot` story in `Containers/activity-timeline` shows one.
+- The `content` slot is a closed allowlist. See [Entry anatomy](/docs/components/activity-timeline#entry-anatomy).
+- A phase completing is one event: a `Badge`, a detail line and a `TextLink` to the phase. It carries no copy of the phase's steps.
+- The live `StatusList`, while one is still needed, sits on the page outside the timeline.
 
 ## The Dot caveat
 
@@ -69,7 +67,7 @@ Start from the data you have.
 | One subject's current state | [`Badge`](/docs/components/badge), or [`Dot`](/docs/components/dot) when space is tight and the states shown differ by tone |
 | A set of setup steps under way | [`StatusList`](/docs/components/status-list), then the output once every row is complete |
 | A history of what happened | [`ActivityTimeline`](/docs/components/activity-timeline) |
-| A phase's steps as they stood when an event happened | A `StatusList` snapshot in that event's `content` |
+| A phase completing | An `ActivityTimeline` event with a `Badge`, a detail line and a `TextLink` to the phase; see [Entry anatomy](/docs/components/activity-timeline#entry-anatomy) |
 | Live background work with progress | [`TaskConsole`](/docs/components/task-console) |
 | Ordered, linear steps with a current position | [`ProgressStepper`](/docs/components/progress-stepper) |
 | A page-level condition the reader must notice | [`Banner`](/docs/components/banner) |

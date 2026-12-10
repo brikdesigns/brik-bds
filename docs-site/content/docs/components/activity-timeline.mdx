@@ -48,11 +48,31 @@ const events = [
 
 ### Event shape
 
-Each event is a `TimelineEvent`: an `icon` in the dot, a `label`, an optional `detail` line, an optional `content` slot, and a pre-formatted `timestamp`. The first event (or any with `isOrigin`) gets the brand-colored dot; the rest use a muted dot. ActivityTimeline is a pure display component — format timestamps and compose labels in your data layer before passing them in.
+Each event is a `TimelineEvent`: an `icon` in the dot, a `label`, an optional `detail` line, an optional `content` slot, and a pre-formatted `timestamp` (see [Entry anatomy](#entry-anatomy)). The first event (or any with `isOrigin`) gets the brand-colored dot; the rest use a muted dot. ActivityTimeline is a pure display component — format timestamps and compose labels in your data layer before passing them in.
 
-### Rich content
+### Entry anatomy
 
-`content` takes any `ReactNode` and renders below `detail`, above `timestamp`. Compose it from existing primitives — a [`TagGroup`](/docs/components/tag-group) of changed fields, or a decision body with a [`Tag`](/docs/components/tag), text, and a [`TextLink`](/docs/components/text-link) so an evidence URL is clickable.
+An entry has five parts, in this order.
+
+| Part | Rule |
+|---|---|
+| `icon` | The event's category glyph. |
+| `label` | What happened, as `subject + past verb`, in sentence case. Never a raw `snake_case` key. |
+| `detail` | One line: actor, amount or context, joined with " · ". |
+| `content` | Optional. Limited to the allowlist below. |
+| `timestamp` | Pre-formatted by the consumer. |
+
+#### The content allowlist
+
+`content` is a closed list. It holds only:
+
+- At most one [`Tag`](/docs/components/tag), the category (takes `color`).
+- At most one [`Badge`](/docs/components/badge), the status (takes `tone`).
+- Short body text.
+- At most one [`TextLink`](/docs/components/text-link), for evidence or "View phase".
+- A [`TagGroup`](/docs/components/tag-group), only for "fields changed".
+
+No lists or containers in `content`: no `StatusList`, `InteractiveListItem`, `Card`, `Table` or nested `ActivityTimeline`. See [the nesting rule](/docs/build-standards/status-and-events#the-nesting-rule).
 
 ```tsx
 {
@@ -70,9 +90,38 @@ Each event is a `TimelineEvent`: an `icon` in the dot, a `label`, an optional `d
 }
 ```
 
+#### Tag or Badge
+
+A `Tag` names what kind of thing the entry is about, such as "Logo assets". A `Badge` names the state a subject reached, such as "Phase complete". Never use both for the same meaning, and never a `Tag` that repeats the label.
+
+#### Phase completion
+
+A phase completing is one entry, not a copy of its steps:
+
+```tsx
+{
+  icon: <Icon icon="ph:flag" />,
+  label: 'Deployment phase completed',
+  detail: 'Completes the Deployment phase · 6 of 6 tasks',
+  content: (
+    <>
+      <Badge tone="positive">Phase complete</Badge>
+      <TextLink href={phaseUrl}>View phase</TextLink>
+    </>
+  ),
+  timestamp: 'Apr 12, 2026, 3:15 PM',
+}
+```
+
+The live `StatusList` stays on the page, outside the timeline.
+
+#### Scope
+
+A record's activity feed shows only events whose subject is that record: an engagement shows its own events, a project its own, a contact its own. Only the company profile rolls up the full client history. An event of a parent, such as a plan covering many engagements, appears on the parent's or the company feed. It is never repeated on each child.
+
 ### Category and status
 
-The category channel is the `icon` slot plus a `Tag` inside `content`. There is no per-category tint on the dot and no `tone` / `status` prop. [Category and status are orthogonal](/docs/build-standards/indicators) — `Tag` takes a `color` (a category hue), `Badge` takes a `tone` (a status), and the two never share a color set. A tinted dot would have to pick one meaning. Put a `Badge` in `content` if an event needs a status.
+The category channel is the `icon` slot plus a `Tag` inside `content`. There is no per-category tint on the dot and no `tone` / `status` prop. [Category and status are orthogonal](/docs/build-standards/indicators): `Tag` takes a `color` (a category hue), `Badge` takes a `tone` (a status), and the two never share a color set. A tinted dot would have to pick one meaning. Put a `Badge` in `content` if an event needs a status.
 
 ## When *not* to use
 
@@ -102,7 +151,7 @@ interface TimelineEvent {
   icon: ReactNode;          // rendered inside the event dot
   label: string;            // primary line, e.g. "Request submitted"
   detail?: string | null;   // secondary line, e.g. "by Emily Rivera"
-  content?: ReactNode;      // rich body below detail, above timestamp (Tags, text, links)
+  content?: ReactNode;      // allowlist body below detail, above timestamp (Tag, Badge, text, TextLink)
   timestamp: string;        // pre-formatted by the consumer
   dateTime?: string;        // ISO 8601, set on <time datetime>
   id?: string;              // stable React key
@@ -112,7 +161,7 @@ interface TimelineEvent {
 
 ## Related
 
-- [Status and events](/docs/build-standards/status-and-events) — events go here; a `StatusList` in `content` is a snapshot as of the event
+- [Status and events](/docs/build-standards/status-and-events) — events go here; an entry never nests a list
 - [Board](/docs/components/board) — non-chronological grouped alternative
 - [Table](/docs/components/table) — tabular activity log
 - **[Storybook playground](https://storybook.brikdesigns.com/?path=/story/containers-activity-timeline--default)**
