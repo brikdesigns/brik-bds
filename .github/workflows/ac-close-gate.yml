@@ -304,6 +304,18 @@ jobs:
               return headNotDefault.filter((c) => !alreadyPromoted.has(c.sha));
             }
 
+            // A partial promotion (`promote.sh --prepare --only`) cherry-picks
+            // each named staging commit onto `main` with `-x`, so every copy
+            // has a NEW sha and survives newCommitsOnly. Its message is the
+            // source PR's squash body, whose `Closes #N` was gated when that
+            // PR merged to staging (#8032, measured on #8014). `-x` appends
+            // this trailer; the source sha it names is what the caller checks
+            // against the default branch. Returns the sha, or null.
+            function cherryPickSource(message) {
+              const all = [...String(message || '').matchAll(/^\(cherry picked from commit ([0-9a-f]{7,40})\)\s*$/gm)];
+              return all.length > 0 ? all[all.length - 1][1] : null;
+            }
+
             // Unticked `- [ ]` inside the `## Acceptance criteria` section
             // ONLY. Returns {hasSection, unticked: [line text]}. No section is
             // reported distinctly from an empty one — "nothing to assert" and
@@ -668,6 +680,30 @@ jobs:
               },
             ];
 
+            // The `-x` trailer parser (#8032). Only an exact `git cherry-pick
+            // -x` line names a source; prose that mentions cherry-picking
+            // does not, so a real new commit is never skipped by accident.
+            const SHA40 = 'a9c87ad2efea069faa8b22b88e85cbbc1582aab0'; // a real #8014 source
+            const CHERRY_FIXTURES = [
+              {
+                name: 'measured #8014 shape — squash body then the -x trailer',
+                message: `fix(companies): partner-marked client stays on Clients (${H}8000)\n\n* feat(companies): marker (Closes ${H}7936)\n\n(cherry picked from commit ${SHA40})`,
+                expect: SHA40,
+              },
+              { name: 'a commit with no trailer has no source', message: `fix: thing (Closes ${H}12)`, expect: null },
+              {
+                name: 'prose about cherry-picking is not a trailer',
+                message: 'docs: we cherry picked from commit abcdef1 last week',
+                expect: null,
+              },
+              {
+                name: 'a re-picked commit names its last source',
+                message: '(cherry picked from commit aaaaaaa)\n(cherry picked from commit bbbbbbb)',
+                expect: 'bbbbbbb',
+              },
+              { name: 'an empty message has no source', message: '', expect: null },
+            ];
+
             // The remainder path (brik-llm#4350). REF_FIXTURES above still
             // assert `Part of` and `Refs` CLOSE nothing; these assert they
             // NAME a remainder.
@@ -773,6 +809,13 @@ jobs:
               }
             }
 
+            for (const f of CHERRY_FIXTURES) {
+              const got = cherryPickSource(f.message);
+              if (got !== f.expect) {
+                selfTestFailures.push(`  cherry/${f.name}: expected ${f.expect}, got ${got}`);
+              }
+            }
+
             for (const f of REMAINDER_REF_FIXTURES) {
               const got = remainderRefs(f.body, f.commits).sort();
               if (!eq(got, [...f.expect].sort())) {
@@ -797,7 +840,7 @@ jobs:
 
             const FIXTURE_COUNT = REF_FIXTURES.length + UNION_FIXTURES.length
               + AC_FIXTURES.length + SCHEDULED_FIXTURES.length + EXEMPT_FIXTURES.length + BOUNDARY_FIXTURES.length
-              + REMAINDER_REF_FIXTURES.length + COMMENT_FIXTURES.length + 1;
+              + CHERRY_FIXTURES.length + REMAINDER_REF_FIXTURES.length + COMMENT_FIXTURES.length + 1;
             if (selfTestFailures.length > 0) {
               core.setFailed(
                 [
@@ -901,10 +944,36 @@ jobs:
                   compareCommitList(defaultBranch, baseRef),
                 ]);
                 scanned = newCommitsOnly(headNotDefault, baseNotDefault);
+                // Drop an `--only` cherry-pick whose source commit is already
+                // on the default branch (#8032). Its closing refs were gated
+                // when its PR merged there. A source the compare cannot place
+                // stays scanned: this gates more, never less.
+                let pickedFromDefault = 0;
+                const kept = [];
+                for (const c of scanned) {
+                  const src = cherryPickSource((c.commit && c.commit.message) || '');
+                  if (src) {
+                    try {
+                      const { data } = await github.request(
+                        'GET /repos/{owner}/{repo}/compare/{basehead}',
+                        { owner: context.repo.owner, repo: context.repo.repo, basehead: `${src}...${defaultBranch}` },
+                      );
+                      if (data.status === 'ahead' || data.status === 'identical') {
+                        pickedFromDefault += 1;
+                        continue;
+                      }
+                    } catch (e) {
+                      core.warning(`Could not place cherry-pick source ${src} (${e.status || e.message}) — scanning ${c.sha}.`);
+                    }
+                  }
+                  kept.push(c);
+                }
+                scanned = kept;
                 scanLabel =
                   `the promotion boundary (base \`${baseRef}\` is not the default ` +
                   `branch \`${defaultBranch}\`): ${headNotDefault.length} commit(s) ` +
-                  `on head, ${baseNotDefault.length} already on base`;
+                  `on head, ${baseNotDefault.length} already on base, ` +
+                  `${pickedFromDefault} cherry-picked from \`${defaultBranch}\``;
               } catch (e) {
                 core.warning(
                   `Could not derive the promotion boundary (${e.status || e.message}) — ` +
