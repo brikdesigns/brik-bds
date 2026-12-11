@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- report-meta: contract in docs/reports/README.md (ADR-046) -->
+<meta name="report-status" content="active">
+<meta name="report-type" content="assessment">
+<meta name="report-themes" content="design-system">
+<meta name="report-subject" content="bds">
+<meta name="report-owner" content="nstaner">
+<meta name="report-generated" content="2026-12-11">
+<meta name="report-supersedes" content="none">
+<meta name="report-cadence" content="once">
+<meta name="report-source" content="manual">
+<meta name="report-follow-up" content="digest:brik-llm#6054">
+<!-- /report-meta -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design System Maturity and Chart Blocks Study</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 980px; margin: 2rem auto; padding: 0 1.25rem; line-height: 1.6; color: #1a1a1a; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.2rem; margin-top: 2.25rem; border-bottom: 1px solid #ddd; padding-bottom: .25rem; }
+  h3 { font-size: 1.02rem; margin-top: 1.5rem; }
+  table { border-collapse: collapse; width: 100%; margin: .75rem 0; font-size: 14px; }
+  th, td { border: 1px solid #ccc; padding: .35rem .5rem; text-align: left; vertical-align: top; }
+  th { background: #f4f4f4; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: .92em; background: #f3f3f3; padding: 0 .2em; overflow-wrap: anywhere; }
+  pre { background: #f6f6f6; border: 1px solid #ddd; padding: .75rem; overflow-x: auto; font-size: 12.5px; line-height: 1.4; }
+  .answer { background: #eef6ff; border-left: 4px solid #2b6cb0; padding: .75rem 1rem; margin: 1rem 0; }
+  .quote { background: #fff4e5; border-left: 4px solid #dd6b20; padding: .5rem 1rem; margin: .75rem 0; }
+  .wrap { overflow-x: auto; }
+  .dim { color: #666; }
+  .add { background: #eefaf0; } .later { background: #fffbe6; } .skip { color: #666; }
+</style>
+</head>
+<body>
+
+<h1>Design System Maturity and Chart Blocks Study</h1>
+<p class="dim">Generated 2026-12-11. brik-bds @ <code>73a60705</code>. brik-client-portal @ <code>52ca8c2bb</code> (<code>origin/staging</code>).</p>
+
+<div class="quote">
+<p>OPERATOR SAID 2026-12-11 (claude-vscode chat, session 4523ea67): "We should also establish chart blocks to better manage how we visualy represent data. Our current approach is fragmented across our portal. We need to better manage how we present and couple charts. We also need better ways to present and measure data since we rely on tables too often. More visual expression is needed for quick numbers and patterns where needed."</p>
+<p>OPERATOR SAID 2026-12-11 (same session): "Do we consider adopting the term "Blocks"?"</p>
+<p>OPERATOR SAID 2026-12-11 (same session): "go - good work"</p>
+</div>
+
+<div class="answer">
+<p><strong>The system logic is sound. The gaps are in data display and in how the catalog is organised. Confidence: HIGH on the BDS and portal findings, MEDIUM on the reference sites.</strong></p>
+<ul>
+<li><strong>"Blocks".</strong> Keep "Blueprint" for sections. Use "chart block" for the new data units. It fits the Block layer BDS already defines.</li>
+<li><strong>The portal is fragmented.</strong> 9 wrapper files hold 30 one-off chart exports. Two different KPI tiles are in use.</li>
+<li><strong>Tables dominate.</strong> At least 53 of 132 portal pages render a table. 9 render a chart or KPI.</li>
+<li><strong>One chart block, not many.</strong> Every reference block couples a chart with its numbers in one card. Three arrangements cover all of them.</li>
+<li><strong>Four chart forms to add.</strong> Area, funnel, status strip, and a legend that shows values.</li>
+<li><strong>Components.</strong> BDS has 144 component folders against shadcn's 66. Three are worth adding: Combobox, Carousel, Input Group.</li>
+</ul>
+<p>Nothing in this report is built or filed. Section 9 lists the proposed tickets.</p>
+</div>
+
+<h2>1. What was studied</h2>
+<table>
+<tr><th>Source</th><th>How it was read</th><th>Limit</th></tr>
+<tr><td>brik-bds</td><td>Files at <code>73a60705</code></td><td>None</td></tr>
+<tr><td>brik-client-portal</td><td><code>git grep</code> on <code>origin/staging</code> @ <code>52ca8c2bb</code>, <code>src/**/*.tsx</code>, tests excluded</td><td>Counts are files, not call sites</td></tr>
+<tr><td><a href="https://ui.shadcn.com/docs/components">ui.shadcn.com</a></td><td>Page fetch of the home, components, blocks, charts and chart-docs pages</td><td>Text only. Chart variant names were not in the text.</td></tr>
+<tr><td><a href="https://shadcnstudio.com/blocks/dashboard-and-application/charts-component">shadcn Studio chart blocks</a></td><td>Operator screenshot of the page, plus text fetches of 9 block previews</td><td>15 blocks on the screenshot. 11 had rendered; 4 were still loading (61, 62, 29, 2). The category total is not known. Block numbers reach 62.</td></tr>
+<tr><td><a href="https://github.com/shadcnstudio/shadcn-studio">shadcn Studio repo</a></td><td>README fetch</td><td>Registry contents not read</td></tr>
+</table>
+
+<h2>2. BDS today</h2>
+<table>
+<tr><th>Part</th><th>Count</th><th>Evidence</th></tr>
+<tr><td>Composition layers</td><td>6: Blueprint, Layout, Container, Block, Control, Component</td><td><code>docs-site/content/docs/build-standards/composition-layers.mdx:14-21</code></td></tr>
+<tr><td>Component folders</td><td>144</td><td><code>ls components/ui</code> (146 entries less <code>index.ts</code> and <code>shared</code>)</td></tr>
+<tr><td>Component doc pages</td><td>135, in 16 groups</td><td><code>docs-site/content/docs/components/meta.json</code></td></tr>
+<tr><td>Blueprint library</td><td>29 entries across 11 section types</td><td><code>blueprints/blueprint-library.json</code></td></tr>
+<tr><td>Blueprint roadmap</td><td>11 candidates</td><td><code>blueprints/blueprint-roadmap.json</code></td></tr>
+<tr><td>Page archetypes</td><td>6 pages: record read, record edit, collection, profile, section hub, dashboard</td><td><code>docs-site/content/docs/build-standards/page-archetypes/</code></td></tr>
+<tr><td>Chart family</td><td><code>BarChart</code> (horizontal, grouped, stacked), <code>LineChart</code>, <code>DonutChart</code>, <code>Sparkline</code>, inside one <code>ChartFrame</code></td><td><code>components/ui/Chart/</code>, ADR-050</td></tr>
+<tr><td>Chart colours</td><td>Fills <code>--bds-background-chart-*</code>, strokes <code>--bds-border-chart-*</code></td><td><code>tokens/figma-tokens.css</code></td></tr>
+</table>
+
+<h3>Three findings on the logic</h3>
+<table>
+<tr><th>Finding</th><th>Evidence</th></tr>
+<tr><td>Three groupings do not line up. The six layers, the Storybook groups and the docs-site groups each sort the same components a different way.</td><td>Storybook titles: Components, Blueprints, Containers, Navigation, Assets, Layouts, Content, Forms, Foundation, Deprecated, Tools, Overview. No "Blocks" or "Controls" group. Docs-site: 16 groups, with "Control" and "Layout" but no "Block" or "Container".</td></tr>
+<tr><td>The blueprint library is marketing only. All 29 entries are website section types (hero, features, cta, …).</td><td><code>section_type</code> values in <code>blueprints/blueprint-library.json</code></td></tr>
+<tr><td>Product compositions live only as docs. The page archetypes describe them; no catalog entry ships them.</td><td><code>page-archetypes/*.mdx</code></td></tr>
+</table>
+<p>One drift: the repo <code>CLAUDE.md</code> says "the five assembled product pages". The folder has six. Dashboard was added by ADR-050.</p>
+
+<h2>3. The word "Blocks"</h2>
+<table>
+<tr><th></th><th>shadcn "Block"</th><th>BDS "Block"</th></tr>
+<tr><td>Meaning</td><td>A whole section or screen: <code>dashboard-01</code>, <code>login-03</code>, <code>sidebar-07</code></td><td>A fixed slot shape filled with atoms: <code>ContentBlock</code>, <code>MediaBlock</code>, <code>Stat</code>, <code>Field</code></td></tr>
+<tr><td>BDS equivalent</td><td>Blueprint, or a page archetype</td><td>—</td></tr>
+</table>
+<p><strong>Decision: keep "Blueprint" for sections.</strong> Taking shadcn's meaning would give "block" three jobs: the layer, the BEM block, and the <code>BrikBlocks</code> component. "Section" was renamed to "Blueprint" to fix the same overload (<code>composition-layers.mdx:24</code>).</p>
+<p><strong>Decision: "chart block" is correct.</strong> A chart with its headline number and stat list is a fixed slot shape. That is the BDS Block layer, used as written.</p>
+<p class="dim">AGENT DECIDED (revisable): no rename of any layer — evidence: <code>composition-layers.mdx:14-30</code> — revert: none needed, nothing changed.</p>
+
+<h2>4. The portal audit</h2>
+<h3>Charts are wrapped once per page</h3>
+<table>
+<tr><th>File in <code>src/components/</code></th><th>Lines</th><th>Exports</th></tr>
+<tr><td><code>billing-dashboard-charts.tsx</code></td><td>170</td><td>5</td></tr>
+<tr><td><code>companies-dashboard-charts.tsx</code></td><td>127</td><td>2</td></tr>
+<tr><td><code>admin-portfolio-charts.tsx</code></td><td>119</td><td>1</td></tr>
+<tr><td><code>software-dashboard-charts.tsx</code></td><td>118</td><td>4</td></tr>
+<tr><td><code>services-dashboard-charts.tsx</code></td><td>97</td><td>4</td></tr>
+<tr><td><code>company-dashboard-charts.tsx</code></td><td>87</td><td>3</td></tr>
+<tr><td><code>documents-dashboard-charts.tsx</code></td><td>86</td><td>4</td></tr>
+<tr><td><code>reporting-dashboard-charts.tsx</code></td><td>78</td><td>3</td></tr>
+<tr><td><code>projects-dashboard-charts.tsx</code></td><td>64</td><td>4</td></tr>
+<tr><th>9 files</th><th>946</th><th>30</th></tr>
+</table>
+<p>9 files import these wrappers. The exports repeat three shapes under different names: a KPI row (7 of them), a single chart, and a single tile.</p>
+
+<h3>Two KPI tiles, and dashboard parts outside BDS</h3>
+<table>
+<tr><th>Thing</th><th>Files using it</th><th>Where it lives</th></tr>
+<tr><td><code>Card layout="metric"</code></td><td>35</td><td>BDS</td></tr>
+<tr><td><code>StatTile</code> (Card + Stat + Sparkline)</td><td>12</td><td>Portal, <code>src/components/stat-tile.tsx</code></td></tr>
+<tr><td><code>Stat</code> used directly</td><td>1</td><td>BDS</td></tr>
+<tr><td><code>SectionDashboard</code></td><td>7</td><td>Portal</td></tr>
+<tr><td><code>DashboardShell</code></td><td>1</td><td>Portal</td></tr>
+<tr><td><code>MetricDelta</code></td><td>2</td><td>Portal, <code>src/components/metric-list.tsx</code></td></tr>
+<tr><td><code>RankedMetricList</code></td><td>1</td><td>Portal, same file</td></tr>
+<tr><td>Range control</td><td>—</td><td>Portal, <code>src/components/dashboard-range-control.tsx</code>. BDS ships none (<code>page-archetypes/dashboard.mdx</code>).</td></tr>
+</table>
+
+<h3>Tables against charts</h3>
+<table>
+<tr><th>Measure</th><th>Count</th></tr>
+<tr><td>Route pages (<code>page.tsx</code>)</td><td>132</td></tr>
+<tr><td>Pages that render a table, directly or through a <code>*Table</code> / <code>*ListPage</code> component</td><td>53</td></tr>
+<tr><td>Pages that render a chart wrapper, a <code>StatTile</code> or a dashboard shell</td><td>9</td></tr>
+</table>
+<p>The table count is a floor. It finds a table only when the page file names one. A table two components deep is not counted.</p>
+<table>
+<tr><th>BDS display</th><th>Portal files</th></tr>
+<tr><td><code>Table</code></td><td>15</td></tr>
+<tr><td><code>Meter</code></td><td>10</td></tr>
+<tr><td><code>BarChart</code></td><td>6</td></tr>
+<tr><td><code>LineChart</code></td><td>4</td></tr>
+<tr><td><code>TableView</code></td><td>4</td></tr>
+<tr><td><code>DonutChart</code></td><td>3</td></tr>
+<tr><td><code>Sparkline</code></td><td>3</td></tr>
+<tr><td><code>ProgressBar</code></td><td>3</td></tr>
+<tr><td><code>ProgressCircle</code></td><td>1</td></tr>
+</table>
+
+<h2>5. What the reference blocks do</h2>
+<p>From the operator's screenshot of the shadcn Studio chart category. Eleven blocks had rendered.</p>
+<div class="wrap">
+<table>
+<tr><th>Block</th><th>Title</th><th>Chart</th><th>What sits with it</th><th>Arrangement</th></tr>
+<tr><td>47</td><td>SaaS revenue metrics</td><td>Three-series line</td><td>Headline <code>$39,025.00</code>, delta "vs last month", then a table whose first column is the colour key</td><td>Stacked</td></tr>
+<tr><td>57</td><td>Sales Analytics</td><td>Two-series area</td><td>Four tinted KPI tiles above the chart, range select in the header</td><td>Stacked</td></tr>
+<tr><td>58</td><td>(funnel)</td><td>Funnel</td><td>Headline <code>420</code></td><td>Stacked</td></tr>
+<tr><td>60</td><td>(sectors)</td><td>Treemap, one hue in steps</td><td>Headline "8 sectors"</td><td>Stacked</td></tr>
+<tr><td>28</td><td>User Activity</td><td>Not readable</td><td>Two KPI numbers above the chart</td><td>Stacked</td></tr>
+<tr><td>6</td><td>Top Services by Sales</td><td>Ranked horizontal bars, label inside each bar</td><td>Legend grid with a value under each name</td><td>Split</td></tr>
+<tr><td>11</td><td>Finance / Report</td><td>Stacked column</td><td>Three stats with icons, and a "View Report" button</td><td>Split</td></tr>
+<tr><td>20</td><td>Project Timeline / Project List</td><td>Gantt bars</td><td>List of four projects with "done/total" counts</td><td>Split</td></tr>
+<tr><td>21</td><td>Total Revenue</td><td>Two-year bars above and below zero</td><td>Radial gauge "78% Growth", two stats</td><td>Split</td></tr>
+<tr><td>51</td><td>prod-db-primary</td><td>Stacked column</td><td>Record name, "Healthy" badge, three inline stats, previous/next range</td><td>Header strip</td></tr>
+<tr><td>56</td><td>System Status</td><td>Status strip: one tick per period, coloured by state</td><td>Uptime figure and a status badge per row</td><td>Rows</td></tr>
+</table>
+</div>
+<p><strong>The pattern.</strong> No block is a chart alone. Each one puts a chart and its numbers in one card. Three arrangements repeat:</p>
+<table>
+<tr><th>Arrangement</th><th>Order of slots</th></tr>
+<tr><td><strong>Stacked</strong></td><td>Headline number and delta → KPI strip → chart → detail table</td></tr>
+<tr><td><strong>Split</strong></td><td>Chart on one side, a stat list or valued legend on the other</td></tr>
+<tr><td><strong>Header strip</strong></td><td>Record name, status and inline stats → chart</td></tr>
+</table>
+
+<h2>6. Proposal: one chart block</h2>
+<p>Build one chart block with fixed slots. Do not build one component per reference block.</p>
+<table>
+<tr><th>Slot</th><th>Holds</th><th>In <code>ChartFrame</code> today?</th></tr>
+<tr><td>Title, description</td><td>What the chart shows, the period, the unit</td><td>Yes: <code>title</code>, <code>description</code></td></tr>
+<tr><td>Headline</td><td>One number and its delta against the last period</td><td>No</td></tr>
+<tr><td>KPI strip</td><td>Two to four small stats</td><td>No</td></tr>
+<tr><td>Chart</td><td>The marks</td><td>Yes: <code>children</code></td></tr>
+<tr><td>Legend</td><td>Series names, with values as an option</td><td>Partly: <code>legend</code> exists, values do not</td></tr>
+<tr><td>Aside</td><td>A stat list beside the chart</td><td>No</td></tr>
+<tr><td>Detail table</td><td>The rows behind the chart</td><td>Partly: <code>table</code> exists as a hidden "Show data table" alternative</td></tr>
+</table>
+<p class="dim">Slot list from <code>components/ui/Chart/ChartFrame.tsx:24-63</code>. Whether the new slots extend <code>ChartFrame</code> or wrap it is a build decision for the ticket, not made here.</p>
+
+<h3>What it replaces in the portal</h3>
+<table>
+<tr><th>Portal today</th><th>Becomes</th></tr>
+<tr><td><code>StatTile</code> (12 files) and <code>Card layout="metric"</code> (35 files)</td><td>One KPI tile: label, value, delta, sparkline or meter</td></tr>
+<tr><td>7 <code>*KpiRow</code> exports</td><td>The KPI strip slot</td></tr>
+<tr><td><code>RankedMetricList</code>, <code>TopOwedClientsChart</code>, <code>MostAdoptedChart</code></td><td>Ranked bars with a valued legend (block 6)</td></tr>
+<tr><td><code>MetricDelta</code></td><td>The headline slot's delta. <code>Stat</code> already has <code>trend</code> (<code>components/ui/Stat/Stat.tsx:41</code>).</td></tr>
+<tr><td>Table-only list pages</td><td>A stacked chart block above the table (block 47)</td></tr>
+</table>
+<p><strong>For table-heavy pages, block 47 is the model.</strong> The table stays. A headline number and a chart sit above it, and the table's first column carries the series colour.</p>
+
+<h2>7. Chart forms to add</h2>
+<table>
+<tr><th>Form</th><th>Seen in</th><th>Call</th><th>Reason</th></tr>
+<tr class="add"><td>Area</td><td>57</td><td><strong>Add first</strong></td><td>ADR-050 already names it as the answer for running totals, and defers it until a consumer asks.</td></tr>
+<tr class="add"><td>Funnel</td><td>58</td><td><strong>Add</strong></td><td>The portal draws its proposal funnel as a horizontal <code>BarChart</code> (<code>documents-dashboard-charts.tsx:34</code>).</td></tr>
+<tr class="add"><td>Status strip</td><td>56</td><td><strong>Add</strong></td><td>Shows a pattern over time in one row. Uses the status chart colours BDS already has.</td></tr>
+<tr class="add"><td>Legend with values</td><td>6, 47</td><td><strong>Add</strong> as a legend option</td><td>Removes the need for a second table of the same numbers.</td></tr>
+<tr class="later"><td>Gantt timeline</td><td>20</td><td>Later</td><td>No portal consumer found in this audit.</td></tr>
+<tr class="later"><td>Treemap</td><td>60</td><td>Later</td><td>Needs one hue in steps. BDS chart colour is categorical and status only (<code>components/ui/Chart/chartTypes.ts</code>).</td></tr>
+<tr class="skip"><td>Radial gauge</td><td>21</td><td>Skip</td><td><code>ProgressCircle</code> and <code>Meter</code> cover it.</td></tr>
+<tr class="skip"><td>Radar</td><td>shadcn charts nav</td><td>Skip</td><td>No question in the portal that it answers.</td></tr>
+</table>
+<p>ADR-050 asks that each new chart form gets its own issue naming the consumer and the question it answers. The table above gives both for the four "Add" rows.</p>
+
+<h3>Keep the renderer</h3>
+<p>shadcn charts are built with Recharts. BDS renders its own SVG on <code>d3-scale</code> and <code>d3-shape</code> (ADR-050 § 2). Nothing in this study changes that decision. The reference sites are a source of patterns, not code.</p>
+
+<h3>Where the references break BDS rules</h3>
+<table>
+<tr><th>Reference habit</th><th>Seen in</th><th>BDS rule</th><th>Call</th></tr>
+<tr><td>Text inside a bar</td><td>6, 20</td><td>"No text on chart colour" (ADR-050 § 1)</td><td>Keep the rule</td></tr>
+<tr><td>A range control on each chart</td><td>51, 57</td><td>"A chart never carries its own range control" (<code>page-archetypes/dashboard.mdx</code>)</td><td>Keep the rule</td></tr>
+<tr><td>More than six peer colours</td><td>60</td><td>"Use at most 6 categories" (ADR-050 § 1)</td><td>Keep the rule</td></tr>
+</table>
+
+<h2>8. Component gaps against shadcn</h2>
+<p>shadcn lists 66 components. Each was matched to the nearest BDS folder by name and purpose. Behaviour was not compared.</p>
+<h3>No BDS equivalent found</h3>
+<table>
+<tr><th>shadcn</th><th>Call</th><th>Note</th></tr>
+<tr class="add"><td>Combobox</td><td><strong>Add</strong></td><td>The pattern exists only inside the Addable lists and <code>SearchOverlay</code>.</td></tr>
+<tr class="add"><td>Carousel</td><td><strong>Add</strong></td><td>For client websites. <code>Marquee</code> and <code>MediaTabs</code> are the nearest.</td></tr>
+<tr class="add"><td>Input Group</td><td><strong>Add</strong></td><td>No prefix or suffix wrapper found for inputs.</td></tr>
+<tr class="later"><td>Command</td><td>Watch</td><td><code>SearchOverlay</code> is the nearest.</td></tr>
+<tr class="later"><td>Kbd</td><td>Watch</td><td>Appears only inside <code>SearchOverlay</code>.</td></tr>
+<tr class="later"><td>Code Block</td><td>Watch</td><td>None found.</td></tr>
+<tr class="later"><td>Bubble, Message, Message Scroller, Trace, Marker, Questionnaire</td><td>Watch</td><td>AI chat set. <code>CommentThread</code>, <code>CommentComposer</code> and <code>TaskConsole</code> are the nearest.</td></tr>
+<tr class="skip"><td>Menubar, Context Menu, Hover Card, Resizable, Scroll Area, Input OTP, Direction</td><td>Skip</td><td>No product or site need found.</td></tr>
+</table>
+<h3>Present under another name</h3>
+<div class="wrap">
+<table>
+<tr><th>shadcn</th><th>BDS</th><th>shadcn</th><th>BDS</th></tr>
+<tr><td>Alert</td><td><code>Banner</code></td><td>Item</td><td><code>InteractiveListItem</code></td></tr>
+<tr><td>Alert Dialog</td><td><code>Dialog</code>, <code>Modal</code></td><td>Navigation Menu</td><td><code>TopNavigation</code></td></tr>
+<tr><td>Aspect Ratio</td><td><code>Frame</code>, <code>Image</code></td><td>Progress</td><td><code>ProgressBar</code>, <code>ProgressCircle</code></td></tr>
+<tr><td>Attachment</td><td><code>FileCard</code></td><td>Separator</td><td><code>Divider</code></td></tr>
+<tr><td>Data Table</td><td><code>Table</code>, <code>DataView</code></td><td>Sidebar</td><td><code>SidebarNavigation</code></td></tr>
+<tr><td>Drawer</td><td><code>Sheet</code></td><td>Switch</td><td><code>ToggleSwitch</code></td></tr>
+<tr><td>Dropdown Menu</td><td><code>Menu</code></td><td>Tabs</td><td><code>TabBar</code></td></tr>
+<tr><td>Empty</td><td><code>EmptyState</code></td><td>Toggle, Toggle Group</td><td><code>SegmentedControl</code>, <code>FilterToggle</code></td></tr>
+<tr><td>Input, Label</td><td><code>TextInput</code>, <code>Field</code></td><td>Typography</td><td><code>Prose</code></td></tr>
+<tr><td>Native Select</td><td><code>Select</code></td><td></td><td></td></tr>
+</table>
+</div>
+<p>The remaining shadcn components share a name with a BDS folder: Accordion, Avatar, Badge, Breadcrumb, Button, Button Group, Calendar, Card, Chart, Checkbox, Collapsible, Date Picker, Dialog, Field, Pagination, Popover, Radio Group, Select, Sheet, Skeleton, Slider, Spinner, Table, Textarea, Toast, Tooltip.</p>
+
+<h3>Catalog habits worth copying</h3>
+<table>
+<tr><th>Habit</th><th>Where</th><th>Use for BDS</th></tr>
+<tr><td>The component list holds primitives only. Compositions live in a separate Blocks catalog.</td><td>shadcn</td><td>Split the 135-page component list by layer.</td></tr>
+<tr><td>Product screens sit in the catalog beside marketing sections.</td><td>shadcn, shadcn Studio</td><td>Add product compositions to the blueprint library, or a sibling catalog.</td></tr>
+<tr><td>Each block has a "Copy Prompt" button.</td><td>shadcn Studio</td><td>Fits agent-built pages: a ready prompt per composition.</td></tr>
+<tr><td>Each block previews at desktop, tablet and phone width.</td><td>shadcn Studio</td><td>Worth matching in Storybook for blueprints.</td></tr>
+<tr><td>Many worked examples per chart type.</td><td>shadcn: 10 area, 10 bar, 6 radial</td><td>BDS has about 10 chart stories in total.</td></tr>
+</table>
+
+<h2>9. Proposed tickets</h2>
+<p>Not filed as issues. In build order. Carried as one comment on the weekly digest, brikdesigns/brik-llm#6054.</p>
+<table>
+<tr><th>#</th><th>Ticket</th><th>Repo</th><th>Unblocks</th></tr>
+<tr><td>1</td><td>KPI tile in BDS: one tile for <code>StatTile</code> and the metric card</td><td>brik-bds</td><td>47 portal files on two patterns</td></tr>
+<tr><td>2</td><td>Chart block: headline, KPI strip, aside and detail-table slots, in stacked and split arrangements</td><td>brik-bds</td><td>The 9 wrapper files</td></tr>
+<tr><td>3</td><td>Area chart</td><td>brik-bds</td><td>Running totals</td></tr>
+<tr><td>4</td><td>Legend with values</td><td>brik-bds</td><td>Ranked lists and breakdowns</td></tr>
+<tr><td>5</td><td>Funnel chart</td><td>brik-bds</td><td>The proposal funnel</td></tr>
+<tr><td>6</td><td>Status strip</td><td>brik-bds</td><td>Health and uptime rows</td></tr>
+<tr><td>7</td><td>Move portal dashboards onto the chart block; delete the wrappers</td><td>brik-client-portal</td><td>—</td></tr>
+<tr><td>8</td><td>Chart block above the table on the heaviest list pages</td><td>brik-client-portal</td><td>Table reliance</td></tr>
+<tr><td>9</td><td>One browse taxonomy across Storybook and the docs site, by layer</td><td>brik-bds</td><td>—</td></tr>
+<tr><td>10</td><td>Combobox, Carousel, Input Group</td><td>brik-bds</td><td>—</td></tr>
+</table>
+
+<h2>10. Not verified</h2>
+<ul>
+<li>How many chart blocks shadcn Studio has, and what blocks 61, 62, 29 and 2 contain.</li>
+<li>The chart in block 28. The screenshot cut it off.</li>
+<li>The names of shadcn's chart variants. Only the per-type counts were read.</li>
+<li>Whether BDS <code>BarChart</code> draws values below zero, as block 21 does.</li>
+<li>Whether the "no equivalent" components exist in BDS under a name this search did not try.</li>
+<li>Which portal list pages would gain most from a chart block. Ticket 8 needs that pass.</li>
+<li>The shadcn Studio licence terms beyond the README's "MIT". Blocks tagged Pro are paid.</li>
+</ul>
+
+<h2>Appendix: commands</h2>
+<pre>
+# portal counts (run in brik-client-portal; R=origin/staging)
+git grep -l -P "&lt;StatTile\b" $R -- 'src/**/*.tsx' ':!src/**/*.test.*' | wc -l
+git grep -l -P 'layout="metric"' $R -- 'src/**/*.tsx' ':!src/**/*.test.*' | wc -l
+git ls-tree -r --name-only $R src/components | grep -E '(dashboard|portfolio)-charts\.tsx$'
+git ls-tree -r --name-only $R src/app | grep -c '/page\.tsx$'
+git grep -l -P '&lt;(Table|TableView)\b|&lt;[A-Z][A-Za-z]*(Table|ListPage)\b' $R -- 'src/app/**/page.tsx' | wc -l
+git grep -l -P 'dashboard-charts|portfolio-charts|&lt;StatTile\b|&lt;SectionDashboard\b|&lt;DashboardShell\b' $R -- 'src/app/**/page.tsx' | wc -l
+
+# BDS
+ls components/ui
+python3 -c "import json,collections;d=json.load(open('blueprints/blueprint-library.json'));print(collections.Counter(b['section_type'] for b in d['blueprints']))"
+rg -o --no-filename "title: '[^/']+/" -g '*.stories.tsx' -g '*.mdx' components stories content-system | sort | uniq -c
+</pre>
+<p class="dim">Control for the portal counts: the same pattern with POSIX <code>-E</code> returned 0 for every component, because <code>\b</code> is not a word boundary there. The <code>-P</code> run returned the non-zero counts above, which match a ripgrep run on the working tree.</p>
+
+</body>
+</html>

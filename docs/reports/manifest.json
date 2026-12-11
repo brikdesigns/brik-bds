@@ -2,7 +2,7 @@
   "schema": 1,
   "generated_by": "brikdesigns/brik-llm:scripts/reports/report-meta.py",
   "contract": "docs/reports/README.md#metadata-contract",
-  "count": 20,
+  "count": 21,
   "reports": [
     {
       "path": "docs/reports/2026-09-26-foundations-disconnect-assessment.html",
@@ -135,6 +135,21 @@
       "subject": "bds",
       "owner": "nstaner",
       "generated": "2026-11-15",
+      "supersedes": "none",
+      "cadence": "once",
+      "source": "manual"
+    },
+    {
+      "path": "docs/reports/design-system-maturity-and-chart-blocks-study.html",
+      "title": "Design System Maturity and Chart Blocks Study",
+      "status": "active",
+      "type": "assessment",
+      "themes": [
+        "design-system"
+      ],
+      "subject": "bds",
+      "owner": "nstaner",
+      "generated": "2026-12-11",
       "supersedes": "none",
       "cadence": "once",
       "source": "manual"
