@@ -31,12 +31,20 @@ import type {
   ClientFacts,
   KnownBlueprintKey,
 } from '../astro/types';
-import { WIRED_BLUEPRINT_KEYS, resolveSectionTitles } from '../astro/types';
+import {
+  GALLERY_MAX_ITEMS,
+  GALLERY_MIN_ITEMS,
+  WIRED_BLUEPRINT_KEYS,
+  resolveSectionTitles,
+  visibleGalleryItems,
+} from '../astro/types';
 import { Narrative } from './Narrative';
 import { BlueprintDispatcher } from './BlueprintDispatcher';
 import { CalloutPanel } from './CalloutPanel';
 import { CardGrid } from './CardGrid';
 import { Cta } from './Cta';
+import { GalleryMasonry } from './GalleryMasonry';
+import { CenteredProfileGrid } from './CenteredProfileGrid';
 import { Features } from './Features';
 import { Hero } from './Hero';
 import { baseClientFacts, baseTheme } from './_fixtures';
@@ -78,6 +86,27 @@ const serviceItems: BlueprintSection['items'] = [
   { title: 'Category only', description: 'No image, so the ServiceTag icon fills the media frame.', href: '/b', category: 'brand' },
   { title: 'Bare', description: '' },
 ];
+
+const teamItems: BlueprintSection['items'] = [
+  {
+    title: 'Dr. Ada Lovelace',
+    description: 'Leads clinical strategy and mentors the care team.',
+    role: 'Host',
+    organisation: 'Acme Health',
+    imageUrl: '/ada.jpg',
+    imageAlt: 'Portrait of Dr. Ada Lovelace',
+  },
+  { title: 'Grace Hopper', description: '', role: 'Speaker' },
+  { title: 'Alan Turing', description: 'Builds the systems behind the practice.', organisation: 'Acme Labs' },
+];
+
+const galleryItems = (n: number): BlueprintSection['items'] =>
+  Array.from({ length: n }, (_, i) => ({
+    title: `Photo ${i + 1}`,
+    description: i % 2 === 0 ? `Caption ${i + 1}` : '',
+    imageUrl: `/photo-${i + 1}.jpg`,
+    ...(i === 0 ? { imageAlt: 'A described photo' } : {}),
+  }));
 
 interface Case {
   /** Golden file name under `__golden__/`. */
@@ -245,6 +274,26 @@ const CASES: Case[] = [
     }),
     clientFacts: facts(),
   },
+  {
+    name: 'centered_profile_grid',
+    key: 'centered_profile_grid',
+    section: section('centered_profile_grid', 'team', {
+      sectionType: 'team',
+      items: teamItems,
+    }),
+    clientFacts: facts(),
+    direct: { block: CenteredProfileGrid, props: { blueprintKey: 'centered_profile_grid' } },
+  },
+  {
+    name: 'masonry_gallery',
+    key: 'masonry_gallery',
+    section: section('masonry_gallery', 'gallery', {
+      sectionType: 'gallery',
+      items: galleryItems(4),
+    }),
+    clientFacts: facts(),
+    direct: { block: GalleryMasonry, props: { blueprintKey: 'masonry_gallery' } },
+  },
 ];
 
 const golden = (name: string) => `./__golden__/${name}.golden`;
@@ -302,6 +351,51 @@ describe('generic blocks render a section directly via `layout` (#2352)', () => 
       expect(html).toBe(dispatch(c));
     });
   }
+});
+
+describe('masonry_gallery renders 3 to 12 items', () => {
+  const html = (n: number) =>
+    dispatch({
+      name: 'gallery-n',
+      key: 'masonry_gallery',
+      section: section('masonry_gallery', 'gallery-n', { sectionType: 'gallery', items: galleryItems(n) }),
+      clientFacts: facts(),
+    });
+  const figures = (markup: string) => (markup.match(/<figure/g) ?? []).length;
+
+  it('pins the bounds at 3 and 12', () => {
+    expect([GALLERY_MIN_ITEMS, GALLERY_MAX_ITEMS]).toEqual([3, 12]);
+  });
+
+  it('visibleGalleryItems keeps the first 12 and drops a set under 3', () => {
+    expect(visibleGalleryItems(galleryItems(2))).toEqual([]);
+    expect(visibleGalleryItems(galleryItems(3))).toHaveLength(3);
+    expect(visibleGalleryItems(galleryItems(20))).toHaveLength(12);
+  });
+
+  it('renders every item from 3 to 12, caps at 12, and renders nothing under 3', () => {
+    expect(figures(html(3))).toBe(3);
+    expect(figures(html(12))).toBe(12);
+    expect(figures(html(13))).toBe(12);
+    expect(html(2)).toBe('');
+  });
+
+  it('falls back to the title for alt text and omits an empty caption', () => {
+    const markup = html(3);
+    expect(markup).toContain('alt="A described photo"');
+    expect(markup).toContain('alt="Photo 2"');
+    expect(markup.match(/<figcaption/g)).toHaveLength(2);
+  });
+});
+
+describe('centered_profile_grid carries the speaker fields', () => {
+  it('renders name, role, organisation, bio and avatar with alt', () => {
+    const markup = dispatch(CASES.find((c) => c.name === 'centered_profile_grid')!);
+    for (const text of ['Dr. Ada Lovelace', 'Host', 'Acme Health', 'Leads clinical strategy']) {
+      expect(markup).toContain(text);
+    }
+    expect(markup).toContain('alt="Portrait of Dr. Ada Lovelace"');
+  });
 });
 
 describe('deprecated `heading` / `subheading` spelling still renders (#2563)', () => {

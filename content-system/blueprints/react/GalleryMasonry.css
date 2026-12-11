@@ -1,0 +1,95 @@
+/* ─── GalleryMasonry — three-column masonry photo gallery ────────────────────
+ *
+ * The block's own layout. The `bds-gallery-masonry*` classes are single-sourced
+ * here (→ dist/styles.css), so both rails emit them. Astro twin:
+ * `../astro/GalleryMasonry.astro` (same rules under `bp-gallery-masonry*`).
+ */
+
+.bds-gallery-masonry__header {
+  max-width: var(--bds-content-width-text-md);
+  margin-bottom: var(--bds-padding-xl);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Content rhythm (ADR-023 §3): subtitle→title tight, title→description medium. */
+.bds-gallery-masonry__header > * + * {
+  margin-top: var(--bds-gap-md);
+}
+
+.bds-gallery-masonry__subtitle + .bds-gallery-masonry__title {
+  margin-top: var(--bds-gap-sm);
+}
+
+.bds-gallery-masonry__subtitle {
+  margin: 0;
+  font-family: var(--bds-font-family-subtitle);
+  font-size: var(--bds-subtitle-lg);
+  font-weight: var(--bds-font-weight-medium);
+  letter-spacing: 0.08em;
+  text-transform: var(--bds-text-transform-subtitle, uppercase);
+  color: var(--bds-text-brand-primary);
+}
+
+.bds-gallery-masonry__title {
+  margin: 0;
+  font-family: var(--bds-font-family-heading);
+  font-size: clamp(var(--bds-heading-lg), 3.5vw, var(--bds-heading-xl));
+  font-weight: var(--bds-font-weight-semibold);
+  line-height: var(--bds-font-line-height-tight);
+  color: var(--bds-text-primary);
+}
+
+.bds-gallery-masonry__description {
+  margin: 0;
+  font-family: var(--bds-font-family-body);
+  font-size: var(--bds-body-md);
+  line-height: var(--bds-font-line-height-normal);
+  color: var(--bds-text-secondary);
+}
+
+/* ── Masonry: CSS multi-column, 1 → 2 → 3. Each photo keeps its own aspect
+   ratio; the browser balances the columns. ── */
+.bds-gallery-masonry__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  column-count: 1;
+  column-gap: var(--bds-gap-lg);
+}
+
+@media (--bds-up-tablet) {
+  .bds-gallery-masonry__list {
+    column-count: 2;
+  }
+}
+
+@media (--bds-up-desktop) {
+  .bds-gallery-masonry__list {
+    column-count: 3;
+  }
+}
+
+.bds-gallery-masonry__item {
+  margin: 0 0 var(--bds-gap-lg);
+  break-inside: avoid;
+}
+
+.bds-gallery-masonry__figure {
+  margin: 0;
+}
+
+.bds-gallery-masonry__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--bds-border-radius-lg);
+}
+
+.bds-gallery-masonry__caption {
+  margin-top: var(--bds-gap-sm);
+  font-family: var(--bds-font-family-body);
+  font-size: var(--bds-body-sm);
+  line-height: var(--bds-font-line-height-normal);
+  color: var(--bds-text-secondary);
+}

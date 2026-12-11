@@ -43,14 +43,14 @@ export const realEstateRvMhc: IndustryPack = {
       slug: 'sites-availability',
       displayName: 'Sites & Availability',
       required: true,
-      blueprintDefaults: ['hero_interior_minimal', 'features_bento_asymmetric', 'gallery_masonry_3col'],
+      blueprintDefaults: ['hero_interior_minimal', 'features_bento_asymmetric', 'masonry_gallery'],
       description: 'The #1 bounce-prevention page. Clear hookup info (30/50 amp, full hookup, pull-through vs back-in), rig-size limits, pricing, and direct online booking or reservation link.',
     },
     {
       slug: 'amenities',
       displayName: 'Amenities',
       required: true,
-      blueprintDefaults: ['features_3col_icon_grid', 'gallery_masonry_3col'],
+      blueprintDefaults: ['features_3col_icon_grid', 'masonry_gallery'],
       description: 'Photo-heavy. Reality must match photos — customer pain point is "amenities look nothing like the listing."',
     },
     {
@@ -491,7 +491,7 @@ export const realEstateRvMhc: IndustryPack = {
 
   // Page compositions — real-estate RV/MHC sites are task-heavy
   // (browse → filter → reserve), so compositions prioritize gallery +
-  // utility patterns. Several sections (gallery_masonry_3col,
+  // utility patterns. Several sections (masonry_gallery,
   // features_alternating_split) fall back to `<BlueprintFallback>`
   // until their Astro components ship post-v0.1.
   pageCompositions: {
@@ -508,7 +508,7 @@ export const realEstateRvMhc: IndustryPack = {
       pageArchetype: 'sites-availability',
       sections: [
         'hero_interior_minimal',
-        'gallery_masonry_3col',
+        'masonry_gallery',
         'cta_split_contact',
       ],
     },
@@ -517,7 +517,7 @@ export const realEstateRvMhc: IndustryPack = {
       sections: [
         'hero_interior_minimal',
         'features_3col_icon_grid',
-        'gallery_masonry_3col',
+        'masonry_gallery',
         'cta_centered',
       ],
     },
@@ -541,7 +541,7 @@ export const realEstateRvMhc: IndustryPack = {
       pageArchetype: 'homes-for-sale',
       sections: [
         'hero_interior_minimal',
-        'gallery_masonry_3col',
+        'masonry_gallery',
         'cta_split_contact',
       ],
     },
@@ -557,7 +557,7 @@ export const realEstateRvMhc: IndustryPack = {
       pageArchetype: 'community',
       sections: [
         'hero_interior_minimal',
-        'gallery_masonry_3col',
+        'masonry_gallery',
         'story_split',
         'cta_centered',
       ],

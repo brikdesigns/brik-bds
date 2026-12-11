@@ -1,0 +1,127 @@
+/* ─── CenteredProfileGrid — centred team-member card grid ──────────────────────
+ *
+ * The block's own layout. The `bds-profile-grid*` classes are single-sourced here
+ * (→ dist/styles.css), so both rails emit them. Astro twin:
+ * `../astro/CenteredProfileGrid.astro` (same rules under `bp-profile-grid*`).
+ */
+
+.bds-profile-grid__header {
+  max-width: var(--bds-content-width-text-md);
+  margin-inline: auto;
+  margin-bottom: var(--bds-padding-xl);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* Content rhythm (ADR-023 §3): subtitle→title tight, title→description medium. */
+.bds-profile-grid__header > * + * {
+  margin-top: var(--bds-gap-md);
+}
+
+.bds-profile-grid__subtitle + .bds-profile-grid__title {
+  margin-top: var(--bds-gap-sm);
+}
+
+.bds-profile-grid__subtitle {
+  margin: 0;
+  font-family: var(--bds-font-family-subtitle);
+  font-size: var(--bds-subtitle-lg);
+  font-weight: var(--bds-font-weight-medium);
+  letter-spacing: 0.08em;
+  text-transform: var(--bds-text-transform-subtitle, uppercase);
+  color: var(--bds-text-brand-primary);
+}
+
+.bds-profile-grid__title {
+  margin: 0;
+  font-family: var(--bds-font-family-heading);
+  font-size: clamp(var(--bds-heading-lg), 3.5vw, var(--bds-heading-xl));
+  font-weight: var(--bds-font-weight-semibold);
+  line-height: var(--bds-font-line-height-tight);
+  color: var(--bds-text-primary);
+}
+
+.bds-profile-grid__description {
+  margin: 0;
+  font-family: var(--bds-font-family-body);
+  font-size: var(--bds-body-md);
+  line-height: var(--bds-font-line-height-normal);
+  color: var(--bds-text-secondary);
+}
+
+/* ── Grid: 1 → 2 → N (N = `columns`, set by `--cols-*`) ── */
+.bds-profile-grid__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--bds-gap-xl);
+}
+
+@media (--bds-up-tablet) {
+  .bds-profile-grid__list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (--bds-up-desktop) {
+  .bds-profile-grid--cols-3 .bds-profile-grid__list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .bds-profile-grid--cols-4 .bds-profile-grid__list {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* ── Member: minimal — no border, no shadow, no hover motion ── */
+.bds-profile-grid__member {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--bds-gap-sm);
+  min-width: 0;
+  text-align: center;
+}
+
+.bds-profile-grid__avatar {
+  width: calc(var(--bds-size-1000) * 3);
+  max-width: 100%;
+  height: calc(var(--bds-size-1000) * 3);
+  border-radius: var(--bds-border-radius-circle);
+  object-fit: cover;
+}
+
+.bds-profile-grid__name {
+  margin: 0;
+  font-family: var(--bds-font-family-heading);
+  font-size: var(--bds-heading-sm);
+  font-weight: var(--bds-font-weight-semibold);
+  line-height: var(--bds-font-line-height-tight);
+  color: var(--bds-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.bds-profile-grid__role,
+.bds-profile-grid__organisation {
+  margin: 0;
+  font-family: var(--bds-font-family-body);
+  font-size: var(--bds-body-sm);
+  line-height: var(--bds-font-line-height-normal);
+  color: var(--bds-text-secondary);
+}
+
+.bds-profile-grid__role {
+  font-weight: var(--bds-font-weight-medium);
+}
+
+.bds-profile-grid__bio {
+  margin: 0;
+  font-family: var(--bds-font-family-body);
+  font-size: var(--bds-body-sm);
+  line-height: var(--bds-font-line-height-normal);
+  color: var(--bds-text-primary);
+}

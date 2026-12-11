@@ -77,6 +77,9 @@ const BLOCKS = [
   { name: 'CeCreditsList', layouts: [null] },
   { name: 'TicketCard', layouts: [null] },
   { name: 'TickerStrip', layouts: [null] },
+  // Team and gallery blocks (brik-bds#3475) — both rails, one slug each.
+  { name: 'CenteredProfileGrid', layouts: [null] },
+  { name: 'GalleryMasonry', layouts: [null] },
 ];
 
 /**

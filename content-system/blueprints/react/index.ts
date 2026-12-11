@@ -151,6 +151,11 @@ export { TestimonialsFeaturedLarge } from './TestimonialsFeaturedLarge';
 // newer StatsBar / TestimonialsFeaturedLarge rail-parity convention.
 export { LogoWall } from './LogoWall';
 
+// `<CenteredProfileGrid>` / `<GalleryMasonry>` — team and gallery sections; both
+// rails (`centered_profile_grid`, `masonry_gallery`).
+export { CenteredProfileGrid } from './CenteredProfileGrid';
+export { GalleryMasonry } from './GalleryMasonry';
+
 // ── Dispatch surface ────────────────────────────────────────────
 export { BlueprintDispatcher } from './BlueprintDispatcher';
 export { BlueprintFallback } from './BlueprintFallback';

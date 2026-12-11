@@ -1,6 +1,6 @@
 {
   "version": "3.0.0",
-  "last_reviewed": "2026-09-09",
+  "last_reviewed": "2026-12-11",
   "review_cadence": "quarterly",
   "_comment": "Shipped blueprint inventory — every entry dispatches on both rails unless it declares `rails` (#2308, #2304); collection_index, collection_entry, faq_accordion_grouped, hero_centered, hero_statement, features_alternating_split and features_bento_asymmetric, testimonials_card_grid and process_steps_numbered, speaker_card_grid, ce_credits_list, ticket_card and ticker_strip declare `[\"astro\"]` (#872, #3186, #3187, #3189, #3188, #3190, #3191, brik-client-portal#8070). `is_active: true` means renderable, not catalogued: the designed-but-unbuilt layouts live in blueprint-roadmap.json, which is schema-distinct and carries no is_active flag. Consumers read this file only.",
   "blueprints": [
@@ -842,6 +842,65 @@
       ],
       "rails": [
         "astro"
+      ]
+    },
+    {
+      "key": "centered_profile_grid",
+      "name": "Team Cards Centered",
+      "section_type": "team",
+      "industries": [
+        "universal",
+        "legal",
+        "finance",
+        "healthcare",
+        "beauty"
+      ],
+      "moods": [
+        "approachable",
+        "warm",
+        "professional",
+        "trustworthy"
+      ],
+      "layout_spec": "Centred team section: a centred section header (eyebrow, heading, lead) above a grid of member cards. Each card is centred and minimal (no border, no shadow, no hover motion): a round avatar when one is supplied (no generated fallback), the member's name as a heading, a muted role line, a muted organisation line and a short bio. Each item maps from brikdesigns SpeakerProps: title = name, role, organisation, description = bio, imageUrl + imageAlt = avatar. Desktop columns follow the columns axis (2, 3 or 4; default 4), tablet is two columns and mobile one.",
+      "css_hints": ".bp-profile-grid__list { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--bds-gap-xl); } .bp-profile-grid__member { display: flex; flex-direction: column; align-items: center; text-align: center; } .bp-profile-grid__avatar { aspect-ratio: 1; border-radius: var(--bds-border-radius-circle); object-fit: cover; }",
+      "source": "Framer - Mentara — graduated from the roadmap (brik-bds#3475, brik-client-portal#8054)",
+      "tier": "internal",
+      "is_active": true,
+      "version": "1.0.0",
+      "last_reviewed": "2026-12-11",
+      "required_facts": [],
+      "atmospheres": [
+        "none"
+      ]
+    },
+    {
+      "key": "masonry_gallery",
+      "name": "Masonry Gallery",
+      "section_type": "gallery",
+      "industries": [
+        "real_estate",
+        "beauty",
+        "salon",
+        "hospitality",
+        "ecommerce"
+      ],
+      "moods": [
+        "luxury",
+        "modern",
+        "bold",
+        "warm",
+        "playful"
+      ],
+      "layout_spec": "Photo gallery: a section header (eyebrow, heading, lead) above a three-column masonry of photos, each keeping its own aspect ratio (CSS multi-column: 1 column on mobile, 2 on tablet, 3 on desktop). Each item carries an image, alt text (falls back to the item title) and an optional caption. The section renders 3 to 12 photos: items past the twelfth are dropped, and a set of fewer than 3 renders nothing.",
+      "css_hints": ".bp-gallery-masonry__list { column-count: 3; column-gap: var(--bds-gap-lg); } .bp-gallery-masonry__item { break-inside: avoid; margin: 0 0 var(--bds-gap-lg); } .bp-gallery-masonry__image { display: block; width: 100%; height: auto; border-radius: var(--bds-border-radius-lg); }",
+      "source": "Framer - VistaHaven — graduated from the roadmap (brik-bds#3475, brik-client-portal#8054)",
+      "tier": "internal",
+      "is_active": true,
+      "version": "1.0.0",
+      "last_reviewed": "2026-12-11",
+      "required_facts": [],
+      "atmospheres": [
+        "none"
       ]
     }
   ]

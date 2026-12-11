@@ -768,6 +768,55 @@ const faqAccordion: Section = {
   ],
 };
 
+// ── CenteredProfileGrid / GalleryMasonry (brik-bds#3475) ───────────────────────
+// Both rails. The team items carry every `SpeakerProps` field.
+
+const teamCardsCentered: Section = {
+  sectionKey: 'centered-profile-grid-default',
+  sectionType: 'team',
+  title: 'Meet the team',
+  subtitle: 'People',
+  body: 'The clinicians and staff you will see when you visit.',
+  cta: null,
+  visualNotes: {
+    blueprintKey: 'centered_profile_grid',
+    moodKeywords: ['approachable', 'professional'],
+    layoutBlueprint: 'centered_profile_grid',
+    imageOpportunity: null,
+    illustrationOpportunity: null,
+  },
+  items: [
+    { title: 'Dr. Avery Quinn', description: 'Leads clinical strategy and mentors the care team.', role: 'Host', organisation: 'Northside Clinic', imageUrl: placeholderImage(320, 320, '#eaf1fb', '#1f3d70', 'Avery Quinn'), imageAlt: 'Portrait of Dr. Avery Quinn' },
+    { title: 'Jordan Ellis', description: 'Keeps every appointment and every record in order.', role: 'Speaker', organisation: 'Summit Health', imageUrl: placeholderImage(320, 320, '#eaf1fb', '#1f3d70', 'Jordan Ellis'), imageAlt: 'Portrait of Jordan Ellis' },
+    { title: 'Dr. Priya Raman', description: 'Researches how patients choose and stay with a practice.', role: 'Speaker', organisation: 'Lakeview University', imageUrl: placeholderImage(320, 320, '#eaf1fb', '#1f3d70', 'Priya Raman'), imageAlt: 'Portrait of Dr. Priya Raman' },
+    { title: 'Sam Okafor', description: 'Helps practices turn a plan into a schedule.', role: 'Consultant', organisation: 'Okafor Advisory', imageUrl: placeholderImage(320, 320, '#eaf1fb', '#1f3d70', 'Sam Okafor'), imageAlt: 'Portrait of Sam Okafor' },
+  ],
+};
+
+const galleryMasonry: Section = {
+  sectionKey: 'gallery-masonry-default',
+  sectionType: 'gallery',
+  title: 'Around the practice',
+  subtitle: 'Gallery',
+  body: 'A look at the space, the team and the work.',
+  cta: null,
+  visualNotes: {
+    blueprintKey: 'masonry_gallery',
+    moodKeywords: ['warm', 'modern'],
+    layoutBlueprint: 'masonry_gallery',
+    imageOpportunity: null,
+    illustrationOpportunity: null,
+  },
+  items: [
+    { title: 'Reception', description: 'The front desk, early morning.', imageUrl: placeholderImage(640, 480, '#eaf1fb', '#1f3d70', 'Reception'), imageAlt: 'The reception desk' },
+    { title: 'Treatment room', description: '', imageUrl: placeholderImage(480, 640, '#eef2f7', '#33415a', 'Room'), imageAlt: 'A treatment room' },
+    { title: 'Team lunch', description: 'Friday lunch, every week.', imageUrl: placeholderImage(640, 640, '#fff4cc', '#5b4500', 'Lunch'), imageAlt: 'The team at lunch' },
+    { title: 'Waiting area', description: '', imageUrl: placeholderImage(640, 427, '#d6e4f5', '#1f3d70', 'Waiting'), imageAlt: 'The waiting area' },
+    { title: 'Lab bench', description: 'Where the work gets made.', imageUrl: placeholderImage(480, 720, '#eaf1fb', '#1f3d70', 'Lab'), imageAlt: 'The lab bench' },
+    { title: 'Front entrance', description: '', imageUrl: placeholderImage(640, 480, '#eef2f7', '#33415a', 'Entrance'), imageAlt: 'The front entrance' },
+  ],
+};
+
 /** Keyed `Block` or `Block:layout` — the renderer resolves the layout axis first. */
 const SECTIONS: Record<string, Section> = {
   'Hero:split': heroSplit,
@@ -803,6 +852,8 @@ const SECTIONS: Record<string, Section> = {
   CeCreditsList: ceCreditsList,
   TicketCard: ticketCard,
   TickerStrip: tickerStrip,
+  CenteredProfileGrid: teamCardsCentered,
+  GalleryMasonry: galleryMasonry,
 };
 
 /** Resolves the fixture for a block, optionally narrowed to one layout. */

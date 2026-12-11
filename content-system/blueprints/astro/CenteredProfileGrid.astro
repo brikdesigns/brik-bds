@@ -1,0 +1,221 @@
+---
+/**
+ * CenteredProfileGrid — a centred grid of team-member cards. Astro twin of
+ * `../react/CenteredProfileGrid.tsx`; `centered_profile_grid` renders on both rails.
+ *
+ * Why a new block (ADR-037 one-file-per-block amendment): `CardGrid` renders
+ * service cards with a CTA and `TestimonialsCardGrid` renders quotes. A team
+ * member is a person — avatar, name, role, organisation, a short bio — with no
+ * price, rating or action, so it gets its own file.
+ *
+ * `blueprintKey` is supplied by `BlueprintDispatcher.astro` and rendered as
+ * `data-blueprint-key`; composing this block directly emits no key marker.
+ *
+ * Contract: BlueprintProps. Each `section.items[]` entry is one member and maps
+ * losslessly from brikdesigns `SpeakerProps` (`src/lib/blocks.ts`):
+ *   - item.title         = name                  (SpeakerProps.name)
+ *   - item.role?         = short role label      (SpeakerProps.role)
+ *   - item.organisation? = affiliation           (SpeakerProps.org)
+ *   - item.description   = short bio, empty hides it (SpeakerProps.bio)
+ *   - item.imageUrl? + item.imageAlt? = avatar   (SpeakerProps.avatar.url / .alt)
+ *                          renders only when supplied (no generated fallback)
+ *
+ * Desktop columns follow the `columns` prop (2 | 3 | 4, default 4; the structure
+ * axis, ADR-039, applied by `BlueprintDispatcher`); tablet is two columns and
+ * mobile one.
+ *
+ * Token pairs — paired family ↔ size only:
+ *   subtitle    : --bds-font-family-subtitle + --bds-subtitle-lg + --bds-text-transform-subtitle
+ *   title (h2)  : --bds-font-family-heading  + clamp(--bds-heading-lg, ..., --bds-heading-xl)
+ *   lead        : --bds-font-family-body     + --bds-body-md
+ *   name        : --bds-font-family-heading  + --bds-heading-sm
+ *   role / org / bio : --bds-font-family-body + --bds-body-sm
+ *
+ * required_facts: []. Section-driven.
+ *
+ * a11y: h2 + aria-labelledby; the members are an unordered list. The avatar's
+ * alt is the item's `imageAlt` (empty when omitted — the name beside it is then
+ * the accessible name).
+ */
+import type { BlueprintColumns, BlueprintProps, KnownBlueprintKey } from './types';
+import { resolveSectionTitles } from './types';
+
+// Shared section shell (ADR-021) — global, unscoped; Astro dedupes it.
+import '../section-shell.css';
+
+interface Props extends BlueprintProps {
+  /** Supplied by `BlueprintDispatcher.astro`; rendered as `data-blueprint-key`. */
+  blueprintKey?: KnownBlueprintKey;
+  /** Structure axis (ADR-039): desktop column count. Default 4. */
+  columns?: BlueprintColumns;
+}
+
+const { section, blueprintKey, columns = 4 } = Astro.props;
+const titles = resolveSectionTitles(section);
+const titleId = `${section.sectionKey}-title`;
+
+const sectionClass = ['bds-blueprint-section', 'bp-profile-grid', `bp-profile-grid--cols-${columns}`].join(' ');
+---
+
+<section
+  class={sectionClass}
+  aria-labelledby={titleId}
+  data-blueprint-key={blueprintKey}
+>
+  <div class="bds-blueprint-section__container">
+    <header class="bp-profile-grid__header">
+      {titles.subtitle && (
+        <p class="bp-profile-grid__subtitle">{titles.subtitle}</p>
+      )}
+      <h2 id={titleId} class="bp-profile-grid__title">{titles.title ?? 'Our team'}</h2>
+      {section.body && (
+        <p class="bp-profile-grid__description">{section.body}</p>
+      )}
+    </header>
+
+    <ul class="bp-profile-grid__list">
+      {section.items.map((item) => (
+        <li class="bp-profile-grid__member">
+          {item.imageUrl && (
+            <img class="bp-profile-grid__avatar" src={item.imageUrl} alt={item.imageAlt ?? ''} loading="lazy" />
+          )}
+          <h3 class="bp-profile-grid__name">{item.title}</h3>
+          {item.role && (
+            <p class="bp-profile-grid__role">{item.role}</p>
+          )}
+          {item.organisation && (
+            <p class="bp-profile-grid__organisation">{item.organisation}</p>
+          )}
+          {item.description && (
+            <p class="bp-profile-grid__bio">{item.description}</p>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* Section rhythm + centred container: ../section-shell.css (ADR-021). */
+
+  .bp-profile-grid__header {
+    max-width: var(--bds-content-width-text-md);
+    margin-inline: auto;
+    margin-bottom: var(--bds-padding-xl);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  /* Content rhythm (ADR-023 §3): subtitle→title tight, title→description medium. */
+  .bp-profile-grid__header > * + * {
+    margin-top: var(--bds-gap-md);
+  }
+
+  .bp-profile-grid__subtitle + .bp-profile-grid__title {
+    margin-top: var(--bds-gap-sm);
+  }
+
+  .bp-profile-grid__subtitle {
+    margin: 0;
+    font-family: var(--bds-font-family-subtitle);
+    font-size: var(--bds-subtitle-lg);
+    font-weight: var(--bds-font-weight-medium);
+    letter-spacing: 0.08em;
+    text-transform: var(--bds-text-transform-subtitle, uppercase);
+    color: var(--bds-text-brand-primary);
+  }
+
+  .bp-profile-grid__title {
+    margin: 0;
+    font-family: var(--bds-font-family-heading);
+    font-size: clamp(var(--bds-heading-lg), 3.5vw, var(--bds-heading-xl));
+    font-weight: var(--bds-font-weight-semibold);
+    line-height: var(--bds-font-line-height-tight);
+    color: var(--bds-text-primary);
+  }
+
+  .bp-profile-grid__description {
+    margin: 0;
+    font-family: var(--bds-font-family-body);
+    font-size: var(--bds-body-md);
+    line-height: var(--bds-font-line-height-normal);
+    color: var(--bds-text-secondary);
+  }
+
+  /* ── Grid: 1 → 2 → N (N = `columns`, set by `--cols-*`) ── */
+  .bp-profile-grid__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--bds-gap-xl);
+  }
+
+  @media (min-width: 768px) {
+    .bp-profile-grid__list {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .bp-profile-grid--cols-3 .bp-profile-grid__list {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .bp-profile-grid--cols-4 .bp-profile-grid__list {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  /* ── Member: minimal — no border, no shadow, no hover motion ── */
+  .bp-profile-grid__member {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--bds-gap-sm);
+    min-width: 0;
+    text-align: center;
+  }
+
+  .bp-profile-grid__avatar {
+    width: calc(var(--bds-size-1000) * 3);
+    max-width: 100%;
+    height: calc(var(--bds-size-1000) * 3);
+    border-radius: var(--bds-border-radius-circle);
+    object-fit: cover;
+  }
+
+  .bp-profile-grid__name {
+    margin: 0;
+    font-family: var(--bds-font-family-heading);
+    font-size: var(--bds-heading-sm);
+    font-weight: var(--bds-font-weight-semibold);
+    line-height: var(--bds-font-line-height-tight);
+    color: var(--bds-text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .bp-profile-grid__role,
+  .bp-profile-grid__organisation {
+    margin: 0;
+    font-family: var(--bds-font-family-body);
+    font-size: var(--bds-body-sm);
+    line-height: var(--bds-font-line-height-normal);
+    color: var(--bds-text-secondary);
+  }
+
+  .bp-profile-grid__role {
+    font-weight: var(--bds-font-weight-medium);
+  }
+
+  .bp-profile-grid__bio {
+    margin: 0;
+    font-family: var(--bds-font-family-body);
+    font-size: var(--bds-body-sm);
+    line-height: var(--bds-font-line-height-normal);
+    color: var(--bds-text-primary);
+  }
+</style>

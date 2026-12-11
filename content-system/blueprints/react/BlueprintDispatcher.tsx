@@ -31,6 +31,8 @@
  *   cta_split_contact             → Cta             layout="split"
  *   cta_centered                  → Cta             layout="default"
  *   logo_wall                     → LogoWall
+ *   centered_profile_grid           → CenteredProfileGrid
+ *   masonry_gallery          → GalleryMasonry
  *
  * `blueprintKey` goes to the blocks that render a per-key `data-blueprint-key`
  * marker (Hero, Cta, Narrative, Features). CardGrid and CalloutPanel emit their own
@@ -77,6 +79,8 @@ import { HeroSplitImageCardOverlay } from './HeroSplitImageCardOverlay';
 import { StatsBar } from './StatsBar';
 import { TestimonialsFeaturedLarge } from './TestimonialsFeaturedLarge';
 import { LogoWall } from './LogoWall';
+import { CenteredProfileGrid } from './CenteredProfileGrid';
+import { GalleryMasonry } from './GalleryMasonry';
 import { BlueprintFallback } from './BlueprintFallback';
 
 // The registry. Key order doesn't matter; lookup is by key. `entry(block, props)`
@@ -106,6 +110,8 @@ const BLUEPRINT_REGISTRY: Partial<Record<KnownBlueprintKey, Registered>> = {
   cta_split_contact: entry(Cta, { layout: 'split', blueprintKey: 'cta_split_contact' }),
   cta_centered: entry(Cta, { layout: 'default', blueprintKey: 'cta_centered' }),
   logo_wall: entry(LogoWall, {}),
+  centered_profile_grid: entry(CenteredProfileGrid, { blueprintKey: 'centered_profile_grid' }),
+  masonry_gallery: entry(GalleryMasonry, { blueprintKey: 'masonry_gallery' }),
 };
 
 interface Props {
