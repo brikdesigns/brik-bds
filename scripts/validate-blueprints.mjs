@@ -59,7 +59,7 @@ const INDUSTRY_TAG_VALUES = new Set([
 
 const SECTION_TYPE_VALUES = new Set([
   'hero', 'nav', 'services', 'features', 'stats', 'testimonials',
-  'cta', 'gallery', 'team', 'faq', 'content_block',
+  'cta', 'gallery', 'team', 'faq', 'content_block', 'pricing',
 ]);
 
 const PATTERN_TYPE_VALUES = new Set([

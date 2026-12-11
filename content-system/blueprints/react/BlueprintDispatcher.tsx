@@ -33,6 +33,7 @@
  *   logo_wall                     → LogoWall
  *   centered_profile_grid           → CenteredProfileGrid
  *   masonry_gallery          → GalleryMasonry
+ *   tier_cards                    → TierCards
  *
  * `blueprintKey` goes to the blocks that render a per-key `data-blueprint-key`
  * marker (Hero, Cta, Narrative, Features). CardGrid and CalloutPanel emit their own
@@ -81,6 +82,7 @@ import { TestimonialsFeaturedLarge } from './TestimonialsFeaturedLarge';
 import { LogoWall } from './LogoWall';
 import { CenteredProfileGrid } from './CenteredProfileGrid';
 import { GalleryMasonry } from './GalleryMasonry';
+import { TierCards } from './TierCards';
 import { BlueprintFallback } from './BlueprintFallback';
 
 // The registry. Key order doesn't matter; lookup is by key. `entry(block, props)`
@@ -112,6 +114,7 @@ const BLUEPRINT_REGISTRY: Partial<Record<KnownBlueprintKey, Registered>> = {
   logo_wall: entry(LogoWall, {}),
   centered_profile_grid: entry(CenteredProfileGrid, { blueprintKey: 'centered_profile_grid' }),
   masonry_gallery: entry(GalleryMasonry, { blueprintKey: 'masonry_gallery' }),
+  tier_cards: entry(TierCards, { blueprintKey: 'tier_cards' }),
 };
 
 interface Props {

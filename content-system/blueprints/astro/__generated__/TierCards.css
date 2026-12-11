@@ -1,0 +1,136 @@
+/* Section rhythm + centred container: ../section-shell.css (ADR-021). */
+
+  .bp-tier-cards__header {
+    max-width: var(--bds-content-width-text-md);
+    margin-inline: auto;
+    margin-bottom: var(--bds-padding-xl);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  /* Content rhythm (ADR-023 §3): subtitle→title tight, title→description medium. */
+  .bp-tier-cards__header > * + * {
+    margin-top: var(--bds-gap-md);
+  }
+
+  .bp-tier-cards__subtitle + .bp-tier-cards__title {
+    margin-top: var(--bds-gap-sm);
+  }
+
+  .bp-tier-cards__subtitle {
+    margin: 0;
+    font-family: var(--bds-font-family-subtitle);
+    font-size: var(--bds-subtitle-lg);
+    font-weight: var(--bds-font-weight-medium);
+    letter-spacing: 0.08em;
+    text-transform: var(--bds-text-transform-subtitle, uppercase);
+    color: var(--bds-text-brand-primary);
+  }
+
+  .bp-tier-cards__title {
+    margin: 0;
+    font-family: var(--bds-font-family-heading);
+    font-size: clamp(var(--bds-heading-lg), 3.5vw, var(--bds-heading-xl));
+    font-weight: var(--bds-font-weight-semibold);
+    line-height: var(--bds-font-line-height-tight);
+    color: var(--bds-text-primary);
+  }
+
+  .bp-tier-cards__description {
+    margin: 0;
+    font-family: var(--bds-font-family-body);
+    font-size: var(--bds-body-md);
+    line-height: var(--bds-font-line-height-normal);
+    color: var(--bds-text-secondary);
+  }
+
+  /* ── Grid: 1 → 2 → N (N = tier count clamped to 2-4, set by `--cols-*`) ── */
+  .bp-tier-cards__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--bds-gap-xl);
+  }
+
+  @media (min-width: 768px) {
+    .bp-tier-cards__list {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .bp-tier-cards--cols-3 .bp-tier-cards__list {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .bp-tier-cards--cols-4 .bp-tier-cards__list {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  /* ── Card ─────────────────────────────────────────────────────── */
+  .bp-tier-cards__card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--bds-gap-md);
+    min-width: 0;
+    padding: var(--bds-padding-xl);
+    background: var(--bds-surface-primary);
+    border: var(--bds-border-width-sm) solid var(--bds-border-secondary);
+    border-radius: var(--bds-border-radius-lg);
+  }
+
+  /* The action sits at the foot of every card, so a row of unequal cards
+     keeps its buttons aligned. */
+  .bp-tier-cards__card > .bds-button {
+    margin-top: auto;
+  }
+
+  .bp-tier-cards__name {
+    margin: 0;
+    font-family: var(--bds-font-family-label);
+    font-size: var(--bds-label-lg);
+    font-weight: var(--bds-font-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--bds-text-secondary);
+  }
+
+  .bp-tier-cards__price {
+    margin: 0;
+    font-family: var(--bds-font-family-heading);
+    font-size: var(--bds-display-md);
+    font-weight: var(--bds-font-weight-bold);
+    line-height: 1;
+    color: var(--bds-text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .bp-tier-cards__tagline {
+    margin: 0;
+    font-family: var(--bds-font-family-body);
+    font-size: var(--bds-body-md);
+    line-height: var(--bds-font-line-height-normal);
+    color: var(--bds-text-secondary);
+  }
+
+  .bp-tier-cards__features {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--bds-gap-sm);
+  }
+
+  .bp-tier-cards__feature {
+    font-family: var(--bds-font-family-body);
+    font-size: var(--bds-body-md);
+    line-height: var(--bds-font-line-height-normal);
+    color: var(--bds-text-primary);
+  }

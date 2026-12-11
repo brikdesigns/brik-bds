@@ -47,6 +47,7 @@ export type KnownBlueprintKey =
   | 'speaker_card_grid'
   | 'centered_profile_grid'
   | 'masonry_gallery'
+  | 'tier_cards'
   | 'ce_credits_list'
   | 'ticket_card'
   | 'ticker_strip'
@@ -102,6 +103,7 @@ export const WIRED_BLUEPRINT_KEYS = [
   'logo_wall',
   'centered_profile_grid',
   'masonry_gallery',
+  'tier_cards',
   'collection_index',
   'collection_entry',
   'faq_accordion_grouped',
@@ -529,6 +531,14 @@ export interface BlueprintSectionContent {
      * (brikdesigns `SpeakerProps.org`). Additive, optional.
      */
     readonly organisation?: string;
+    /**
+     * Included features for `tier_cards` — one string per bullet, rendered in
+     * order as a list. Omitted or empty → no list. The tier's name is `title`,
+     * its price label is `stat` (authored display text, e.g. `$49 / month`;
+     * never computed), its tagline is `description`, its action is `href` +
+     * the section CTA label. Additive, optional.
+     */
+    readonly features?: readonly string[];
     /**
      * FAQ topic heading for `faq_accordion_grouped`. Items sharing a `group` render
      * under one heading, in order of first appearance; items without one render

@@ -44,6 +44,7 @@ import { CalloutPanel } from './CalloutPanel';
 import { CardGrid } from './CardGrid';
 import { Cta } from './Cta';
 import { GalleryMasonry } from './GalleryMasonry';
+import { TierCards } from './TierCards';
 import { CenteredProfileGrid } from './CenteredProfileGrid';
 import { Features } from './Features';
 import { Hero } from './Hero';
@@ -99,6 +100,15 @@ const teamItems: BlueprintSection['items'] = [
   { title: 'Grace Hopper', description: '', role: 'Speaker' },
   { title: 'Alan Turing', description: 'Builds the systems behind the practice.', organisation: 'Acme Labs' },
 ];
+
+const tierItems = (n: number): BlueprintSection['items'] =>
+  Array.from({ length: n }, (_, i) => ({
+    title: `Tier ${i + 1}`,
+    description: i === 0 ? 'A short tagline' : '',
+    stat: `Label ${i + 1}`,
+    features: [`Feature ${i + 1}a`, `Feature ${i + 1}b`],
+    ...(i === 0 ? {} : { href: `/tier-${i + 1}` }),
+  }));
 
 const galleryItems = (n: number): BlueprintSection['items'] =>
   Array.from({ length: n }, (_, i) => ({
@@ -294,6 +304,17 @@ const CASES: Case[] = [
     clientFacts: facts(),
     direct: { block: GalleryMasonry, props: { blueprintKey: 'masonry_gallery' } },
   },
+  {
+    name: 'tier_cards',
+    key: 'tier_cards',
+    section: section('tier_cards', 'pricing', {
+      sectionType: 'pricing',
+      cta: { label: 'Choose tier', url: '/start' },
+      items: tierItems(3),
+    }),
+    clientFacts: facts(),
+    direct: { block: TierCards, props: { blueprintKey: 'tier_cards' } },
+  },
 ];
 
 const golden = (name: string) => `./__golden__/${name}.golden`;
@@ -395,6 +416,54 @@ describe('centered_profile_grid carries the speaker fields', () => {
       expect(markup).toContain(text);
     }
     expect(markup).toContain('alt="Portrait of Dr. Ada Lovelace"');
+  });
+});
+
+describe('tier_cards renders 2, 3 and 4 tiers', () => {
+  const html = (n: number) =>
+    dispatch({
+      name: `tier_cards_${n}`,
+      key: 'tier_cards',
+      section: section('tier_cards', `tiers-${n}`, {
+        sectionType: 'pricing',
+        cta: { label: 'Choose tier', url: '/start' },
+        items: tierItems(n),
+      }),
+      clientFacts: facts(),
+    });
+
+  for (const n of [2, 3, 4]) {
+    it(`${n} tiers: one card, one price label, one feature list and one action each`, () => {
+      const markup = html(n);
+      expect(markup.match(/class="bds-tier-cards__card"/g)).toHaveLength(n);
+      expect(markup.match(/class="bds-tier-cards__price"/g)).toHaveLength(n);
+      expect(markup.match(/class="bds-tier-cards__features"/g)).toHaveLength(n);
+      expect(markup.match(/bds-button--variant-primary/g)).toHaveLength(n);
+      expect(markup).toContain(`bds-tier-cards--cols-${n}`);
+    });
+  }
+
+  it('renders the price label it is given, falls back to the section CTA url, hides an empty tagline', () => {
+    const markup = html(2);
+    expect(markup).toContain('Label 1');
+    expect(markup).toContain('href="/start"');
+    expect(markup).toContain('href="/tier-2"');
+    expect(markup.match(/class="bds-tier-cards__tagline"/g)).toHaveLength(1);
+  });
+
+  it('renders no price element and no action when the tier supplies neither', () => {
+    const markup = dispatch({
+      name: 'tier_cards_bare',
+      key: 'tier_cards',
+      section: section('tier_cards', 'tiers-bare', {
+        sectionType: 'pricing',
+        cta: null,
+        items: [{ title: 'Bare', description: '' }, { title: 'Bare two', description: '' }],
+      }),
+      clientFacts: facts(),
+    });
+    expect(markup).not.toContain('bds-tier-cards__price');
+    expect(markup).not.toContain('bds-button');
   });
 });
 

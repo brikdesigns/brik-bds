@@ -87,6 +87,7 @@ export const SECTION_TYPE_VALUES = [
   'team',
   'faq',
   'content_block',
+  'pricing',
 ] as const;
 
 export type SectionType = (typeof SECTION_TYPE_VALUES)[number];

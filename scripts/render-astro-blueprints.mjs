@@ -80,6 +80,9 @@ const BLOCKS = [
   // Team and gallery blocks (brik-bds#3475) — both rails, one slug each.
   { name: 'CenteredProfileGrid', layouts: [null] },
   { name: 'GalleryMasonry', layouts: [null] },
+  // Tier cards (brik-bds#3476) — both rails; default is 3 tiers, the 2- and 4-tier runs
+  // are fixture variants in AXIS_VARIANTS.
+  { name: 'TierCards', layouts: [null] },
 ];
 
 /**
@@ -103,6 +106,9 @@ const AXIS_VARIANTS = [
   // Step count is the item count, so the 3- and 5-step runs are fixture variants (#3191).
   { name: 'ProcessStepsNumbered', layout: null, slug: 'ProcessStepsNumbered--steps-3', fixture: 'steps-3' },
   { name: 'ProcessStepsNumbered', layout: null, slug: 'ProcessStepsNumbered--steps-5', fixture: 'steps-5' },
+  // Tier count is the item count, so the 2- and 4-tier runs are fixture variants (#3476).
+  { name: 'TierCards', layout: null, slug: 'TierCards--tiers-2', fixture: 'tiers-2' },
+  { name: 'TierCards', layout: null, slug: 'TierCards--tiers-4', fixture: 'tiers-4' },
 ];
 
 /**
