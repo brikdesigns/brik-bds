@@ -139,7 +139,7 @@ The portal imports from `@brikdesigns/bds/content-system` and deletes its copies
 
 > OPERATOR SAID 2026-12-11 (Claude Code chat, `f7088521-beb1-40aa-bea6-ba54128395fe.jsonl:326`): "let's continue - what's next?"
 
-The rows below are the agent's proposal under those two go-aheads, ratified when the operator merges this amendment. `AGENT DECIDED (revisable)`: every row of B1 — evidence: B4 and the cited files — revert: edit the row before its renderer ticket starts.
+The rows below are the agent's call under those two go-aheads; the operator has not reviewed them row by row. `AGENT DECIDED (revisable)`: every row of B1 — evidence: B4 and the cited files — revert: edit the row before its renderer ticket starts.
 
 ### B1. One row per pattern
 
