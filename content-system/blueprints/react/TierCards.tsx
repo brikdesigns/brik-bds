@@ -58,15 +58,16 @@ export function TierCards({ section, blueprintKey }: Props) {
 
         <ul className="bds-tier-cards__list">
           {section.items.map((item, i) => {
+            const { stat: price, features = [] } = item;
             const href = item.href ?? cta?.url;
             return (
               <li key={`${item.title}-${i}`} className="bds-tier-cards__card">
                 <h3 className="bds-tier-cards__name">{item.title}</h3>
-                {item.stat && <p className="bds-tier-cards__price">{item.stat}</p>}
+                {price && <p className="bds-tier-cards__price">{price}</p>}
                 {item.description && <p className="bds-tier-cards__tagline">{item.description}</p>}
-                {item.features && item.features.length > 0 && (
+                {features.length > 0 && (
                   <ul className="bds-tier-cards__features">
-                    {item.features.map((feature, j) => (
+                    {features.map((feature, j) => (
                       <li key={`${feature}-${j}`} className="bds-tier-cards__feature">
                         {feature}
                       </li>

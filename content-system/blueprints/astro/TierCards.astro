@@ -80,17 +80,18 @@ const sectionClass = ['bds-blueprint-section', 'bp-tier-cards', `bp-tier-cards--
 
     <ul class="bp-tier-cards__list">
       {section.items.map((item) => {
+        const { stat: price, features = [] } = item;
         const href = item.href ?? cta?.url;
         return (
           <li class="bp-tier-cards__card">
             <h3 class="bp-tier-cards__name">{item.title}</h3>
-            {item.stat && <p class="bp-tier-cards__price">{item.stat}</p>}
+            {price && <p class="bp-tier-cards__price">{price}</p>}
             {item.description && (
               <p class="bp-tier-cards__tagline">{item.description}</p>
             )}
-            {item.features && item.features.length > 0 && (
+            {features.length > 0 && (
               <ul class="bp-tier-cards__features">
-                {item.features.map((feature) => (
+                {features.map((feature) => (
                   <li class="bp-tier-cards__feature">{feature}</li>
                 ))}
               </ul>
