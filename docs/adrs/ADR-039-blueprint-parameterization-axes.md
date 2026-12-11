@@ -1,6 +1,6 @@
 # ADR-039 — Blueprint parameterization: four customization axes + anti-hand-roll guardrails
 
-**Status:** Accepted (2026-09-12); amended 2026-10-12 (§ Amendment — the Style axis names its values)
+**Status:** Accepted (2026-09-12); amended 2026-10-12 (§ Amendment — the Style axis names its values); amended 2026-12-11 (§ Amendment — the seven unmapped motion patterns)
 **Date:** 2026-09-12
 **Supersedes:** [ADR-008](./ADR-008-naming-canon-closed-allowlist.md) §3 in part — the clause banning *alignment* from blueprint modifiers/props is narrowed (see § Decision 1). ADR-008 §3's ban on *appearance* and *theme* words (`--dark`, `--branded`, `--inverse`) stands unchanged.
 **Superseded by:** —
@@ -130,6 +130,95 @@ The portal imports from `@brikdesigns/bds/content-system` and deletes its copies
 - **Authored in #2824 (operator-approved table, 2026-11-02).** Atmosphere affinity reads each entry's own visual devices (glow, photography, serif, illustration) against each atmosphere's decoration, never its moods. Deprecated atmospheres were re-mapped to `none`, and the resolver scores a deprecated pick as its replacement. The per-entry rationale lives in the #2824 PR body.
 
 **What this amendment does not change.** Style remains the built axis — no new mode axis, no new token, no change to a selector or an emitted value. It writes down the values that already render and names where they live.
+
+## Amendment — 2026-12-11 (the seven unmapped motion patterns get an axis, or a refusal)
+
+**Trigger:** [#3500](https://github.com/brikdesigns/brik-bds/issues/3500), first ticket of [#3499](https://github.com/brikdesigns/brik-bds/issues/3499). The portal's reference capture names 13 motion patterns ([`motion-vocabulary.ts`](https://github.com/brikdesigns/brik-client-portal/blob/main/src/lib/reference-capture/motion-vocabulary.ts)). Seven carry `bds: null`, so a reference site that uses one lands in the inventory's `unmatched[]` list and the generated page drops it. Measured 2026-12-11 at portal `origin/main` b98cc2af3: `git show origin/main:src/lib/reference-capture/motion-vocabulary.ts | rg -c "bds: null"` → `7`.
+
+> OPERATOR SAID 2026-12-11 (Claude Code chat, `f7088521-beb1-40aa-bea6-ba54128395fe.jsonl:125`): "let's continue with next steps - please scope and file"
+
+> OPERATOR SAID 2026-12-11 (Claude Code chat, `f7088521-beb1-40aa-bea6-ba54128395fe.jsonl:326`): "let's continue - what's next?"
+
+The rows below are the agent's proposal under those two go-aheads, ratified when the operator merges this amendment. `AGENT DECIDED (revisable)`: every row of B1 — evidence: B4 and the cited files — revert: edit the row before its renderer ticket starts.
+
+### B1. One row per pattern
+
+| Portal pattern | Axis | Value | Renders through | Ticket |
+|---|---|---|---|---|
+| `kinetic-type` | `reveal` (existing) | `kinetic` | `BlockReveal`, as a fifth preset on the section heading | [#3504](https://github.com/brikdesigns/brik-bds/issues/3504) |
+| `parallax` | `scrollMotion` (new) | `parallax` | one shared scroll-motion runtime | [#3501](https://github.com/brikdesigns/brik-bds/issues/3501) |
+| `scroll-zoom` | `scrollMotion` (new) | `zoom` | the same runtime | [#3502](https://github.com/brikdesigns/brik-bds/issues/3502) |
+| `scroll-mask-reveal` | `scrollMotion` (new) | `mask-reveal` | the same runtime | [#3503](https://github.com/brikdesigns/brik-bds/issues/3503) |
+| `ambient-loop` | `media` (existing) | `ambient` | `AmbientField`, as the section's background media | [#3505](https://github.com/brikdesigns/brik-bds/issues/3505) |
+| `smooth-scroll` | none — page-level | `smoothScroll` on `ResolvedTheme` | the site layout, once per page (B3) | [#3506](https://github.com/brikdesigns/brik-bds/issues/3506) |
+| `scroll-linked` | **not rendered** | — | — | — |
+
+Why each lands where it does:
+
+- **`kinetic-type` is an entrance.** It plays once when the heading enters view, which is what `reveal` already means. It joins `none | fade | rise | stagger` rather than opening an axis.
+- **`parallax`, `scroll-zoom` and `scroll-mask-reveal` are tied to scroll position.** They run for as long as the section is on screen, so they are not entrances and not content motion. They get one new closed union, `scrollMotion: 'none' | 'parallax' | 'zoom' | 'mask-reveal'`, declared beside `BlueprintReveal` in `content-system/blueprints/astro/types.ts`. A section carries at most one value. One runtime serves all three; #3501 builds it and the other two add a preset.
+- **`ambient-loop` is decoration behind content.** The Media axis already holds the nearest neighbour, `bg-video`, which that file documents as "an ambient autoplay/muted/loop video". `ambient` sits beside it and renders `AmbientField`.
+- **`smooth-scroll` belongs to the page.** No section can own it, so it is not a section axis (B3).
+- **`scroll-linked` is not rendered.** The capture raises it when it finds a scroll or view timeline at all (portal [`structure.ts:732`](https://github.com/brikdesigns/brik-client-portal/blob/main/src/lib/reference-capture/structure.ts#L732)). That names a browser mechanism, not an effect a designer picks. Where the effect is one BDS renders, the capture also raises `parallax`, `scroll-zoom` or `scroll-mask-reveal`, and that name carries it. An open "scroll-linked" value would be § What this ADR refuses' "motion as free text" under an enum's name.
+
+### B2. Rails ([ADR-037](./ADR-037-astro-is-the-canonical-blueprint-rail.md))
+
+ADR-037 § Decision: "Astro is the canonical blueprint rail", and "where the two disagree, Astro's implementation is the reference and React is brought to it."
+
+| Value | Astro rail | React rail |
+|---|---|---|
+| `reveal: kinetic` | ships first; the reference | brought to it in the same ticket |
+| `scrollMotion: parallax` · `zoom` · `mask-reveal` | ships first; the reference | brought to it in the same ticket |
+| `media: ambient` | renders the still state only | animates |
+| `smoothScroll` | ships | ships |
+
+`media: ambient` is the one split. `AmbientField` is a React component with no Astro twin (`components/ui/AmbientField/AmbientField.tsx`). The Astro rail renders its still state, the same documented divergence `contentMotion: animated-svg` already carries (#2533, `types.ts` § `BlueprintContentMotion`). An Astro twin is a separate ticket and is not owed by #3505.
+
+### B3. `smooth-scroll` is a page-level option on `ResolvedTheme`
+
+`smoothScroll?: boolean` is added to `ResolvedTheme` in `content-system/blueprints/astro/types.ts`, the one contract both rails share that describes the page rather than a section. That file owns it. Default is off. The site layout reads it and starts the scroll runtime once; no blueprint component reads it. The portal sets it from the inventory's `pageMotion`, never from a section.
+
+### B4. Behaviour under `prefers-reduced-motion: reduce`
+
+§ Enforcement 4 applies unchanged: every preset bakes the gate in, so a selected value cannot ship ungated.
+
+| Value | Under reduced motion |
+|---|---|
+| `reveal: kinetic` | no split, no animation; the whole heading is present and static, as every `BlockReveal` preset already is. The heading keeps one accessible name in both states. |
+| `scrollMotion` (all three) | the runtime does not start; the element sits in its resting position, at full size, unclipped |
+| `media: ambient` | the still state `AmbientField` already paints (`AmbientField.reduced-motion.browser.test.ts`) |
+| `smoothScroll` | the runtime does not start; the browser's native scroll is untouched |
+
+In every row the reduced-motion state is also the no-JavaScript state.
+
+### B5. Observed demand — thin, and not yet counted in production
+
+§ What this ADR refuses holds that "a value earns its place by appearing in a shipped or referenced site." The count, by distinct reference site, from the portal's gap reader:
+
+```sh
+# in brik-client-portal, with NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY set for the target
+npx tsx scripts/reference-bds-gaps.ts --json
+```
+
+| Pattern | Staging, 2026-12-11 |
+|---|---|
+| `kinetic-type` | 0 of 3 sites |
+| `parallax` | 0 of 3 sites |
+| `scroll-zoom` | 0 of 3 sites |
+| `scroll-mask-reveal` | 0 of 3 sites |
+| `scroll-linked` | 0 of 3 sites |
+| `ambient-loop` | 0 of 3 sites |
+| `smooth-scroll` | 0 of 3 sites |
+
+- **Staging** (`lmhzpzobdkstzpvsqest`): 3 of 3 stored reference sites carry an inventory. The reader works: on the same run it returned five non-motion gaps (`other:single-column` on 3 sites, `bento-grid` on 1). No motion gap appears on any of the 3.
+- **Production: not counted.** The read needs the `supabase-portal-prod` credential, which lives in the Production vault. The only agent path is `op_operator_run` with Touch ID, and it refused on the host this ran on ("refused on brik-mini — headless, no Touch ID"). Client reference data lives in production, so the staging table above is a floor, not the population.
+- **One committed capture** shows two of the seven: the portal fixture [`accrue-structure.json`](https://github.com/brikdesigns/brik-client-portal/blob/main/src/lib/reference-capture/__tests__/fixtures/accrue-structure.json) records `ambient-loop` and `smooth-scroll` once each, and none of the other five.
+
+So five of the seven have no observed site behind them today. B1 fixes where each would live; it does not by itself earn any of them a build.
+
+**Build gate.** `AGENT DECIDED (revisable)`: a renderer ticket (#3501–#3506) starts only after the production count is added to this section and shows its pattern on at least 1 site — evidence: the refusal quoted above and the zeros in this table — revert: delete this paragraph. A pattern still at 0 after that count stays unbuilt and its row in B1 stays a reservation.
+
+**What this amendment does not change.** No type, component, token or CSS rule changes here. `BlueprintReveal`, `BlueprintMedia` and `ResolvedTheme` gain their members in the tickets B1 names, each with its renderer, because a value the dispatcher cannot reach cannot ship (#2012).
 
 ## Enforcement — the anti-hand-roll guardrails
 
