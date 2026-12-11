@@ -743,6 +743,14 @@ const sections: BlueprintSection[] = [
   sec('ticker_strip', { sectionKey: 'd_ticker', sectionType: 'content_block', title: 'Highlights', items: [
     { title: 'Sample ticker item', description: '' },
   ] }),
+  sec('centered_profile_grid', { sectionKey: 'd_team', sectionType: 'team', title: 'Our team', items: [
+    { title: 'Sample Member', description: 'A short bio.', role: 'Role', organisation: 'Organisation' },
+  ] }),
+  sec('masonry_gallery', { sectionKey: 'd_gallery', sectionType: 'gallery', title: 'Gallery', items: [
+    { title: 'Photo one', description: '', imageUrl: '/one.jpg' },
+    { title: 'Photo two', description: '', imageUrl: '/two.jpg' },
+    { title: 'Photo three', description: '', imageUrl: '/three.jpg' },
+  ] }),
 ];
 ---
 <html lang="en">
@@ -796,6 +804,8 @@ const DISPATCH_FIXTURE_KEYS = [
   'ce_credits_list',
   'ticket_card',
   'ticker_strip',
+  'centered_profile_grid',
+  'masonry_gallery',
 ];
 
 /**
@@ -1160,6 +1170,8 @@ const expectedFiles = [
   'content-system/blueprints/astro/CeCreditsList.astro',
   'content-system/blueprints/astro/TicketCard.astro',
   'content-system/blueprints/astro/TickerStrip.astro',
+  'content-system/blueprints/astro/CenteredProfileGrid.astro',
+  'content-system/blueprints/astro/GalleryMasonry.astro',
   'content-system/blueprints/astro/entry-body.ts',
   // Dispatch surface (PR #7)
   'content-system/blueprints/astro/BlueprintDispatcher.astro',

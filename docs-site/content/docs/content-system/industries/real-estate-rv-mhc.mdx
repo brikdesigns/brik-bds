@@ -193,18 +193,18 @@ Rejected (never auto-generated):
 
 ## 10. Page compositions
 
-Each page archetype maps to a specific sequence of section blueprints. RV-park / MHC sites are **task-heavy** (browse → filter → reserve), so compositions prioritize gallery + utility patterns. Several blueprints (`gallery_masonry_3col`, `features_alternating_split`, `content_legal_centered`) currently fall back to `<BlueprintFallback>` until their Astro components ship post-v0.1.
+Each page archetype maps to a specific sequence of section blueprints. RV-park / MHC sites are **task-heavy** (browse → filter → reserve), so compositions prioritize gallery + utility patterns. Several blueprints (`masonry_gallery`, `features_alternating_split`, `content_legal_centered`) currently fall back to `<BlueprintFallback>` until their Astro components ship post-v0.1.
 
 | Page | Blueprint sequence |
 |---|---|
 | **Home** | `hero_fullbleed_photo` → `two_column_detail` → `testimonials_card_grid` → `cta_split_contact` |
-| **Sites & Availability** | `hero_interior_minimal` → `gallery_masonry_3col` → `cta_split_contact` |
-| **Amenities** | `hero_interior_minimal` → `features_3col_icon_grid` → `gallery_masonry_3col` → `cta_centered` |
+| **Sites & Availability** | `hero_interior_minimal` → `masonry_gallery` → `cta_split_contact` |
+| **Amenities** | `hero_interior_minimal` → `features_3col_icon_grid` → `masonry_gallery` → `cta_centered` |
 | **Rules & Policies** | `hero_interior_minimal` → `content_legal_centered` → `cta_centered` |
 | **Reservations** (RV) | `hero_interior_minimal` → `features_alternating_split` → `cta_split_contact` |
-| **Homes for Sale** (MHC) | `hero_interior_minimal` → `gallery_masonry_3col` → `cta_split_contact` |
+| **Homes for Sale** (MHC) | `hero_interior_minimal` → `masonry_gallery` → `cta_split_contact` |
 | **Lot Rental Info** (MHC) | `hero_interior_minimal` → `faq_accordion_grouped` → `cta_split_contact` |
-| **Our Community** (MHC) | `hero_interior_minimal` → `gallery_masonry_3col` → `story_split` → `cta_centered` |
+| **Our Community** (MHC) | `hero_interior_minimal` → `masonry_gallery` → `story_split` → `cta_centered` |
 | **Contact** | `hero_interior_minimal` → `contact_form_split` |
 
 Footer archetype: **`four_col_directory`** (Brand · Communities · Resources · Visit) — property directories carry enough content to fill four columns without forcing it.

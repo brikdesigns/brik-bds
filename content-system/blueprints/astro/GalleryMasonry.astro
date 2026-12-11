@@ -1,0 +1,172 @@
+---
+/**
+ * GalleryMasonry — a three-column masonry photo gallery. Astro twin of
+ * `../react/GalleryMasonry.tsx`; `masonry_gallery` renders on both rails.
+ *
+ * `blueprintKey` is supplied by `BlueprintDispatcher.astro` and rendered as
+ * `data-blueprint-key`; composing this block directly emits no key marker.
+ *
+ * Contract: BlueprintProps.
+ *   - section.title / subtitle / body — header (h2 / eyebrow / lead)
+ *   - section.items[]                 — one photo per item, in order:
+ *       item.imageUrl     = the photo (an item without one is skipped)
+ *       item.imageAlt?    = alt text; falls back to item.title
+ *       item.description  = optional caption; empty renders no <figcaption>
+ *
+ * The section renders 3 to 12 photos: `visibleGalleryItems` (./types) drops
+ * everything past the twelfth and renders nothing for a set under three, on
+ * both rails. Columns are CSS multi-column: 1 on mobile, 2 on tablet, 3 on
+ * desktop; each photo keeps its own aspect ratio.
+ *
+ * Token pairs — paired family ↔ size only:
+ *   subtitle    : --bds-font-family-subtitle + --bds-subtitle-lg + --bds-text-transform-subtitle
+ *   title (h2)  : --bds-font-family-heading  + clamp(--bds-heading-lg, ..., --bds-heading-xl)
+ *   lead        : --bds-font-family-body     + --bds-body-md
+ *   caption     : --bds-font-family-body     + --bds-body-sm
+ *
+ * required_facts: []. Section-driven.
+ *
+ * a11y: h2 + aria-labelledby; the photos are an unordered list of figures.
+ */
+import type { BlueprintProps, KnownBlueprintKey } from './types';
+import { resolveSectionTitles, visibleGalleryItems } from './types';
+
+// Shared section shell (ADR-021) — global, unscoped; Astro dedupes it.
+import '../section-shell.css';
+
+interface Props extends BlueprintProps {
+  /** Supplied by `BlueprintDispatcher.astro`; rendered as `data-blueprint-key`. */
+  blueprintKey?: KnownBlueprintKey;
+}
+
+const { section, blueprintKey } = Astro.props;
+const titles = resolveSectionTitles(section);
+const titleId = `${section.sectionKey}-title`;
+const items = visibleGalleryItems(section.items.filter((item) => item.imageUrl));
+---
+
+{items.length > 0 && (
+  <section
+    class="bds-blueprint-section bp-gallery-masonry"
+    aria-labelledby={titleId}
+    data-blueprint-key={blueprintKey}
+  >
+    <div class="bds-blueprint-section__container">
+      <header class="bp-gallery-masonry__header">
+        {titles.subtitle && (
+          <p class="bp-gallery-masonry__subtitle">{titles.subtitle}</p>
+        )}
+        <h2 id={titleId} class="bp-gallery-masonry__title">{titles.title ?? 'Gallery'}</h2>
+        {section.body && (
+          <p class="bp-gallery-masonry__description">{section.body}</p>
+        )}
+      </header>
+
+      <ul class="bp-gallery-masonry__list">
+        {items.map((item) => (
+          <li class="bp-gallery-masonry__item">
+            <figure class="bp-gallery-masonry__figure">
+              <img class="bp-gallery-masonry__image" src={item.imageUrl} alt={item.imageAlt ?? item.title} loading="lazy" />
+              {item.description && (
+                <figcaption class="bp-gallery-masonry__caption">{item.description}</figcaption>
+              )}
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+
+<style>
+  /* Section rhythm + centred container: ../section-shell.css (ADR-021). */
+
+  .bp-gallery-masonry__header {
+    max-width: var(--bds-content-width-text-md);
+    margin-bottom: var(--bds-padding-xl);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Content rhythm (ADR-023 §3): subtitle→title tight, title→description medium. */
+  .bp-gallery-masonry__header > * + * {
+    margin-top: var(--bds-gap-md);
+  }
+
+  .bp-gallery-masonry__subtitle + .bp-gallery-masonry__title {
+    margin-top: var(--bds-gap-sm);
+  }
+
+  .bp-gallery-masonry__subtitle {
+    margin: 0;
+    font-family: var(--bds-font-family-subtitle);
+    font-size: var(--bds-subtitle-lg);
+    font-weight: var(--bds-font-weight-medium);
+    letter-spacing: 0.08em;
+    text-transform: var(--bds-text-transform-subtitle, uppercase);
+    color: var(--bds-text-brand-primary);
+  }
+
+  .bp-gallery-masonry__title {
+    margin: 0;
+    font-family: var(--bds-font-family-heading);
+    font-size: clamp(var(--bds-heading-lg), 3.5vw, var(--bds-heading-xl));
+    font-weight: var(--bds-font-weight-semibold);
+    line-height: var(--bds-font-line-height-tight);
+    color: var(--bds-text-primary);
+  }
+
+  .bp-gallery-masonry__description {
+    margin: 0;
+    font-family: var(--bds-font-family-body);
+    font-size: var(--bds-body-md);
+    line-height: var(--bds-font-line-height-normal);
+    color: var(--bds-text-secondary);
+  }
+
+  /* ── Masonry: CSS multi-column, 1 → 2 → 3. Each photo keeps its own aspect
+     ratio; the browser balances the columns. ── */
+  .bp-gallery-masonry__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    column-count: 1;
+    column-gap: var(--bds-gap-lg);
+  }
+
+  @media (min-width: 768px) {
+    .bp-gallery-masonry__list {
+      column-count: 2;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .bp-gallery-masonry__list {
+      column-count: 3;
+    }
+  }
+
+  .bp-gallery-masonry__item {
+    margin: 0 0 var(--bds-gap-lg);
+    break-inside: avoid;
+  }
+
+  .bp-gallery-masonry__figure {
+    margin: 0;
+  }
+
+  .bp-gallery-masonry__image {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--bds-border-radius-lg);
+  }
+
+  .bp-gallery-masonry__caption {
+    margin-top: var(--bds-gap-sm);
+    font-family: var(--bds-font-family-body);
+    font-size: var(--bds-body-sm);
+    line-height: var(--bds-font-line-height-normal);
+    color: var(--bds-text-secondary);
+  }
+</style>

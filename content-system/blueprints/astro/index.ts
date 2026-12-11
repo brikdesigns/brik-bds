@@ -102,6 +102,11 @@ export { default as TickerStrip } from './TickerStrip.astro';
 // partial.
 export { default as LogoWall }                  from './LogoWall.astro';
 
+// `<CenteredProfileGrid>` / `<GalleryMasonry>` — team and gallery sections; both
+// rails (`centered_profile_grid`, `masonry_gallery`).
+export { default as CenteredProfileGrid }         from './CenteredProfileGrid.astro';
+export { default as GalleryMasonry }            from './GalleryMasonry.astro';
+
 // `<CollectionIndex>` / `<CollectionEntry>` / `<FaqAccordion>` — Astro-only blocks
 // (`rails: ["astro"]` in blueprint-library.json, brik-bds#872); no React twins.
 export { default as CollectionIndex }           from './CollectionIndex.astro';

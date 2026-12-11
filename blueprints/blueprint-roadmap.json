@@ -107,55 +107,6 @@
       "catalogued_on": "2026-04-18"
     },
     {
-      "key": "gallery_masonry_3col",
-      "name": "Masonry Portfolio Grid",
-      "section_type": "gallery",
-      "disposition": "roadmap",
-      "industries": [
-        "real_estate",
-        "beauty",
-        "salon",
-        "hospitality",
-        "ecommerce"
-      ],
-      "moods": [
-        "luxury",
-        "modern",
-        "bold",
-        "warm",
-        "playful"
-      ],
-      "layout_spec": "3-column masonry or CSS grid with mixed aspect ratios. Photography cards with overlay that appears on hover: dark overlay, label (uppercase, small), title (20px, white). Cards have border-radius: 8–12px and overflow: hidden. Hover: image scale(1.04) with transition, overlay fades in. Section header left-aligned above grid.",
-      "css_hints": ".gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; } .gallery-card { overflow: hidden; border-radius: 10px; position: relative; cursor: pointer; } .gallery-card img { transition: transform 0.6s ease; } .gallery-card:hover img { transform: scale(1.05); }",
-      "source": "Framer - VistaHaven",
-      "required_facts": [],
-      "catalogued_on": "2026-04-18"
-    },
-    {
-      "key": "team_cards_centered",
-      "name": "Team Cards Centered",
-      "section_type": "team",
-      "disposition": "roadmap",
-      "industries": [
-        "universal",
-        "legal",
-        "finance",
-        "healthcare",
-        "beauty"
-      ],
-      "moods": [
-        "approachable",
-        "warm",
-        "professional",
-        "trustworthy"
-      ],
-      "layout_spec": "Light background. 3 or 4-column grid of team member cards. Each card: circular avatar photo (120px), name (18px, 700 weight) centered, role/title (muted, 13px) centered, optional social icon links. Cards are minimal — no border, no shadow at rest. On hover: subtle lift. Section centered heading above.",
-      "css_hints": ".team-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px; text-align: center; } .team-avatar { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; margin: 0 auto 16px; }",
-      "source": "Framer - Mentara",
-      "required_facts": [],
-      "catalogued_on": "2026-04-18"
-    },
-    {
       "key": "nav_sticky_blur",
       "name": "Sticky Blur Nav",
       "section_type": "nav",

@@ -45,6 +45,8 @@ export type KnownBlueprintKey =
   | 'testimonials_card_grid'
   | 'process_steps_numbered'
   | 'speaker_card_grid'
+  | 'centered_profile_grid'
+  | 'masonry_gallery'
   | 'ce_credits_list'
   | 'ticket_card'
   | 'ticker_strip'
@@ -98,10 +100,26 @@ export const WIRED_BLUEPRINT_KEYS = [
   'cta_split_contact',
   'cta_centered',
   'logo_wall',
+  'centered_profile_grid',
+  'masonry_gallery',
   'collection_index',
   'collection_entry',
   'faq_accordion_grouped',
 ] as const satisfies readonly KnownBlueprintKey[];
+
+/** `masonry_gallery` renders at least this many items, or nothing. */
+export const GALLERY_MIN_ITEMS = 3;
+/** `masonry_gallery` renders at most this many items; the rest are dropped. */
+export const GALLERY_MAX_ITEMS = 12;
+
+/**
+ * The items a gallery renders: the first `GALLERY_MAX_ITEMS`, or none when the
+ * set is under `GALLERY_MIN_ITEMS` (a masonry of one or two photos reads as a
+ * broken grid). Shared by both rails so they cannot disagree on the bounds.
+ */
+export function visibleGalleryItems<T>(items: readonly T[]): readonly T[] {
+  return items.length < GALLERY_MIN_ITEMS ? [] : items.slice(0, GALLERY_MAX_ITEMS);
+}
 
 /** A `KnownBlueprintKey` with a shipped component (∈ `WIRED_BLUEPRINT_KEYS`). */
 export type WiredBlueprintKey = (typeof WIRED_BLUEPRINT_KEYS)[number];
@@ -495,8 +513,22 @@ export interface BlueprintSectionContent {
      * service-line-specific values.
      */
     readonly serviceLine?: 'brand' | 'marketing' | 'information' | 'product' | 'back-office' | 'service';
-    /** Alt text for `imageUrl`. Defaults to empty (decorative) when omitted. */
+    /**
+     * Alt text for `imageUrl`. Defaults to empty (decorative) when omitted;
+     * `masonry_gallery` falls back to `title` so a photo never renders unnamed.
+     */
     readonly imageAlt?: string;
+    /**
+     * Short role label for `centered_profile_grid` — e.g. "Host" / "Speaker"
+     * (brikdesigns `SpeakerProps.role`). The member's name is `title`, the bio is
+     * `description`, the avatar is `imageUrl` + `imageAlt`. Additive, optional.
+     */
+    readonly role?: string;
+    /**
+     * Affiliation for `centered_profile_grid` — e.g. "DDSMatch"
+     * (brikdesigns `SpeakerProps.org`). Additive, optional.
+     */
+    readonly organisation?: string;
     /**
      * FAQ topic heading for `faq_accordion_grouped`. Items sharing a `group` render
      * under one heading, in order of first appearance; items without one render

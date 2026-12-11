@@ -70,7 +70,7 @@ export const dental: IndustryPack = {
       slug: 'before-after',
       displayName: 'Smile Gallery',
       required: false,
-      blueprintDefaults: ['gallery_masonry_3col'],
+      blueprintDefaults: ['masonry_gallery'],
       description: 'HIPAA-sensitive. Requires signed patient release. Include "individual results vary" disclaimer per state board rules.',
     },
     {
@@ -599,7 +599,7 @@ export const dental: IndustryPack = {
       pageArchetype: 'before-after',
       sections: [
         'hero_interior_minimal',
-        'gallery_masonry_3col',
+        'masonry_gallery',
         'cta_split_contact',
       ],
     },
