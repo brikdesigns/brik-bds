@@ -570,6 +570,36 @@ const ticketCard: Section = {
   ],
 };
 
+// ── TierCards (brik-bds#3476) ───────────────────────────────────────────────────
+// Both rails. The default is three tiers; `tiers-2` / `tiers-4` render the other
+// desktop row sizes. Price labels are placeholder text, not prices.
+
+const tierBase = {
+  sectionType: 'pricing',
+  title: 'Choose a tier',
+  subtitle: 'Tiers',
+  body: 'Compare what each tier includes.',
+  cta: { label: 'Choose tier', url: '#start' },
+  visualNotes: {
+    blueprintKey: 'tier_cards',
+    moodKeywords: ['modern', 'trustworthy'],
+    layoutBlueprint: 'tier_cards',
+    imageOpportunity: null,
+    illustrationOpportunity: null,
+  },
+} as const;
+
+const tierItems = [
+  { title: 'Starter', description: 'For getting going.', stat: 'Free', features: ['One user', 'Core features', 'Email support'], href: '#starter' },
+  { title: 'Standard', description: 'For a growing team.', stat: 'Per quote', features: ['Up to ten users', 'Everything in Starter', 'Priority support', 'Reporting'], href: '#standard' },
+  { title: 'Premium', description: 'For the whole organisation.', stat: 'Custom', features: ['Unlimited users', 'Everything in Standard', 'Dedicated contact'], href: '#premium' },
+  { title: 'Enterprise', description: 'For multi-site needs.', stat: 'Contact us', features: ['Everything in Premium', 'Custom terms'] },
+];
+
+const tierCards: Section = { ...tierBase, sectionKey: 'tier-cards-default', items: tierItems.slice(0, 3) };
+const tierCards2: Section = { ...tierBase, sectionKey: 'tier-cards-tiers-2', items: tierItems.slice(0, 2) };
+const tierCards4: Section = { ...tierBase, sectionKey: 'tier-cards-tiers-4', items: tierItems };
+
 const tickerStrip: Section = {
   sectionKey: 'ticker-strip-default',
   sectionType: 'content_block',
@@ -854,6 +884,9 @@ const SECTIONS: Record<string, Section> = {
   TickerStrip: tickerStrip,
   CenteredProfileGrid: teamCardsCentered,
   GalleryMasonry: galleryMasonry,
+  TierCards: tierCards,
+  'TierCards:tiers-2': tierCards2,
+  'TierCards:tiers-4': tierCards4,
 };
 
 /** Resolves the fixture for a block, optionally narrowed to one layout. */

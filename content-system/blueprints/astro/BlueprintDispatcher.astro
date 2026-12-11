@@ -65,6 +65,7 @@
  *   logo_wall                     → LogoWall
  *   centered_profile_grid           → CenteredProfileGrid
  *   masonry_gallery          → GalleryMasonry
+ *   tier_cards                    → TierCards
  *   collection_index              → CollectionIndex
  *   collection_entry              → CollectionEntry
  *   faq_accordion_grouped         → FaqAccordion
@@ -110,6 +111,7 @@ import TickerStrip from './TickerStrip.astro';
 import LogoWall from './LogoWall.astro';
 import CenteredProfileGrid from './CenteredProfileGrid.astro';
 import GalleryMasonry from './GalleryMasonry.astro';
+import TierCards from './TierCards.astro';
 import CollectionIndex from './CollectionIndex.astro';
 import CollectionEntry from './CollectionEntry.astro';
 import FaqAccordion from './FaqAccordion.astro';
@@ -145,6 +147,7 @@ const BLUEPRINT_REGISTRY = {
   logo_wall: { component: LogoWall, props: {} },
   centered_profile_grid: { component: CenteredProfileGrid, props: { blueprintKey: 'centered_profile_grid' } },
   masonry_gallery: { component: GalleryMasonry, props: { blueprintKey: 'masonry_gallery' } },
+  tier_cards: { component: TierCards, props: { blueprintKey: 'tier_cards' } },
   collection_index: { component: CollectionIndex, props: { blueprintKey: 'collection_index' } },
   collection_entry: { component: CollectionEntry, props: { blueprintKey: 'collection_entry' } },
   faq_accordion_grouped: { component: FaqAccordion, props: { blueprintKey: 'faq_accordion_grouped' } },

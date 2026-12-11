@@ -107,6 +107,10 @@ export { default as LogoWall }                  from './LogoWall.astro';
 export { default as CenteredProfileGrid }         from './CenteredProfileGrid.astro';
 export { default as GalleryMasonry }            from './GalleryMasonry.astro';
 
+// `<TierCards>` — a row of 2-4 tiers (name, price label, features, one action); both
+// rails (`tier_cards`, brik-bds#3476).
+export { default as TierCards }                 from './TierCards.astro';
+
 // `<CollectionIndex>` / `<CollectionEntry>` / `<FaqAccordion>` — Astro-only blocks
 // (`rails: ["astro"]` in blueprint-library.json, brik-bds#872); no React twins.
 export { default as CollectionIndex }           from './CollectionIndex.astro';

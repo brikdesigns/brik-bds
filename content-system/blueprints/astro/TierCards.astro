@@ -1,0 +1,249 @@
+---
+/**
+ * TierCards — a row of 2-4 tier cards: name, price label, feature list, one
+ * action. Astro canonical rail (ADR-037); React twin `../react/TierCards.tsx`
+ * (`tier_cards` renders on both rails, brik-bds#3476).
+ *
+ * Why a new block beside `TicketCard` (ADR-037 one-file-per-block amendment):
+ * a tier carries a feature LIST and the row must fit four across; `TicketCard`
+ * has a single free-text "what is included" line, caps at three across and is
+ * Astro-only. The key says `tier_cards`, not a pricing word, because ADR-037 §4
+ * keeps content domains out of keys (`pricing` is a banned domain word in
+ * `lint-blueprint-naming.mjs`); the library entry's `section_type` is `pricing`.
+ *
+ * `blueprintKey` is supplied by `BlueprintDispatcher.astro` and rendered as
+ * `data-blueprint-key`; composing this block directly emits no key marker.
+ *
+ * Contract: BlueprintProps.
+ *   - section.title / subtitle / body — header (h2 / eyebrow / lead)
+ *   - section.cta?                    — supplies the action label shared by every tier
+ *   - section.items[]                 — one card per tier, in order:
+ *       item.title        = tier name
+ *       item.stat?        = price label, as display text (e.g. `$49 / month`);
+ *                           currency and period are the author's, never computed
+ *       item.description = short tagline, empty hides it
+ *       item.features?    = included features, one string per list item
+ *       item.href?        = action link; falls back to `section.cta.url`.
+ *                           A tier with neither renders without an action.
+ *
+ * Tier count is `items.length`, clamped to 2-4 desktop columns (`--cols-N`);
+ * tablet is two columns and mobile one.
+ *
+ * Token pairs — paired family ↔ size only:
+ *   subtitle    : --bds-font-family-subtitle + --bds-subtitle-lg + --bds-text-transform-subtitle
+ *   title (h2)  : --bds-font-family-heading  + clamp(--bds-heading-lg, ..., --bds-heading-xl)
+ *   lead        : --bds-font-family-body     + --bds-body-md
+ *   name        : --bds-font-family-label    + --bds-label-lg
+ *   price       : --bds-font-family-heading  + --bds-display-md
+ *   tagline / features : --bds-font-family-body + --bds-body-md
+ *
+ * required_facts: []. Section-driven.
+ *
+ * a11y: h2 + aria-labelledby; tiers and features are unordered lists. The action
+ * is a `bds-button` link; its accessible name is the shared label plus the tier
+ * name (visually hidden), so repeated "Choose plan" links stay distinguishable.
+ */
+import type { BlueprintProps, KnownBlueprintKey } from './types';
+import { resolveSectionTitles } from './types';
+
+// Shared section shell (ADR-021) — global, unscoped; Astro dedupes it.
+import '../section-shell.css';
+
+interface Props extends BlueprintProps {
+  /** Supplied by `BlueprintDispatcher.astro`; rendered as `data-blueprint-key`. */
+  blueprintKey?: KnownBlueprintKey;
+}
+
+const { section, blueprintKey } = Astro.props;
+const titles = resolveSectionTitles(section);
+const titleId = `${section.sectionKey}-title`;
+const cta = section.cta && 'url' in section.cta ? section.cta : null;
+const columns = Math.min(4, Math.max(2, section.items.length));
+const sectionClass = ['bds-blueprint-section', 'bp-tier-cards', `bp-tier-cards--cols-${columns}`].join(' ');
+---
+
+<section
+  class={sectionClass}
+  aria-labelledby={titleId}
+  data-blueprint-key={blueprintKey}
+>
+  <div class="bds-blueprint-section__container">
+    <header class="bp-tier-cards__header">
+      {titles.subtitle && (
+        <p class="bp-tier-cards__subtitle">{titles.subtitle}</p>
+      )}
+      <h2 id={titleId} class="bp-tier-cards__title">{titles.title ?? 'Tiers'}</h2>
+      {section.body && (
+        <p class="bp-tier-cards__description">{section.body}</p>
+      )}
+    </header>
+
+    <ul class="bp-tier-cards__list">
+      {section.items.map((item) => {
+        const href = item.href ?? cta?.url;
+        return (
+          <li class="bp-tier-cards__card">
+            <h3 class="bp-tier-cards__name">{item.title}</h3>
+            {item.stat && <p class="bp-tier-cards__price">{item.stat}</p>}
+            {item.description && (
+              <p class="bp-tier-cards__tagline">{item.description}</p>
+            )}
+            {item.features && item.features.length > 0 && (
+              <ul class="bp-tier-cards__features">
+                {item.features.map((feature) => (
+                  <li class="bp-tier-cards__feature">{feature}</li>
+                ))}
+              </ul>
+            )}
+            {href && cta && (
+              <a href={href} class="bds-button bds-button--variant-primary bds-button--size-md">
+                <span class="bds-button__content">
+                  {cta.label}<span class="bds-visually-hidden">: {item.title}</span>
+                </span>
+              </a>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* Section rhythm + centred container: ../section-shell.css (ADR-021). */
+
+  .bp-tier-cards__header {
+    max-width: var(--bds-content-width-text-md);
+    margin-inline: auto;
+    margin-bottom: var(--bds-padding-xl);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  /* Content rhythm (ADR-023 §3): subtitle→title tight, title→description medium. */
+  .bp-tier-cards__header > * + * {
+    margin-top: var(--bds-gap-md);
+  }
+
+  .bp-tier-cards__subtitle + .bp-tier-cards__title {
+    margin-top: var(--bds-gap-sm);
+  }
+
+  .bp-tier-cards__subtitle {
+    margin: 0;
+    font-family: var(--bds-font-family-subtitle);
+    font-size: var(--bds-subtitle-lg);
+    font-weight: var(--bds-font-weight-medium);
+    letter-spacing: 0.08em;
+    text-transform: var(--bds-text-transform-subtitle, uppercase);
+    color: var(--bds-text-brand-primary);
+  }
+
+  .bp-tier-cards__title {
+    margin: 0;
+    font-family: var(--bds-font-family-heading);
+    font-size: clamp(var(--bds-heading-lg), 3.5vw, var(--bds-heading-xl));
+    font-weight: var(--bds-font-weight-semibold);
+    line-height: var(--bds-font-line-height-tight);
+    color: var(--bds-text-primary);
+  }
+
+  .bp-tier-cards__description {
+    margin: 0;
+    font-family: var(--bds-font-family-body);
+    font-size: var(--bds-body-md);
+    line-height: var(--bds-font-line-height-normal);
+    color: var(--bds-text-secondary);
+  }
+
+  /* ── Grid: 1 → 2 → N (N = tier count clamped to 2-4, set by `--cols-*`) ── */
+  .bp-tier-cards__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--bds-gap-xl);
+  }
+
+  @media (min-width: 768px) {
+    .bp-tier-cards__list {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .bp-tier-cards--cols-3 .bp-tier-cards__list {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .bp-tier-cards--cols-4 .bp-tier-cards__list {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  /* ── Card ─────────────────────────────────────────────────────── */
+  .bp-tier-cards__card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--bds-gap-md);
+    min-width: 0;
+    padding: var(--bds-padding-xl);
+    background: var(--bds-surface-primary);
+    border: var(--bds-border-width-sm) solid var(--bds-border-secondary);
+    border-radius: var(--bds-border-radius-lg);
+  }
+
+  /* The action sits at the foot of every card, so a row of unequal cards
+     keeps its buttons aligned. */
+  .bp-tier-cards__card > .bds-button {
+    margin-top: auto;
+  }
+
+  .bp-tier-cards__name {
+    margin: 0;
+    font-family: var(--bds-font-family-label);
+    font-size: var(--bds-label-lg);
+    font-weight: var(--bds-font-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--bds-text-secondary);
+  }
+
+  .bp-tier-cards__price {
+    margin: 0;
+    font-family: var(--bds-font-family-heading);
+    font-size: var(--bds-display-md);
+    font-weight: var(--bds-font-weight-bold);
+    line-height: 1;
+    color: var(--bds-text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .bp-tier-cards__tagline {
+    margin: 0;
+    font-family: var(--bds-font-family-body);
+    font-size: var(--bds-body-md);
+    line-height: var(--bds-font-line-height-normal);
+    color: var(--bds-text-secondary);
+  }
+
+  .bp-tier-cards__features {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--bds-gap-sm);
+  }
+
+  .bp-tier-cards__feature {
+    font-family: var(--bds-font-family-body);
+    font-size: var(--bds-body-md);
+    line-height: var(--bds-font-line-height-normal);
+    color: var(--bds-text-primary);
+  }
+</style>

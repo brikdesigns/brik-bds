@@ -902,6 +902,38 @@
       "atmospheres": [
         "none"
       ]
+    },
+    {
+      "key": "tier_cards",
+      "name": "Tier Cards",
+      "section_type": "pricing",
+      "industries": [
+        "universal",
+        "saas",
+        "ecommerce",
+        "healthcare",
+        "hospitality",
+        "beauty",
+        "salon",
+        "finance"
+      ],
+      "moods": [
+        "modern",
+        "approachable",
+        "trustworthy",
+        "professional"
+      ],
+      "layout_spec": "Tier section: a centred section header (eyebrow, heading, lead) above a row of two, three or four tier cards (the count is the item count). Each card has the tier name as a small uppercase label, the price label as large display text, an optional muted tagline, a bulleted feature list and, at the foot, one primary button link. The button label is shared by every card (section CTA label) and each card links to its own URL, falling back to the section CTA URL; a card with neither renders without a button. Desktop columns equal the tier count (2, 3 or 4), tablet is two columns and mobile one; buttons align along the card foot. The price label is authored text, never computed. Each item: title = tier name, stat = price label, description = tagline, features = feature strings, href = action link.",
+      "css_hints": ".bp-tier-cards__list { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--bds-gap-xl); } .bp-tier-cards__card { display: flex; flex-direction: column; gap: var(--bds-gap-md); padding: var(--bds-padding-xl); border: var(--bds-border-width-sm) solid var(--bds-border-secondary); border-radius: var(--bds-border-radius-lg); } .bp-tier-cards__card > .bds-button { margin-top: auto; }",
+      "source": "brik-bds#3476 — pricing tier row with a feature list, both rails (brik-client-portal#8054)",
+      "tier": "internal",
+      "is_active": true,
+      "version": "1.0.0",
+      "last_reviewed": "2026-12-11",
+      "required_facts": [],
+      "atmospheres": [
+        "none"
+      ]
     }
   ]
 }

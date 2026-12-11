@@ -751,6 +751,10 @@ const sections: BlueprintSection[] = [
     { title: 'Photo two', description: '', imageUrl: '/two.jpg' },
     { title: 'Photo three', description: '', imageUrl: '/three.jpg' },
   ] }),
+  sec('tier_cards', { sectionKey: 'd_tiers', sectionType: 'pricing', title: 'Tiers', items: [
+    { title: 'Basic', description: '', stat: 'Price label', features: ['A feature'], href: '/start' },
+    { title: 'Plus', description: '', stat: 'Price label', features: ['A feature'], href: '/start' },
+  ] }),
 ];
 ---
 <html lang="en">
@@ -806,6 +810,7 @@ const DISPATCH_FIXTURE_KEYS = [
   'ticker_strip',
   'centered_profile_grid',
   'masonry_gallery',
+  'tier_cards',
 ];
 
 /**
@@ -1172,6 +1177,7 @@ const expectedFiles = [
   'content-system/blueprints/astro/TickerStrip.astro',
   'content-system/blueprints/astro/CenteredProfileGrid.astro',
   'content-system/blueprints/astro/GalleryMasonry.astro',
+  'content-system/blueprints/astro/TierCards.astro',
   'content-system/blueprints/astro/entry-body.ts',
   // Dispatch surface (PR #7)
   'content-system/blueprints/astro/BlueprintDispatcher.astro',

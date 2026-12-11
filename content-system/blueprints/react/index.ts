@@ -156,6 +156,10 @@ export { LogoWall } from './LogoWall';
 export { CenteredProfileGrid } from './CenteredProfileGrid';
 export { GalleryMasonry } from './GalleryMasonry';
 
+// `<TierCards>` — a row of 2-4 tiers (name, price label, features, one action); both
+// rails (`tier_cards`, brik-bds#3476).
+export { TierCards } from './TierCards';
+
 // ── Dispatch surface ────────────────────────────────────────────
 export { BlueprintDispatcher } from './BlueprintDispatcher';
 export { BlueprintFallback } from './BlueprintFallback';
