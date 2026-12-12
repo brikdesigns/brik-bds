@@ -16,7 +16,7 @@ Five slots, top to bottom.
 | Slot | Component | Carries |
 |---|---|---|
 | 1. Page header | `PageHeader` with the time-range control in `actions` | The one range every chart on the page reads |
-| 2. KPI row | 2–4 `Card` metrics rendering `Stat`, each with an optional `Sparkline` in `Stat`'s `supplementary` slot | The headline figures; the most important one goes top-left |
+| 2. KPI row | 2–4 `Card layout="metric"`, each with a `trend` delta and an optional `Sparkline` in `supplementary` | The headline figures; the most important one goes top-left |
 | 3. Primary chart | One chart in a `ChartFrame`, full width | The page's main question, at the largest size |
 | 4. Secondary charts | Charts in a `Grid` | Supporting measures — fewer charts, not smaller ones |
 | 5. Detail | `TableView` around a `Table` | The rows behind the charts, when the reader needs to act on records |
@@ -25,7 +25,7 @@ Five slots, top to bottom.
 <Page padding="md" gap="xl">
   <PageHeader title="Billing" actions={rangeControl} /> {/* the app's own range control */}
   <PageContent>
-    <Grid columns="auto-fit" minColumnWidth="260px" gap="lg">{/* 2–4 Stat cards */}</Grid>
+    <Grid columns="auto-fit" minColumnWidth="260px" gap="lg">{/* 2–4 <Card layout="metric" trend={…} supplementary={<Sparkline … />} /> */}</Grid>
     <ChartFrame title="Monthly recurring revenue">{/* primary chart */}</ChartFrame>
     <Grid columns="auto-fit" minColumnWidth="320px" gap="lg">
       <ChartFrame title="Invoices by status">{/* secondary */}</ChartFrame>
