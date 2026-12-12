@@ -82,6 +82,7 @@ import type {
 import { isActionCta, resolveSectionTitles } from '../astro/types';
 import { BlockMedia } from './BlockMedia';
 import { BlockReveal } from './BlockReveal';
+import { ScrollMotion } from './ScrollMotion';
 import '../section-shell.css';
 import './Hero.css';
 
@@ -290,9 +291,9 @@ function HeroFromSection({ section, clientFacts, layout = 'split', blueprintKey 
   const media =
     layout === 'split' ? (
       heroImage ? (
-        <div className="bds-hero__media">
+        <ScrollMotion value={section.scrollMotion} className="bds-hero__media">
           <BlockMedia media="image" src={heroImage} alt={clientFacts.heroImageAlt ?? ''} ratio={ratio} loading="eager" />
-        </div>
+        </ScrollMotion>
       ) : (
         <div
           className="bds-blueprint-section__missing bds-hero__missing"

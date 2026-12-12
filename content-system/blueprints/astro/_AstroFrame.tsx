@@ -45,6 +45,10 @@ import '../../../components/ui/Marquee/Marquee.css';
 // count-up renders unstyled in the Astro story and `verify:astro-stories`
 // (which asserts every `bds-*` root class resolves) fails.
 import '../../../components/ui/CountUp/CountUp.css';
+// Scroll-motion axis (#3501): `Hero.astro`'s `parallax` treatment marks its media
+// with `bds-scroll-motion`, whose rule resolves to this stylesheet. Layer 3 of the
+// assembly (see the docstring) — without it `verify:astro-stories` fails.
+import '../react/ScrollMotion.css';
 // `GhlForm.astro` (brik-client-portal#5364) renders `bds-ghl-form`, which resolves
 // to this stylesheet — same Layer 3 requirement as the imports above.
 import '../../../components/ui/GhlForm/GhlForm.css';

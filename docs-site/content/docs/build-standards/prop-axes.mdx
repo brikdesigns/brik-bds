@@ -106,6 +106,7 @@ Source of truth: [`content-system/blueprints/astro/types.ts`](https://github.com
 | `media` | Media | `image` · `video` · `bg-video` · `none` | `image` | Which media element renders, through the shared `BlockMedia` primitive (`_Media.astro` on Astro). `bg-video` is reduced-motion-gated. |
 | `reveal` | Motion | `none` · `fade` · `rise` · `stagger` | `none` | The block's entrance animation (`bds-block-reveal--*`). Every preset is off under `prefers-reduced-motion`. |
 | `contentMotion` | Motion | `none` · `marquee` · `count-up` · `animated-svg` | `none` | Motion inside the content, through `BlockContentMotion`. Each value is reduced-motion-gated by its primitive. |
+| `scrollMotion` | Motion | `none` · `parallax` | `none` | Motion tied to scroll position, on the block's image, through one shared runtime (`scroll-motion.ts`). `parallax` moves the image slower than its section, clipped by its frame so no edge shows. Off under `prefers-reduced-motion` and with no JavaScript. `zoom` and `mask-reveal` follow in #3502 and #3503. Read by Hero's `split` layout only (`section.scrollMotion`, both rails). |
 
 **`ratio` is the media aspect ratio, not a column split.** ADR-039 sketched `ratio` as a Structure value (`50-50` · `60-40`). That split was never built; the shipped `ratio` is `FrameRatio` on the media frame. Do not pass a column split to `ratio`.
 

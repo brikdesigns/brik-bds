@@ -33,6 +33,7 @@ export type {
   // Motion axis unions (ADR-039 §Decision 2, #2494) — shared with the Astro rail;
   // the portal generator (#4004) validates section data against them.
   BlueprintReveal,
+  BlueprintScrollMotion,
   BlueprintContentMotion,
 } from '../astro/types';
 
