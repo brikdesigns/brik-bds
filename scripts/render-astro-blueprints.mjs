@@ -97,6 +97,8 @@ const STATEMENT_DECORATION_SVG =
 const AXIS_VARIANTS = [
   { name: 'Hero', layout: 'split', slug: 'Hero--split-media-start', props: { mediaPosition: 'start' } },
   { name: 'Hero', layout: 'split', slug: 'Hero--split-vertical', props: { orientation: 'vertical' } },
+  // Scroll-motion axis (#3501): the split hero's media carries the `parallax` marker.
+  { name: 'Hero', layout: 'split', slug: 'Hero--split-parallax', fixture: 'split-parallax' },
   { name: 'Hero', layout: 'statement', slug: 'Hero--statement-decoration', slots: { decoration: STATEMENT_DECORATION_SVG } },
   { name: 'Features', layout: 'alternating-split', slug: 'Features--alternating-split-images', fixture: 'alternating-split-images' },
   { name: 'Features', layout: 'bento', slug: 'Features--bento-images', fixture: 'bento-images' },

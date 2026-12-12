@@ -1,0 +1,23 @@
+@layer bds-components {
+/* ─── ScrollMotion — the scroll-linked motion axis (ADR-039 § B1, #3501) ─────
+ *
+ * Single-sourced here so the classes reach `dist/styles.css` for
+ * `canonical-class-check`; both rails mark the element, the shared runtime
+ * (`astro/scroll-motion.ts`) writes `--bds-scroll-motion-y` and the
+ * `data-bds-scroll-motion-active` flag.
+ *
+ * Everything below applies only while the runtime is ACTIVE. Without it — under
+ * `prefers-reduced-motion: reduce`, or with no JavaScript — the image sits at
+ * rest, full size and unclipped (ADR-039 § B4). The motion is driven by scroll
+ * position, so there is no transition and no duration to declare.
+ *
+ * Parallax: the frame (`bds-frame`, `overflow: hidden`) clips an image scaled
+ * to 1.2, an overscan of 10% of the frame height each side. The runtime
+ * travels it at most ±8% (`PARALLAX_RANGE`), so no empty edge shows at either
+ * end of the scroll range.
+ */
+.bds-scroll-motion[data-bds-scroll-motion='parallax'][data-bds-scroll-motion-active] .bds-block-media__img {
+  transform: translate3d(0, var(--bds-scroll-motion-y), 0) scale(1.2);
+  will-change: transform;
+}
+}

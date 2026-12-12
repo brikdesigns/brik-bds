@@ -328,6 +328,29 @@ export type BlueprintSectionMedia =
 export type BlueprintReveal = 'none' | 'fade' | 'rise' | 'stagger';
 
 /**
+ * Motion axis — scroll-linked motion on a section's media (ADR-039 § B1, #3501).
+ *
+ * A curated closed union for motion that is tied to scroll position: it runs
+ * for as long as the section is on screen, so it is neither an entrance
+ * (`BlueprintReveal`) nor content motion (`BlueprintContentMotion`). A section
+ * carries at most one value. One shared runtime (`./scroll-motion.ts`) serves
+ * every value; each value adds a preset, never a second runtime.
+ *
+ *   `none`     — no scroll-linked motion (the default; rendering unchanged).
+ *   `parallax` — the section's image moves slower than the section as the page
+ *                scrolls. Overscanned and clipped by its frame, so no empty edge
+ *                shows at either end of the scroll range.
+ *
+ * `zoom` and `mask-reveal` (ADR-039 § B1) join this union in #3502 and #3503,
+ * each with its renderer — a value the dispatcher cannot reach cannot ship (#2012).
+ *
+ * **Reduced-motion-gated by construction** (ADR-039 § B4): the runtime does not
+ * start under `prefers-reduced-motion: reduce`, so the image sits at rest, full
+ * size and unclipped. That is also the no-JavaScript state.
+ */
+export type BlueprintScrollMotion = 'none' | 'parallax';
+
+/**
  * Motion axis — content-specific motion treatment (ADR-039 §Decision 2, #2494).
  *
  * A curated closed union, the content half of the motion axis (`reveal` is the
@@ -660,6 +683,15 @@ export interface BlueprintSectionContent {
    * Additive, optional — blueprints that don't read it are unaffected.
    */
   readonly reveal?: BlueprintReveal;
+  /**
+   * Motion axis — scroll-linked motion on the section's media (ADR-039 § B1,
+   * #3501). A curated closed union read by blocks that carry media; the shared
+   * `scroll-motion.ts` runtime drives it, reduced-motion-gated by construction.
+   * Omitted → `none`, so the axis is additive and changes no existing rendering.
+   *
+   * Additive, optional — blueprints that don't read it are unaffected.
+   */
+  readonly scrollMotion?: BlueprintScrollMotion;
   /**
    * Motion axis — content-specific motion treatment (ADR-039 §Decision 2, #2494).
    * A curated closed union rendered through the shared `BlockContentMotion`

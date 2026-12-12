@@ -1,0 +1,26 @@
+---
+/**
+ * _ScrollMotion — the scroll-motion runtime partial (ADR-039 § B1, brik-bds#3501).
+ *
+ * Emits no markup. A block that reads `section.scrollMotion` marks its own media
+ * element (`class="bds-scroll-motion" data-bds-scroll-motion="<value>"`) and
+ * renders this partial only when the value is not `none` — so the script is on
+ * the page only when a plan uses a scroll-linked value (the same shape as
+ * `_CountUp.astro`; a wrapper element would move the media out of the block's
+ * Astro style scope).
+ *
+ * The runtime is `scroll-motion.ts`, one module for every `scrollMotion` value.
+ * Under `prefers-reduced-motion: reduce` it does not start, so the element keeps
+ * its resting state — also the no-JavaScript state (ADR-039 § B4).
+ *
+ * @summary Blueprint scroll-motion partial — loads the shared runtime that drives the `scrollMotion` axis, reduced-motion-gated by construction.
+ */
+---
+
+<script>
+  import { initScrollMotion } from './scroll-motion';
+
+  // Astro dedupes this processed script: it runs once per page and scans every
+  // [data-bds-scroll-motion] element.
+  initScrollMotion();
+</script>

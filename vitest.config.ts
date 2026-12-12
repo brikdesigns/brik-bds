@@ -188,6 +188,8 @@ export default defineConfig({
           name: 'content-system',
           environment: 'node',
           include: ['content-system/**/*.test.ts'],
+          // Real-layout tests run under `components-browser` (#3501).
+          exclude: ['**/*.browser.test.ts'],
           // The expression-mode vocabulary contract reads tokens/modes-*.css
           // with `?raw` to assert each closed list equals the selectors that
           // ship (#2774). Vitest stubs CSS to an empty string by default, and
@@ -219,7 +221,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'components-browser',
-          include: ['components/**/*.browser.test.ts'],
+          include: ['components/**/*.browser.test.ts', 'content-system/**/*.browser.test.ts'],
           browser: {
             enabled: true,
             headless: true,

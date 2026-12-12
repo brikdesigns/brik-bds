@@ -45,6 +45,7 @@ export type {
   // Motion axis unions (ADR-039 §Decision 2, #2494) — shared with the React rail;
   // the portal generator (#4004) validates section data against them.
   BlueprintReveal,
+  BlueprintScrollMotion,
   BlueprintContentMotion,
   // `<HeroMediaCard missing>` payload (#2312) — shared with the React rail's
   // `HeroMediaCardMissing` (declared inline on `HeroMediaCard.tsx` there;

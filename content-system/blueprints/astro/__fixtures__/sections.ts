@@ -427,6 +427,17 @@ const statsBarCountUp: Section = {
   contentMotion: 'count-up',
 };
 
+// The parallax treatment of the split hero — the scroll-motion axis value
+// (ADR-039 § B1, #3501). Identical content to `heroSplit`; only `scrollMotion`
+// differs, so the media column carries the `bds-scroll-motion` marker the shared
+// runtime reads. The generated story rests at the un-moved state (a static
+// render never runs the script).
+const heroSplitParallax: Section = {
+  ...heroSplit,
+  sectionKey: 'hero-split-parallax',
+  scrollMotion: 'parallax',
+};
+
 // ── TestimonialsCardGrid (brik-bds#3190) ────────────────────────────────────
 // The first item carries a rating; the second has none (no stars row) and no
 // avatar — both are optional and render only when supplied.
@@ -865,6 +876,7 @@ const SECTIONS: Record<string, Section> = {
   'Features:bento': featuresBento,
   'Features:bento-images': featuresBentoImages,
   CalloutPanel: calloutPanel,
+  'Hero:split-parallax': heroSplitParallax,
   StatsBar: statsBar,
   'StatsBar:count-up': statsBarCountUp,
   TestimonialsFeaturedLarge: testimonialsFeaturedLarge,

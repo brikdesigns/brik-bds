@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, waitFor } from 'storybook/test';
 
 import { AstroFrame } from './_AstroFrame';
 import './__generated__/Hero.css';
@@ -10,6 +12,8 @@ import statement from './__generated__/Hero--statement.html?raw';
 import statementDecoration from './__generated__/Hero--statement-decoration.html?raw';
 import splitMediaStart from './__generated__/Hero--split-media-start.html?raw';
 import splitVertical from './__generated__/Hero--split-vertical.html?raw';
+import splitParallax from './__generated__/Hero--split-parallax.html?raw';
+import { initScrollMotion } from './scroll-motion';
 
 /**
  * `Hero.astro` on the canonical rail (ADR-037), pre-rendered by
@@ -70,4 +74,51 @@ export const StatementLight: Story = {
 export const StatementDark: Story = {
   globals: { themeNumber: 'brik-dark', atmosphere: 'cinematic-dramatic' },
   render: () => <AstroFrame html={statementDecoration} />,
+};
+
+/**
+ * A static render never runs the block's `<script>`, so the story starts the
+ * shared runtime itself — the same `initScrollMotion` the `_ScrollMotion` partial
+ * loads on a consumer page. Spacers above and below give the page a scroll range.
+ */
+function ParallaxPreview() {
+  useEffect(() => initScrollMotion(), []);
+  return (
+    <>
+      <div style={{ height: '120vh' }} />
+      <AstroFrame html={splitParallax} />
+      <div style={{ height: '120vh' }} />
+    </>
+  );
+}
+
+/**
+ * Scroll the preview: the image moves slower than its section. The runtime is
+ * reduced-motion-gated, so under `prefers-reduced-motion: reduce` the image rests.
+ *
+ * @summary Split, parallax — the image trails its section on scroll
+ */
+export const SplitParallax: Story = {
+  render: () => <ParallaxPreview />,
+  play: async ({ canvasElement }) => {
+    const media = canvasElement.querySelector<HTMLElement>('[data-bds-scroll-motion="parallax"]');
+    await expect(media).not.toBeNull();
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      await expect(media!.hasAttribute('data-bds-scroll-motion-active')).toBe(false);
+      return;
+    }
+    await waitFor(() => expect(media!.hasAttribute('data-bds-scroll-motion-active')).toBe(true));
+    const offsetAt = async (y: number) => {
+      window.scrollTo(0, y);
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return parseFloat(media!.style.getPropertyValue('--bds-scroll-motion-y'));
+    };
+    const top = media!.getBoundingClientRect().top + window.scrollY;
+    // Image offset grows as the section scrolls up through the viewport.
+    const early = await offsetAt(Math.max(0, top - window.innerHeight * 0.9));
+    const late = await offsetAt(top + media!.getBoundingClientRect().height * 0.9);
+    await expect(late).toBeGreaterThan(early);
+    window.scrollTo(0, 0);
+  },
 };

@@ -86,6 +86,7 @@ import HeroMediaCard from './HeroMediaCard.astro';
 import HeroMediaCardImage from './HeroMediaCardImage.astro';
 import HeroMediaCardPrice from './HeroMediaCardPrice.astro';
 import Media from './_Media.astro';
+import ScrollMotion from './_ScrollMotion.astro';
 
 // Shared section shell (ADR-021) — global, unscoped; Astro dedupes it.
 import '../section-shell.css';
@@ -201,6 +202,14 @@ const contentClass = ['bds-hero__content', reveal !== 'none' && `bds-block-revea
   .filter(Boolean)
   .join(' ');
 
+// Scroll-linked motion on the split media (motion axis, ADR-039 § B1, #3501).
+// Marks the `bds-hero__media` element directly — a wrapper partial would move it
+// out of this block's style scope — and renders the runtime partial only when a
+// value is set, so the script is on the page only when a plan uses one. Applies
+// to an image; a video or `none` media keeps its own treatment.
+const scrollMotion = section.scrollMotion ?? 'none';
+const scrollMotionOn = scrollMotion !== 'none' && media === 'image';
+
 const isSplit = layout === 'split';
 const isPricingCard = layout === 'with-pricing-card';
 const isStatement = layout === 'statement';
@@ -309,7 +318,10 @@ const ctaClass = isPricingCard
     )}
 
     {isSplit && media !== 'none' && (splitMediaSrc ? (
-      <div class="bds-hero__media">
+      <div
+        class={scrollMotionOn ? 'bds-hero__media bds-scroll-motion' : 'bds-hero__media'}
+        data-bds-scroll-motion={scrollMotionOn ? scrollMotion : undefined}
+      >
         <Media
           media={media}
           src={splitMediaSrc}
@@ -355,6 +367,7 @@ const ctaClass = isPricingCard
       />
     ))}
   </div>
+  {scrollMotionOn && splitMediaSrc && <ScrollMotion />}
 </section>
 
 <style>
