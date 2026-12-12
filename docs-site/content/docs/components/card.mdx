@@ -162,6 +162,18 @@ Two optional slots extend `metric` for a labelled selection — the shape the re
 />
 ```
 
+Three more optional slots pass through to the `Stat` inside: `trend` (`{ direction, delta }` — an arrow plus the pre-formatted change against a prior period), `supplementary` (a slot under the figure, such as a `Sparkline`) and `description` (context for the figure, clamped to two lines). Together they make the dashboard KPI tile.
+
+```tsx
+<Card
+  layout="metric"
+  overline="Monthly recurring revenue"
+  title="$48,250"
+  trend={{ direction: 'up', delta: '+12.4%' }}
+  supplementary={<Sparkline label="Monthly recurring revenue, last 8 weeks" data={[31, 34, 33, 38, 41, 40, 45, 48]} />}
+/>
+```
+
 ## Control layout
 
 `layout="control"` is the canonical settings and integration row. Leading `media` (logo) plus `title` and `description` on the left; `connectionStatus` indicator and `action` on the right.

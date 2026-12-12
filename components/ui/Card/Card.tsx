@@ -3,7 +3,7 @@ import { bdsClass, resolveRetiredValue } from '../../utils';
 import { Avatar, type AvatarStatus } from '../Avatar';
 import { Image } from '../Image';
 import { Logo, type LogoProps } from '../Logo';
-import { Stat } from '../Stat';
+import { Stat, type StatProps } from '../Stat';
 import { Dot, type DotTone } from '../Dot';
 import { Button } from '../Button';
 import { ButtonGroup } from '../ButtonGroup';
@@ -26,7 +26,8 @@ export type CardPadding = 'none' | 'sm' | 'md' | 'lg';
  *   `children` (body) / `action`. The malleable `CardGrid` cell.
  * - `row` — horizontal: `media` on the left, the same text column on the right.
  * - `metric` — compact stat: `overline` as the label above a large `title`
- *   value, optional `media` glyph, `detail` line, and `action`.
+ *   value, optional `media` glyph, `detail` line, `trend` delta,
+ *   `supplementary` slot (e.g. a `Sparkline`), `description`, and `action`.
  * - `control` — horizontal settings/integration row: leading `media` (logo) +
  *   `title` / `description` on the left, `connectionStatus` + `action` on the
  *   right, vertically centred.
@@ -299,7 +300,7 @@ interface CardAnatomyProps extends CardBaseProps {
   insetPadding?: CardInsetPadding;
   /** Render the whole card as an `<a>` navigation target (`stack`/`row`). */
   href?: string;
-  /** Helper text under the title (`control` only — the settings-row description). */
+  /** Helper text under the title (`control`) — the settings-row description; context under the value (`metric`), clamped to two lines. */
   description?: ReactNode;
   /** Trailing-block vertical alignment (`control` only) — `center` (default) / `top`. */
   actionAlign?: CardControlActionAlign;
@@ -319,6 +320,10 @@ interface CardAnatomyProps extends CardBaseProps {
   onEnable?: () => void;
   /** Secondary detail line below the value (`metric` only) — e.g. a price • frequency, a delta, a unit. */
   detail?: ReactNode;
+  /** Change against a prior period (`metric` only) — `{ direction, delta }`, an arrow plus the pre-formatted delta. Stat's `trend`. */
+  trend?: StatProps['trend'];
+  /** Slot under the figure (`metric` only) — a `Sparkline`, ProgressBar or Meter. Stat's `supplementary`. */
+  supplementary?: StatProps['supplementary'];
   /** Price display (`pricing` only) — e.g. `"$49"`, `"Free"`. Pre-formatted; the card applies no numeric formatting. */
   price?: ReactNode;
   /** Billing period rendered beside the price (`pricing` only) — e.g. `"/month"`, `"one-time"`. */
@@ -340,7 +345,8 @@ export type CardProps = CardDefaultProps | CardAnatomyProps;
  *   `title`, body `children`, bottom-anchored `action`.
  * - **`layout="row"`** — horizontal cell: `media` left, text column right.
  * - **`layout="metric"`** — compact stat: `overline` label, large `title`
- *   value, optional `media` glyph + `detail` line + `action`.
+ *   value, optional `media` glyph + `detail` line + `trend` + `supplementary` +
+ *   `description` + `action`.
  * - **`layout="control"`** — settings/integration row: leading `media` (logo)
  *   + `title` / `description`, trailing `connectionStatus` + `action`.
  *
@@ -583,6 +589,8 @@ function renderAnatomy({
   onRetry,
   onEnable,
   detail,
+  trend,
+  supplementary,
   price,
   period,
   features,
@@ -674,6 +682,9 @@ function renderAnatomy({
             label={overline}
             value={title}
             detail={detail}
+            trend={trend}
+            supplementary={supplementary}
+            description={description}
           />
           {action && <div className="bds-card__metric-action">{action}</div>}
         </div>

@@ -101,7 +101,11 @@ The classification the portal applies before any card is written. It composes di
 
 Two optional slots extend `metric` for a labelled selection (the shape the removed `ProductSummaryCard` component folded into, ADR-038 §4): `media` renders a leading glyph (e.g. a `<ServiceTag>`) beside the stat, and `detail` renders a secondary line below the value (e.g. `price • frequency`). Both are additive — a plain stat omits them.
 
-Inside, `metric` renders a Stat (`order="label-first"`): `overline` is its label, `title` its value, `detail` its detail line. Stat owns that anatomy, so `trend`, `meta`, `supplementary` and `description` are Stat props — compose `<Card><Stat /></Card>` when you need them.
+Inside, `metric` renders a Stat (`order="label-first"`): `overline` is its label, `title` its value, `detail` its detail line. Three more optional slots pass straight through to Stat: `trend` (`{ direction, delta }` — an arrow plus the pre-formatted change against a prior period), `supplementary` (a slot under the figure, e.g. a `Sparkline`) and `description` (context for the figure, clamped to two lines). Stat's `meta` is not exposed — compose `<Card><Stat /></Card>` when you need it.
+
+<Canvas of={Stories.MetricWithTrend} />
+
+<Canvas of={Stories.MetricWithSparkline} />
 
 ```tsx
 <Card

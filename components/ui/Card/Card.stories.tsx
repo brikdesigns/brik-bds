@@ -6,6 +6,7 @@ import { Logo } from '../Logo';
 import { Button } from '../Button';
 import { Badge } from '../Badge';
 import { Tag } from '../Tag';
+import { Sparkline } from '../Chart';
 import { DateTime } from '../DateTime';
 import '../../../tokens/modes-borderradius.css';
 
@@ -416,6 +417,58 @@ export const Metric: Story = {
       </div>
     ),
   ],
+};
+
+/**
+ * `layout="metric"` with `trend` — the delta against a prior period: an arrow
+ * plus the pre-formatted change, toned by `direction` (`up` / `down` / `flat`).
+ *
+ * @summary layout="metric" — with a trend delta
+ */
+export const MetricWithTrend: Story = {
+  args: {
+    layout: 'metric',
+    overline: 'Q1 revenue',
+    title: '$48,250.75',
+    trend: { direction: 'up', delta: '+12.4%' },
+    description: 'Against the previous quarter.',
+  },
+  argTypes: Metric.argTypes,
+  decorators: Metric.decorators,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('+12.4%')).toBeInTheDocument();
+  },
+};
+
+/**
+ * `layout="metric"` with a `Sparkline` in `supplementary` — the dashboard KPI
+ * tile (value, delta, trend line). The Sparkline fills the card's width and
+ * needs an accessible `label`.
+ *
+ * @summary layout="metric" — with a Sparkline in supplementary
+ */
+export const MetricWithSparkline: Story = {
+  args: {
+    layout: 'metric',
+    overline: 'Monthly recurring revenue',
+    title: '$48,250',
+    trend: { direction: 'up', delta: '+12.4%' },
+    supplementary: (
+      <Sparkline
+        label="Monthly recurring revenue, last 8 weeks"
+        data={[31, 34, 33, 38, 41, 40, 45, 48]}
+      />
+    ),
+  },
+  argTypes: Metric.argTypes,
+  decorators: Metric.decorators,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole('img', { name: 'Monthly recurring revenue, last 8 weeks' }),
+    ).toBeInTheDocument();
+  },
 };
 
 /**
