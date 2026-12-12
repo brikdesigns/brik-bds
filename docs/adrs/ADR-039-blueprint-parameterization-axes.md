@@ -191,7 +191,7 @@ ADR-037 § Decision: "Astro is the canonical blueprint rail", and "where the two
 
 In every row the reduced-motion state is also the no-JavaScript state.
 
-### B5. Observed demand — thin, and not yet counted in production
+### B5. Observed demand — thin; production counted 2026-12-12
 
 § What this ADR refuses holds that "a value earns its place by appearing in a shipped or referenced site." The count, by distinct reference site, from the portal's gap reader:
 
@@ -200,23 +200,24 @@ In every row the reduced-motion state is also the no-JavaScript state.
 npx tsx scripts/reference-bds-gaps.ts --json
 ```
 
-| Pattern | Staging, 2026-12-11 |
-|---|---|
-| `kinetic-type` | 0 of 3 sites |
-| `parallax` | 0 of 3 sites |
-| `scroll-zoom` | 0 of 3 sites |
-| `scroll-mask-reveal` | 0 of 3 sites |
-| `scroll-linked` | 0 of 3 sites |
-| `ambient-loop` | 0 of 3 sites |
-| `smooth-scroll` | 0 of 3 sites |
+| Pattern | Staging, detector, 2026-12-11 | Production, detector, 2026-12-12 | Production, legacy `animationInventory`, 2026-12-12 |
+|---|---|---|---|
+| `kinetic-type` | 0 of 3 sites | not measured (0 of 7 sites carry an inventory) | 0 of 6 sites |
+| `parallax` | 0 of 3 sites | not measured | **2 of 6 sites** |
+| `scroll-zoom` | 0 of 3 sites | not measured | 1 of 6 sites, ambiguous |
+| `scroll-mask-reveal` | 0 of 3 sites | not measured | 0 of 6 sites |
+| `scroll-linked` | 0 of 3 sites | not measured | 0 of 6 sites |
+| `ambient-loop` | 0 of 3 sites | not measured | 0 of 6 sites |
+| `smooth-scroll` | 0 of 3 sites | not measured | 0 of 6 sites |
 
 - **Staging** (`lmhzpzobdkstzpvsqest`): 3 of 3 stored reference sites carry an inventory. The reader works: on the same run it returned five non-motion gaps (`other:single-column` on 3 sites, `bento-grid` on 1). No motion gap appears on any of the 3.
-- **Production: not counted.** The read needs the `supabase-portal-prod` credential, which lives in the Production vault. The only agent path is `op_operator_run` with Touch ID, and it refused on the host this ran on ("refused on brik-mini — headless, no Touch ID"). Client reference data lives in production, so the staging table above is a floor, not the population.
+- **Production, detector** (`rnspxmrkpoukccahggli`): 0 of 7 stored reference sites carry an inventory, across 9 `discovery_reference_builds` task rows. The newest site was stored 2026-09-24, and the detector that writes `inventory` shipped in brik-client-portal#6575 (closed 2026-11-09). So every production site predates it: this column is unmeasured, not zero. It was read with the reader's own query and its own `siteInventorySchema` + `aggregateBdsGaps`, logged in as the read-only role `fleet_login_prod_read_ro` through the portal's `scripts/lib/prod-pooler.ts`. That role is agent-tier, so this read needs no Touch ID.
+- **Production, legacy field.** Before the detector, each site stored `animationInventory.techniques[]`, free-text names written by the model that read the site, not a closed vocabulary. Six of the 7 sites are reference sites; the seventh is a Paper design file, so it is left out. `parallax` is named with a scroll trigger on 2 of 6: "parallax on scroll" (sagemontre.com) and "parallax image movement" (zafron.framer.website). The Paper file names it as well, and the client notes on that engagement ask for "Parallax, stagger, and fade-up". `scroll-zoom` maps loosely to 1 of 6, "arch/shape morph or scale on scroll" (centreup.ca): this could be a zoom, a morph or a mask, so it is not counted. No other technique on any of the 6 maps to the seven. Hover-only, load-time and route-transition techniques are outside this amendment's scope.
 - **One committed capture** shows two of the seven: the portal fixture [`accrue-structure.json`](https://github.com/brikdesigns/brik-client-portal/blob/main/src/lib/reference-capture/__tests__/fixtures/accrue-structure.json) records `ambient-loop` and `smooth-scroll` once each, and none of the other five.
 
-So five of the seven have no observed site behind them today. B1 fixes where each would live; it does not by itself earn any of them a build.
+So one of the seven, `parallax`, has observed production sites behind it today. B1 fixes where each of the others would live; it does not by itself earn any of them a build.
 
-**Build gate.** `AGENT DECIDED (revisable)`: a renderer ticket (#3501–#3506) starts only after the production count is added to this section and shows its pattern on at least 1 site — evidence: the refusal quoted above and the zeros in this table — revert: delete this paragraph. A pattern still at 0 after that count stays unbuilt and its row in B1 stays a reservation.
+**Build gate.** `AGENT DECIDED (revisable)`: a renderer ticket (#3501–#3506) starts only when production shows its pattern on at least 1 site. Until production sites carry a detector inventory, the legacy `animationInventory` column counts, but only when a technique names the pattern outright with a scroll trigger. The gate passes `parallax` ([#3501](https://github.com/brikdesigns/brik-bds/issues/3501)) on 2 of 6 sites. Every other ticket waits for a detector count. Evidence: the table above. Revert: delete this paragraph. A pattern still at 0 stays unbuilt, and its row in B1 stays a reservation.
 
 **What this amendment does not change.** No type, component, token or CSS rule changes here. `BlueprintReveal`, `BlueprintMedia` and `ResolvedTheme` gain their members in the tickets B1 names, each with its renderer, because a value the dispatcher cannot reach cannot ship (#2012).
 
