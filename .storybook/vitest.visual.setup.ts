@@ -361,6 +361,51 @@ beforeAll(async () => {
     }
   `;
   document.head.appendChild(style);
+
+  // Assert the mono face is USED, not only loaded (#1799). The check above
+  // answers "is IBM Plex Mono available?"; it cannot see which family the
+  // cascade hands an element, and that gap stayed green through all three
+  // #1785 attempts — the face was loaded, and the overrides' inline-code rule
+  // never asked for it. So probe each element the mono pin governs and read
+  // back its resolved stack.
+  //
+  // The LEAD family must be IBM Plex Mono, not merely appear in the stack. The
+  // browser renders the first available family, and the check above proves
+  // this one is available, so lead === IBM Plex Mono means it renders. A face
+  // listed after `ui-monospace` would pass a `contains` test and still lose on
+  // any platform that resolves the alias.
+  //
+  // Mono only, by design. It is the one family the gate's own CSS pins, in the
+  // freeze rule above and in storybook-overrides.css. The brand faces reach an
+  // element only through `--bds-font-family-*` tokens, and the #2119 audit in
+  // afterEach already fails a slot whose computed family matches no token.
+  // Runs after the freeze <style> lands, since that rule is what covers
+  // `kbd, samp, tt`.
+  const MONO_FAMILY = 'IBM Plex Mono';
+  const MONO_PROBES = ['code', 'pre code', 'pre', 'kbd', 'samp', 'tt'];
+  const monoLost = MONO_PROBES.flatMap((path) => {
+    const [rootTag, ...childTags] = path.split(' ');
+    const root = document.createElement(rootTag);
+    let leaf: HTMLElement = root;
+    for (const tag of childTags) leaf = leaf.appendChild(document.createElement(tag));
+    leaf.textContent = 'x';
+    document.body.appendChild(root);
+    const resolved = getComputedStyle(leaf).fontFamily;
+    root.remove();
+    const lead = resolved.split(',')[0].trim().replace(/^["']|["']$/g, '');
+    return lead === MONO_FAMILY ? [] : [`<${path}> resolves to ${resolved}`];
+  });
+  if (monoLost.length > 0) {
+    throw new Error(
+      `Visual gate: ${monoLost.length} mono element(s) do not lead with ` +
+        `"${MONO_FAMILY}", so the cascade never uses the loaded face (#1799):\n` +
+        monoLost.map((m) => `  - ${m}`).join('\n') +
+        '\nA higher-specificity !important rule is winning — #1785 lost three ' +
+        'fixes to storybook-overrides.css doing exactly this. Lead that rule\'s ' +
+        `stack with "${MONO_FAMILY}", or the gate falls through to the ` +
+        'container\'s fontconfig alias and flakes between runs.',
+    );
+  }
   // ~30 faces still decode here, now off the Vite dev server rather than the
   // network. Kept generous rather than retuned: the timeout was never the
   // constraint, and lowering it is a separate measurement.
