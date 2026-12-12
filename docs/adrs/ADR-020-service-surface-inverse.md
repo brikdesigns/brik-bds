@@ -13,10 +13,14 @@ ADR-011 removed the per-service `-inverse` family on the rationale that *theme-i
 
 A new consumer need breaks that assumption: **service-identified cards in interior heroes** must read as plain neutral chrome in light mode but carry the **service's deep tint** in dark mode. Concretely — white in light, `{hue}-darkest` in dark. ADR-011's value-model offers no token for this:
 
+<!-- lint-mdx-tokens-ignore-start — historical: token names as spelled when this ADR was decided -->
+
 | Candidate | Light | Dark | Why it fails |
 |---|---|---|---|
 | `--surface-inverse` (neutral, theme-level) | white | near-black **neutral** | Loses the service tint in dark — the card stops carrying its line identity. |
 | `--surface-service-{line}-dark` (tone, mode-invariant) | `{hue}-darkest` | `{hue}-darkest` | Never white in light — it is a pinned deep tint in both themes. |
+
+<!-- lint-mdx-tokens-ignore-end -->
 
 The flip target here is **intentionally service-tinted, not neutral** — exactly the case ADR-011's pt-3 did not anticipate. This is a genuine gap, not a relitigation of the canon.
 
@@ -32,10 +36,14 @@ Re-introduce a single per-service surface token for all five service lines:
 
 **Value model — mode-aware sharp theme-flip** (`-inverse` per the [#809] definition):
 
+<!-- lint-mdx-tokens-ignore-start — historical: token names as spelled when this ADR was decided -->
+
 | Mode | Resolves to |
 |---|---|
 | Light (`figma-tokens.css` `:root`) | `var(--color-grayscale-white)` |
 | Dark (`figma-tokens-dark.css`) | `var(--color-{hue}-darkest)` |
+
+<!-- lint-mdx-tokens-ignore-end -->
 
 **Scope is the `surface` purpose only.** This ADR does **not** re-introduce `-inverse` on `background`, `text`, or `border` — those remain governed by ADR-011 (neutral inverse + `-on-light` / `-on-dark` context). This is deliberately narrower than the `-inverse` family ADR-011 removed: one purpose, one well-defined effect.
 

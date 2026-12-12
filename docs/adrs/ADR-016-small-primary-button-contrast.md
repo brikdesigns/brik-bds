@@ -12,6 +12,8 @@ ADR-015 restored the vibrant brand color — `--background-brand-primary` = Popp
 
 **The deferred case is real, and broader than "small buttons."** White on `#e35335` is **3.78:1** — below AA-normal (4.5:1). It clears AA-large (3:1) *only if the label qualifies as WCAG large-scale text*: **≥24px at any weight, or ≥18.66px bold (≥700)**. Verified against the live component this session:
 
+<!-- lint-mdx-tokens-ignore-start — historical: token names as spelled when this ADR was decided -->
+
 | Button size | Label token | Rendered px | Weight | WCAG large-text? | White-on-Poppy verdict |
 |---|---|---|---|---|---|
 | `tiny` | `--label-xs` | 11.54px | 600 | ✗ | fails AA (needs 4.5:1) |
@@ -19,6 +21,8 @@ ADR-015 restored the vibrant brand color — `--background-brand-primary` = Popp
 | `md` | `--label-md` | 16px | 600 | ✗ | fails AA |
 | `lg` | `--label-lg` | 18px | 600 | ✗ (18 < 18.66, and 600 < 700) | fails AA |
 | `xl` | `--label-xl` | 20px | 600 | ✗ (20 < 24, and 600 < 700) | fails AA |
+
+<!-- lint-mdx-tokens-ignore-end -->
 
 Source: [`Button.css`](../../components/ui/Button/Button.css) L23–24 (`font-weight: var(--font-weight-semibold)` = 600), L45–85 (per-size `font-size`); `--label-*` → `--font-size-*` px values in the token source.
 

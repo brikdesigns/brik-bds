@@ -16,6 +16,8 @@ ADR-023 locked the rhythm map for **content** relationships (title→subtitle `-
 
 1. **Component-relationship map — same discipline as ADR-023 §3, one layer up.** Mode-tied `--gap-*` only, monotonic in every spacing mode:
 
+   <!-- lint-mdx-tokens-ignore-start — historical: token names as spelled when this ADR was decided -->
+
    | Relationship | Token | default px |
    |---|---|---|
    | label ↔ control it names (meter label→bar, stacked field label→value) | `--gap-sm` | 6 |
@@ -24,6 +26,8 @@ ADR-023 locked the rhythm map for **content** relationships (title→subtitle `-
    | field ↔ field in a form | `--gap-lg` | 16 |
    | card ↔ card in a grid or list | `--gap-lg` | 16 |
    | container ↔ container / block ↔ block (unchanged, ADR-023) | `--gap-xl` | 24 |
+
+   <!-- lint-mdx-tokens-ignore-end -->
 
 2. **`--gap-xs` / `--gap-tiny` are banned from unambiguously vertical properties** (`row-gap`, `margin`, `margin-top/-bottom/-block*`) across all of `components/ui` — extending ADR-023's text-slot exclusion to every vertical rhythm position. Enforced in `scripts/lint-content-rhythm.mjs` (same gate, second rule; reasoned `bds-lint-ignore` remains the escape hatch). The `gap` shorthand is exempt from the *scanner* — its axis depends on flex-direction, and horizontal icon↔label gaps legitimately use `--gap-xs` — but vertical flex columns are still bound by this rule at review time.
 

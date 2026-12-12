@@ -11,11 +11,15 @@
 
 BDS disables a control one of three ways. The inventory below is measured, not remembered — a selector-scoped scan of every `components/ui/**/*.css` rule whose selector survives stripping `:not(…)` groups (so `:hover:not(:disabled)` does not count as a disabled rule):
 
+<!-- lint-mdx-tokens-ignore-start — historical: token names as spelled when this ADR was decided -->
+
 | Mechanism | Components | What it does |
 |---|---|---|
 | **Token swap** | **3** — `Button`, `FilterButton`, `FilterToggle` | Repaints the control: `background-color: var(--background-disabled)`, `color: var(--text-disabled)` (Button also `border-color: var(--border-disabled)`) |
 | **Opacity fade** | **26** — `AddressInput`, `Checkbox`, `Checklist`, `Chip`, `CloseButton`, `CompletionToggle`, `DatePicker`, `FileCard`, `FileUploader`, `InteractiveListItem`, `Menu`, `NumberInput`, `Pagination`, `Radio`, `SegmentedControl`, `Select`, `SelectableMediaTile`, `ServiceTagPicker`, `Slider`, `Stepper`, `TabBar`, `Tag`, `TextArea`, `TextInput`, `TimePicker`, `ToggleSwitch` | Keeps the enabled colours, fades the whole control |
 | **Muted-text swap** | **3** — `NavItem`, `DatePicker` (day), `Stepper` | `color: var(--text-muted)`, no fill change. `DatePicker`/`Stepper` also fade; `NavItem` ([`NavItem.css:36`](../../components/ui/NavItem/NavItem.css)) does not |
+
+<!-- lint-mdx-tokens-ignore-end -->
 
 #1667 framed this as two mechanisms and proposed the fade as the safe one, on the grounds that *"the contrast ratio degrades predictably and can never collapse to 1:1, because foreground and background fade together."*
 
@@ -193,6 +197,8 @@ Picking that number and that token is a visible change to 26 components with its
 
 **What the measurement says.** pt-2's prose — "the page or an ancestor surface shows through" — is **not** safe by assumption. At `--state-disabled-opacity` 0.5, eight faded pairings fall below the 3:1 floor in at least one theme (13 of 20 pairing-theme results scored):
 
+<!-- lint-mdx-tokens-ignore-start — historical: token names as spelled when this ADR was decided -->
+
 | Pairing | Components | Light | Dark |
 |---|---|---|---|
 | `--text-on-color-dark` on `--background-brand-primary` | Pagination arrow, CompletionToggle (checked), TabBar box (selected) | 1.93 | 2.58 |
@@ -201,6 +207,8 @@ Picking that number and that token is a visible change to 26 components with its
 | `--text-secondary` on `--background-input` / `--surface-primary` / `--background-primary` | Select placeholder, FileUploader hint, TabBar box (unselected) | 2.85 | pass |
 | `--border-input` on page | CompletionToggle (unchecked) | 1.80 | 1.52 |
 | `--border-secondary` on page | Slider track rail (already 1.32 enabled in light) | 1.14 | 1.52 |
+
+<!-- lint-mdx-tokens-ignore-end -->
 
 The input *value* (`--text-primary` on `--background-input`, 3.32 / 4.43) and the Stepper icon pass, so the assumption holds for the primary foreground and fails for the placeholder tier and for brand-filled sub-parts. The numbers reproduce with `node scripts/measure-disabled-contrast.mjs --alpha 0.5` and were recomputed independently of it. They are the same label-and-fill-toward-one-backdrop defect pt-1 describes, one level down.
 
@@ -218,6 +226,8 @@ The input *value* (`--text-primary` on `--background-input`, 3.32 / 4.43) and th
 
 **Rule applied.** A foreground or graphic that sits on a fill the control paints, or against the page where no fade can clear 3:1, takes the pt-1 swap, unfaded. A faded text pairing stays on the fade when a stronger existing text token clears the floor on its own. Every ratio below is measured (`node scripts/measure-disabled-contrast.mjs`, "after #3016" case); none is estimated.
 
+<!-- lint-mdx-tokens-ignore-start — historical: token names as spelled when this ADR was decided -->
+
 | Pairing | Components | Choice | Light | Dark |
 |---|---|---|---|---|
 | Brand label on brand fill | Pagination arrow, CompletionToggle (checked), TabBar box (selected) | Swap: `--text-disabled` on `--background-disabled`, unfaded | 1.93 → 5.22 | 2.58 → 3.29 |
@@ -228,6 +238,8 @@ The input *value* (`--text-primary` on `--background-input`, 3.32 / 4.43) and th
 | `--text-secondary` placeholder | Select | Stays on the fade; `--text-primary` | 2.85 → 3.32 | 3.90 → 4.43 |
 | `--text-secondary` hint | FileUploader | Stays on the fade; `--text-primary` | 2.85 → 3.32 | 4.24 → 4.82 |
 | `--text-secondary` label | TabBar (unselected, all non-on-color variants) | Stays on the fade; `--text-primary` | 2.85 → 3.32 | 4.24 → 4.82 |
+
+<!-- lint-mdx-tokens-ignore-end -->
 
 **What moves.**
 - **§ Amendment §2 test 3 stands for the input family.** Those controls paint `--background-input`, a surface token, and stay on the fade.

@@ -154,11 +154,11 @@ Client theme — theme-{client}.css
 .theme-client {
 
   /* PRIMITIVES — brand values. Hex appears ONCE, here. */
-  --color-brand-purple-base: #ba9cc5;
+  --client-color-purple-500:     #ba9cc5;
   --bds-color-grayscale-black:   #0a0a0a;
 
   /* SEMANTIC OVERRIDES — var() references only. pr-checklist.sh scans for hex from this marker down. */
-  --bds-background-brand-primary: var(--color-brand-purple-base);
+  --bds-background-brand-primary: var(--client-color-purple-500);
   --bds-text-primary:             var(--bds-color-grayscale-black);
 }
 ```
@@ -173,7 +173,7 @@ When semantic tokens hold raw hex instead of `var()` references, every future co
 
 | Violation | Fix |
 |-----------|-----|
-| `--bds-background-brand-primary: #ba9cc5` in the semantic block | Move hex to the primitives block as `--color-purple-base`, reference with `var()` |
+| `--bds-background-brand-primary: #ba9cc5` in the semantic block | Move hex to the primitives block as `--client-color-purple-500` (the theme's own ID prefix, ADR-043), reference with `var()` |
 | Using `color.department.red` for overdue/error state | Use `color.system.red` — department colors are for chips only |
 | `size="xs"` on Badge with label text | Use `size="sm"` — xs is icon-only |
 | `padding: '40px'` in style prop | Add to `space` in `tokens.ts`, use `space['2xl']` |

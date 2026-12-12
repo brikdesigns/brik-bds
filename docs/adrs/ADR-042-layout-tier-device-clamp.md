@@ -19,12 +19,16 @@ The operator asked for spacing that tracks the device:
 
 The #2641 audit found that no BDS token varies by device today:
 
+<!-- lint-mdx-tokens-ignore-start — historical: token names as spelled when this ADR was decided -->
+
 | Surface | Today | Where |
 |---|---|---|
 | Spacing modes | density only: compact / default / comfortable / spacious | `tokens/modes-spacing.css` |
 | `--page-inset` | fixed 24px, plus a density ladder that no consumer sets | `tokens/gap-fills.css:334`, `:514-516` |
 | Section block padding | a hand-written `clamp(var(--padding-xl), 7vw, var(--padding-huge))` | `content-system/blueprints/section-shell.css:58` (ADR-021) |
 | Breakpoint collection | 5 rungs, 3 identical modes, pinned single-valued | `scripts/flatten-tokens-studio.js:38-50` (#2591) |
+
+<!-- lint-mdx-tokens-ignore-end -->
 
 The constraint on #2595 (body line 42) read *"Tokens stay viewport-invariant … no cross-product of spacing × breakpoint modes"*. It carried no operator quote. The constraint below it is quoted and allows a semantic alias to vary *"per client and per breakpoint"*. The two disagreed.
 
@@ -67,11 +71,15 @@ calc(clamp(v0, b1 + m1·vw, v1) + clamp(0, b2 + m2·vw, v2 − v1))
 
 ### D4 — Endpoint values
 
+<!-- lint-mdx-tokens-ignore-start — historical: token names as spelled when this ADR was decided -->
+
 | Token | Mobile 320 | Tablet 768 | Desktop 1440 | Primitives |
 |---|---|---|---|---|
 | `--page-inset` (inline page margin) | 16 | 32 | **96** | `--space-400` / `-800` / `-2100` |
 | `--section-padding-block` (section block padding) | 64 | 80 | **104** | `--space-1600` / `-1800` / `-2200` |
 | Grid gutter | fixed — not in the tier | | | |
+
+<!-- lint-mdx-tokens-ignore-end -->
 
 - **Desktop** values come from the Figma frames `section-intro` (26225:5613) and `section-stages` (26358:6946): 104 vertical / 96 inline. The operator chose them over `section-full-stack` (88 / 64).
 - **Page margin, mobile and tablet:** the industry median, 16 at 390 and 32 at 768. Carbon's grid source gives the same values.
@@ -80,10 +88,14 @@ calc(clamp(v0, b1 + m1·vw, v1) + clamp(0, b2 + m2·vw, v2 − v1))
 
 Generated values. At a 16px root these evaluate to the endpoint at 320, 768 and 1440, within 0.001px of 4-decimal rounding:
 
+<!-- lint-mdx-tokens-ignore-start — historical: token names as spelled when this ADR was decided -->
+
 ```css
 --page-inset:            calc(clamp(1rem, 0.2857rem + 3.5714vw, 2rem) + clamp(0rem, -4.5714rem + 9.5238vw, 4rem));
 --section-padding-block: calc(clamp(4rem, 3.2857rem + 3.5714vw, 5rem) + clamp(0rem, -1.7143rem + 3.5714vw, 1.5rem));
 ```
+
+<!-- lint-mdx-tokens-ignore-end -->
 
 ### `--page-inset` joins the tier and loses its density ladder
 
@@ -93,10 +105,14 @@ The `gap-fills.css` comment *"NOT a fluid clamp"* is corrected to the cause abov
 
 ### Token names
 
+<!-- lint-mdx-tokens-ignore-start — historical: token names as spelled when this ADR was decided -->
+
 | Name | Status | Check |
 |---|---|---|
 | `--page-inset` | exists (`tokens/gap-fills.css:334`) | registered `--page-` prefix, `lint-token-tiers.mjs:84` |
 | `--section-padding-block` | new | Not a restricted prefix in `validate-token-names` (`--text-` / `--surface-` / `--background-` / `--border-` / `--color-`). No `--section-*` token exists in `dist/tokens.css`. The suffix mirrors the CSS property it fills (`padding-block`). |
+
+<!-- lint-mdx-tokens-ignore-end -->
 
 ### Where the modes live in Figma
 
@@ -122,10 +138,14 @@ The amended #2595 row 1 drops *"No new Figma collection"*. That clause carried n
 
 ### WCAG checks the generated values must pass
 
+<!-- lint-mdx-tokens-ignore-start — historical: token names as spelled when this ADR was decided -->
+
 | Criterion | Check |
 |---|---|
 | 1.4.10 Reflow (320 CSS px) | At 320 the inset floors at 16px per side, leaving a 288px content box. The generator test asserts that floor (`--page-inset` = 16px at 320), and that no endpoint exceeds its mobile value below 320. brik-bds has no browser reflow test: a repo-wide `rg -il reflow` over `*.{ts,tsx,mjs,js}` matches only `components/ui/Grid`. This ADR adds none. |
 | 1.4.4 Resize text (200%) | Text-only per W3C's Understanding doc. The tier uses `rem` bounds, so at a 32px root the floor rises to 32px instead of staying fixed. Nothing in the tier sets `font-size`. |
+
+<!-- lint-mdx-tokens-ignore-end -->
 
 ### Gate budget
 

@@ -38,12 +38,16 @@ The 7/8/9vw spread was **not** intentional per-section tuning. The decisive evid
 
 **Visible effect is much smaller than the 7-vs-9 spread suggests**, because the clamp saturates. `--padding-xl` / `--padding-huge` are *density-mode* tokens, not viewport-responsive ones, so both bounds are fixed at a given `[data-mode-spacing]` and every `Nvw ≥ 7` pins to `--padding-huge` past a threshold viewport:
 
+<!-- lint-mdx-tokens-ignore-start — historical: token names as spelled when this ADR was decided -->
+
 | Spacing mode | `--padding-xl` → `--padding-huge` | 9vw saturates | 7vw saturates | Where 7vw and 9vw differ |
 |---|---|---|---|---|
 | `compact` | 24 → 32px | 356px | 457px | 267–457px only |
 | default | 32 → 48px | 533px | 686px | 356–686px, peak ~10px @ 500px |
 | `comfortable` | 40 → 80px | 889px | 1143px | 444–1143px, peak ~15px @ 768px |
 | `spacious` | 80 → 128px | 1422px | 1829px | 889–1829px, peak ~27px @ 1440px |
+
+<!-- lint-mdx-tokens-ignore-end -->
 
 So in the **default** mode every desktop width renders identically before and after — the harmonisation is a no-op above 686px. The change is visible on mobile/tablet in default mode (≤10px) and on desktop only under `spacious` (up to ~27px at 1440px). The same saturation applies to the 8vw → 7vw moves.
 
@@ -88,6 +92,8 @@ That second property is what makes shipping global CSS to six consumer repos saf
 
 The container exposes two hooks whose fallbacks resolve to Semantic tokens, satisfying ADR-014:
 
+<!-- lint-mdx-tokens-ignore-start — historical: token names as spelled when this ADR was decided -->
+
 ```css
 .bds-blueprint-section__container {
   max-width: var(--bds-blueprint-section-content-width, var(--content-width-xl));
@@ -96,7 +102,11 @@ The container exposes two hooks whose fallbacks resolve to Semantic tokens, sati
 }
 ```
 
+<!-- lint-mdx-tokens-ignore-end -->
+
 `bds-cta`'s narrower centred band stays a deliberate exception, declared on the container it applies to:
+
+<!-- lint-mdx-tokens-ignore-start — historical: token names as spelled when this ADR was decided -->
 
 ```css
 .bds-cta__container {
@@ -104,6 +114,8 @@ The container exposes two hooks whose fallbacks resolve to Semantic tokens, sati
   --bds-blueprint-section-padding-inline: var(--padding-xl);
 }
 ```
+
+<!-- lint-mdx-tokens-ignore-end -->
 
 Folding 1024px into the shared default would have widened nothing and narrowed five families; folding it away would have widened the CTA band by 256px. Neither is a change #1439 asked for. The hook keeps the exception visible and overridable instead of hidden in a family stylesheet.
 

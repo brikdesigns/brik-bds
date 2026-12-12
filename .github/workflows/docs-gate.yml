@@ -157,9 +157,13 @@ jobs:
           }
 
           # bcs-vocab, token-cascade-vocab, mdx-coverage, mdx-deprecation,
-          # mdx-heading, mdx-token, component-props.
+          # mdx-heading, mdx-token, component-props. mdx-token also reads the
+          # `.md` corpus (#2346); a git pathspec `*` crosses `/`, so `docs/*.md`
+          # matches nested files too, where `docs/**/*.md` misses top-level ones.
           LINTS="$(diff_matches \
             'docs-site/content/docs/**' \
+            'docs/*.md' \
+            '.claude/standards/*.md' \
             'content-system/vocabularies/**' \
             'content-system/blueprints/vocabularies.ts' \
             'components/ui/**' \

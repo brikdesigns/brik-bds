@@ -18,10 +18,14 @@ ADR-023 locked content rhythm, ADR-024 locked component rhythm — both vertical
 
 1. **"Gutter" is two different relationships; only one gets a token.**
 
+   <!-- lint-mdx-tokens-ignore-start — historical: token names as spelled when this ADR was decided -->
+
    | Sense | Relationship | Mechanism | Governed by |
    |---|---|---|---|
    | Column gutter | sibling ↔ sibling in a `Grid`/`Cluster` row | the primitive's `gap`, `--gap-*` | ADR-024 rhythm map (card↔card `--gap-lg`, etc.) |
    | Page gutter | viewport edge ↔ content band | `padding-inline` on the container | `--gutter-page` (this ADR) |
+
+   <!-- lint-mdx-tokens-ignore-end -->
 
    This follows the gap-vs-padding rule already locked in the content-rhythm doc: gap is between siblings, padding is the edge. USWDS's `grid-gap` maps to the first sense and needs no new token.
 
