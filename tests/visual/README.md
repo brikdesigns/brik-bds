@@ -521,3 +521,33 @@ it — `spacious` is the only theme that names it
 (`design-tokens/themes/spacious/overrides.json`, heading + display) and that
 theme has zero baselines (`ls tests/visual/__screenshots__ | grep -c spacious`
 → 0). The token still points at a retired family; tracked separately.
+
+## A loaded font is not a used font (#1799)
+
+`beforeAll` makes two different font assertions, and they answer two different
+questions:
+
+| Assertion | Question | What it cannot see |
+|---|---|---|
+| `document.fonts.check(...)` over `FONT_WARMUP` | Is this face **available**? | Which family the cascade hands any element |
+| `getComputedStyle(probe).fontFamily` over `MONO_PROBES` | Does the element **use** IBM Plex Mono? | — the face must also be available, which the first check proves |
+
+Believing the first one covered the second cost #1785 three fix attempts. IBM
+Plex Mono was loaded the whole time, so the availability check stayed green,
+while `storybook-overrides.css`'s inline-code rule (specificity 0,1,3,
+`!important`) beat the gate's own pin and never asked for the face. Code spans
+fell through to the container's fontconfig alias and flaked between runs.
+
+The use check probes `code`, `pre code`, `pre`, `kbd`, `samp` and `tt`, and
+requires IBM Plex Mono to **lead** each resolved stack. The browser renders the
+first available family, so a face listed after `ui-monospace` would still lose
+on a platform that resolves the alias.
+
+Proven to fail: restoring the pre-#1795 inline-code stack
+(`ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace`) fails
+`beforeAll` with `<code> resolves to ui-monospace, …`.
+
+It covers mono only. Mono is the one family the gate's own CSS pins. The brand
+faces reach an element only through `--bds-font-family-*` tokens, and the
+#2119 missing-type audit in `afterEach` already fails a slot whose computed
+family matches no token.
