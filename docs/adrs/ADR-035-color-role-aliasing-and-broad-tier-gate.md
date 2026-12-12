@@ -35,6 +35,8 @@ This is the principled version of "same category": it keeps the theme-tracking c
 
 Applied to the live registry, exactly the right things happen:
 
+<!-- lint-mdx-tokens-ignore-start — historical: token names as spelled when this ADR was decided -->
+
 | Reference | Resolves to | Verdict |
 |---|---|---|
 | `--border-focus: var(--border-brand-primary)` | `--color-poppy-*` | **allowed** (color role-alias) |
@@ -42,6 +44,8 @@ Applied to the live registry, exactly the right things happen:
 | `--text-link: var(--text-text-link)` | `--color-poppy-light` | **allowed** (clears a #2186 marker) |
 | `--display-fluid-{sm,md,lg,xl}: … var(--display-*)` | `--font-size-*` | **flagged** → retier the clamp max bound to the `--font-size-*` Primitive (clears 4 #2186 markers) |
 | `--gutter-page: var(--padding-lg)` | `--space-*` | **flagged** (already removed, ADR-025 step 3) |
+
+<!-- lint-mdx-tokens-ignore-end -->
 
 ### The gate
 

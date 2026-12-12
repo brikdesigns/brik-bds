@@ -94,6 +94,8 @@ The recipe is not Carbon's verbatim — it adopts the load-bearing parts (triple
 
 The recipe is content-shape; the **rendering contract** is what `h1` / `h2` / `pre` / `<Canvas>` / `<ArgTypes>` are supposed to look like in light + dark + Client Sim themes. Authors write conformant MDX and trust the contract.
 
+<!-- lint-mdx-tokens-ignore-start — historical: token names as spelled when this ADR was decided -->
+
 | Element | Contract |
 |---|---|
 | `h1` | `--font-family-heading`, `--text-primary`, no underline, `margin-top: 0` |
@@ -106,6 +108,8 @@ The recipe is content-shape; the **rendering contract** is what `h1` / `h2` / `p
 | `<Canvas>` surface | `--surface-primary` background, `--border-secondary` border, generous internal padding |
 | `<ArgTypes>` table | Token-driven |
 | Tables (markdown) | Same border-radius and color treatment as ArgTypes for visual consistency |
+
+<!-- lint-mdx-tokens-ignore-end -->
 
 Paired with **`--font-audit` smoke test discipline** — toggle to Client Sim theme; if anything still uses Poppins, the contract is broken.
 

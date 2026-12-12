@@ -143,7 +143,7 @@ The **one** inline use that is allowed: *defining* a `--bds-*` custom property a
 
 ```tsx
 /* Wrong — consuming a token in an inline style value → move it to the component CSS */
-style={{ color: 'var(--text-primary)', fontSize: '16px' }}
+style={{ color: 'var(--bds-text-primary)', fontSize: '16px' }}
 
 /* Right — defining a --bds-* custom property inline is a runtime binding, not consumption */
 style={{ '--bds-slider-percent': `${pct}%` }}  // CSS reads var(--bds-slider-percent)
@@ -213,7 +213,7 @@ const XIcon = () => <svg width="14" height="14">...</svg>;
 ```css
 /* Right — font-size on the parent button */
 .bds-search-input__clear {
-  font-size: var(--icon-sm); /* 16px — scales the Icon inside */
+  font-size: var(--bds-icon-sm); /* 16px — scales the Icon inside */
 }
 
 /* Wrong — hardcoded dimensions on the icon itself */
@@ -227,9 +227,9 @@ Icons inside form controls and action buttons must be on the 4px grid. Use `font
 | Control height | Icon size | CSS value |
 | --- | --- | --- |
 | `sm` — 32px | 12px | `font-size: 12px` |
-| `md` — 40px | 16px | `font-size: var(--icon-sm)` |
-| `lg` — 48px | 16px | `font-size: var(--icon-sm)` |
-| Standalone / header | 20px | `font-size: var(--icon-lg)` |
+| `md` — 40px | 16px | `font-size: var(--bds-icon-sm)` |
+| `lg` — 48px | 16px | `font-size: var(--bds-icon-sm)` |
+| Standalone / header | 20px | `font-size: var(--bds-icon-lg)` |
 
 **Avoid `--icon-xs` (≈14px) and `--icon-md` (18px)** — both are off the 4px grid. Use 12, 16, or 20 instead.
 
@@ -241,9 +241,9 @@ Base padding primitives: `--padding-tiny` 8px · `--padding-xs` 10px · `--paddi
 
 | Container | Glyph (`font-size`) | Padding each side | Sum |
 | --- | --- | --- | --- |
-| 32px (`sm`) | 16px `--icon-sm` | 8px `--padding-tiny` | 8 + 16 + 8 = 32 ✓ |
-| 40px (`md`) | 20px `--icon-lg` | 10px `--padding-xs` | 10 + 20 + 10 = 40 ✓ |
-| 40px (`md`) | 16px `--icon-sm` | 12px `--padding-sm` | 12 + 16 + 12 = 40 ✓ |
+| 32px (`sm`) | 16px `--bds-icon-sm` | 8px `--bds-padding-tiny` | 8 + 16 + 8 = 32 ✓ |
+| 40px (`md`) | 20px `--bds-icon-lg` | 10px `--bds-padding-xs` | 10 + 20 + 10 = 40 ✓ |
+| 40px (`md`) | 16px `--bds-icon-sm` | 12px `--bds-padding-sm` | 12 + 16 + 12 = 40 ✓ |
 
 **Reference implementations:** `CloseButton` uses the 10 + 20 + 10 = 40 recipe; `IconButton` follows the `tiny/sm/md/lg/xl` grid in "Button & IconButton sizing" below. Match those before hand-rolling padding — the off-grid glyph sizes above are the usual cause of a container that misses the grid.
 
@@ -400,7 +400,7 @@ Tag column          Tag component (sm size)
 // Rule: Converting Button → IconButton doesn't change the action's importance.
 
 // ❌ Raw var() string in style prop
-style={{ color: 'var(--text-primary)', fontSize: '16px' }}
+style={{ color: 'var(--bds-text-primary)', fontSize: '16px' }}
 // ✅ Import from the token layer
 import { color, font } from '@/lib/tokens';
 style={{ color: color.text.primary, fontSize: font.size.body.md }}
@@ -430,7 +430,7 @@ style={text.body}  // family + size + lineHeight matched correctly
 // ★ Client Sim theme in Storybook — it assigns Georgia/Verdana/Courier New
 // to expose mismatches instantly.
 //
-// HEADING SCALE STARTS AT 18px: --heading-tiny = font-size/200 = 18px.
+// HEADING SCALE STARTS AT 18px: --bds-heading-tiny = font-size/200 = 18px.
 // font-size/100 (16px) is body/label territory. Never use it on a heading element.
 
 // ❌ Editing the submodule directly

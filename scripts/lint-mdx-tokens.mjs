@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * lint-mdx-tokens — validates BDS token NAMES used in documentation MDX against
- * the canonical registry, so a phantom token can't be documented as real.
+ * lint-mdx-tokens — validates BDS token NAMES used in documentation MDX and
+ * Markdown against the canonical registry, so a phantom token can't be
+ * documented as real.
  *
  * ── Why ──────────────────────────────────────────────────────────────────────
  * The docs-site audit (#1358) found the systemic accuracy failure: wherever a
@@ -12,6 +13,11 @@
  * consumer who copies it — the same phantom-token class that produced portal
  * #512 / #553 (rolled back). `scripts/lint-tokens.js` guards component source but
  * never reads MDX; this gate closes that gap (Wave 4 drift gate, #1362).
+ *
+ * The same drift lives in the repo's `.md` prose — ADRs, `docs/*.md` runbooks
+ * and the `.claude/standards/` rules agents build from — which the MDX-only
+ * walk never read: TOKEN-PR-CHECKLIST.md taught 31 names nobody checked
+ * (#2346). `docs/**` and `.claude/standards/**` `.md` files are scanned too.
  *
  * ── What it checks ─────────────────────────────────────────────────────────────
  * Two rules, over the same surfaces (fenced code blocks + markdown tables):
@@ -46,6 +52,13 @@
  *     (or the HTML-comment form) block — the escape hatch for deliberate
  *     counter-examples (the "Drift pattern" table, ❌ anti-pattern code blocks,
  *     the deprecated-alias mapping table on the Color page).
+ *   • ADR history — an ADR records the names as they were spelled the day it was
+ *     decided, and ADR-043's `--bds-` prefix retired the bare spelling after most
+ *     were written. Wrap such a table or fence in
+ *     `<!-- lint-mdx-tokens-ignore-start — historical: … -->` …
+ *     `<!-- lint-mdx-tokens-ignore-end -->`, or end a single table row with
+ *     `<!-- lint-mdx-tokens-ignore … -->` (docs/adrs/README.md). Never rewrite
+ *     the record; a new ADR is gated like any other doc.
  *
  * ── Families checked ───────────────────────────────────────────────────────────
  * Only the Semantic-tier families `dist/tokens.css` is authoritative for (see
@@ -71,7 +84,8 @@
  * ── CLI ────────────────────────────────────────────────────────────────────────
  *   lint-mdx-tokens [--json] [--files <f1> <f2> …] [--tokens <registry.css>]
  *
- * `--files`  scan only the listed .mdx (else the whole docs + component corpus).
+ * `--files`  scan only the listed .mdx / .md (else the whole docs + component +
+ *            Markdown corpus).
  * `--tokens` use a single explicit registry file as the known-name set and skip
  *            the dist build + component-CSS scan (hermetic mode, for tests).
  */
@@ -86,6 +100,8 @@ const REPO_ROOT = resolve(__dirname, '..');
 const DIST_TOKENS = join(REPO_ROOT, 'dist', 'tokens.css');
 const DOCS_DIR = join(REPO_ROOT, 'docs-site', 'content', 'docs');
 const COMPONENTS_DIR = join(REPO_ROOT, 'components', 'ui');
+// Markdown prose that states token facts (#2346).
+const MD_DIRS = [join(REPO_ROOT, 'docs'), join(REPO_ROOT, '.claude', 'standards')];
 
 // Semantic-tier families dist/tokens.css is the authority for. A token name in
 // one of these families that resolves nowhere is a phantom. Ordered longest-first
@@ -225,7 +241,7 @@ function buildKnownTokens(tokensOverride) {
   return { known, deprecated, replacements };
 }
 
-// ── MDX scan ──────────────────────────────────────────────────────────────────
+// ── MDX / Markdown scan ──────────────────────────────────────────────────────────────────
 
 function relPosix(abs) {
   return relative(REPO_ROOT, abs).split(sep).join('/');
@@ -293,10 +309,11 @@ function main() {
   const registry = buildKnownTokens(tokensOverride);
 
   const files = explicit
-    ? explicit.map((f) => resolve(f)).filter((f) => f.endsWith('.mdx') && existsSync(f))
+    ? explicit.map((f) => resolve(f)).filter((f) => /\.mdx?$/.test(f) && existsSync(f))
     : [
         ...walk(DOCS_DIR, (f) => f.endsWith('.mdx')),
         ...walk(COMPONENTS_DIR, (f) => f.endsWith('.mdx')),
+        ...MD_DIRS.flatMap((d) => walk(d, (f) => f.endsWith('.md'))),
       ].filter((f) => !PENDING_BDS_MIGRATION.has(relPosix(f)));
 
   const violations = [];
@@ -314,14 +331,14 @@ function main() {
 
   if (violations.length === 0) {
     console.log(
-      `lint-mdx-tokens: clean — ${files.length} MDX file(s), ${registry.known.size} known token names, ` +
+      `lint-mdx-tokens: clean — ${files.length} MDX / Markdown file(s), ${registry.known.size} known token names, ` +
       `${registry.deprecated.size} deprecated, 0 phantom(s), 0 deprecated use(s)\n`,
     );
     process.exit(0);
   }
 
   console.log(
-    `\nlint-mdx-tokens: ${phantoms.length} phantom + ${stale.length} deprecated token name(s) in docs MDX\n`,
+    `\nlint-mdx-tokens: ${phantoms.length} phantom + ${stale.length} deprecated token name(s) in docs\n`,
   );
   const byFile = {};
   for (const v of violations) (byFile[v.file] ||= []).push(v);
@@ -338,7 +355,8 @@ function main() {
     '\n  A token name in a code block or table must resolve to a real, current token.\n' +
     '  Fix: correct the name against dist/tokens.css (grep it), or\n' +
     '  mark a deliberate counter-example with lint-mdx-tokens-ignore /\n' +
-    '  {/* lint-mdx-tokens-ignore-start *\/} … {/* lint-mdx-tokens-ignore-end *\/}.\n',
+    '  {/* lint-mdx-tokens-ignore-start *\/} … {/* lint-mdx-tokens-ignore-end *\/}\n' +
+    '  (in .md: <!-- lint-mdx-tokens-ignore-start --> … <!-- lint-mdx-tokens-ignore-end -->).\n',
   );
   process.exit(1);
 }

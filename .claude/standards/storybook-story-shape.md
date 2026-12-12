@@ -170,7 +170,7 @@ export const Sizes: Story = {
 ```mdx
 {/* ✅ in Tag.mdx — docs-local, not exported from the stories file */}
 export const SizeScale = () => (
-  <div style={{ display: 'flex', gap: 'var(--gap-md)', alignItems: 'center' }}>
+  <div style={{ display: 'flex', gap: 'var(--bds-gap-md)', alignItems: 'center' }}>
     <Tag size="xs" icon={<Icon icon="ph:tag" />} />
     <Tag size="sm">Small</Tag>
     <Tag size="md">Medium</Tag>

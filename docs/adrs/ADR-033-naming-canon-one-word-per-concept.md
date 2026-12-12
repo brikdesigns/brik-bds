@@ -20,13 +20,19 @@ The seven-axis discovery pass on #1910 is complete. Every number below was measu
 
 Measured across the shipped prop unions:
 
+<!-- lint-mdx-tokens-ignore-start — historical: token names as spelled when this ADR was decided -->
+
 | Concept | Spellings in use | Where |
 |---|---|---|
 | negative | `error`, `negative`, `danger`, `destructive` | `error` — [Badge.tsx:6](../../components/ui/Badge/Badge.tsx), [Banner.tsx:9](../../components/ui/Banner/Banner.tsx), [Counter.tsx:5](../../components/ui/Counter/Counter.tsx), [Dot.tsx:5](../../components/ui/Dot/Dot.tsx), [Meter.tsx:8](../../components/ui/Meter/Meter.tsx), [Toast.tsx:9](../../components/ui/Toast/Toast.tsx), [Field.tsx:7](../../components/ui/Field/Field.tsx) · `negative` — [ProgressCircle.tsx:6](../../components/ui/ProgressCircle/ProgressCircle.tsx) · `danger` **and** `destructive` — both in one union, [Button.tsx:32-43](../../components/ui/Button/Button.tsx) |
 | positive | `positive`, `success` | `positive` — Badge, Dot, Meter, ProgressCircle, Button · `success` — Banner, Counter, Toast |
 | info | `info`, `information`, `progress` | `info` — Badge, Dot, Toast · `information` — Banner · `progress` — Badge, Counter, and [Counter.css:31](../../components/ui/Counter/Counter.css) proves it is the same blue signal (`--background-status-info`) |
 
+<!-- lint-mdx-tokens-ignore-end -->
+
 The token layer has **already decided this axis**, and decided it the other way from the prop majority. `dist/tokens.css:1333-1334`:
+
+<!-- lint-mdx-tokens-ignore-start — historical: token names as spelled when this ADR was decided -->
 
 ```css
 /* ── Backward-compat aliases (old --*-status-* → canonical Figma names) ──
@@ -34,6 +40,8 @@ The token layer has **already decided this axis**, and decided it the other way 
 --background-status-error:   var(--background-negative);
 --background-status-success: var(--background-positive);
 ```
+
+<!-- lint-mdx-tokens-ignore-end -->
 
 So `error`/`success` are the **deprecated** spellings at the token layer and `negative`/`positive` are canonical — while `error`/`success` are the **majority** spelling at the prop layer. That is the whole problem in one line: two layers of one system migrating in opposite directions, neither aware of the other.
 
@@ -62,10 +70,14 @@ A consumer reading line 329 concludes it is a length and is wrong; the second de
 
 `info` is the second case, and `dist/tokens.css:1358-1360` documents the collision in its own comment:
 
+<!-- lint-mdx-tokens-ignore-start — historical: token names as spelled when this ADR was decided -->
+
 ```
 Categorically distinct from --background-info / --text-info (static informational
 status, neutral/gray) and --background-status-info (informational signal, blue).
 ```
+
+<!-- lint-mdx-tokens-ignore-end -->
 
 Two concepts, one word, one segment apart. `--background-info` resolves to `--color-system-neutral` (`:484`); `--background-status-info` resolves to `--color-system-blue` (`:1366`).
 
@@ -134,11 +146,15 @@ The prop layer migrates to the token layer's vocabulary, not the reverse. `error
 
 Three components leak a brand-hued member into their valence union, each under a different word — and all three resolve to a brand token, which is what identifies them:
 
+<!-- lint-mdx-tokens-ignore-start — historical: token names as spelled when this ADR was decided -->
+
 | Component | Member | What it resolves to |
 |---|---|---|
 | Banner | `announcement` | `--surface-brand-primary` ([Banner.css:68](../../components/ui/Banner/Banner.css)) |
 | Counter | `brand` | `--background-brand-primary` ([Counter.css:32](../../components/ui/Counter/Counter.css)) |
 | Badge | `brand` | `--background-brand-primary` / `-secondary` ([Badge.css:137,176](../../components/ui/Badge/Badge.css)) |
+
+<!-- lint-mdx-tokens-ignore-end -->
 
 All three become `emphasis="brand"`, orthogonal to `tone`. A Banner can then be an announcement *and* carry a valence, which the current union makes unexpressible.
 
@@ -146,17 +162,23 @@ All three become `emphasis="brand"`, orthogonal to `tone`. A Banner can then be 
 
 ### 3. Step vocabulary follows Tier: numeric at Primitive, t-shirt at Semantic
 
+<!-- lint-mdx-tokens-ignore-start — historical: token names as spelled when this ADR was decided -->
+
 ```
 Primitive step:  numeric        --font-size-100, --space-400, --border-radius-200
 Semantic step:   t-shirt        --gap-md, --heading-xl, --border-radius-lg
 Reset (either):  none           --border-radius-none
 ```
 
+<!-- lint-mdx-tokens-ignore-end -->
+
 The t-shirt vocabulary is `3xs · 2xs · xs · sm · md · lg · xl · 2xl · 3xl`. A family uses the contiguous span it needs and no more. `tiny`, `huge`, `standard`, `thin`, `bold`, `normal`, `fast`, `slow`, `default`, `narrow`, `wide` are retired as step words.
 
 **Retiring a step word is a positional rename, not a merge.** `tiny` and `huge` name real rungs below `xs` and above `xl`, at values their neighbours do not hold — so the new name is whichever `n`-prefixed rung the value already occupies in that family's ramp, measured per family. The vocabulary extends to `3xs`/`3xl` precisely so those rungs have legal names; collapsing them into `2xs`/`2xl` would be a silent value change wherever a family already ships a distinct `2xs` or `2xl` rung (`--icon-*` ships both).
 
 **A slot carrying both numeric and t-shirt steps is not drift** — it is the Primitive and Semantic halves of one family sharing a property name, which is exactly what the two formulas in [token-anatomy § Non-color anatomy](../../docs-site/content/docs/foundation/token-anatomy.mdx) describe. `--border-radius-100` (Primitive) and `--border-radius-lg` (Semantic) are both correct. Drift is a **third** vocabulary in the same slot. Per-slot disposition of the nine the census flags:
+
+<!-- lint-mdx-tokens-ignore-start — historical: token names as spelled when this ADR was decided -->
 
 | Slot | Third vocabulary | Disposition |
 |---|---|---|
@@ -168,6 +190,8 @@ The t-shirt vocabulary is `3xs · 2xs · xs · sm · md · lg · xl · 2xl · 3x
 | `size` · `border-radius` | `pill` · `circle` | **Named exception.** Shape constants with no position on a linear scale; a numeric step cannot express them. |
 | `aspect` | `square` · `cinema` · `photo-landscape` · `photo-portrait` over `16-9` ratios | **Named exception.** Semantic aliases of ratio Primitives — the ratio *is* the step form for this slot. |
 | `iteration` | `infinite` | **Named exception.** A CSS keyword, not a step. |
+
+<!-- lint-mdx-tokens-ignore-end -->
 
 Component `*Size` unions draw from the same t-shirt list: `ButtonSize`'s `tiny` retires to `xs`.
 
@@ -217,6 +241,8 @@ The explicit retired-synonym list. Every row is rejected in new work; the Migrat
 
 ### Valence words
 
+<!-- lint-mdx-tokens-ignore-start — historical: token names as spelled when this ADR was decided -->
+
 | Retired | Migrates to | Where it ships today |
 |---|---|---|
 | `error` | `negative` | Badge, Banner, Counter, Dot, Meter, Toast, Field props; `--*-status-error` tokens; `--tone-error` / `--error` BEM |
@@ -225,6 +251,8 @@ The explicit retired-synonym list. Every row is rejected in new work; the Migrat
 | `destructive` | `negative` | `ButtonVariant` (alongside `danger`, in the same union) |
 | `information` | `info` | `BannerTone`; `--tone-information` / `--information` BEM |
 | `progress` | `info` | `BadgeStatus`, `CounterStatus` — [Counter.css:31](../../components/ui/Counter/Counter.css) maps it to `--background-status-info` |
+
+<!-- lint-mdx-tokens-ignore-end -->
 
 ### Axis words
 
@@ -261,6 +289,8 @@ Every mapping below is positional and measured; values do not change.
 
 ### Token families
 
+<!-- lint-mdx-tokens-ignore-start — historical: token names as spelled when this ADR was decided -->
+
 | Retired | Migrates to | Notes |
 |---|---|---|
 | `--box-shadow-*` | `--shadow-{sm,md,lg,xl}` | § 5. Removes the `--box-shadow-md` type collision, four `bds-lint-ignore`s, and `--box-shadow-none` |
@@ -269,6 +299,8 @@ Every mapping below is positional and measured; values do not change.
 | `--{purpose}-info` (gray) | `--{purpose}-neutral` | § 5. Frees `info` for the blue signal |
 | `--easing-ease-*` | `--ease-*` | Already dispositioned in [token-anatomy § Named exceptions](../../docs-site/content/docs/foundation/token-anatomy.mdx) |
 | `--tooltip-*` | `--bds-tooltip-*` | Already dispositioned there; ADR-014 form |
+
+<!-- lint-mdx-tokens-ignore-end -->
 
 ### Named exceptions — not retired
 
