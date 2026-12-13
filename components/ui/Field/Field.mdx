@@ -39,9 +39,13 @@ When an entire section has no data (vs. one missing field), pass an `<EmptyState
 
 ### Rich value composition
 
-`children` accepts any ReactNode — text, `<Tag>` groups, `<a>` links, bullet lists, or compound content.
+A Field reads in one order: **label → value → helper**. `children` is the value and accepts any ReactNode — text, `<Tag>` groups, a single status `<Badge>`, bullet lists, or compound content.
+
+A status indicator (`Badge`) and a `TextLink` never share the value slot. Put the status in the value and the link in `helper`, or move the link to the containing section's actions.
 
 <Canvas of={Stories.WithRichValue} />
+
+<Canvas of={Stories.StatusValueLinkHelper} />
 
 ## Props
 
