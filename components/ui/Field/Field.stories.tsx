@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Field } from './Field';
 import { Tag } from '../Tag';
+import { Badge } from '../Badge';
+import { TextLink } from '../TextLink';
 import { EmptyState } from '../EmptyState';
 
 /**
@@ -107,6 +109,24 @@ export const WithRichValue: Story = {
           </ul>
         </Field>
       </div>
+    </Frame>
+  ),
+};
+
+/**
+ * Hierarchy is label → value → helper: the status `Badge` is the value, its
+ * `TextLink` sits in `helper`. They never share the value slot.
+ * @summary Status `Badge` as value, `TextLink` in `helper`
+ */
+export const StatusValueLinkHelper: Story = {
+  render: () => (
+    <Frame>
+      <Field
+        label="Website status"
+        helper={<TextLink href="/reports/website" size="sm">View report</TextLink>}
+      >
+        <Badge status="positive">Live</Badge>
+      </Field>
     </Frame>
   ),
 };

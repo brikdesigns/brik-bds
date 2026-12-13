@@ -69,6 +69,9 @@ function isEmpty(value: ReactNode): boolean {
  * sheet-tier inside a `Sheet` body. Pass `tier` only to pin against that. Use
  * `helper` + `helperTone` for validation or hint text below the value.
  *
+ * Hierarchy is label → value → helper: a status `Badge` and a `TextLink` never
+ * share the value slot — the link goes in `helper` or the section's actions.
+ *
  * @summary Read-mode label + value pair, page- or sheet-tier by context
  */
 export function Field({
