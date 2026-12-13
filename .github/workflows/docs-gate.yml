@@ -381,6 +381,8 @@ jobs:
   # docs-site has its OWN lockfile, so this job pays a second cold `npm ci`.
   # That is the single most expensive thing in this group and the main reason it
   # keeps `docs-site/**`-only gating.
+  # The live-Netlify counterpart (netlify.toml `command` vs the site's
+  # build_settings.cmd) is its own workflow: netlify-build-cmd.yml (#2692).
   docssite:
     name: docs-site build
     runs-on: ubuntu-latest
