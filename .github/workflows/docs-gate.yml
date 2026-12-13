@@ -157,7 +157,7 @@ jobs:
           }
 
           # bcs-vocab, token-cascade-vocab, mdx-coverage, mdx-deprecation,
-          # mdx-heading, mdx-token, component-props. mdx-token also reads the
+          # mdx-heading, mdx-token, component-props, retired-values. mdx-token also reads the
           # `.md` corpus (#2346); a git pathspec `*` crosses `/`, so `docs/*.md`
           # matches nested files too, where `docs/**/*.md` misses top-level ones.
           LINTS="$(diff_matches \
@@ -180,6 +180,7 @@ jobs:
             'scripts/lint-foundation-figma-collections.mjs' \
             'design-tokens/tokens-studio.json' \
             'scripts/lint-component-props.mjs' \
+            'scripts/lint-retired-values.mjs' \
             'scripts/build-dist-tokens.js' \
             '.github/workflows/docs-gate.yml')"
 
@@ -315,6 +316,13 @@ jobs:
       - name: Check component prop tables
         if: always() && steps.install.outcome == 'success'
         run: npm run lint-component-props
+
+      # ─── retired-values-check ───────────────────────────────────────────────
+      # A value retired behind a RETIRED_* map must not be advertised as live in
+      # stories, Storybook MDX, or the docs-site page (#1994, #1989).
+      - name: Check retired prop values
+        if: always() && steps.install.outcome == 'success'
+        run: npm run lint-retired-values
 
       # ─── check-docs-surfaces ────────────────────────────────────────────────
       # #2632: /bds-manifest.json got shipped, reverted, and the docs host sat

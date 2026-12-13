@@ -19,7 +19,7 @@ const meta: Meta<typeof Meter> = {
     },
     status: {
       control: 'select',
-      options: ['positive', 'warning', 'error', 'neutral'],
+      options: ['positive', 'warning', 'negative', 'neutral'],
       description: 'Status variant — drives fill color via system tokens',
     },
     size: {
