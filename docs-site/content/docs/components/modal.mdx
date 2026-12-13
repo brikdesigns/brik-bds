@@ -64,7 +64,7 @@ const [open, setOpen] = useState(false);
   title="Delete this item?"
   description="This action cannot be undone."
   confirmLabel="Delete"
-  confirmVariant="destructive"
+  confirmVariant="negative"
   onConfirm={handleDelete}
 />
 ```
@@ -72,7 +72,7 @@ const [open, setOpen] = useState(false);
 ### Confirm preset props
 
 - `confirmLabel` / `cancelLabel` — button labels (defaults: "Confirm" / "Cancel")
-- `confirmVariant` — `'primary'` (default) or `'destructive'` for delete-style actions
+- `confirmVariant` — `'primary'` (default) or `'negative'` for delete-style actions
 - `confirmDisabled` — disables the confirm button (e.g. while form is invalid)
 - `confirmLoading` — shows loading state on the confirm button (in-flight request)
 - `onConfirm` — called when the user confirms

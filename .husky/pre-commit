@@ -169,6 +169,15 @@ if [ -n "$STAGED_STORIES" ]; then
   node scripts/lint-story-shape.js --enforce
 fi
 
+# ── Retired prop values (#1994) ──
+# Whole-repo scan; fires when a component source, story, or MDX / docs page is
+# staged — any of them can advertise (or retire) a value.
+STAGED_RETIRED=$(git diff --cached --name-only --diff-filter=ACM -- 'components/ui/**/*.tsx' 'components/ui/**/*.mdx' 'docs-site/content/docs/components/*.mdx')
+if [ -n "$STAGED_RETIRED" ]; then
+  echo "Linting retired prop values (#1994)..."
+  node scripts/lint-retired-values.mjs
+fi
+
 # ── Blueprint naming lint ──
 # Scans staged blueprint files for banned BEM slot suffixes (__eyebrow,
 # __headline, __heading, __body), invented `variant` axis values,

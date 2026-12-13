@@ -42,10 +42,10 @@ Six status colors across four sizes.
   <BDS.Counter count={9} tone="neutral" />
 </ComponentPreview>
 
-- **`success`** — Completed items, positive counts
-- **`error`** — Error counts, alert counts
+- **`positive`** — Completed items, positive counts
+- **`negative`** — Error counts, alert counts
 - **`warning`** — Pending items, attention needed
-- **`progress`** — In-progress items
+- **`info`** — In-progress items
 - **`brand`** — General counts, notification badges
 - **`neutral`** — Inactive, disabled counts
 
@@ -89,7 +89,7 @@ Use `max` to cap the displayed value. Anything over renders as `{max}+`.
 | `count` | `number` *(required)* | — |
 | `tone` | `CounterTone` | `'positive'` |
 | `emphasis` | `'brand'` | — |
-| `status` | `CounterTone` | `'success'` |
+| `status` | `CounterTone` | — |
 | `size` | `CounterSize` | `'sm'` |
 | `max` | `number` | — |
 
