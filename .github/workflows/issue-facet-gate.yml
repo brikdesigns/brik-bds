@@ -1,6 +1,7 @@
 name: issue-facet-gate
 
-# Creation-time gate: every new Issue must carry a `size:*`, a `priority:*`, a
+# Creation-time gate: every new Issue must carry a native Issue Type (#1883) and
+# a `size:*`, a `priority:*`, a
 # `theme:*` and a `model:*` label. Was `issue-size-gate`, which enforced size
 # alone. `model:*` joined 2026-11-05 (OPERATOR SAID, chat: "it's REQUIRED we tag
 # priority, size and model when adding issues to github" → "Proceed with A"),
@@ -57,7 +58,7 @@ name: issue-facet-gate
 
 on:
   issues:
-    types: [opened, reopened, labeled, unlabeled]
+    types: [opened, reopened, labeled, unlabeled, typed, untyped]
 
 concurrency:
   group: issue-facet-gate-${{ github.event.issue.number }}
@@ -70,7 +71,7 @@ jobs:
   facet-label-gate:
     runs-on: ubuntu-latest
     # Skip the events the gate triggers on itself (adding/removing any needs:*
-    # flag), so it doesn't chase its own label churn. All four are listed —
+    # flag), so it doesn't chase its own label churn. All five are listed —
     # matching only needs:size would let the gate re-enter on its own
     # needs:theme write, which is the self-trigger loop this guard exists for.
     if: >-
@@ -78,9 +79,10 @@ jobs:
       || (github.event.label.name != 'needs:size'
           && github.event.label.name != 'needs:priority'
           && github.event.label.name != 'needs:theme'
-          && github.event.label.name != 'needs:model')
+          && github.event.label.name != 'needs:model'
+          && github.event.label.name != 'needs:type')
     steps:
-      - name: Enforce size, priority, theme and model labels
+      - name: Enforce size, priority, theme, model labels and the native Issue Type
         uses: actions/github-script@v7
         with:
           script: |
@@ -97,9 +99,10 @@ jobs:
 
             // One GraphQL call for the whole run, not one per facet.
             const q = `query($owner:String!,$repo:String!,$num:Int!){
-              repository(owner:$owner,name:$repo){ issue(number:$num){ parent { number } } } }`;
+              repository(owner:$owner,name:$repo){ issue(number:$num){ parent { number } issueType { name } } } }`;
             const res = await github.graphql(q, { owner, repo, num: number });
             const isSubIssue = !!res.repository.issue.parent;
+            const typeName = res.repository.issue.issueType?.name || '';
 
             // The facets. `exempt` is a predicate over an explicit context so
             // the whole decision is a PURE FUNCTION of (labels, isSubIssue) —
@@ -130,17 +133,28 @@ jobs:
                 exempt: c => c.isProject,
                 advice: 'Add one — `model:sonnet` (default build work) / `model:opus` (architecture, cross-system, hard debugging) / `model:fable` (rare high-stakes; never on client data) per `model-strategy.md` § A model-tier label marks the tier, never the ID.',
               },
+              {
+                // NATIVE Issue Type, not a label (#1883): the single Type
+                // mechanism, read by automerge-eligibility.py. `present`
+                // replaces the label-prefix test; no one is exempt.
+                prefix: 'Issue Type',
+                needs: 'needs:type',
+                present: c => !!c.typeName,
+                exempt: () => false,
+                advice: 'Set the native Issue Type — Bug / Feature / Enhancement / Task (`issue-style.md` § Type). An untyped issue blocks auto-merge for its PR. `scripts/github/gh-issue-create.sh --type <Type>` sets it at filing; `scripts/audit/untyped-issues.py --backfill` fixes existing ones.',
+              },
             ];
 
             // The whole rule, in one place, with no I/O.
-            const facetsMissing = (lbls, isSub) => {
+            const facetsMissing = (lbls, isSub, typeName) => {
               const ctx = {
                 isProject: lbls.includes('meta:project'),
                 isIcebox: lbls.includes('icebox'),
                 isSubIssue: isSub,
+                typeName,
               };
               return FACETS.filter(f =>
-                !lbls.some(n => n.startsWith(f.prefix)) && !f.exempt(ctx));
+                !(f.present ? f.present(ctx) : lbls.some(n => n.startsWith(f.prefix))) && !f.exempt(ctx));
             };
 
             // ── self-test ────────────────────────────────────────────────
@@ -162,13 +176,19 @@ jobs:
                 labels: ['theme:observability'], sub: false, expect: ['needs:size', 'needs:priority', 'needs:model'] },
               { name: 'any model tier satisfies the model facet',
                 labels: ['size:m', 'priority:p2-month', 'theme:tech-debt', 'model:opus'], sub: false, expect: [] },
+              { name: 'an untyped issue needs the native Type, whatever its labels',
+                labels: ['size:s', 'priority:p1-week', 'theme:tech-debt', 'model:sonnet'], sub: false, type: '', expect: ['needs:type'] },
+              { name: 'a type:* label does not satisfy the native Type',
+                labels: ['size:s', 'priority:p1-week', 'theme:tech-debt', 'model:sonnet', 'type:bug'], sub: false, type: '', expect: ['needs:type'] },
+              { name: 'a meta:project parent still needs a Type',
+                labels: ['meta:project', 'priority:p1-week'], sub: false, type: '', expect: ['needs:type'] },
               { name: 'prefix match is not substring match',
                 labels: ['area:ops'], sub: false, expect: ['needs:size', 'needs:priority', 'needs:theme', 'needs:model'] },
             ];
 
             const selfTestFailures = [];
             for (const f of FIXTURES) {
-              const got = facetsMissing(f.labels, f.sub).map(x => x.needs);
+              const got = facetsMissing(f.labels, f.sub, f.type === undefined ? 'Task' : f.type).map(x => x.needs);
               if (JSON.stringify(got) !== JSON.stringify(f.expect)) {
                 selfTestFailures.push(
                   `  ${f.name}: expected ${JSON.stringify(f.expect)}, got ${JSON.stringify(got)}`);
@@ -182,7 +202,7 @@ jobs:
             }
 
             const COLOR = 'f9a825';
-            const shouldFlag = new Set(facetsMissing(labels, isSubIssue).map(f => f.needs));
+            const shouldFlag = new Set(facetsMissing(labels, isSubIssue, typeName).map(f => f.needs));
             const missing = [];
 
             for (const facet of FACETS) {
@@ -208,7 +228,7 @@ jobs:
                   if (e.status !== 404) throw e;
                   await github.rest.issues.createLabel({
                     owner, repo, name: facet.needs, color: COLOR,
-                    description: `Auto-applied by issue-facet-gate: no ${facet.prefix}* label; add one to clear.`,
+                    description: `Auto-applied by issue-facet-gate: no ${facet.prefix === 'Issue Type' ? 'native Issue Type' : facet.prefix + '* label'}; set one to clear.`,
                   });
                   core.info(`Created label ${facet.needs}`);
                 });
@@ -237,16 +257,16 @@ jobs:
               return;
             }
 
-            const lines = missing.map(f => `- **No \`${f.prefix}*\` label.** ${f.advice}`);
+            const lines = missing.map(f => `- **No ${f.prefix === 'Issue Type' ? 'native Issue Type' : `\`${f.prefix}*\` label`}.** ${f.advice}`);
             await github.rest.issues.createComment({
               owner, repo, issue_number: number,
               body: [
                 MARKER,
-                `**This issue is missing ${missing.length} required label${missing.length === 1 ? '' : 's'}.**`,
+                `**This issue is missing ${missing.length} required facet${missing.length === 1 ? '' : 's'}.**`,
                 '',
                 ...lines,
                 '',
-                `Each \`needs:*\` flag clears automatically once the matching label is added. Exemptions: sub-issues inherit priority from their parent (size, theme and model are their own); \`meta:project\` parents carry no size, theme or model of their own; \`icebox\` issues need no size.`,
+                `Each \`needs:*\` flag clears automatically once the matching label (or Issue Type) is set. Exemptions: sub-issues inherit priority from their parent (size, theme and model are their own); \`meta:project\` parents carry no size, theme or model of their own; \`icebox\` issues need no size.`,
               ].join('\n'),
             });
             core.info(`Flagged #${number}: ${missing.map(f => f.needs).join(', ')}`);
