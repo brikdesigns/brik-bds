@@ -1,0 +1,44 @@
+name: Netlify Build Command Drift
+
+# docs-site/netlify.toml's [build].command must equal the live brik-bds-docs
+# site's build_settings.cmd (#2692; the falsified premise behind #2624). See
+# scripts/check-netlify-build-cmd.mjs. It fails closed, so it stays RED until
+# the NETLIFY_AUTH_TOKEN repo secret is provisioned via brik-secrets — which is
+# why it is NOT a `needs:` of docs-gate (docs-gate.yml, `docssite` job) yet.
+#
+# Triggers: a change to the toml, weekly (catches a dashboard edit with no PR),
+# and manual.
+
+on:
+  pull_request:
+    paths:
+      - 'docs-site/netlify.toml'
+      - 'scripts/check-netlify-build-cmd.mjs'
+      - '.github/workflows/netlify-build-cmd.yml'
+  schedule:
+    - cron: '0 13 * * 1'  # Monday 09:00 ET (13:00 UTC)
+  workflow_dispatch:
+
+concurrency:
+  group: netlify-build-cmd-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  netlify-build-cmd:
+    name: Netlify build command matches netlify.toml
+    runs-on: ubuntu-slim
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Compare live build_settings.cmd with netlify.toml
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: npm run check-netlify-build-cmd

@@ -9,9 +9,8 @@
  * no check ever asked it. This is that check.
  *
  * Scope note: this only verifies the deployed surface, not that the Netlify
- * build command matches netlify.toml's `command` (that half needs a
- * NETLIFY_AUTH_TOKEN this repo's CI does not currently have — tracked
- * separately, not duplicated here as a stub).
+ * build command matches netlify.toml's `command` — that half is
+ * scripts/check-netlify-build-cmd.mjs (#2692), which needs a NETLIFY_AUTH_TOKEN.
  *
  * Usage: node scripts/check-docs-surfaces.mjs
  * Exits non-zero if any documented surface fails to resolve.
