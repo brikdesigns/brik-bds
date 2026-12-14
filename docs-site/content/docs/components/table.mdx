@@ -75,6 +75,67 @@ Alternating row backgrounds for readability on dense tables.
 </TableRow>
 ```
 
+## Cell standard
+
+Every body cell holds **one datum**: one field value a reader could sort or filter by on its own. A table is the visible shape of the data model, so a field with its own column in the database gets its own column in the table.
+
+### Cell types
+
+These are the only cell shapes. Pick one per column.
+
+| Cell | Holds | Build with |
+|---|---|---|
+| **1-line text** | One value (a name, date, amount, count) | `TableCell` with text; [CellLink](/docs/components/cell-link) for the row's name |
+| **2-line text** | The row's name over one supporting line about the same row (name over email) | `TableTextCell`, or `TableAvatarCell` with an avatar |
+| **ID** | One identifier: an issue ref, invoice number or slug | `TableCell` with text or a `CellLink` |
+| **Indicator** | One [Tag](/docs/components/tag) or [Badge](/docs/components/badge), alone | `TableCell` + `Tag` or `Badge` |
+| **Set** | Several Tags of the *same* field (a multi-valued field) | `TableServiceTagCell`, or `TableCell` + [TagGroup](/docs/components/tag-group) |
+| **Progress** | A [ProgressBar](/docs/components/progress-bar) plus one value (`3 / 7`), no link | `TableCell` + `ProgressBar` |
+| **Link** | One navigation link and nothing else ("Open", an external URL) | `TableCell` + `TextLink size="sm"` |
+| **Actions** | The row's action buttons | `TableActionsCell` |
+
+The second line of a 2-line cell is supporting text. It is never a Tag, a Badge or an ID.
+
+### Never in one cell
+
+- A Tag or Badge beside text or a link — the indicator gets its own column.
+- Two Tags or Badges for different fields (a priority Tag and a size Tag) — one column each.
+- An ID beside the name — the ID gets its own column.
+- Two values joined by a separator or brackets (`3 open · $12`, `Acme (Brik)`).
+- A link or button beside data — the link gets its own Link column; row actions go in `TableActionsCell`.
+- A ProgressBar with a second value or a link.
+
+```tsx
+{/* ✗ name, ID, priority and status crammed into one cell */}
+<TableCell>
+  <CellLink href={issue.url}>{issue.title}</CellLink> #{issue.number}
+  <Tag color="yellow">p2-month</Tag> <Badge status="positive">Open</Badge>
+</TableCell>
+
+{/* ✓ one datum per cell */}
+<TableCell><CellLink href={issue.url}>{issue.title}</CellLink></TableCell>
+<TableCell>#{issue.number}</TableCell>
+<TableCell><Tag size="sm" color="yellow">p2-month</Tag></TableCell>
+<TableCell><Badge status="positive" size="sm">Open</Badge></TableCell>
+```
+
+### GitHub priority and size labels
+
+Render a `priority:*` or `size:*` value as a `Tag` in its own Indicator column, coloured to match its GitHub label. The hex is the label colour in `brik-llm/scripts/github/labels.json`.
+
+| Label | GitHub colour | Tag |
+|---|---|---|
+| `priority:p0-now` | `#b60205` | `color="red"` |
+| `priority:p1-week` | `#d93f0b` | `color="orange"` |
+| `priority:p2-month` | `#fbca04` | `color="yellow"` |
+| `priority:p3-someday` | `#bfdadc` | `color="neutral" appearance="subtle"` |
+| `size:xs` | `#c5def5` | `color="blue" appearance="subtle"` |
+| `size:s` | `#7fc4e3` | `color="blue" appearance="subtle"` |
+| `size:m` | `#3a85b8` | `color="blue"` |
+| `size:l` | `#1d4d6e` | `color="blue"` |
+
+GitHub shades every size in blue, light to dark; `Tag` has one blue, so the pale sizes take `appearance="subtle"` and the dark sizes keep the default `solid`. The label text tells the sizes apart.
+
 ## Cell-level interactivity
 
 Tables host **three classes of click target — no others.** This is the

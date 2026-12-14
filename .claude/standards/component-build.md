@@ -375,6 +375,8 @@ Metadata column     Plain text (text-secondary, body-sm)
 Tag column          Tag component (sm size)
 ```
 
+**One datum per cell.** A cell never pairs a Tag or Badge with text, an ID with a name, two values with a separator, or a link with data — each gets its own column. Cell types, exceptions and the GitHub label → Tag colour map: [`docs-site/content/docs/components/table.mdx` § Cell standard](../../docs-site/content/docs/components/table.mdx) (#3074).
+
 **Action column rules:**
 
 - Use `IconButton` at `md` size for all row-level actions.
