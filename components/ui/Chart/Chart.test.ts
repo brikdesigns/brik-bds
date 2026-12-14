@@ -196,3 +196,28 @@ describe('stacked BarChart', () => {
     expect(html).not.toContain('>Total<');
   });
 });
+
+describe('tableMode="sheet" (brik-bds#3520)', () => {
+  const props = {
+    title: 'Revenue',
+    data: [{ month: 'Jan', revenue: 1 }],
+    categoryKey: 'month',
+    series: [{ key: 'revenue', label: 'Revenue' }],
+  };
+  const render = (extra: Record<string, unknown>) =>
+    renderToStaticMarkup(createElement(BarChart, { ...props, ...extra } as never));
+
+  it('keeps the control but renders no inline table region', () => {
+    const html = render({ tableMode: 'sheet' });
+    expect(html).toContain('Show data table');
+    expect(html).toContain('aria-haspopup="dialog"');
+    expect(html).not.toContain('bds-chart__table');
+    expect(html).not.toContain('aria-expanded');
+  });
+
+  it('defaults to the inline table', () => {
+    const html = render({});
+    expect(html).toContain('bds-chart__table');
+    expect(html).toContain('aria-expanded="false"');
+  });
+});

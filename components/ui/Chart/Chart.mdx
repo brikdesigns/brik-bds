@@ -65,6 +65,12 @@ When a slice *is* a status, colour it with `positive`, `warning` or `negative` v
 
 ## Patterns
 
+### Data table in a Sheet
+
+`tableMode="sheet"` opens the "Show data table" button's table in a `Sheet` titled with the chart's title, instead of revealing it under the plot. Use it on operator dashboards, where an inline table would reflow the page and push the rest of it down. The default, `tableMode="inline"`, is unchanged. `BarChart`, `LineChart` and `DonutChart` all take it. The button is keyboard-reachable, Escape closes the Sheet, and focus returns to the button.
+
+<Canvas of={Stories.TableInSheet} />
+
 ### Sparkline in a Stat
 
 The Stat's value and trend are the text; the sparkline adds the shape. Its `label` names the image and captions a visually hidden table of every value.
@@ -91,6 +97,6 @@ The Stat's value and trend are the text; the sparkline adds the shape. Its `labe
 
 ## Props
 
-`BarChart` props below. `LineChart`, `DonutChart` and `ChartFrame` share `ChartBaseProps` (title, description, height, loading, error, empty, emptyState). Data rows are `ChartDatum`; value text goes through a `ChartValueFormatter`.
+`BarChart` props below. `LineChart`, `DonutChart` and `ChartFrame` share `ChartBaseProps` (title, description, tableMode, height, loading, error, empty, emptyState). Data rows are `ChartDatum`; value text goes through a `ChartValueFormatter`.
 
 <ArgTypes of={Stories} />

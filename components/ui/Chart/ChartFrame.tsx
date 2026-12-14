@@ -1,11 +1,12 @@
 import { type HTMLAttributes, type ReactNode, useId, useState } from 'react';
 import * as RadixPopover from '@radix-ui/react-popover';
 import { Button } from '../Button';
+import { Sheet } from '../Sheet';
 import { Skeleton } from '../Skeleton';
 import { DataViewShell, type DataViewEmpty } from '../DataView/DataView';
 import { useElementWidth } from '../shared/useElementWidth';
 import { bdsClass } from '../../utils';
-import { DEFAULT_CHART_HEIGHT } from './chartTypes';
+import { DEFAULT_CHART_HEIGHT, type ChartTableMode } from './chartTypes';
 import './Chart.css';
 
 /** Where the tooltip points, in px from the plot's top-left corner, and what it says. */
@@ -40,6 +41,12 @@ export interface ChartFrameProps
    * reveals it under the plot. Every chart in the family passes one.
    */
   table?: ReactNode;
+  /**
+   * Where the `table` opens. `'inline'` (default) reveals it under the plot;
+   * `'sheet'` opens it in a `Sheet` titled with the chart's title, so reading
+   * the numbers does not push the page down. Ignored without `table`.
+   */
+  tableMode?: ChartTableMode;
   /** Plot height in px. Default `240`. */
   height?: number;
   /** Render the loading skeleton instead of the plot. */
@@ -77,6 +84,7 @@ export function ChartFrame({
   xAxisLabel,
   tooltip = null,
   table,
+  tableMode = 'inline',
   height = DEFAULT_CHART_HEIGHT,
   loading,
   error,
@@ -93,6 +101,7 @@ export function ChartFrame({
   const titleId = useId();
   const tableId = useId();
   const hasContent = !error && !loading && !empty;
+  const inSheet = tableMode === 'sheet';
 
   return (
     <section className={bdsClass('bds-chart', className)} aria-labelledby={titleId} {...props}>
@@ -107,11 +116,12 @@ export function ChartFrame({
           <Button
             variant="ghost"
             size="sm"
-            aria-expanded={showTable}
-            aria-controls={tableId}
+            {...(inSheet
+              ? { 'aria-haspopup': 'dialog' as const }
+              : { 'aria-expanded': showTable, 'aria-controls': tableId })}
             onClick={() => setShowTable((open) => !open)}
           >
-            {showTable ? 'Hide data table' : 'Show data table'}
+            {showTable && !inSheet ? 'Hide data table' : 'Show data table'}
           </Button>
         )}
       </div>
@@ -157,7 +167,13 @@ export function ChartFrame({
         </DataViewShell>
       </div>
 
-      {table && hasContent && (
+      {table && hasContent && inSheet && (
+        <Sheet isOpen={showTable} onClose={() => setShowTable(false)} title={title}>
+          <div className="bds-chart__table">{table}</div>
+        </Sheet>
+      )}
+
+      {table && hasContent && !inSheet && (
         <div id={tableId} className="bds-chart__table" hidden={!showTable}>
           {table}
         </div>

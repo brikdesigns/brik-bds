@@ -75,6 +75,11 @@ const meta: Meta<typeof BarChart> = {
       description: '`vertical` (column, default) or `horizontal` (bar, for long labels)',
     },
     stacked: { control: 'boolean', description: 'Stack the series into one bar per category instead of grouping them' },
+    tableMode: {
+      control: 'inline-radio',
+      options: ['inline', 'sheet'],
+      description: '`inline` (default) reveals the data table under the plot; `sheet` opens it in a Sheet titled with the chart title',
+    },
     height: { control: { type: 'number', min: 120, max: 480, step: 20 }, description: 'Plot height in px' },
     loading: { control: 'boolean', description: 'Render the loading skeleton' },
     error: { control: 'text', description: 'Render an error Banner with this message' },
@@ -108,6 +113,11 @@ export const Default: Story = {
     series: [{ key: 'revenue', label: 'Revenue' }],
     valueFormatter: dollars,
   },
+};
+
+/** @summary Data table opens in a Sheet, no page reflow */
+export const TableInSheet: Story = {
+  args: { ...Default.args, tableMode: 'sheet' },
 };
 
 /** @summary Horizontal bar — long category labels */
