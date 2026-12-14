@@ -16,4 +16,6 @@ export {
   type ChartValueFormatter,
   type ChartBaseProps,
   type ChartTableMode,
+  type ChartArrangement,
+  type ChartHeadline,
 } from './chartTypes';

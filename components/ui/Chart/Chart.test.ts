@@ -227,3 +227,45 @@ describe('tableMode="sheet" (brik-bds#3520)', () => {
     expect(html).toContain('aria-expanded="false"');
   });
 });
+
+describe('chart block slots (#3511)', () => {
+  const base = {
+    title: 'Revenue',
+    data: [{ month: 'Jan', revenue: 4 }],
+    categoryKey: 'month',
+    series: [{ key: 'revenue', label: 'Revenue' }],
+  };
+  const html = (extra: Record<string, unknown>) =>
+    renderToStaticMarkup(createElement(BarChart, { ...base, ...extra } as never));
+
+  it('adds no wrapper elements when no slot is set', () => {
+    const out = html({});
+    for (const cls of ['__headline', '__kpis', '__split', '__aside', '--layout-split']) {
+      expect(out).not.toContain(`bds-chart${cls}`);
+    }
+  });
+
+  it('renders headline, KPI strip and aside', () => {
+    const out = html({
+      headline: { value: '$4k', label: 'Revenue', trend: { delta: '+2%', direction: 'up' } },
+      kpis: [{ value: '1', label: 'A' }, { value: '2', label: 'B' }],
+      aside: 'Side note',
+    });
+    expect(out).toContain('bds-chart__headline');
+    expect(out).toContain('bds-chart__kpis');
+    expect(out).toContain('bds-chart__aside');
+    expect(out).toContain('Side note');
+    expect(out).not.toContain('bds-chart__split');
+  });
+
+  it('split with an aside renders the split grid; without one it stays stacked', () => {
+    expect(html({ arrangement: 'split', aside: 'Side' })).toContain('bds-chart__split');
+    expect(html({ arrangement: 'split' })).not.toContain('bds-chart__split');
+  });
+
+  it('shows no slot when the chart is empty', () => {
+    const out = html({ empty: true, headline: { value: '1', label: 'x' }, aside: 'Side' });
+    expect(out).not.toContain('bds-chart__headline');
+    expect(out).not.toContain('bds-chart__aside');
+  });
+});
