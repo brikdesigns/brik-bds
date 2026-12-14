@@ -2,7 +2,7 @@
   "schema": 1,
   "generated_by": "brikdesigns/brik-llm:scripts/reports/report-meta.py",
   "contract": "docs/reports/README.md#metadata-contract",
-  "count": 22,
+  "count": 23,
   "reports": [
     {
       "path": "docs/reports/2026-09-26-foundations-disconnect-assessment.html",
@@ -290,6 +290,21 @@
       "subject": "bds",
       "owner": "nstaner",
       "generated": "2026-12-10",
+      "supersedes": "none",
+      "cadence": "once",
+      "source": "manual"
+    },
+    {
+      "path": "docs/reports/table-cell-audit-2026-12-14.html",
+      "title": "Table Cell Audit",
+      "status": "active",
+      "type": "audit",
+      "themes": [
+        "design-system"
+      ],
+      "subject": "bds",
+      "owner": "nstaner",
+      "generated": "2026-12-14",
       "supersedes": "none",
       "cadence": "once",
       "source": "manual"
