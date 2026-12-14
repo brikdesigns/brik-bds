@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- report-meta: contract in docs/reports/README.md (ADR-046) -->
+<meta name="report-status" content="active">
+<meta name="report-type" content="audit">
+<meta name="report-themes" content="design-system">
+<meta name="report-subject" content="bds">
+<meta name="report-owner" content="nstaner">
+<meta name="report-generated" content="2026-12-14">
+<meta name="report-supersedes" content="none">
+<meta name="report-cadence" content="once">
+<meta name="report-source" content="manual">
+<meta name="report-follow-up" content="brikdesigns/brik-client-portal#8325">
+<meta name="report-follow-up" content="brikdesigns/brik-client-portal#8326">
+<meta name="report-follow-up" content="brikdesigns/brik-client-portal#8327">
+<meta name="report-follow-up" content="brikdesigns/brik-client-portal#8328">
+<meta name="report-follow-up" content="brikdesigns/brik-client-portal#8329">
+<!-- /report-meta -->
+<title>Table Cell Audit</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font: 15px/1.55 -apple-system, "Segoe UI", sans-serif; max-width: 72rem; margin: 2rem auto; padding: 0 1rem; color: #222; background: #fff; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.2rem; margin-top: 2.25rem; border-bottom: 1px solid #ddd; padding-bottom: .25rem; }
+  table { border-collapse: collapse; width: 100%; margin: .75rem 0; font-size: 14px; }
+  th, td { border: 1px solid #ccc; padding: .35rem .5rem; text-align: left; vertical-align: top; }
+  th { background: #f4f4f4; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: .92em; background: #f3f3f3; padding: 0 .2em; overflow-wrap: anywhere; }
+  .answer { background: #eef6ff; border-left: 4px solid #2b6cb0; padding: .75rem 1rem; margin: 1rem 0; }
+  .quote { background: #fff4e5; border-left: 4px solid #dd6b20; padding: .5rem 1rem; margin: .75rem 0; }
+  .wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+
+<h1>Table Cell Audit — 2026-12-14</h1>
+<p>For <a href="https://github.com/brikdesigns/brik-bds/issues/3074">brikdesigns/brik-bds#3074</a>. The rule it measures against: <code>docs-site/content/docs/components/table.mdx</code> § Cell standard — one datum per cell.</p>
+
+<div class="quote">
+<p>OPERATOR SAID 2026-11-10 (Claude Code chat, brik-client-portal, <code>1c93d924-45e8-4e37-9fa3-6ad6bedc08f2.jsonl:169</code>): "we shouldn't be cramming so many elements into a single data cell. Our table/grid cells need to have clear table standards and data is meant be be individualized for sorting and filtering. There will be exceptions such as 2-line cells and include tag indicators, but otherwise tags and badges should have their own data column to clearly represent our data model."</p>
+<p>Operator stickies, 2026-12-12, portal Projects Figma board (quoted in #3074): "Let's have the ID's be their own data column." · "Let's ensure we're not grouping badges and text labels in the same table cell. Indicators should exist in their own data column." · "let's ensure our progress-bar cell has clear formatting standards. Let's have the 'Open' link exist in its own column"</p>
+</div>
+
+<div class="answer">
+<p><strong>51 portal table columns break the one-datum-per-cell rule, in 35 files. Population: 108 of 108 portal files that render a table read, 143 tables, 705 body columns. BDS: 2 of 2 tables clean.</strong> Confidence: high on the offender list (every row has a file:line), medium on the column total (counted by agents; dynamic columns were estimated).</p>
+<ul>
+<li>The most common break is a Tag or Badge beside text in one cell (Indicator beside text).</li>
+<li>Of the operator-named tables, Ops Projects, Backlog inbox, Releases and Releases cadence break the rule. Reviews is clean.</li>
+<li>The Ops Projects "Open" link already has its own column (<code>ops-projects-table.tsx:93-109</code>, brik-client-portal#8264). The issue body's note on it is out of date. The Progress cell still adds a second value beside the bar.</li>
+<li>Fixes are portal work, filed per offender class on brik-client-portal and linked from #3074 and brik-client-portal#8257. Nothing is fixed here.</li>
+</ul>
+</div>
+
+<h2>1. Method</h2>
+<table>
+<tr><th>Step</th><th>What it read</th><th>Positive control</th></tr>
+<tr><td>Population</td><td>brik-client-portal <code>origin/staging</code> @ <code>8474d5dcb</code>. Every file under <code>src/</code> that renders <code>&lt;DataTable</code> (93 files) or builds cells directly with <code>TableCell</code> / <code>&lt;td</code> (15 files): 108 files</td><td>The first count by import path found 38 DataTable consumers. It missed relative <code>./data-table</code> imports, so the count was redone by JSX tag (93)</td></tr>
+<tr><td>Cell read</td><td>Four parallel readers, 27 files each. Each body column's <code>accessor</code> or cell JSX was read and classed against the rule. 0 files unreadable</td><td>The two cells #3074 names as first cases (Ops Projects Project and Progress) were both flagged</td></tr>
+<tr><td>Hand check</td><td>Re-read by the author: <code>design-reviews-table.tsx:29-88</code> (clean), <code>contacts-tab.tsx:69-70</code>, <code>agent-team-table.tsx:118</code> and <code>:130</code> (offenders)</td><td>All four agreed with the readers</td></tr>
+<tr><td>BDS</td><td><code>components/ui/Chart/ChartParts.tsx:128</code> and <code>Sparkline.tsx:94</code>, the two tables BDS renders itself</td><td>One value per cell in both</td></tr>
+</table>
+<p>Dropped after review: <code>src/components/release-cadence.tsx:28</code> (Week). It shows one week two ways, which is one datum.</p>
+
+<h2>2. Offenders by class</h2>
+<table>
+<tr><th>Class</th><th>Columns</th></tr>
+<tr><td>Indicator beside text</td><td>26</td></tr><tr><td>Two indicators in one cell</td><td>2</td></tr><tr><td>Two values in one cell</td><td>19</td></tr><tr><td>ID beside a name</td><td>2</td></tr><tr><td>Link beside data</td><td>1</td></tr><tr><td>Progress bar with extra value</td><td>1</td></tr>
+</table>
+
+<h2>3. Operator-named tables</h2>
+<div class="wrap"><table>
+<tr><th>Table</th><th>File</th><th>Offenders</th><th>Cells</th></tr>
+<tr><td>Backlog</td><td><code>src/components/backlog-inbox-filter-table.tsx</code></td><td>3</td><td>Item (:390), Product (:411), Links (:457)</td></tr>
+<tr><td>Releases</td><td><code>src/components/releases-filter-table.tsx</code></td><td>2</td><td>Estimate (:71), Agent Spend (:82)</td></tr>
+<tr><td>Releases (cadence)</td><td><code>src/components/release-cadence.tsx</code></td><td>1</td><td>Outcome pending (:34)</td></tr>
+<tr><td>Ops Projects</td><td><code>src/components/ops-projects-table.tsx</code></td><td>3</td><td>Project (:45), Progress (:80), Release (:134)</td></tr>
+<tr><td>Reviews</td><td><code>src/components/design-reviews-table.tsx</code></td><td>0</td><td>clean</td></tr>
+<tr><td>Backlog (company)</td><td><code>src/components/company-backlog-table.tsx</code></td><td>0</td><td>clean</td></tr>
+<tr><td>Backlog (products)</td><td><code>src/components/backlog-products-table.tsx</code></td><td>0</td><td>clean</td></tr>
+</table></div>
+
+<h2>4. Every offending cell</h2>
+<p>Paths are in brik-client-portal. Line ranges are the column definition or cell JSX.</p>
+<div class="wrap"><table>
+<tr><th>Class</th><th>Location</th><th>Column</th><th>What the cell renders</th></tr>
+<tr><td>Indicator beside text</td><td><code>src/app/(auth)/admin/companies/[slug]/projects/[projectSlug]/page.tsx:1255-1322</code></td><td>Comment</td><td>section label + element_tag line, comment text, authorName, and Badge(&#x27;Marked Done&#x27;) when clientCompletedAt</td></tr>
+<tr><td>Indicator beside text</td><td><code>src/app/(auth)/admin/companies/[slug]/reporting/compare/page.tsx:129-135</code></td><td>Run A</td><td>score text (&#x27;n / max&#x27;) + ScoreTierBadge(aTier)</td></tr>
+<tr><td>Indicator beside text</td><td><code>src/app/(auth)/admin/companies/[slug]/reporting/compare/page.tsx:138-144</code></td><td>Run B</td><td>score text (&#x27;n / max&#x27;) + ScoreTierBadge(bTier)</td></tr>
+<tr><td>Indicator beside text</td><td><code>src/app/(auth)/admin/settings/services/stripe-sync/page.tsx:241-251</code></td><td>Portal price</td><td>portal price text + Badge(&#x27;Drift&#x27;) when portal price differs from Stripe price</td></tr>
+<tr><td>Indicator beside text</td><td><code>src/components/agent-team-table.tsx:114-121</code></td><td>Agent</td><td>agent label + Tag(&#x27;Staffable&#x27;/&#x27;Internal&#x27;)</td></tr>
+<tr><td>Indicator beside text</td><td><code>src/components/blog-posts-filter-table.tsx:129-140</code></td><td>Title</td><td>SheetBlogPostLink(title) + Tag(&#x27;Featured&#x27;)</td></tr>
+<tr><td>Indicator beside text</td><td><code>src/components/company-profile/billing-tab.tsx:393-401</code></td><td>Proposal Line</td><td>CellLink(proposalTitle) + lineName text + ProposalStatusBadge</td></tr>
+<tr><td>Indicator beside text</td><td><code>src/components/company-profile/contacts-tab.tsx:66-73</code></td><td>Name</td><td>SheetContactLink(name+avatar) + Tag(Primary)</td></tr>
+<tr><td>Indicator beside text</td><td><code>src/components/company-profile/listing-suggestions.tsx:85-93</code></td><td>Match</td><td>Badge(Unverified) + text &#x27;Matched on {category}&#x27;</td></tr>
+<tr><td>Indicator beside text</td><td><code>src/components/company-profile/reporting-tab.tsx:332-349</code></td><td>Form Check</td><td>SiteValidationStatusBadge + conditional text &#x27;The form answered HTTP {n}&#x27; (only when status=fail)</td></tr>
+<tr><td>Indicator beside text</td><td><code>src/components/company-profile/services-tab.tsx:143-157</code></td><td>Delivery</td><td>DeliveryStatusBadge + attention-reasons text joined by &#x27; · &#x27; (only when needs_attention)</td></tr>
+<tr><td>Indicator beside text</td><td><code>src/components/company-profile/services-tab.tsx:297-311</code></td><td>Line Item</td><td>warning Icon + name + Tag(xQty) + description</td></tr>
+<tr><td>Indicator beside text</td><td><code>src/components/contacts-page-content.tsx:197-212</code></td><td>Name</td><td>SheetContactLink(name+avatar) + trailing Tag(Primary)</td></tr>
+<tr><td>Indicator beside text</td><td><code>src/components/customer-stories-filter-table.tsx:135-146</code></td><td>Title</td><td>SheetCustomerStoryLink + PendingDraftBadge</td></tr>
+<tr><td>Indicator beside text</td><td><code>src/components/intel-table.tsx:261-279</code></td><td>Last Updated</td><td>DateTime(lastUpdated) + Tag(lastWriterSource), different fields in one Cluster</td></tr>
+<tr><td>Indicator beside text</td><td><code>src/components/ops-alerts-filter-table.tsx:97-112</code></td><td>Last Run</td><td>Badge(last_status) stacked over DateTime(last_run); status and date are different fields</td></tr>
+<tr><td>Indicator beside text</td><td><code>src/components/ops-projects-table.tsx:45-72</code></td><td>Project</td><td>CellLink(name) + Tag per parked label + Badge(&#x27;Close candidate&#x27;); also multi-indicator (parked Tag + Close-candidate Badge)</td></tr>
+<tr><td>Indicator beside text</td><td><code>src/components/ops-reports-filter-table.tsx:152-161</code></td><td>Update Schedule</td><td>cadenceLabel text + ReportOverdueBadge when overdue (non-archived tab only)</td></tr>
+<tr><td>Indicator beside text</td><td><code>src/components/ops-themes-table.tsx:89-92</code></td><td>Owner</td><td>OwnerCell (lines 19-38): Tag(owner agent) stacked over a &#x27;Canon&#x27; CellLink to a different record; also link+datum</td></tr>
+<tr><td>Indicator beside text</td><td><code>src/components/ops-themes-table.tsx:93-96</code></td><td>Monitor</td><td>MonitorCell (lines 40-62): CellLink(monitor title) stacked over age text, which becomes Badge(ageLabel) when stale</td></tr>
+<tr><td>Indicator beside text</td><td><code>src/components/proposal-sections/fee-summary.tsx:41-98</code></td><td>Service</td><td>name + description + Tag(Off-Catalog) + off-catalog reason + discount reason + &#x27;Project type: X · Target URL: Y&#x27; joined line</td></tr>
+<tr><td>Indicator beside text</td><td><code>src/components/services-filter-table.tsx:136-148</code></td><td>Name</td><td>ServiceBadge icon + name link + Badge(No Offerings) when missing_offerings</td></tr>
+<tr><td>Indicator beside text</td><td><code>src/components/settings-offerings-filter-table.tsx:133-161</code></td><td>Name</td><td>ServiceBadge icon + name link + Tag(variant_label, outline)</td></tr>
+<tr><td>Indicator beside text</td><td><code>src/components/task-assignment-cells.tsx:86-97</code></td><td>Assignee</td><td>AssigneeSelect + AgentRunStateBadge + &#x27;N runs&#x27; link; the subtask row variant (task-table.tsx:322-327) is Badge + &#x27;N runs&#x27; link</td></tr>
+<tr><td>Indicator beside text</td><td><code>src/components/task-table.tsx:1201-1248</code></td><td>Task</td><td>step label + Tag(Approval/Manual) + Tag(Optional) + &#x27;View review link&#x27; + error text + awaiting text. Same column also: SubtaskRow 255-317 (page name + path + Sources/saved-URL link + Edit button, link+datum) and PhaseGroupRow 1584-1589 (label + Tag(&#x27;N Tasks&#x27;))</td></tr>
+<tr><td>Indicator beside text</td><td><code>src/components/vendors-section.tsx:67-90</code></td><td>API</td><td>apiCell helper (column at 170-173): Badge(API Available/No API) + &#x27;Docs&#x27; external link</td></tr>
+<tr><td>Two indicators in one cell</td><td><code>src/components/project-agent-runs-table.tsx:112-126</code></td><td>State</td><td>Badge(run state) + Badge(Stalled) when stalled (second badge over Queued)</td></tr>
+<tr><td>Two indicators in one cell</td><td><code>src/components/task-table.tsx:1259-1277</code></td><td>Status</td><td>TaskStatusBadge + Badge(Fixture/Manual completion mark) when completionMark</td></tr>
+<tr><td>Two values in one cell</td><td><code>src/components/agent-team-table.tsx:129-131</code></td><td>Spend Today / Daily Budget</td><td>&#x27;$spent of $budget&#x27; (two amounts in one string)</td></tr>
+<tr><td>Two values in one cell</td><td><code>src/components/agent-team-table.tsx:133-135</code></td><td>Ceiling Spend / Budget</td><td>&#x27;$spent of $ceiling&#x27; (two amounts in one string)</td></tr>
+<tr><td>Two values in one cell</td><td><code>src/components/backlog-inbox-filter-table.tsx:411-415</code></td><td>Product</td><td>ProductCell (lines 149-165): product name (link or text) + repo line + &#x27;Retired&#x27; status line</td></tr>
+<tr><td>Two values in one cell</td><td><code>src/components/backlog-inbox-filter-table.tsx:457-465</code></td><td>Links</td><td>BacklogLinks (lines 187-209): &#x27;GitHub issue&#x27; TextLink + &#x27;Page&#x27; TextLink, two different URLs stacked in one cell</td></tr>
+<tr><td>Two values in one cell</td><td><code>src/components/company-profile/billing-tab.tsx:404-408</code></td><td>Discount</td><td>&#x27;-$amount (percent%)&#x27; (amount and percent in one string)</td></tr>
+<tr><td>Two values in one cell</td><td><code>src/components/company-profile/billing-tab.tsx:416-426</code></td><td>Reason</td><td>reason text + &#x27;Approved by &lt;name&gt; · &lt;date&gt;&#x27; line (approver and date)</td></tr>
+<tr><td>Two values in one cell</td><td><code>src/components/launch-dns/launch-dns-record.tsx:123-126</code></td><td>HTTP</td><td>host.http status/error text + &#x27; — lookup failed: &lt;errors&gt;&#x27; appended in the same cell when lookupErrors exist (conditional)</td></tr>
+<tr><td>Two values in one cell</td><td><code>src/components/ops-alerts-filter-table.tsx:75-83</code></td><td>Name</td><td>name over a line 2 of &#x27;kind · owner&#x27; joined by a separator (kind and owner runtime are separate fields; kind is also a filter)</td></tr>
+<tr><td>Two values in one cell</td><td><code>src/components/ops-artifacts-rollup.tsx:96</code></td><td>Drift</td><td>Drift component (lines 33-45): one Tag per flag, each Tag reads &#x27;&lt;flag&gt; · &lt;count&gt;&#x27; so flag name and row count are merged in every tag</td></tr>
+<tr><td>Two values in one cell</td><td><code>src/components/ops-projects-table.tsx:134-139</code></td><td>Release</td><td>&#x27;releaseName (releaseVersion)&#x27; name and version in one string</td></tr>
+<tr><td>Two values in one cell</td><td><code>src/components/proposal-sections/fee-summary.tsx:112-120</code></td><td>Subtotal</td><td>ProposalLineAmount: &#x27;List $X&#x27; / &#x27;Discount -$Y&#x27; / &#x27;Net $Z&#x27; stack when discounted (three amounts)</td></tr>
+<tr><td>Two values in one cell</td><td><code>src/components/recent-activity-table.tsx:50-75</code></td><td>Activity</td><td>proposal rows: event label (&#x27;Proposal Sent&#x27;) + &#x27; — &#x27; + proposal title in one line</td></tr>
+<tr><td>Two values in one cell</td><td><code>src/components/release-cadence.tsx:34-41</code></td><td>Outcome pending</td><td>&#x27;N in progress, M no outcome&#x27; two counts joined by comma</td></tr>
+<tr><td>Two values in one cell</td><td><code>src/components/releases-filter-table.tsx:71-77</code></td><td>Estimate</td><td>estimate range + &#x27;(N unsized)&#x27; count</td></tr>
+<tr><td>Two values in one cell</td><td><code>src/components/releases-filter-table.tsx:82-88</code></td><td>Agent Spend</td><td>spend amount + &#x27;(N unpriced)&#x27; count</td></tr>
+<tr><td>Two values in one cell</td><td><code>src/components/vendor-contacts-table.tsx:102-113</code></td><td>Vendor</td><td>Avatar + &#x27;vendorName · vendorType&#x27; joined text</td></tr>
+<tr><td>Two values in one cell</td><td><code>src/components/vendor-duplicates-table.tsx:84-85</code></td><td>Candidate A</td><td>&#x27;name · N clients&#x27; (name + adoption count) via sideLabel at 63-64</td></tr>
+<tr><td>Two values in one cell</td><td><code>src/components/vendor-duplicates-table.tsx:89-90</code></td><td>Candidate B</td><td>&#x27;name · N clients&#x27; (name + adoption count) via sideLabel at 63-64</td></tr>
+<tr><td>Two values in one cell</td><td><code>src/components/website-audits-table.tsx:54-61</code></td><td>Pages</td><td>pages_scraped count + &#x27;(N failed)&#x27; count</td></tr>
+<tr><td>ID beside a name</td><td><code>src/components/backlog-inbox-filter-table.tsx:390-409</code></td><td>Item</td><td>B-&lt;number&gt; ref line + SheetHijackLink(title) + BugContext(Expected/Actual) + SurfaceContext(page · section · component)</td></tr>
+<tr><td>ID beside a name</td><td><code>src/components/blueprints-table.tsx:144-168</code></td><td>Name / Key</td><td>name line + key (slug) line, header itself names two fields</td></tr>
+<tr><td>Link beside data</td><td><code>src/components/company-profile/website-health-section.tsx:111-136</code></td><td>Detail</td><td>detail text + TextLink &#x27;Connect in Sources&#x27; (conditional)</td></tr>
+<tr><td>Progress bar with extra value</td><td><code>src/components/ops-projects-table.tsx:80-92</code></td><td>Progress</td><td>ProgressBar + text &#x27;&lt;percent&gt;% · &lt;completed&gt; / &lt;total&gt;&#x27; (three values next to the bar)</td></tr>
+</table></div>
+
+</body>
+</html>
