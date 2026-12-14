@@ -1,0 +1,36 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { ComponentLinks } from '../../../.storybook/blocks/ComponentLinks';
+
+<Meta title="Charts/overview" />
+
+# Charts
+
+<ComponentLinks slug="chart" name="Chart" />
+
+The data-visualization family (ADR-050). [`BarChart`](/?path=/docs/charts-bar-chart--overview), [`LineChart`](/?path=/docs/charts-line-chart--overview) and [`DonutChart`](/?path=/docs/charts-donut-chart--overview) render inside one `ChartFrame` — title, legend, axis labels, tooltip and a "Show data table" toggle. Loading, empty and error states come from the DataView shell. [`Sparkline`](/?path=/docs/charts-sparkline--overview) is the frameless trend for a `Stat`'s `supplementary` slot.
+
+Colour comes only from the 11 chart colours: bars, dots, slices and swatches fill with `--bds-background-chart-*`, lines stroke with `--bds-border-chart-*`, each named directly so DevTools shows the token. Pick one per series with `ChartSeries.color` (type `ChartColor`). Peer series default to `CHART_CATEGORICAL_COLORS` in order; a single series is `categorical-1`.
+
+## Pick the chart by the question
+
+| Question | Chart |
+|---|---|
+| How do categories compare? | **Column** (`BarChart`), the default. `orientation="horizontal"` for long labels. |
+| What is each bar made of? | **Stacked column** (`BarChart` with `stacked`), segments sum to the category total. Keep it to 4 or 5 series. |
+| How did it change over continuous time? | **Line** (`LineChart`). |
+| What share of the whole? | **Donut** (`DonutChart`), only at 5 categories or fewer. With 6 or more, use column. |
+| Which way is it trending, next to a number? | **Sparkline** inside `Stat`. |
+| Running total over time? | Area is not in v1. Render it as a line. |
+
+## ChartFrame
+
+`ChartFrame` is the shared shell that `BarChart`, `LineChart` and `DonutChart` render into. It owns the `<h2>` title, the description line, the legend, axis-caption and tooltip slots, the "Show data table" toggle, and the loading, empty and error states. Reach for it directly only to build a chart type the family does not ship: pass a `children` render function that draws the marks, called with the measured plot width once it is known (nothing is drawn on the server or before the first measure), plus a `table` alternative.
+
+`ChartFrame` has no story of its own — it draws nothing until a render function gives it marks. Its props are `ChartFrameProps`; the props the framed charts share with it (title, description, height, loading, error, emptyState) are `ChartBaseProps`. Data rows are `ChartDatum`; value text goes through a `ChartValueFormatter`.
+
+## Pages
+
+- [Bar chart](/?path=/docs/charts-bar-chart--overview) — column, horizontal, grouped, stacked.
+- [Line chart](/?path=/docs/charts-line-chart--overview) — continuous time, end-labelled series.
+- [Donut chart](/?path=/docs/charts-donut-chart--overview) — share of a whole, status colouring.
+- [Sparkline](/?path=/docs/charts-sparkline--overview) — the frameless trend inside a `Stat`.

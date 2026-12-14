@@ -444,6 +444,10 @@ const preview: Preview = {
           // (product page archetypes, ADR-006 amendment 2026-11-12, #2526).
           'Components',
           'Containers',
+          // Charts added 2026-12-14 (own top-level, ADR-006 amendment): the data-visualization
+          // family. The overview (selection guide) pins first; the charts sort alphabetically.
+          'Charts',
+          ['overview', '*'],
           'Forms',
           'Content',
           'Layouts',

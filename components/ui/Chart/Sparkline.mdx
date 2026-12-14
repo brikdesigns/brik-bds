@@ -1,0 +1,31 @@
+import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks';
+import { ComponentLinks } from '../../../.storybook/blocks/ComponentLinks';
+import * as Stories from './Sparkline.stories';
+
+<Meta of={Stories} />
+
+# Sparkline
+
+<ComponentLinks slug="chart" name="Chart" />
+
+A frameless trend with no axes, legend or tooltip, for a `Stat`'s `supplementary` slot. Its `label` names the image and captions a visually hidden table of every value. See the [chart-selection guide](/?path=/docs/charts-overview--overview).
+
+## Default
+
+<Canvas of={Stories.Default} />
+
+## Patterns
+
+### Sparkline in a Stat
+
+The Stat's value and trend are the text; the sparkline adds the shape.
+
+<Canvas of={Stories.SparklineInStat} />
+
+### Dark theme
+
+<Canvas of={Stories.SparklineDark} />
+
+## Props
+
+<ArgTypes of={Stories} />
