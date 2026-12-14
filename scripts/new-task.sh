@@ -37,6 +37,7 @@ BASE_BRANCH="main"
 ISSUE_REF=""
 NO_ISSUE=0
 OVER_BUDGET=0
+PIVOT=0
 # Opt-out for the sibling-worktree gate (brik-llm#1932). Its own flag rather than
 # a NEW_TASK_YES/AUTO_YES branch on purpose: every agent session sets those, so
 # folding this into them would auto-proceed the one signal that means another
@@ -156,6 +157,10 @@ while [[ $# -gt 0 ]]; do
       OVER_BUDGET=1
       shift
       ;;
+    --pivot)
+      PIVOT=1
+      shift
+      ;;
     --allow-worktree-overlap)
       ALLOW_WT_OVERLAP=1
       shift
@@ -199,7 +204,7 @@ confirm() {
 
 # ── Validate input ──
 if [ $# -lt 1 ]; then
-  echo -e "${RED}Usage: $0 [--base branch] [--over-budget] (--issue N | --no-issue) {scope}-{name}${NC}"
+  echo -e "${RED}Usage: $0 [--base branch] [--over-budget] [--pivot] (--issue N | --no-issue) {scope}-{name}${NC}"
   echo ""
   echo "  scope = area of BDS (bds, tokens, stories, indicators, actions, forms, layout, content-system)"
   echo "  name  = what the task delivers (button-variants, figma-pull, badge-chip-typography)"
@@ -348,6 +353,10 @@ if [ -n "$ISSUE_REF" ]; then
   check_issue_path_overlap "$ISSUE_REF"
   # Guarded: check_session_budget returns 1 to refuse; an unguarded call under
   # set -e would exit before the refusal's remedy lines are read. brik-llm#2045.
+  # One ticket per session (#6206); --pivot is the operator-approved override.
+  if ! check_held_ticket "$ISSUE_REF" "$PIVOT"; then
+    exit 1
+  fi
   if ! check_session_budget "$ISSUE_REF" "$OVER_BUDGET"; then
     exit 1
   fi
