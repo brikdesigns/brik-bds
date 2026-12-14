@@ -24,7 +24,7 @@ A single series needs no legend — the title names it.
 
 ### Grouped series
 
-More than one series shows a legend. Each legend item toggles its series; the last visible series cannot be hidden.
+More than one series shows a legend. Set `detail` on a series to show a value (its total, say) beside the name. Each legend item toggles its series; the last visible series cannot be hidden.
 
 <Canvas of={Stories.GroupedSeries} />
 
@@ -35,6 +35,22 @@ More than one series shows a legend. Each legend item toggles its series; the la
 <Canvas of={Stories.Stacked} />
 
 ## Patterns
+
+### Chart block slots
+
+`headline`, `kpis` and `aside` turn a chart into a dashboard block. Order: title and description, headline value with delta, KPI strip (2 to 4 stats), legend and plot, aside, data table. The slots live on `ChartFrame`, so `BarChart`, `LineChart` and `DonutChart` all accept them; they render only when the chart has data, and a chart that sets none renders the same DOM as before.
+
+`arrangement="stacked"` (default) runs top to bottom. `arrangement="split"` puts the plot beside the `aside` and stacks again when the block is narrower than 640px. The width is the block's own, not the viewport's, so it follows the panel it sits in. `split` without an `aside` renders stacked. A range control is not a slot: one range governs the page.
+
+<Canvas of={Stories.BlockStacked} />
+
+<Canvas of={Stories.BlockSplit} />
+
+### Data table in a Sheet
+
+`tableMode="sheet"` opens the "Show data table" button's table in a `Sheet` titled with the chart's title, instead of revealing it under the plot. Use it on operator dashboards, where an inline table would reflow the page and push the rest of it down. The default, `tableMode="inline"`, is unchanged. `BarChart`, `LineChart` and `DonutChart` all take it. The button is keyboard-reachable, Escape closes the Sheet, and focus returns to the button.
+
+<Canvas of={Stories.TableInSheet} />
 
 ### Loading, empty and error
 
@@ -50,6 +66,6 @@ More than one series shows a legend. Each legend item toggles its series; the la
 
 ## Props
 
-`BarChart` extends `ChartBaseProps` (title, description, height, loading, error, empty, emptyState). Data rows are `ChartDatum`; value text goes through a `ChartValueFormatter`.
+`BarChart` extends `ChartBaseProps` (title, description, tableMode, height, loading, error, empty, emptyState). Data rows are `ChartDatum`; value text goes through a `ChartValueFormatter`.
 
 <ArgTypes of={Stories} />

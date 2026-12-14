@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- report-meta: contract in docs/reports/README.md (ADR-046) -->
+<meta name="report-status" content="active">
+<meta name="report-type" content="audit">
+<meta name="report-themes" content="design-system">
+<meta name="report-subject" content="bds">
+<meta name="report-owner" content="nstaner">
+<meta name="report-generated" content="2026-12-14">
+<meta name="report-supersedes" content="none">
+<meta name="report-cadence" content="once">
+<meta name="report-source" content="manual">
+<meta name="report-follow-up" content="digest:brikdesigns/brik-llm#6216">
+<!-- /report-meta -->
+<title>Storybook Audit</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font: 15px/1.55 -apple-system, "Segoe UI", sans-serif; max-width: 72rem; margin: 2rem auto; padding: 0 1rem; color: #222; background: #fff; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.2rem; margin-top: 2.25rem; border-bottom: 1px solid #ddd; padding-bottom: .25rem; }
+  table { border-collapse: collapse; width: 100%; margin: .75rem 0; font-size: 14px; }
+  th, td { border: 1px solid #ccc; padding: .35rem .5rem; text-align: left; vertical-align: top; }
+  th { background: #f4f4f4; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: .92em; background: #f3f3f3; padding: 0 .2em; overflow-wrap: anywhere; }
+  .answer { background: #eef6ff; border-left: 4px solid #2b6cb0; padding: .75rem 1rem; margin: 1rem 0; }
+  .quote { background: #fff4e5; border-left: 4px solid #dd6b20; padding: .5rem 1rem; margin: .75rem 0; }
+  .wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+
+<h1>Storybook Audit — 2026-12-14</h1>
+
+<div class="quote">
+<p>OPERATOR SAID 2026-12-14 (chat, <code>ade4508c-b974-4bdd-9a21-4399210642ab.jsonl:4</code>): "Let's use Fable to perorm a comprehensive audit our storybook. We're looking for broken components, broken formatting, inconsistent logic, fragmented logic. Let's ensure our components are well built and categorized. We should have storybook best practices in place on when to create a story vs a establishing a component control property. Let's also have "Chart" become its own category "Charts" along with Components and Containers. Our current chart component includes a number of nested components in one story - is this the right way to build our chart components? Should we individual? Let's also look at components like "cell-link" - how is this different from text-link and table cell types? Let's look at our table component - is this built properly? We have 15 stories. Is data-section and data-view built properly? Does this tie into our read-mode page logic?"</p>
+</div>
+
+<div class="answer">
+<p><strong>No story is broken: all 758 render. The defects are in the docs layer — 125 of 126 in-Storybook cross-links are dead — and in stories whose Controls do nothing (136 of 589 exports).</strong></p>
+<ul>
+<li>Story-vs-control rules already exist (<code>.claude/standards/storybook-story-shape.md</code>, ADR-010). The lint passes 204 of 204 files, but it does not check the two rules most often broken: state stories that should be Controls, and stories pinned to a theme.</li>
+<li>Charts: split. One page per chart under a new <code>Charts/</code> bucket (in progress, own PR).</li>
+<li>CellLink: keep it. It is TextLink's style plus a button form and <code>onActivate</code>. The docs contradict each other on which one goes in a table cell.</li>
+<li>Table: the component model is sound. The story file is not — 14 of 15 visible stories have dead Controls, and sub-component props have no props table.</li>
+<li>DataView and DataSection are built properly. The read-mode blueprint in Storybook does not use <code>ProfileView</code> and disagrees with the docs-site archetype page on where <code>loading</code> goes.</li>
+</ul>
+</div>
+
+<h2>1. Method</h2>
+<table>
+<tr><th>Instrument</th><th>What it reads</th><th>Positive control</th></tr>
+<tr><td>All-stories render pass (<code>npx vitest run --project=storybook</code>)</td><td>Every story in every <code>*.stories.tsx</code>, rendered in Chromium, play functions included</td><td>First run on a stale install failed 13 of 204 files; after <code>npm install</code>, 204 of 204 files and 758 of 758 stories pass</td></tr>
+<tr><td>Live index (<code>localhost:6006/index.json</code>)</td><td>899 entries: 758 stories, 141 docs pages</td><td>Story count matches the render pass (758)</td></tr>
+<tr><td>Cross-link probe (browser, docs page <code>h1</code>)</td><td>All 126 <code>?path=</code> links in MDX, resolved against the index, then loaded</td><td><code>components-button--overview</code> renders <code>h1</code> "Button"; <code>components-button--docs</code> renders none</td></tr>
+<tr><td><code>lint-story-shape --enforce</code>, <code>lint-storybook-recipe</code>, <code>lint-mdx-coverage</code></td><td>Story shape, MDX recipe, export-to-docs coverage</td><td>All exit 0: 204 of 204, 139 of 139, clean. The 6 axis-gallery notices show the shape lint does fire</td></tr>
+</table>
+
+<h2>2. Broken</h2>
+<div class="wrap"><table>
+<tr><th>#</th><th>Finding</th><th>Evidence</th><th>Disposition</th></tr>
+<tr><td>1</td><td>125 of 126 in-Storybook cross-links are dead. 108 (in 46 files) use a <code>--docs</code> suffix that no longer exists; 17 point at component ids that were renamed or removed</td><td><code>.storybook/main.ts:54</code> sets <code>defaultName: 'Overview'</code>, so every docs id ends <code>--overview</code>. Examples: <code>CellLink.mdx:11</code> (<code>components-textlink--docs</code>), <code>ReadModePage.mdx:74,210,211,212</code></td><td>Open — one sweep fixes all 108; the 17 need a target each. Week's digest</td></tr>
+<tr><td>2</td><td>Local Storybook showed Chart, Calendar, Card and 9 blueprint pages broken</td><td>The primary checkout's <code>node_modules</code> was last installed Nov 15; 10 declared packages were missing (<code>d3-scale</code>, <code>d3-shape</code>, five <code>@fullcalendar/*</code>, <code>stylelint</code>, two <code>@types/d3-*</code>)</td><td>Fixed locally by <code>npm install</code>. Not a repo defect: CI installs clean</td></tr>
+<tr><td>3</td><td>No docs page for 6 titles</td><td><code>Forms/contact-form</code>, <code>feedback-form</code>, <code>login-form</code>, <code>search-form</code>, <code>sign-up-form</code>; <code>Layouts/section-hub</code> — no <code>--overview</code> entry in the index</td><td>Open — week's digest</td></tr>
+<tr><td>4</td><td>No <code>Default</code> story on 2 titles</td><td><code>Components/checkbox</code> and <code>Components/radio</code> open on "Single"</td><td>Open — week's digest</td></tr>
+</table></div>
+
+<h2>3. Story vs control</h2>
+<p>The rule is already written. A story is for a semantic template or a render that args cannot express. A boolean or state is a Control. Theme is a toolbar global, never a story. Axis galleries go in MDX. Source: <code>.claude/standards/storybook-story-shape.md</code> (matrix Q1–Q5), ADR-010.</p>
+<div class="wrap"><table>
+<tr><th>Rule</th><th>Breaks found</th><th>Where</th><th>Lint catches it?</th></tr>
+<tr><td>Q1 — theme is a global, not a story</td><td>6 stories</td><td>chart <code>BarDark</code>, <code>LineDark</code>, <code>DonutDark</code>, <code>SparklineDark</code> (<code>Chart.stories.tsx</code>, <code>globals: { themeNumber: 'brik-dark' }</code>); astro Hero ×2</td><td>No</td></tr>
+<tr><td>Q2 — a boolean or state is a Control</td><td>12 visible stories</td><td>button Icon Only; chart Loading, Error State; interactive-list-item Read Only; search-overlay Loading; text-link With Icon; data-section Loading; sheet Loading; table Loading; app-shell Mobile; sub-navigation Mobile; read-mode-page Loading</td><td>No</td></tr>
+<tr><td>Controls must drive the canvas</td><td>136 of 589 story exports are argless <code>render</code></td><td>Table 15 of 16, Sheet 10 of 11, AddableFieldRowList 6 of 6, Board 5 of 5, Page 5 of 6</td><td>No</td></tr>
+<tr><td>Rule 5 — axis galleries live in MDX</td><td>6 notices</td><td>Card <code>TintTones</code>, DataSection <code>Nested</code>, Grid <code>GapScale</code>, Icon <code>WeightFromProvider</code>, SheetSection <code>LevelRamp</code>, Atmospheres <code>Toolbar</code></td><td>Yes (notice only)</td></tr>
+</table></div>
+<p>Not every argless render is wrong: a composition (Sheet with a form inside, Board with drag state) is a Q4 irreducible render. The count is a ceiling for review, not a defect count. Extending the lint to Q1 and Q2 is a gate change and needs the operator to name the class.</p>
+
+<h2>4. Charts</h2>
+<div class="answer"><p><strong>Split them. One story file and one docs page per chart, under <code>Charts/</code>.</strong> Confidence: high.</p></div>
+<table>
+<tr><th>Problem with one combined file</th><th>Evidence</th></tr>
+<tr><td>The meta names one component, so Controls and the props table are BarChart's only</td><td><code>components/ui/Chart/Chart.stories.tsx:62-64</code> (<code>component: BarChart</code>); <code>Chart.mdx:94-96</code></td></tr>
+<tr><td>LineChart, DonutChart and Sparkline stories are argless renders — nothing to adjust</td><td><code>Chart.stories.tsx:171-242</code></td></tr>
+<tr><td>The charts do not share a prop surface (<code>categoryKey</code> / <code>xKey</code> / <code>valueKey</code>), so the DataView "four views, one meta" exception does not apply</td><td><code>BarChart.tsx</code>, <code>LineChart.tsx</code>, <code>DonutChart.tsx</code>; story-shape standard § Rule 4</td></tr>
+<tr><td><code>ChartFrame</code> is a public export with no story</td><td><code>components/ui/Chart/index.ts</code></td></tr>
+</table>
+<p>Target: <code>Charts/bar-chart</code>, <code>line-chart</code>, <code>donut-chart</code>, <code>sparkline</code>, each with its own Controls and props table, plus the "which chart for which question" guidance in one place. Source files stay in <code>components/ui/Chart/</code>; no public export changes. The 4 dark stories and 3 state stories stay for now: they are the only dark and state baselines the visual gate holds for charts (<code>tests/visual/README.md:196-214</code>).</p>
+<p>AGENT DECIDED (revisable): split into per-chart pages — evidence: rows above — revert: restore <code>Chart.stories.tsx</code> and <code>Chart.mdx</code>, retitle the single meta <code>Charts/chart</code>.</p>
+
+<h2>5. CellLink vs TextLink vs typed cells</h2>
+<div class="answer"><p><strong>Keep CellLink. It looks identical to TextLink; it differs in behaviour. The docs disagree on which to use in a table.</strong> Confidence: high.</p></div>
+<table>
+<tr><th></th><th>TextLink</th><th>CellLink</th><th>Typed cell (<code>Table*Cell</code>)</th></tr>
+<tr><td>Renders</td><td><code>&lt;a&gt;</code> only</td><td><code>&lt;a&gt;</code> with <code>href</code>, else <code>&lt;button&gt;</code></td><td>The <code>&lt;td&gt;</code> itself</td></tr>
+<tr><td>Style</td><td><code>.bds-text-link</code></td><td>Same class; own CSS is layout only</td><td>Cell width, alignment, density</td></tr>
+<tr><td>Own props</td><td><code>size</code>, <code>emphasis</code>, <code>underline</code></td><td><code>onActivate</code> (plain click opens a sheet; Cmd-click still follows <code>href</code>)</td><td>Per cell type</td></tr>
+<tr><td>Job</td><td>A link anywhere</td><td>The row identifier that opens a record</td><td>A cell that owns a cell-level concern (ADR-027)</td></tr>
+<tr><td>Source</td><td><code>TextLink/TextLink.tsx:29-66</code></td><td><code>CellLink/CellLink.tsx:25-41,75-107</code></td><td><code>Table/Table.tsx</code></td></tr>
+</table>
+<div class="wrap"><table>
+<tr><th>#</th><th>Contradiction</th><th>Evidence</th></tr>
+<tr><td>1</td><td>Table docs and stories put <code>TextLink</code> in name and foreign-key cells and never mention CellLink</td><td><code>Table.mdx:65,71,83</code>; 0 uses of CellLink in <code>Table.stories.tsx</code>; ADR-027:74</td></tr>
+<tr><td>2</td><td>CellLink docs still describe it as the neutral one and TextLink as "brand blue". Both are the brand link style since #3438</td><td><code>CellLink.mdx:17</code>; <code>CellLink.tsx:57</code> (<code>@summary Neutral…</code>)</td></tr>
+<tr><td>3</td><td>TextLink prop docs still send <code>emphasis="neutral"</code> and <code>underline="none"</code> to table cells</td><td><code>TextLink.tsx:35-37,46-50</code></td></tr>
+<tr><td>4</td><td>Portal uses both in tables</td><td>BDS 0.268.0: files with <code>TableCell</code> + <code>TextLink</code>: 6; with <code>TableCell</code> + <code>CellLink</code>: 4</td></tr>
+</table></div>
+<p>Proposed rule, one line: in a table or sheet cell the row identifier is <code>CellLink</code>; <code>TextLink</code> is for links outside cells. Which way the rule goes changes what the portal renders, so it is the operator's call before the docs are rewritten.</p>
+
+<h2>6. Table</h2>
+<div class="answer"><p><strong>The component is built properly. The story file is not.</strong> Confidence: high on the stories, medium on the file split.</p></div>
+<div class="wrap"><table>
+<tr><th>#</th><th>Finding</th><th>Evidence</th><th>Fix</th></tr>
+<tr><td>1</td><td>Compound parts plus typed cells is the right model</td><td>ADR-027; <code>Table.tsx</code></td><td>None</td></tr>
+<tr><td>2</td><td>14 of 15 visible stories ignore Controls</td><td>Only <code>Default</code> uses <code>render: (args)</code> in <code>Table.stories.tsx</code></td><td>Pass <code>args</code> through each render so density and striping work on every story</td></tr>
+<tr><td>3</td><td>Sub-component props have no props table: <code>sortable</code>, <code>stickyEnd</code>, <code>selected</code>, every typed cell's props</td><td><code>subcomponents:</code> is used in 0 story files; <code>Table.mdx:101</code> documents <code>Table</code>'s 8 props only</td><td>Add <code>subcomponents</code> to the meta</td></tr>
+<tr><td>4</td><td>15 stories where about 9 would do</td><td>4 typed-cell stories (<code>WithAvatarCell</code>, <code>WithImageCell</code>, <code>WithLogoCell</code>, <code>WithServiceTagCell</code>) beside a <code>CellTypes</code> catalogue; 2 overlapping selection stories; <code>Scrollable</code> and <code>Loading</code> are booleans</td><td>Fold typed cells into <code>CellTypes</code>; merge selection; move <code>scrollable</code> to a Control</td></tr>
+<tr><td>5</td><td>One 989-line file exports about 19 components</td><td><code>components/ui/Table/Table.tsx</code></td><td>Split typed cells into <code>Table/cells/</code>. Internal only; exports unchanged</td></tr>
+<tr><td>6</td><td>Docs say "size variants"; the prop is <code>density</code></td><td><code>Table.mdx:11</code></td><td>One-word fix</td></tr>
+</table></div>
+
+<h2>7. DataView, DataSection and the read-mode page</h2>
+<div class="answer"><p><strong>Both are built properly. They tie into read-mode in the docs-site, but the Storybook blueprint shows a different wiring.</strong> Confidence: high.</p></div>
+<div class="wrap"><table>
+<tr><th>#</th><th>Finding</th><th>Evidence</th></tr>
+<tr><td>1</td><td>DataView: one shell resolves error, then loading, then empty, then content; four thin views with shape skeletons. Stories are args-driven</td><td><code>components/ui/DataView/DataView.tsx</code>; <code>DataView.stories.tsx</code></td></tr>
+<tr><td>2</td><td>DataSection: a titled section with its own <code>loading</code> skeleton shaped from its FieldGrid child</td><td><code>components/ui/DataSection/DataSection.tsx</code></td></tr>
+<tr><td>3</td><td>The archetype page wraps the record in <code>&lt;ProfileView loading error&gt;</code> and says to pick one loading granularity</td><td><code>docs-site/content/docs/build-standards/page-archetypes/record-read.mdx:27,59-64</code></td></tr>
+<tr><td>4</td><td>The Storybook blueprint composes DataSection + FieldGrid + Field with no <code>ProfileView</code>, tells consumers to pass <code>loading</code> to every section, and shows no error or empty state</td><td><code>components/ui/ReadModePage/ReadModePage.stories.tsx</code>; <code>ReadModePage.mdx:29</code></td></tr>
+<tr><td>5</td><td>DataSection <code>Loading</code> is a boolean told as a story</td><td><code>DataSection.stories.tsx</code></td></tr>
+</table></div>
+<p>Fix: make the blueprint match the archetype — wrap it in <code>ProfileView</code>, drive loading and error from the shell, keep per-section <code>loading</code> as the documented exception for a late-loading section.</p>
+
+<h2>8. Categorisation</h2>
+<p>All titles are flat and kebab-case; no title sits outside the sort order.</p>
+<table>
+<tr><th>Bucket</th><th>Titles</th><th>Stories</th></tr>
+<tr><td>Components</td><td>68</td><td>233</td></tr>
+<tr><td>Blueprints</td><td>44</td><td>140</td></tr>
+<tr><td>Containers</td><td>25</td><td>142</td></tr>
+<tr><td>Navigation</td><td>11</td><td>88</td></tr>
+<tr><td>Assets</td><td>10</td><td>34</td></tr>
+<tr><td>Content</td><td>9</td><td>31</td></tr>
+<tr><td>Layouts</td><td>9</td><td>31</td></tr>
+<tr><td>Forms</td><td>7</td><td>9</td></tr>
+<tr><td>Foundation, Deprecated, Tools, Overview</td><td>21</td><td>50</td></tr>
+</table>
+<table>
+<tr><th>Candidate move (medium confidence — each is a judgement)</th><th>Why</th></tr>
+<tr><td><code>Components/calendar</code>, <code>search-overlay</code>, <code>filter-bar</code> → Containers</td><td>They hold other components</td></tr>
+<tr><td>Field family is split: <code>field</code>, <code>field-grid</code> in Components; <code>relationship-field</code>, <code>addable-*</code> in Containers</td><td>One family, two buckets</td></tr>
+<tr><td><code>ambient-field</code>, <code>media-band</code>, <code>media-tabs</code>, <code>synced-media-steps</code> in Containers</td><td>Marketing sections, not app containers</td></tr>
+<tr><td><code>Content/stat</code> vs <code>Components/meter</code>, <code>counter</code></td><td>Same kind of thing, two buckets</td></tr>
+</table>
+
+<h2>9. Next</h2>
+<table>
+<tr><th>#</th><th>Work</th><th>Size</th><th>State</th></tr>
+<tr><td>1</td><td><code>Charts/</code> bucket and per-chart pages</td><td>M</td><td>In progress, own PR</td></tr>
+<tr><td>2</td><td>Cross-link sweep: 108 <code>--docs</code> → <code>--overview</code>, retarget 17</td><td>S</td><td>Digest</td></tr>
+<tr><td>3</td><td>Table stories: args pass-through, <code>subcomponents</code>, fold to about 9</td><td>M</td><td>Digest</td></tr>
+<tr><td>4</td><td>CellLink / TextLink / Table doc alignment</td><td>S</td><td>Needs the operator's rule (§ 5)</td></tr>
+<tr><td>5</td><td>Read-mode blueprint on <code>ProfileView</code></td><td>S</td><td>Digest</td></tr>
+<tr><td>6</td><td>Q1 / Q2 story clean-up, and whether the lint should check them</td><td>M</td><td>Lint change needs the operator to name the class</td></tr>
+</table>
+
+</body>
+</html>

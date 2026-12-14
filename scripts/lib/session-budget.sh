@@ -231,9 +231,44 @@ check_session_budget() {
   return 0
 }
 
+# check_held_ticket <issue-ref> [pivot]
+# One contracted ticket per session (session-contract.md § Finish before pivot,
+# brik-llm#5537, #6206). A DIFFERENT ref already in this session's ledger — open
+# or closed — refuses; a second branch for the SAME ref passes. pivot=1 (or
+# BRIK_PIVOT=1) lets it through, loudly: the operator-approved pivot.
+check_held_ticket() {
+  local ref="${1:-}" pivot="${2:-${BRIK_PIVOT:-0}}"
+  [ -z "$ref" ] && return 0
+  local path qualified
+  path="$(_sb_ledger_path)" || return 0
+  [ -r "$path" ] || return 0
+  qualified="$(_sb_resolve_ref "$ref")" || return 0
+  [ -z "$qualified" ] && return 0
+  local held="" r points size
+  while IFS=$'\t' read -r r points size; do
+    [ -z "$r" ] && continue
+    [ "$r" = "$qualified" ] && continue
+    held="${held}${held:+ }${r}"
+  done <"$path"
+  [ -z "$held" ] && return 0
+  echo "" >&2
+  echo -e "${_SB_YELLOW}▸ Held ticket — this session still holds: ${held}${_SB_NC}" >&2
+  if [ "$pivot" = "1" ]; then
+    echo -e "${_SB_YELLOW}    pivot allowed (BRIK_PIVOT / --pivot) — logged by the operator's say-so.${_SB_NC}" >&2
+    return 0
+  fi
+  echo -e "${_SB_RED}✗ One held ticket at a time: finish ${held} or hand it off, then pick up ${qualified}.${_SB_NC}" >&2
+  echo -e "${_SB_YELLOW}    session-contract.md § Finish before pivot. Operator-approved pivot: new-task.sh --issue ${qualified##*#} --pivot {slug}${_SB_NC}" >&2
+  return 1
+}
+
 # Standalone: report the running total without recording anything.
 if [ "${BASH_SOURCE[0]}" = "${0}" ]; then
   case "${1:-}" in
+    --check-held)
+      check_held_ticket "${2:-}"
+      exit $?
+      ;;
     --status)
       _sb_path="$(_sb_ledger_path)" || {
         echo "No CLAUDE_CODE_SESSION_ID — no session ledger." >&2

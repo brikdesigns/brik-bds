@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { BarChart } from './BarChart';
+import { Stat } from '../Stat';
 
 /* ─── Sample data ─────────────────────────────────────────────── */
 
@@ -41,6 +42,11 @@ const meta: Meta<typeof BarChart> = {
       description: '`vertical` (column, default) or `horizontal` (bar, for long labels)',
     },
     stacked: { control: 'boolean', description: 'Stack the series into one bar per category instead of grouping them' },
+    tableMode: {
+      control: 'inline-radio',
+      options: ['inline', 'sheet'],
+      description: '`inline` (default) reveals the data table under the plot; `sheet` opens it in a Sheet titled with the chart title',
+    },
     height: { control: { type: 'number', min: 120, max: 480, step: 20 }, description: 'Plot height in px' },
     loading: { control: 'boolean', description: 'Render the loading skeleton' },
     error: { control: 'text', description: 'Render an error Banner with this message' },
@@ -81,6 +87,11 @@ export const Default: Story = {
   },
 };
 
+/** @summary Data table opens in a Sheet, no page reflow */
+export const TableInSheet: Story = {
+  args: { ...Default.args, tableMode: 'sheet' },
+};
+
 /** @summary Horizontal bar — long category labels */
 export const Horizontal: Story = {
   args: {
@@ -89,6 +100,26 @@ export const Horizontal: Story = {
     data: servicesByHours,
     categoryKey: 'service',
     series: [{ key: 'hours', label: 'Hours' }],
+    orientation: 'horizontal',
+    valueAxisLabel: 'Hours logged',
+  },
+};
+
+/** @summary Horizontal bars with a legend showing each series total */
+export const HorizontalValuedLegend: Story = {
+  args: {
+    title: 'Hours by service line',
+    description: 'Last 90 days',
+    data: [
+      { service: 'Design', billable: 120, internal: 30 },
+      { service: 'Development', billable: 210, internal: 45 },
+      { service: 'Marketing', billable: 90, internal: 20 },
+    ],
+    categoryKey: 'service',
+    series: [
+      { key: 'billable', label: 'Billable', detail: '420 h' },
+      { key: 'internal', label: 'Internal', detail: '95 h' },
+    ],
     orientation: 'horizontal',
     valueAxisLabel: 'Hours logged',
   },
@@ -133,6 +164,50 @@ export const Stacked: Story = {
       { key: 'completed', label: 'Completed' },
     ],
     valueAxisLabel: 'Engagements',
+  },
+};
+
+/* ─── Chart block slots ───────────────────────────────────────── */
+
+/** @summary Chart block, stacked — headline, KPI strip, plot, table */
+export const BlockStacked: Story = {
+  args: {
+    title: 'Revenue',
+    description: 'January to June',
+    data: monthlyRevenue,
+    categoryKey: 'month',
+    series: [{ key: 'revenue', label: 'Revenue' }],
+    valueFormatter: dollars,
+    headline: {
+      value: '$48.2k',
+      label: 'Revenue, last 6 months',
+      trend: { delta: '+12%', direction: 'up' },
+    },
+    kpis: [
+      { value: '$8.0k', label: 'Monthly average' },
+      { value: '$26.4k', label: 'Best month' },
+      { value: '3', label: 'Months over target' },
+    ],
+  },
+};
+
+/** @summary Chart block, split — plot beside an aside */
+export const BlockSplit: Story = {
+  args: {
+    title: 'Hours by service',
+    description: 'Last 90 days',
+    data: servicesByHours,
+    categoryKey: 'service',
+    series: [{ key: 'hours', label: 'Hours' }],
+    orientation: 'horizontal',
+    arrangement: 'split',
+    headline: { value: '1,240 h', label: 'Logged', trend: { delta: '+8%', direction: 'up' } },
+    aside: (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--bds-gap-md)' }}>
+        <Stat size="lg" value="62%" label="Billable share" />
+        <Stat size="lg" value="14" label="Active engagements" />
+      </div>
+    ),
   },
 };
 

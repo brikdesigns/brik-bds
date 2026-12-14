@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { DataViewEmpty } from '../DataView/DataView';
+import type { StatProps } from '../Stat';
 
 /**
  * A chart colour — the suffix of one `--bds-background-chart-*` token (ADR-050 § 1, amended 2026-11-19: chart is a role under background/border, not a purpose).
@@ -43,9 +44,11 @@ export interface ChartSeries {
    * colour across every chart on a page.
    */
   color?: ChartColor;
+  /** Trailing legend text beside the name — the series total, say. The name stays; the colour is never the only label. */
+  detail?: string;
 }
 
-/** One row of chart data. Category / x fields are strings, numbers or Dates; series fields are numbers. */
+/**One row of chart data. Category / x fields are strings, numbers or Dates; series fields are numbers. */
 export type ChartDatum = Record<string, string | number | Date | null | undefined>;
 
 /** Formats a numeric value for axis ticks, tooltips and the data table. */
@@ -56,12 +59,38 @@ export interface ResolvedChartSeries extends ChartSeries {
   color: ChartColor;
 }
 
+/** Where a chart's data table opens — under the plot, or in a `Sheet`. */
+/** Chart block arrangement — `stacked` top to bottom, `split` puts the plot beside the `aside`. */
+export type ChartArrangement = 'stacked' | 'split';
+
+/** The block's headline figure — a `Stat` above the plot. */
+export interface ChartHeadline {
+  /** The figure — `"$48.2k"`. Pre-formatted. */
+  value: ReactNode;
+  /** What the figure counts — `"Revenue, last 30 days"`. */
+  label: ReactNode;
+  /** Change against a prior period. */
+  trend?: StatProps['trend'];
+}
+
+export type ChartTableMode = 'inline' | 'sheet';
+
 /** Props every framed chart (`BarChart`, `LineChart`, `DonutChart`) shares with `ChartFrame`. */
 export interface ChartBaseProps {
   /** Chart title — rendered as an `<h2>`. A single-series chart is named by it, so it is required. */
   title: ReactNode;
   /** One line under the title — the period, the unit, the source. */
   description?: ReactNode;
+  /** Where the data table opens: `'inline'` (default) under the plot, or `'sheet'` in a `Sheet`. */
+  tableMode?: ChartTableMode;
+  /** Headline figure under the title, with an optional delta. */
+  headline?: ChartHeadline;
+  /** KPI strip under the headline — 2 to 4 stats. */
+  kpis?: StatProps[];
+  /** Stat list or note beside the plot (`arrangement="split"`), else under it. */
+  aside?: ReactNode;
+  /** `stacked` (default) or `split` — plot beside the `aside`, stacking at narrow widths. */
+  arrangement?: ChartArrangement;
   /** Plot height in px, excluding title, legend and axis labels. Default `240`. */
   height?: number;
   /** Render the loading skeleton instead of the chart. */

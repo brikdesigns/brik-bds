@@ -37,7 +37,7 @@ export interface ChartLegendItem {
   key: string;
   label: string;
   color: ChartColor;
-  /** Trailing text — a donut slice's value and share. */
+  /** Trailing text — a donut slice's value and share, or a series' total. */
   detail?: string;
 }
 
@@ -186,7 +186,7 @@ export function useSeriesToggle(series: ChartSeries[]) {
 
   const legend = (
     <ChartLegend
-      items={resolved.map(({ key, label, color }) => ({ key, label, color }))}
+      items={resolved.map(({ key, label, color, detail }) => ({ key, label, color, detail }))}
       hidden={liveHidden}
       onToggle={(key) => setHidden((current) => toggleSeries(current.filter((k) => keys.includes(k)), key, keys))}
     />

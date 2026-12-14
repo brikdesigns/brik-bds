@@ -246,3 +246,39 @@ describe('data table is reachable by keyboard', () => {
     await openTable();
   });
 });
+
+describe('tableMode="sheet" (brik-bds#3520)', () => {
+  const sheetChart = () =>
+    h(BarChart, {
+      title: 'Monthly revenue',
+      data: monthly,
+      categoryKey: 'month',
+      series: [{ key: 'revenue', label: 'Revenue' }],
+      tableMode: 'sheet',
+    });
+  const control = () =>
+    Array.from(host.querySelectorAll('button')).find((b) => b.textContent === 'Show data table')!;
+  const press = (key: string) =>
+    act(async () => {
+      document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    });
+
+  it('opens the table in a titled dialog, closes on Escape and returns focus to the control', async () => {
+    await mount(sheetChart(), 'light');
+    expect(host.querySelector('table')).toBeNull();
+    control().focus();
+    await act(async () => {
+      control().click();
+    });
+    await act(settle);
+    const dialog = document.querySelector('[role="dialog"]');
+    expect(dialog, 'no dialog').toBeTruthy();
+    expect(dialog!.querySelector('table')).toBeTruthy();
+    expect(dialog!.querySelector('h2')?.textContent).toBe('Monthly revenue');
+    expect(await audit()).toEqual([]);
+    await press('Escape');
+    await act(settle);
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.activeElement).toBe(control());
+  });
+});

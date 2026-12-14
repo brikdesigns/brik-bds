@@ -43,6 +43,12 @@ describe('legend renders only with more than one series', () => {
     expect(html.match(/<button/g)).toHaveLength(3);
   });
 
+  it('ChartLegend renders a detail beside the name and keeps the name', () => {
+    const html = renderLegend({ items: items.map((i) => ({ ...i, detail: '12 h' })) });
+    expect(html).toContain('bds-chart__legend-detail');
+    expect(html).toContain(items[0].label);
+  });
+
   it('a single-series BarChart renders no legend', () => {
     const html = renderToStaticMarkup(
       createElement(BarChart, {
@@ -194,5 +200,72 @@ describe('stacked BarChart', () => {
       }),
     );
     expect(html).not.toContain('>Total<');
+  });
+});
+
+describe('tableMode="sheet" (brik-bds#3520)', () => {
+  const props = {
+    title: 'Revenue',
+    data: [{ month: 'Jan', revenue: 1 }],
+    categoryKey: 'month',
+    series: [{ key: 'revenue', label: 'Revenue' }],
+  };
+  const render = (extra: Record<string, unknown>) =>
+    renderToStaticMarkup(createElement(BarChart, { ...props, ...extra } as never));
+
+  it('keeps the control but renders no inline table region', () => {
+    const html = render({ tableMode: 'sheet' });
+    expect(html).toContain('Show data table');
+    expect(html).toContain('aria-haspopup="dialog"');
+    expect(html).not.toContain('bds-chart__table');
+    expect(html).not.toContain('aria-expanded');
+  });
+
+  it('defaults to the inline table', () => {
+    const html = render({});
+    expect(html).toContain('bds-chart__table');
+    expect(html).toContain('aria-expanded="false"');
+  });
+});
+
+describe('chart block slots (#3511)', () => {
+  const base = {
+    title: 'Revenue',
+    data: [{ month: 'Jan', revenue: 4 }],
+    categoryKey: 'month',
+    series: [{ key: 'revenue', label: 'Revenue' }],
+  };
+  const html = (extra: Record<string, unknown>) =>
+    renderToStaticMarkup(createElement(BarChart, { ...base, ...extra } as never));
+
+  it('adds no wrapper elements when no slot is set', () => {
+    const out = html({});
+    for (const cls of ['__headline', '__kpis', '__split', '__aside', '--layout-split']) {
+      expect(out).not.toContain(`bds-chart${cls}`);
+    }
+  });
+
+  it('renders headline, KPI strip and aside', () => {
+    const out = html({
+      headline: { value: '$4k', label: 'Revenue', trend: { delta: '+2%', direction: 'up' } },
+      kpis: [{ value: '1', label: 'A' }, { value: '2', label: 'B' }],
+      aside: 'Side note',
+    });
+    expect(out).toContain('bds-chart__headline');
+    expect(out).toContain('bds-chart__kpis');
+    expect(out).toContain('bds-chart__aside');
+    expect(out).toContain('Side note');
+    expect(out).not.toContain('bds-chart__split');
+  });
+
+  it('split with an aside renders the split grid; without one it stays stacked', () => {
+    expect(html({ arrangement: 'split', aside: 'Side' })).toContain('bds-chart__split');
+    expect(html({ arrangement: 'split' })).not.toContain('bds-chart__split');
+  });
+
+  it('shows no slot when the chart is empty', () => {
+    const out = html({ empty: true, headline: { value: '1', label: 'x' }, aside: 'Side' });
+    expect(out).not.toContain('bds-chart__headline');
+    expect(out).not.toContain('bds-chart__aside');
   });
 });
