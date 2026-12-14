@@ -1,0 +1,39 @@
+---
+title: Workflow types
+description: The seven BDS-aligned workflow_type tags used to label Claude calls and brik-rag queries that build with BDS, and when each one fires.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+Every Claude call a Brik app makes through `@brikdesigns/claude-client` carries a `workflow_type` tag. The tag is the segmentation label in Helicone, and it is also the filter agents pass to `brik-rag query --workflow-type <tag>` to pull the right canon. When the work is building UI from BDS, the tag comes from the seven below.
+
+## The seven BDS-aligned tags
+
+Each tag maps to a BDS sidebar top-level, plus motion, content and Paper as cross-cutting concerns.
+
+| Tag | Fires when the agent is… | BDS surface |
+| --- | --- | --- |
+| `tokens` | Writing CSS with `var(--*)` references, resolving a token name, or checking canonical-token-registry rules | Foundations |
+| `bds-components` | Using primitives: Button, Card, Badge, Stack, Cluster, Grid, Frame, Container, Input, Image, Icon, Text | Components |
+| `bds-patterns` | Composing section blocks (PageHero, FeatureGrid, CalloutDuo, NewsletterCTA) and page templates (NavBar + sections + Footer) | Patterns |
+| `bds-theming` | Creating or modifying client themes (`theme-{client}.css`), atmospheres, or dark mode | Theming |
+| `bds-motion` | Adding animation, scroll-reveal or transitions; consuming `animations.css`, `motion-classes.css` or the animation toolkit; honouring the reduced-motion contract | Motion (cross-cuts Foundations and Patterns) |
+| `bds-content` | Working with the Brik Content System: industry packs, voice patterns, vocabularies. Imports from `@brikdesigns/bds/content-system` | Content System |
+| `paper-design` | Iterating in a Paper canvas (HTML/CSS preview) before writing component code | Pre-implementation |
+
+<Callout type="info">
+  `bds-content` is named for the import path (`@brikdesigns/bds/content-system`), not the historical "BCS" name.
+</Callout>
+
+## Discipline
+
+1. **Tags are stable identifiers, not descriptions.** Renaming one forces a corpus migration. New tags are additive.
+2. **The tag is what the agent is doing**, not what the content is about. An agent doing X retrieves the X tag.
+3. **No catch-all `general` tag.** A chunk that fits no tag is an invariant for CLAUDE.md, not a rag chunk.
+4. **Pick from the list; don't invent.** A consumer that needs a tag the list lacks adds it in brik-llm first.
+
+## Full vocabulary and keeping this page current
+
+The complete tag set, including the process, decisions and infrastructure tags that are internal Brik concerns, lives in [`rag-workflow-types.md`](https://github.com/brikdesigns/brik-llm/blob/main/.claude/references/rag-workflow-types.md) in brik-llm. That file is the source of truth.
+
+When a BDS-aligned tag is added, renamed or retired there, update the table above in the same change window: open a brik-bds PR that edits this page and cite the brik-llm PR that moved the vocabulary.
