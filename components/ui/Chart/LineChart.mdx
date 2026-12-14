@@ -1,0 +1,29 @@
+import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks';
+import { ComponentLinks } from '../../../.storybook/blocks/ComponentLinks';
+import * as Stories from './LineChart.stories';
+
+<Meta of={Stories} />
+
+# Line chart
+
+<ComponentLinks slug="chart" name="Chart" />
+
+Shows how values change over continuous time. Not sure it is the right chart? See the [chart-selection guide](/?path=/docs/charts-overview--overview).
+
+## Default
+
+With more than one series, each line is labelled at its end.
+
+<Canvas of={Stories.Default} />
+
+## Patterns
+
+### Dark theme
+
+<Canvas of={Stories.LineDark} />
+
+## Props
+
+`LineChart` extends `ChartBaseProps` (title, description, height, loading, error, empty, emptyState). Data rows are `ChartDatum`; value text goes through a `ChartValueFormatter`.
+
+<ArgTypes of={Stories} />

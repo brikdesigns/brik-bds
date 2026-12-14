@@ -1,0 +1,35 @@
+import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks';
+import { ComponentLinks } from '../../../.storybook/blocks/ComponentLinks';
+import * as Stories from './DonutChart.stories';
+
+<Meta of={Stories} />
+
+# Donut chart
+
+<ComponentLinks slug="chart" name="Chart" />
+
+Shows each category's share of a whole, with the total in the centre. Use it at 5 categories or fewer; with 6 or more, use a [bar chart](/?path=/docs/charts-bar-chart--overview). See the [chart-selection guide](/?path=/docs/charts-overview--overview).
+
+## Default
+
+<Canvas of={Stories.Default} />
+
+## Variants
+
+### Status donut
+
+When a slice *is* a status, colour it with `positive`, `warning` or `negative` via `colors`.
+
+<Canvas of={Stories.StatusDonut} />
+
+## Patterns
+
+### Dark theme
+
+<Canvas of={Stories.DonutDark} />
+
+## Props
+
+`DonutChart` extends `ChartBaseProps` (title, description, height, loading, error, empty, emptyState). Data rows are `ChartDatum`; value text goes through a `ChartValueFormatter`.
+
+<ArgTypes of={Stories} />

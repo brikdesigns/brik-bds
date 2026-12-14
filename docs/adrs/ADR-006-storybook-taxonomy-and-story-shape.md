@@ -1,6 +1,6 @@
 # ADR-006 — Storybook Taxonomy + Story Shape
 
-**Status:** Accepted (2026-04-26); Part A amended 2026-05-16 (6-bucket flat taxonomy — see Amendments); Part B amended 2026-05-18 (canonical first-story name → `Default`); Part A amended 2026-05-18 (post-flatten audit corrections); Part A amended 2026-05-18 (table top-up for net-new members since 2026-05-16 — see Amendments); Part A amended 2026-07-22 (Cards top-level, Sections→Navigation, Blueprints promoted, Foundation/Assets populated, Displays dissolved — see Amendments)
+**Status:** Accepted (2026-04-26); Part A amended 2026-05-16 (6-bucket flat taxonomy — see Amendments); Part B amended 2026-05-18 (canonical first-story name → `Default`); Part A amended 2026-05-18 (post-flatten audit corrections); Part A amended 2026-05-18 (table top-up for net-new members since 2026-05-16 — see Amendments); Part A amended 2026-12-14 (`Charts/` top-level, chart family split per chart); Part A amended 2026-07-22 (Cards top-level, Sections→Navigation, Blueprints promoted, Foundation/Assets populated, Displays dissolved — see Amendments)
 **Date:** 2026-04-26
 **Supersedes:** —
 **Superseded by:** —
@@ -160,6 +160,20 @@ Pre-existing `*.stories.tsx` files keep whatever shape ADR-007's page-recipe pas
 - Existing files are not retroactively swept. See Migration above for why.
 
 ## Amendments
+
+### 2026-12-14 — Part A: `Charts/` top-level added; chart family split into one page per chart
+
+OPERATOR SAID 2026-12-14 (chat, `~/.claude/projects/-Users-nickstanerson-Documents-GitHub-brik-brik-bds/ade4508c-b974-4bdd-9a21-4399210642ab.jsonl:4`): "Let’s use Fable to perorm a comprehensive audit our storybook. We’re looking for broken components, broken formatting, inconsistent logic, fragmented logic. Let’s ensure our components are well built and categorized. We should have storybook best practices in place on when to create a story vs a establishing a component control property. Let’s also have “Chart” become its own category “Charts” along with Components and Containers. Our current chart component includes a number of nested components in one story - is this the right way to build our chart components? Should we individual? Let’s also look at components like “cell-link” - how is this different from text-link and table cell types? Let’s look at our table component - is this built properly? We have 15 stories. Is data-section and data-view built properly? Does this tie into our read-mode page logic?"
+
+The new top-level is `Charts/`, placed after `Containers/` in `storySort.order`. `Components/chart` becomes `Charts/bar-chart`, `Charts/line-chart`, `Charts/donut-chart` and `Charts/sparkline`, plus a docs-only `Charts/overview` pinned first. Forward-only `title:` re-title and file split; no component code or export changes.
+
+AGENT DECIDED (revisable): one story file and one MDX page per chart, not one combined file.
+
+- **Evidence.** `Chart.stories.tsx` had one meta with `component: BarChart`, so the `Line`, `Donut`, `StatusDonut` and `SparklineInStat` stories were argless `render` stories with dead Controls, and `<ArgTypes of={Stories}>` documented `BarChart` props only. `LineChart` (`xKey`, `yAxisLabel`), `DonutChart` (`valueKey`, `centerLabel`, `colors`) and `Sparkline` (`pointLabels`, `label`) had no props table. The DataView "four views, one meta" exception (story-shape standard, Rule 4) does not apply: those views share one prop surface; the charts do not.
+- **Kept deliberately.** The `*Dark` stories and the Loading, Empty and ErrorState stories stay for now. They break the story-vs-control matrix (theme is a toolbar global; loading and error are Controls), but they are the only dark-theme and state baselines the visual gate holds for charts. Removing them is a separate decision.
+- **`ChartFrame`.** Public export with no story; documented in the `Charts/overview` page instead, which also holds the one chart-selection table.
+- **Revert.** Re-title the four files back to `Components/chart` and merge them into one `Chart.stories.tsx` / `Chart.mdx`; drop `Charts` from `preview.tsx`.
+- **Visual baselines.** The `components-chart-*` baselines are keyed by story id and are re-keyed by the **Update Visual Baselines** workflow (`visual:rebaseline` label), never locally.
 
 ### 2026-11-12 — Part A: `Containers/calendar` → `Components/calendar` (#2148)
 
