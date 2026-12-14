@@ -43,6 +43,12 @@ describe('legend renders only with more than one series', () => {
     expect(html.match(/<button/g)).toHaveLength(3);
   });
 
+  it('ChartLegend renders a detail beside the name and keeps the name', () => {
+    const html = renderLegend({ items: items.map((i) => ({ ...i, detail: '12 h' })) });
+    expect(html).toContain('bds-chart__legend-detail');
+    expect(html).toContain(items[0].label);
+  });
+
   it('a single-series BarChart renders no legend', () => {
     const html = renderToStaticMarkup(
       createElement(BarChart, {
