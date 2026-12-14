@@ -40,11 +40,11 @@ Stat pairs a figure with what it counts, plus an optional detail line, as one un
 
 ### Single-stat anatomy
 
-Top to bottom: label · value · detail · meta badge and trend · supplementary slot · description. `meta` takes a Badge, `trend` takes `{ delta, direction }`, `supplementary` takes a ProgressBar or Meter, and `description` clamps to two lines.
+Top to bottom: label · value · detail · meta badge and trend · supplementary slot · description. `meta` takes a Badge, `trend` takes `{ delta, direction }`, `supplementary` takes one Sparkline, ProgressBar or Meter, and `description` clamps to two lines.
 
 <Canvas of={Stories.SingleStat} />
 
-Use it for how a metric is performing right now. A number over a period is a chart, not a Stat with a sparkline in `supplementary`.
+Use it for how a metric is performing right now. A Sparkline in `supplementary` is a glance at the recent trend behind the figure, never the period's only view: a number over a period that people need to read is a chart. A bordered stat is `Card layout="metric"`; its slot rules are the Card docs' Stat card standard.
 
 ### On color
 
