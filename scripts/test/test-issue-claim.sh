@@ -772,6 +772,18 @@ assert_ok "…and refused all the same, rc 1" grep -q '^rc=1$' <<<"$OUT"
 OUT="$(claim_out ':')"
 assert_not "new-task.sh (no BRIK_RESUME_HANDOFF) never reads a resumed claim as a duplicate" grep -q 'DUPLICATE PICKUP' <<<"$OUT"
 
+# A hand-off's hold yields only to the /resume of THAT hand-off (brik-llm#5909).
+HOLD_AT="2026-12-09T05:00:00Z"
+jq -cn --arg b "$(claim_marker_body rival-host task/theirs "$(date -u +%Y-%m-%dT%H:%M:%SZ)" rival-session "" "$HOLD_AT")" \
+  '{id: 42, login: "nstaner", created_at: "2026-12-09T12:46:00Z", body: $b}' >"$GH_COMMENTS"
+OUT="$(claim_out "export BRIK_RESUME_HANDOFF='$HOLD_AT'")"
+assert_ok "the /resume of the hand-off that placed the hold takes it, rc 0" grep -q '^rc=0$' <<<"$OUT"
+OUT="$(claim_out "export BRIK_RESUME_HANDOFF='2026-12-09T09:00:00Z'")"
+assert_ok "a hold placed by a DIFFERENT hand-off still refuses, rc 1" grep -q '^rc=1$' <<<"$OUT"
+assert_ok "…and names the hold it refused on" grep -qF "Held for the /resume of the hand-off posted $HOLD_AT" <<<"$OUT"
+OUT="$(claim_out ':')"
+assert_ok "a hold refuses new-task.sh (no BRIK_RESUME_HANDOFF), rc 1" grep -q '^rc=1$' <<<"$OUT"
+
 # The holder's own refresh — new-task.sh after the /resume claim — carries no
 # stamp. Dropping the row there would blind every later pickup.
 jq -cn --arg b "$(claim_marker_body "$(hostname -s)" task/mine "$(date -u +%Y-%m-%dT%H:%M:%SZ)" me "" "" "$DUP_AT")" \
