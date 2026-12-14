@@ -36,9 +36,9 @@ name: issue-facet-gate
 #             and `icebox` (parked behind a trigger; not active backlog).
 #             Sub-issues are NOT exempt: they are sized independently of the
 #             parent (issue-style.md:194, :326).
-#   priority  Sub-issues only. A `meta:project` parent still carries a ROADMAP
-#             priority — gh-issue-hygiene.py:278-281 makes the same distinction,
-#             exempting Projects from size but never from priority.
+#   priority  None. Every issue carries its own, sub-issues and `meta:project`
+#             parents included (OPERATOR CHOSE 2026-12-07: "Should sub-issues get
+#             their own priority label?" → "1", brik-llm#6062).
 #   theme     `meta:project` only. A theme describes one unit of work; a Project
 #             spans several and its children each carry their own. There is no
 #             inheritance rule for theme, so sub-issues are NOT exempt.
@@ -118,7 +118,7 @@ jobs:
               {
                 prefix: 'priority:',
                 needs: 'needs:priority',
-                exempt: c => c.isSubIssue,
+                exempt: () => false,
                 advice: 'Add one — `priority:p0-now` / `p1-week` / `p2-month` / `p3-someday`. If it is parked behind a trigger rather than scheduled, use `icebox` instead.',
               },
               {
@@ -166,8 +166,8 @@ jobs:
                 labels: [], sub: false, expect: ['needs:size', 'needs:priority', 'needs:theme', 'needs:model'] },
               { name: 'fully labelled issue needs nothing',
                 labels: ['size:s', 'priority:p1-week', 'theme:tech-debt', 'model:sonnet'], sub: false, expect: [] },
-              { name: 'sub-issue inherits priority, still needs its own size, theme and model',
-                labels: [], sub: true, expect: ['needs:size', 'needs:theme', 'needs:model'] },
+              { name: 'sub-issue needs its own priority, size, theme and model',
+                labels: [], sub: true, expect: ['needs:size', 'needs:priority', 'needs:theme', 'needs:model'] },
               { name: 'meta:project carries a roadmap priority but no size, theme or model',
                 labels: ['meta:project'], sub: false, expect: ['needs:priority'] },
               { name: 'icebox needs no size, still needs priority, theme and model',
@@ -266,7 +266,7 @@ jobs:
                 '',
                 ...lines,
                 '',
-                `Each \`needs:*\` flag clears automatically once the matching label (or Issue Type) is set. Exemptions: sub-issues inherit priority from their parent (size, theme and model are their own); \`meta:project\` parents carry no size, theme or model of their own; \`icebox\` issues need no size.`,
+                `Each \`needs:*\` flag clears automatically once the matching label (or Issue Type) is set. Exemptions: none for priority (sub-issues carry their own); \`meta:project\` parents carry no size, theme or model of their own; \`icebox\` issues need no size.`,
               ].join('\n'),
             });
             core.info(`Flagged #${number}: ${missing.map(f => f.needs).join(', ')}`);
