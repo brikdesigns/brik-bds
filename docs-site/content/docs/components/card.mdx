@@ -174,6 +174,53 @@ Three more optional slots pass through to the `Stat` inside: `trend` (`{ directi
 />
 ```
 
+### Stat card standard
+
+A product UI has **one stat card: `Card layout="metric"`**. An app-local wrapper (a `StatTile`) or a hand-built `<Card><Stat /></Card>` is a second pattern; replace it with this layout. A bare [Stat](/docs/components/stat) stays for an unbordered band: a marketing stats band, or a row of figures inside a section that already has a surface.
+
+Each slot holds one thing:
+
+| Slot | Holds | Rule |
+|---|---|---|
+| `overline` | What the figure counts | Required |
+| `title` | The figure, pre-formatted: a number, amount, percentage, date or `—` | Required. One figure |
+| `detail` | One line of text about the figure: its period, unit, source, or the population behind it (`3 of 12 active clients`) | Optional. One line, at most one figure |
+| `trend` | The change against a prior period, `{ direction, delta }` | Optional |
+| `supplementary` | One [Sparkline](/docs/components/chart#sparkline) (the recent trend behind the figure), [ProgressBar](/docs/components/progress-bar) or [Meter](/docs/components/meter) (the part of a whole the figure states) | Optional. One visual, never two |
+| `description` | Context for the figure, two lines at most | Optional. Use it or `detail`, not both |
+| `action` | One link to the list or record behind the figure (`TextLink size="sm"`, `LinkButton`) | Optional. Navigation only |
+| `media` | A leading glyph for a labelled selection (a `ServiceTag`) | Optional |
+
+#### Never in a stat card
+
+- A Badge, Tag or Dot. The figure's state reads from `trend` or a Meter's thresholds; a status that needs a label belongs on the record page. `layout="metric"` does not pass Stat's `meta` slot through.
+- Two figures in one slot (`3 ($1,200)`, `$800 outstanding · $200 overdue`). Each figure gets its own card, or the breakdown is a chart.
+- A Sparkline, ProgressBar or Meter in `detail`, or beside the card. It goes in `supplementary`.
+- Several lines stacked in `detail`. Facts about a record go in a [FieldGrid](/docs/components/field-grid).
+- A button that changes data (Refresh, Retry) in `action`. It goes in the section header's actions.
+
+```tsx
+{/* ✗ two figures in the value, a Badge and stacked lines in detail, a mutating action */}
+<Card
+  layout="metric"
+  overline="Paid"
+  title="3 ($1,200)"
+  detail={<><Badge status="positive">Good</Badge><span>Checked today</span><span>Host: Netlify</span></>}
+  action={<Button onClick={refresh}>Refresh</Button>}
+/>
+
+{/* ✓ one figure, one detail line, one visual, one link */}
+<Card
+  layout="metric"
+  overline="Paid this month"
+  title="$1,200"
+  detail="3 invoices"
+  trend={{ direction: 'up', delta: '+8% vs last month' }}
+  supplementary={<Sparkline label="Paid per month, last 6 months" data={paid} />}
+  action={<TextLink href="/invoices" size="sm">View invoices</TextLink>}
+/>
+```
+
 ## Control layout
 
 `layout="control"` is the canonical settings and integration row. Leading `media` (logo) plus `title` and `description` on the left; `connectionStatus` indicator and `action` on the right.
@@ -299,7 +346,7 @@ Slots by layout:
 |---|---|
 | `stack` | `media`, `overline`, `title`, `children`, `action`, `badge`, `serviceLine`, `variant`, `mediaTreatment`, `href` |
 | `row` | the `stack` set plus `imageWidth`, minus `mediaTreatment` |
-| `metric` | `media`, `overline`, `title`, `detail`, `action` |
+| `metric` | `media`, `overline`, `title`, `detail`, `trend`, `supplementary`, `description`, `action` |
 | `control` | `media`, `title`, `description`, `action`, `actionAlign`, `connectionStatus`, `stamp`, `readOnly`, `manageHref`, `onSetup`, `onRetry`, `onEnable` |
 
 All modes accept standard `<div>` HTML attributes (excluding `title`, which is repurposed by the layouts and the control layout).
