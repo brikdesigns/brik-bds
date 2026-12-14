@@ -240,7 +240,7 @@ describe('chart block slots (#3511)', () => {
 
   it('adds no wrapper elements when no slot is set', () => {
     const out = html({});
-    for (const cls of ['__headline', '__kpis', '__split', '__aside', '--split']) {
+    for (const cls of ['__headline', '__kpis', '__split', '__aside', '--layout-split']) {
       expect(out).not.toContain(`bds-chart${cls}`);
     }
   });

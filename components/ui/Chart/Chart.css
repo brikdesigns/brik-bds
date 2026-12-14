@@ -19,9 +19,9 @@
 
 /* Headline, KPI strip, aside + split (#3511). The split block is the size
    container, so the plot/aside columns follow the block's own width, not the
-   viewport. Only `--split` takes containment; stacked charts are unchanged.
+   viewport. Only `--layout-split` takes containment; stacked charts are unchanged.
    The threshold is a literal px: a container condition cannot read var(). */
-.bds-chart--split {
+.bds-chart--layout-split {
   container-type: inline-size;
 }
 

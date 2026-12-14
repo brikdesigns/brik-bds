@@ -172,7 +172,7 @@ export function ChartFrame({
   );
 
   return (
-    <section className={bdsClass('bds-chart', isSplit && 'bds-chart--split', className)} aria-labelledby={titleId} {...props}>
+    <section className={bdsClass('bds-chart', isSplit && 'bds-chart--layout-split', className)} aria-labelledby={titleId} {...props}>
       <div className="bds-chart__header">
         <div className="bds-chart__heading">
           <h2 id={titleId} className="bds-chart__title">
