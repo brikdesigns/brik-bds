@@ -4,7 +4,8 @@
  * a preset to `PRESETS`, never a second runtime.
  *
  * Contract: an element marked `data-bds-scroll-motion="<value>"` gets its
- * scroll progress written to `--bds-scroll-motion-y` (px). CSS (`ScrollMotion.css`)
+ * scroll progress written to the preset's custom property (`--bds-scroll-motion-y` px for
+ * `parallax`, `--bds-scroll-motion-scale` for `zoom`). CSS (`ScrollMotion.css`)
  * turns that into the visual; this module owns no styling and no duration.
  *
  * Reduced motion (ADR-039 § B4): `initScrollMotion` returns without starting, so
@@ -24,8 +25,30 @@ export const PARALLAX_RANGE = 0.08;
  */
 export const PARALLAX_OVERSCAN = 0.1;
 
-const PRESETS: Record<string, (progress: number, height: number) => number> = {
-  parallax: (progress, height) => (progress - 0.5) * 2 * PARALLAX_RANGE * height,
+/** Scale the image reaches at the end of the scroll range (rest, and reduced motion, is 1). */
+export const ZOOM_MAX_SCALE = 1.15;
+
+interface Preset {
+  /** The custom property the CSS reads. */
+  property: string;
+  /** Number written to it (unit appended). */
+  value: (progress: number, height: number) => number;
+  unit: string;
+}
+
+const PRESETS: Record<string, Preset> = {
+  parallax: {
+    property: '--bds-scroll-motion-y',
+    value: (progress, height) => (progress - 0.5) * 2 * PARALLAX_RANGE * height,
+    unit: 'px',
+  },
+  // Grows from 1 (entering) to ZOOM_MAX_SCALE (leaving); never below 1, so the
+  // frame's clip never shows an empty edge.
+  zoom: {
+    property: '--bds-scroll-motion-scale',
+    value: (progress) => 1 + (ZOOM_MAX_SCALE - 1) * progress,
+    unit: '',
+  },
 };
 
 /**
@@ -42,10 +65,47 @@ export function scrollProgress(rect: { top: number; height: number }, viewportHe
 /** Offset in px for a preset at a progress; 0 for an unknown value. */
 export function scrollMotionOffset(value: string, progress: number, height: number): number {
   const preset = PRESETS[value];
-  return preset ? preset(progress, height) : 0;
+  return preset ? preset.value(progress, height) : 0;
 }
 
 export const SCROLL_MOTION_SELECTOR = '[data-bds-scroll-motion]';
+
+interface Entry {
+  update: () => void;
+}
+
+// The registry: every running element, and the ONE scroll/resize listener pair that
+// serves them all. The listener attaches when the first element starts and detaches
+// when the last stops; a new value adds a preset, never a listener.
+const registry = new Map<HTMLElement, Entry>();
+let attached: { win: Window; onChange: () => void } | null = null;
+
+/** Snapshot of the registry, for tests: running elements and attached scroll listeners (0 or 1). */
+export function scrollMotionRegistry(): { elements: number; listeners: number } {
+  return { elements: registry.size, listeners: attached ? 1 : 0 };
+}
+
+function attach(win: Window) {
+  if (attached) return;
+  let frame = 0;
+  const onChange = () => {
+    if (frame) return;
+    frame = win.requestAnimationFrame(() => {
+      frame = 0;
+      registry.forEach((entry) => entry.update());
+    });
+  };
+  win.addEventListener('scroll', onChange, { passive: true });
+  win.addEventListener('resize', onChange);
+  attached = { win, onChange };
+}
+
+function detach() {
+  if (!attached || registry.size > 0) return;
+  attached.win.removeEventListener('scroll', attached.onChange);
+  attached.win.removeEventListener('resize', attached.onChange);
+  attached = null;
+}
 
 /**
  * Starts the runtime on `root` (when marked) and every marked element under it. Returns a cleanup
@@ -55,42 +115,36 @@ export const SCROLL_MOTION_SELECTOR = '[data-bds-scroll-motion]';
 export function initScrollMotion(root: ParentNode = document, win: Window = window): () => void {
   if (win.matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
 
-  const running = new Map<HTMLElement, () => void>();
   const stops: Array<() => void> = [];
 
   const start = (el: HTMLElement) => {
     const value = el.dataset.bdsScrollMotion ?? '';
-    if (!(value in PRESETS) || running.has(el)) return;
-    let frame = 0;
+    const preset = PRESETS[value];
+    if (!preset || registry.has(el)) return;
     const update = () => {
-      frame = 0;
       const rect = el.getBoundingClientRect();
       const progress = scrollProgress(rect, win.innerHeight);
-      el.style.setProperty('--bds-scroll-motion-y', `${scrollMotionOffset(value, progress, rect.height)}px`);
+      el.style.setProperty(preset.property, `${preset.value(progress, rect.height)}${preset.unit}`);
     };
-    const schedule = () => {
-      if (!frame) frame = win.requestAnimationFrame(update);
-    };
-    // Offset first, flag second: the CSS only applies once the flag is set, so the
+    // Value first, flag second: the CSS only applies once the flag is set, so the
     // custom property is always defined by then.
     update();
     el.setAttribute('data-bds-scroll-motion-active', '');
-    win.addEventListener('scroll', schedule, { passive: true });
-    win.addEventListener('resize', schedule);
-    const stop = () => {
-      win.removeEventListener('scroll', schedule);
-      win.removeEventListener('resize', schedule);
-      if (frame) win.cancelAnimationFrame(frame);
+    registry.set(el, { update });
+    attach(win);
+    stops.push(() => {
       el.removeAttribute('data-bds-scroll-motion-active');
-      el.style.removeProperty('--bds-scroll-motion-y');
-      running.delete(el);
-    };
-    running.set(el, stop);
-    stops.push(stop);
+      el.style.removeProperty(preset.property);
+      registry.delete(el);
+      detach();
+    });
   };
 
   // The root itself may be the marked element (the React rail marks the node it owns).
-  if (root instanceof HTMLElement && root.matches(SCROLL_MOTION_SELECTOR)) start(root);
+  if (typeof HTMLElement !== 'undefined' && root instanceof HTMLElement &&root.matches(SCROLL_MOTION_SELECTOR)) start(root);
   root.querySelectorAll<HTMLElement>(SCROLL_MOTION_SELECTOR).forEach(start);
-  return () => stops.forEach((stop) => stop());
+
+  return () => {
+    stops.splice(0).forEach((stop) => stop());
+  };
 }

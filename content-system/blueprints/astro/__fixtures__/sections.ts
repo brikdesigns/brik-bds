@@ -438,6 +438,14 @@ const heroSplitParallax: Section = {
   scrollMotion: 'parallax',
 };
 
+// The zoom (scroll-zoom) treatment of the split hero (#3502). Same content as
+// `heroSplit`; only `scrollMotion` differs.
+const heroSplitZoom: Section = {
+  ...heroSplit,
+  sectionKey: 'hero-split-zoom',
+  scrollMotion: 'zoom',
+};
+
 // ── TestimonialsCardGrid (brik-bds#3190) ────────────────────────────────────
 // The first item carries a rating; the second has none (no stars row) and no
 // avatar — both are optional and render only when supplied.
@@ -877,6 +885,7 @@ const SECTIONS: Record<string, Section> = {
   'Features:bento-images': featuresBentoImages,
   CalloutPanel: calloutPanel,
   'Hero:split-parallax': heroSplitParallax,
+  'Hero:split-zoom': heroSplitZoom,
   StatsBar: statsBar,
   'StatsBar:count-up': statsBarCountUp,
   TestimonialsFeaturedLarge: testimonialsFeaturedLarge,

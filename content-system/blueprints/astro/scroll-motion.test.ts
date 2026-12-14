@@ -1,5 +1,8 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import {
+  ZOOM_MAX_SCALE,
+  initScrollMotion,
+  scrollMotionRegistry,
   PARALLAX_OVERSCAN,
   PARALLAX_RANGE,
   scrollMotionOffset,
@@ -30,6 +33,69 @@ describe('parallax offset', () => {
     expect(PARALLAX_RANGE).toBeLessThan(PARALLAX_OVERSCAN);
   });
   it('is 0 for an unknown value', () => {
-    expect(scrollMotionOffset('zoom', 1, 400)).toBe(0);
+    expect(scrollMotionOffset('nope', 1, 400)).toBe(0);
+  });
+});
+
+describe('zoom scale', () => {
+  it('rests at 1, reaches ZOOM_MAX_SCALE at the end, never below 1', () => {
+    expect(scrollMotionOffset('zoom', 0, 400)).toBe(1);
+    expect(scrollMotionOffset('zoom', 1, 400)).toBeCloseTo(ZOOM_MAX_SCALE);
+    expect(scrollMotionOffset('zoom', 0.5, 400)).toBeGreaterThan(1);
+  });
+});
+
+describe('registry: one scroll listener for every value', () => {
+  // Node env: a minimal fake window/element, enough for the runtime's contract.
+  const fakeEl = (value: string) =>
+    ({
+      dataset: { bdsScrollMotion: value },
+      getBoundingClientRect: () => ({ top: 100, height: 400 }),
+      style: { setProperty: vi.fn(), removeProperty: vi.fn() },
+      setAttribute: vi.fn(),
+      removeAttribute: vi.fn(),
+    }) as unknown as HTMLElement;
+  const fakeWin = () => {
+    const add = vi.fn();
+    const remove = vi.fn();
+    const win = {
+      innerHeight: 800,
+      matchMedia: () => ({ matches: false }),
+      addEventListener: add,
+      removeEventListener: remove,
+      requestAnimationFrame: vi.fn(() => 1),
+      cancelAnimationFrame: vi.fn(),
+    } as unknown as Window;
+    return { win, add, remove };
+  };
+  const rootOf = (els: HTMLElement[]) => ({ querySelectorAll: () => els }) as unknown as ParentNode;
+  const scrollCalls = (fn: ReturnType<typeof vi.fn>) => fn.mock.calls.filter(([type]) => type === 'scroll');
+  const stops: Array<() => void> = [];
+  afterEach(() => stops.splice(0).forEach((s) => s()));
+
+  it('attaches a single scroll listener however many elements and values run', () => {
+    const { win, add } = fakeWin();
+    const els = [fakeEl('parallax'), fakeEl('zoom'), fakeEl('zoom')];
+    stops.push(initScrollMotion(rootOf(els), win));
+    stops.push(initScrollMotion(rootOf(els), win)); // a second init must not add another
+    expect(scrollCalls(add)).toHaveLength(1);
+    expect(scrollMotionRegistry()).toEqual({ elements: 3, listeners: 1 });
+  });
+
+  it('detaches the listener when the last element stops', () => {
+    const { win, remove } = fakeWin();
+    const stop = initScrollMotion(rootOf([fakeEl('zoom')]), win);
+    stop();
+    expect(scrollMotionRegistry()).toEqual({ elements: 0, listeners: 0 });
+    expect(scrollCalls(remove)).toHaveLength(1);
+  });
+
+  it('writes the zoom scale property for zoom and y for parallax', () => {
+    const { win } = fakeWin();
+    const z = fakeEl('zoom');
+    const p = fakeEl('parallax');
+    stops.push(initScrollMotion(rootOf([z, p]), win));
+    expect((z.style.setProperty as ReturnType<typeof vi.fn>).mock.calls[0][0]).toBe('--bds-scroll-motion-scale');
+    expect((p.style.setProperty as ReturnType<typeof vi.fn>).mock.calls[0][0]).toBe('--bds-scroll-motion-y');
   });
 });
