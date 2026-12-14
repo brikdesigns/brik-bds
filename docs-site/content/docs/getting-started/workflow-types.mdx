@@ -1,13 +1,13 @@
 ---
 title: Workflow types
-description: The seven BDS-aligned workflow_type tags used to label Claude calls and brik-rag queries that build with BDS, and when each one fires.
+description: The eight BDS-aligned workflow_type tags used to label Claude calls and brik-rag queries that build with BDS, and when each one fires.
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout';
 
-Every Claude call a Brik app makes through `@brikdesigns/claude-client` carries a `workflow_type` tag. The tag is the segmentation label in Helicone, and it is also the filter agents pass to `brik-rag query --workflow-type <tag>` to pull the right canon. When the work is building UI from BDS, the tag comes from the seven below.
+Every Claude call a Brik app makes through `@brikdesigns/claude-client` carries a `workflow_type` tag. The tag is the segmentation label in Helicone, and it is also the filter agents pass to `brik-rag query --workflow-type <tag>` to pull the right canon. When the work is building UI from BDS, the tag comes from the eight below.
 
-## The seven BDS-aligned tags
+## The eight BDS-aligned tags
 
 Each tag maps to a BDS sidebar top-level, plus motion, content and Paper as cross-cutting concerns.
 
@@ -20,6 +20,7 @@ Each tag maps to a BDS sidebar top-level, plus motion, content and Paper as cros
 | `bds-motion` | Adding animation, scroll-reveal or transitions; consuming `animations.css`, `motion-classes.css` or the animation toolkit; honouring the reduced-motion contract | Motion (cross-cuts Foundations and Patterns) |
 | `bds-content` | Working with the Brik Content System: industry packs, voice patterns, vocabularies. Imports from `@brikdesigns/bds/content-system` | Content System |
 | `paper-design` | Iterating in a Paper canvas (HTML/CSS preview) before writing component code | Pre-implementation |
+| `component-css-authoring` | Retrieving canon before writing or changing component CSS; set by the `canon-css` skill | Components (CSS) |
 
 <Callout type="info">
   `bds-content` is named for the import path (`@brikdesigns/bds/content-system`), not the historical "BCS" name.
