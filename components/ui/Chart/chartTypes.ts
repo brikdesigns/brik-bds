@@ -43,9 +43,11 @@ export interface ChartSeries {
    * colour across every chart on a page.
    */
   color?: ChartColor;
+  /** Trailing legend text beside the name — the series total, say. The name stays; the colour is never the only label. */
+  detail?: string;
 }
 
-/** One row of chart data. Category / x fields are strings, numbers or Dates; series fields are numbers. */
+/**One row of chart data. Category / x fields are strings, numbers or Dates; series fields are numbers. */
 export type ChartDatum = Record<string, string | number | Date | null | undefined>;
 
 /** Formats a numeric value for axis ticks, tooltips and the data table. */

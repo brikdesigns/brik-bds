@@ -123,6 +123,26 @@ export const Horizontal: Story = {
   },
 };
 
+/** @summary Horizontal bars with a legend showing each series total */
+export const HorizontalValuedLegend: Story = {
+  args: {
+    title: 'Hours by service line',
+    description: 'Last 90 days',
+    data: [
+      { service: 'Design', billable: 120, internal: 30 },
+      { service: 'Development', billable: 210, internal: 45 },
+      { service: 'Marketing', billable: 90, internal: 20 },
+    ],
+    categoryKey: 'service',
+    series: [
+      { key: 'billable', label: 'Billable', detail: '420 h' },
+      { key: 'internal', label: 'Internal', detail: '95 h' },
+    ],
+    orientation: 'horizontal',
+    valueAxisLabel: 'Hours logged',
+  },
+};
+
 /** @summary Grouped columns — two series with a toggling legend */
 export const GroupedSeries: Story = {
   args: {
