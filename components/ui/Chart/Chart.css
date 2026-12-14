@@ -17,6 +17,39 @@
   color: var(--bds-text-primary);
 }
 
+/* Headline, KPI strip, aside + split (#3511). The split block is the size
+   container, so the plot/aside columns follow the block's own width, not the
+   viewport. Only `--split` takes containment; stacked charts are unchanged.
+   The threshold is a literal px: a container condition cannot read var(). */
+.bds-chart--split {
+  container-type: inline-size;
+}
+
+.bds-chart__kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); /* bds-lint-ignore — KPI cell minimum, no container-width token exists */
+  gap: var(--bds-gap-lg);
+}
+
+.bds-chart__split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--bds-gap-lg);
+}
+
+.bds-chart__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bds-gap-md);
+  min-width: 0;
+}
+
+@container (min-width: 640px) {
+  .bds-chart__split {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
 .bds-chart__header {
   display: flex;
   flex-wrap: wrap;

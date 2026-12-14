@@ -248,6 +248,48 @@ export const StatusDonut: Story = {
 
 /* ─── Sparkline ───────────────────────────────────────────────── */
 
+/** @summary Chart block, stacked — headline, KPI strip, plot, table */
+export const BlockStacked: Story = {
+  args: {
+    title: 'Revenue',
+    description: 'January to June',
+    data: monthlyRevenue,
+    categoryKey: 'month',
+    series: [{ key: 'revenue', label: 'Revenue' }],
+    valueFormatter: dollars,
+    headline: {
+      value: '$48.2k',
+      label: 'Revenue, last 6 months',
+      trend: { delta: '+12%', direction: 'up' },
+    },
+    kpis: [
+      { value: '$8.0k', label: 'Monthly average' },
+      { value: '$26.4k', label: 'Best month' },
+      { value: '3', label: 'Months over target' },
+    ],
+  },
+};
+
+/** @summary Chart block, split — plot beside an aside */
+export const BlockSplit: Story = {
+  args: {
+    title: 'Hours by service',
+    description: 'Last 90 days',
+    data: servicesByHours,
+    categoryKey: 'service',
+    series: [{ key: 'hours', label: 'Hours' }],
+    orientation: 'horizontal',
+    arrangement: 'split',
+    headline: { value: '1,240 h', label: 'Logged', trend: { delta: '+8%', direction: 'up' } },
+    aside: (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--bds-gap-md)' }}>
+        <Stat size="lg" value="62%" label="Billable share" />
+        <Stat size="lg" value="14" label="Active engagements" />
+      </div>
+    ),
+  },
+};
+
 /** @summary Sparkline in a Stat's supplementary slot */
 export const SparklineInStat: Story = {
   render: () => (
