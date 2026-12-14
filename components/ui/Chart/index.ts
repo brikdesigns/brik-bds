@@ -15,4 +15,5 @@ export {
   type ChartDatum,
   type ChartValueFormatter,
   type ChartBaseProps,
+  type ChartTableMode,
 } from './chartTypes';

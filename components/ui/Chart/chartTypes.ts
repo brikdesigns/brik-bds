@@ -56,12 +56,17 @@ export interface ResolvedChartSeries extends ChartSeries {
   color: ChartColor;
 }
 
+/** Where a chart's data table opens — under the plot, or in a `Sheet`. */
+export type ChartTableMode = 'inline' | 'sheet';
+
 /** Props every framed chart (`BarChart`, `LineChart`, `DonutChart`) shares with `ChartFrame`. */
 export interface ChartBaseProps {
   /** Chart title — rendered as an `<h2>`. A single-series chart is named by it, so it is required. */
   title: ReactNode;
   /** One line under the title — the period, the unit, the source. */
   description?: ReactNode;
+  /** Where the data table opens: `'inline'` (default) under the plot, or `'sheet'` in a `Sheet`. */
+  tableMode?: ChartTableMode;
   /** Plot height in px, excluding title, legend and axis labels. Default `240`. */
   height?: number;
   /** Render the loading skeleton instead of the chart. */
