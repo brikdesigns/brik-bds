@@ -1,0 +1,55 @@
+import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks';
+import { ComponentLinks } from '../../../.storybook/blocks/ComponentLinks';
+import * as Stories from './BarChart.stories';
+
+<Meta of={Stories} />
+
+# Bar chart
+
+<ComponentLinks slug="chart" name="Chart" />
+
+Compares categories as columns, or as bars with `orientation="horizontal"`. Not sure it is the right chart? See the [chart-selection guide](/?path=/docs/charts-overview--overview).
+
+## Default
+
+A single series needs no legend — the title names it.
+
+<Canvas of={Stories.Default} />
+
+## Variants
+
+### Horizontal bar
+
+<Canvas of={Stories.Horizontal} />
+
+### Grouped series
+
+More than one series shows a legend. Each legend item toggles its series; the last visible series cannot be hidden.
+
+<Canvas of={Stories.GroupedSeries} />
+
+### Stacked series
+
+`stacked` draws one bar per category, its segments summing to the total, in both orientations. The legend re-stacks the visible series. The data table adds a Total column.
+
+<Canvas of={Stories.Stacked} />
+
+## Patterns
+
+### Loading, empty and error
+
+<Canvas of={Stories.Loading} />
+
+<Canvas of={Stories.Empty} />
+
+<Canvas of={Stories.ErrorState} />
+
+### Dark theme
+
+<Canvas of={Stories.BarDark} />
+
+## Props
+
+`BarChart` extends `ChartBaseProps` (title, description, height, loading, error, empty, emptyState). Data rows are `ChartDatum`; value text goes through a `ChartValueFormatter`.
+
+<ArgTypes of={Stories} />

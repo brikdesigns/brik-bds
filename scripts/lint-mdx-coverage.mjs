@@ -7,7 +7,7 @@
  * API is its `index.ts` re-exports (not raw `.tsx` exports — those include
  * internal building blocks like DataView's skeletons that consumers can't
  * import). A public PascalCase export that never appears in the sibling
- * `.mdx` is a coverage gap: invisible to Chromatic and to the Storybook MCP
+ * `.mdx` page is a coverage gap: invisible to Chromatic and to the Storybook MCP
  * payload consumer-repo agents rely on.
  *
  * Exemptions (not gaps):
@@ -81,12 +81,14 @@ for (const name of readdirSync(UI)) {
   const exports = publicExports(dir, name);
   if (exports.size === 0) continue;
 
-  const mdxFile = files.find((f) => f.endsWith('.mdx'));
-  if (!mdxFile) {
+  // A folder may split its docs across several pages (Chart: one per chart plus
+  // an overview) — an export is covered if any of them mentions it.
+  const mdxFiles = files.filter((f) => f.endsWith('.mdx'));
+  if (mdxFiles.length === 0) {
     noMdx.push({ name, exports: [...exports] });
     continue;
   }
-  const mdx = readFileSync(join(dir, mdxFile), 'utf8');
+  const mdx = mdxFiles.map((f) => readFileSync(join(dir, f), 'utf8')).join('\n');
   const missing = [...exports].filter((e) => {
     const re = new RegExp(`(^|[^A-Za-z0-9])${e}([^A-Za-z0-9]|$)`);
     return !re.test(mdx);
