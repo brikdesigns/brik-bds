@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- report-meta: contract in docs/reports/README.md (ADR-046) -->
+<meta name="report-status" content="active">
+<meta name="report-type" content="audit">
+<meta name="report-themes" content="design-system">
+<meta name="report-subject" content="bds">
+<meta name="report-owner" content="nstaner">
+<meta name="report-generated" content="2026-12-14">
+<meta name="report-supersedes" content="none">
+<meta name="report-cadence" content="once">
+<meta name="report-source" content="manual">
+<meta name="report-follow-up" content="brikdesigns/brik-client-portal#8206">
+<meta name="report-follow-up" content="brikdesigns/brik-client-portal#8330">
+<meta name="report-follow-up" content="brikdesigns/brik-client-portal#8331">
+<meta name="report-follow-up" content="brikdesigns/brik-client-portal#8332">
+<meta name="report-follow-up" content="brikdesigns/brik-client-portal#8333">
+<!-- /report-meta -->
+<title>Stat Card Audit</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font: 15px/1.55 -apple-system, "Segoe UI", sans-serif; max-width: 72rem; margin: 2rem auto; padding: 0 1rem; color: #222; background: #fff; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.2rem; margin-top: 2.25rem; border-bottom: 1px solid #ddd; padding-bottom: .25rem; }
+  table { border-collapse: collapse; width: 100%; margin: .75rem 0; font-size: 14px; }
+  th, td { border: 1px solid #ccc; padding: .35rem .5rem; text-align: left; vertical-align: top; }
+  th { background: #f4f4f4; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: .92em; background: #f3f3f3; padding: 0 .2em; overflow-wrap: anywhere; }
+  .answer { background: #eef6ff; border-left: 4px solid #2b6cb0; padding: .75rem 1rem; margin: 1rem 0; }
+  .quote { background: #fff4e5; border-left: 4px solid #dd6b20; padding: .5rem 1rem; margin: .75rem 0; }
+  .wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+
+<h1>Stat Card Audit — 2026-12-14</h1>
+<p>For <a href="https://github.com/brikdesigns/brik-bds/issues/3521">brikdesigns/brik-bds#3521</a>. The rule it measures against: <code>docs-site/content/docs/components/card.mdx</code> § Stat card standard, which lands in the docs PR after this report.</p>
+
+<div class="quote">
+<p>Operator sticky on the portal Builder frame (Figma board, 2026-12-12, quoted in #3521): "Our stat cards need audited since we follow varying layouts with varying elements - indicators, progress-bar, that we need to ensure aligns with our design system UI usage guidelines to avoid UI clutter and one-off code"</p>
+<p>OPERATOR CHOSE 2026-12-12 (brik-client-portal session, <code>ca7c4c1a-e8ef-415c-8082-285c93b31a6f.jsonl:201</code>): table-cell standards and the stat-card audit → "Separate track (Recommended)".</p>
+</div>
+
+<div class="answer">
+<p><strong>The portal draws stat cards three ways at 165 JSX sites in 54 files: <code>Card layout="metric"</code> 95, the portal <code>StatTile</code> 68, bare BDS <code>Stat</code> 2. 68 of 165 sites (every <code>StatTile</code>) are not the one pattern, and 7 of 165 sites in 4 files put the wrong thing in a slot.</strong> Confidence: high. Every site has a file:line, and the classifier's per-variant counts equal an independent grep.</p>
+<ul>
+<li>The rule: one stat card, <code>Card layout="metric"</code>. One figure in <code>title</code>, one line of text in <code>detail</code>, at most one of Sparkline / ProgressBar / Meter in <code>supplementary</code>, one navigation link in <code>action</code>. No Badge or Tag.</li>
+<li>Indicators are rare: 2 of 165 sites carry a Badge, both in the website summary cards. Progress is rarer: 1 of 165 (a Meter, in the right slot).</li>
+<li>No site uses <code>trend</code> (the delta against a prior period): 0 of 165.</li>
+<li><code>StatTile</code> puts its Sparkline <em>beside</em> the Stat (7 sites), not in <code>supplementary</code>. Removing <code>StatTile</code> is already brikdesigns/brik-client-portal#8206, whose AC1 covers all 18 files.</li>
+<li>BDS canon disagreed with itself: Stat's docs called a Sparkline in <code>supplementary</code> wrong, while Card, Chart › Sparkline and the Dashboard archetype all show it. The rule keeps the Sparkline, and the docs PR rewords the Stat callout.</li>
+<li>Fixes are portal work, filed per page and linked from #3521. Nothing is fixed here.</li>
+</ul>
+</div>
+
+<h2>1. Method</h2>
+<table>
+<tr><th>Step</th><th>What it read</th><th>Positive control</th></tr>
+<tr><td>Population</td><td>brik-client-portal <code>origin/staging</code> @ <code>8474d5dcb</code>, every <code>.tsx</code> under <code>src/</code> (810 files), exported with <code>git archive</code></td><td>—</td></tr>
+<tr><td>Variants</td><td>A TypeScript AST pass found every JSX element that is <code>&lt;Card&gt;</code> with <code>layout="metric"</code>, <code>&lt;StatTile&gt;</code>, or <code>&lt;Stat&gt;</code>. <code>src/components/stat-tile.tsx</code> is StatTile's own body, not a use, and is excluded</td><td>Independent grep: <code>layout="metric"</code> 95 lines, <code>&lt;StatTile</code> 68, <code>&lt;Stat </code> 2 outside stat-tile.tsx. All three equal the AST counts. A first grep with <code>\b</code> found 0 StatTiles; macOS <code>git grep -E</code> ignores <code>\b</code>, so it was redone</td></tr>
+<tr><td>Elements</td><td>Per site: Sparkline (for StatTile, its <code>trend</code> prop), trend delta, ProgressBar / Meter, indicator (Badge, Tag, Dot, <code>ScoreTierBadge</code>, <code>meta</code>), link (<code>action</code>, <code>href</code>, TextLink / Button), <code>detail</code></td><td>The two Badge sites and the one Meter site were re-read by hand and match</td></tr>
+<tr><td>Slot breaks</td><td>Flagged by script: a JSX Stack or several <code>Helper</code>s in <code>detail</code>; two interpolated figures joined by <code>·</code> or brackets; a non-link <code>action</code>. All 21 flags were re-read by hand</td><td>14 of 21 flags were dropped as one figure plus its population (<code>N of M active usages</code>) or a qualifier (<code>· list price</code>). The 7 kept are in § 3</td></tr>
+<tr><td>Hand-rolled</td><td><code>className</code> holding <code>stat</code>, <code>metric</code> or <code>kpi</code>, and CSS selectors of the same: 0 stat cards</td><td>The same grep matched <code>status</code> class names, so it could match</td></tr>
+<tr><td>Out of population</td><td><code>KpisSkeleton</code> (<code>admin/ops/page.tsx:29</code>, <code>section-dashboard.tsx:42</code>) draws loading placeholders, not cards. <code>reporting-service-kpis.tsx</code> renders a <code>FieldGrid</code>. The <code>*KpiRow</code> components render <code>StatTile</code>, already counted</td><td>—</td></tr>
+</table>
+
+<h2>2. Variants and their elements</h2>
+<table>
+<tr><th>Variant</th><th>Sites</th><th>Files</th><th>detail</th><th>link</th><th>Sparkline</th><th>Indicator</th><th>Progress</th><th>Trend delta</th></tr>
+<tr><td><code>Card layout="metric"</code></td><td>95</td><td>36</td><td>10</td><td>5</td><td>1 (in <code>detail</code>)</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>Portal <code>StatTile</code></td><td>68</td><td>18</td><td>56</td><td>10</td><td>7 (beside the Stat)</td><td>2</td><td>1 (Meter)</td><td>0</td></tr>
+<tr><td>Bare BDS <code>Stat</code></td><td>2</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th>All</th><th>165</th><th>54</th><th>66</th><th>15</th><th>8</th><th>2</th><th>1</th><th>0</th></tr>
+</table>
+<p>Read each element column as N of the variant's sites. The bare <code>Stat</code> pair (<code>listings-rollup-section.tsx:87-88</code>) sits as a band inside a <code>DataSection</code>, which the rule allows.</p>
+
+<h2>3. Slot breaks</h2>
+<table>
+<tr><th>Site</th><th>Variant</th><th>Break</th><th>Follow-up</th></tr>
+<tr><td><code>app/(auth)/dashboard/payments/page.tsx:73</code></td><td>metric</td><td>Two figures in <code>title</code>: count and amount</td><td>brikdesigns/brik-client-portal#8330 (client route)</td></tr>
+<tr><td><code>components/admin-portfolio-charts.tsx:96</code></td><td>metric</td><td>Sparkline in <code>detail</code>, not <code>supplementary</code></td><td rowspan="2">brikdesigns/brik-client-portal#8331</td></tr>
+<tr><td><code>components/admin-portfolio-charts.tsx:82</code></td><td>StatTile</td><td>Two figures in <code>detail</code> (outstanding · overdue)</td></tr>
+<tr><td><code>components/company-service-detail/projects-tab.tsx:111</code></td><td>metric</td><td>A count per status in <code>detail</code></td><td rowspan="2">brikdesigns/brik-client-portal#8332</td></tr>
+<tr><td><code>components/company-service-detail/projects-tab.tsx:119</code></td><td>metric</td><td>Two figures in <code>detail</code> (blocked · failed)</td></tr>
+<tr><td><code>components/company-profile/website-summary-section.tsx:116</code></td><td>StatTile</td><td>Badge and 2-3 lines in <code>detail</code>; a Refresh button as <code>action</code></td><td rowspan="2">brikdesigns/brik-client-portal#8333</td></tr>
+<tr><td><code>components/company-profile/website-summary-section.tsx:139</code></td><td>StatTile</td><td>Badge and up to 4 lines in <code>detail</code></td></tr>
+</table>
+<p>The pattern break, all 68 <code>StatTile</code> sites, is brikdesigns/brik-client-portal#8206 (AC1: no file in <code>src</code> imports <code>StatTile</code>). Its migration moves each <code>trend</code> Sparkline into <code>supplementary</code>.</p>
+
+<h2>4. Inventory, every site</h2>
+<p>Paths are under <code>src/</code>. Lines are each JSX site's opening tag. A site inside <code>.map()</code> renders once per item and counts once.</p>
+<div class="wrap">
+<table>
+<tr><th>File</th><th>Variant</th><th>Sites</th><th>Lines</th><th>Elements (N of the file's sites)</th></tr>
+<tr><td><code>app/(auth)/admin/(backlog)/backlog/backlog-list-page.tsx</code></td><td>Card layout="metric"</td><td>1</td><td><code>:129</code></td><td>label + value only</td></tr>
+<tr><td><code>app/(auth)/admin/(backlog)/backlog/projects/page.tsx</code></td><td>Card layout="metric"</td><td>1</td><td><code>:42</code></td><td>label + value only</td></tr>
+<tr><td><code>app/(auth)/admin/(backlog)/releases/page.tsx</code></td><td>Card layout="metric"</td><td>4</td><td><code>:45 :46 :51 :56</code></td><td>label + value only</td></tr>
+<tr><td><code>app/(auth)/admin/(documents)/documents/agreements/page.tsx</code></td><td>Card layout="metric"</td><td>3</td><td><code>:57 :58 :59</code></td><td>label + value only</td></tr>
+<tr><td><code>app/(auth)/admin/(documents)/documents/proposals/page.tsx</code></td><td>Card layout="metric"</td><td>4</td><td><code>:55 :56 :57 :58</code></td><td>label + value only</td></tr>
+<tr><td><code>app/(auth)/admin/(software)/software/duplicates/page.tsx</code></td><td>Card layout="metric"</td><td>1</td><td><code>:36</code></td><td>label + value only</td></tr>
+<tr><td><code>app/(auth)/admin/backlog/products/[slug]/page.tsx</code></td><td>StatTile</td><td>4</td><td><code>:61 :62 :63 :64</code></td><td>detail 4</td></tr>
+<tr><td><code>app/(auth)/admin/companies/(section)/partners/page.tsx</code></td><td>Card layout="metric"</td><td>1</td><td><code>:48</code></td><td>label + value only</td></tr>
+<tr><td><code>app/(auth)/admin/contacts/(section)/contact-type-list.tsx</code></td><td>Card layout="metric"</td><td>1</td><td><code>:68</code></td><td>label + value only</td></tr>
+<tr><td><code>app/(auth)/admin/contacts/(section)/referrals/page.tsx</code></td><td>Card layout="metric"</td><td>1</td><td><code>:51</code></td><td>label + value only</td></tr>
+<tr><td><code>app/(auth)/admin/contacts/(section)/vendors/page.tsx</code></td><td>Card layout="metric"</td><td>1</td><td><code>:52</code></td><td>label + value only</td></tr>
+<tr><td><code>app/(auth)/admin/ops/finance/page.tsx</code></td><td>StatTile</td><td>3</td><td><code>:86 :91 :103</code></td><td>detail 3, link 1</td></tr>
+<tr><td><code>app/(auth)/admin/ops/machines/[slug]/page.tsx</code></td><td>StatTile</td><td>2</td><td><code>:41 :46</code></td><td>detail 2</td></tr>
+<tr><td><code>app/(auth)/admin/ops/page.tsx</code></td><td>StatTile</td><td>6</td><td><code>:52 :60 :70 :82 :90 :106</code></td><td>link 6, detail 6</td></tr>
+<tr><td><code>app/(auth)/admin/ops/reports/page.tsx</code></td><td>Card layout="metric"</td><td>4</td><td><code>:94 :95 :96 :97</code></td><td>label + value only</td></tr>
+<tr><td><code>app/(auth)/admin/page.tsx</code></td><td>Card layout="metric"</td><td>1</td><td><code>:124</code></td><td>link 1</td></tr>
+<tr><td><code>app/(auth)/admin/projects/(section)/agency/page.tsx</code></td><td>Card layout="metric"</td><td>1</td><td><code>:50</code></td><td>label + value only</td></tr>
+<tr><td><code>app/(auth)/admin/projects/(section)/campaigns/page.tsx</code></td><td>Card layout="metric"</td><td>1</td><td><code>:31</code></td><td>label + value only</td></tr>
+<tr><td><code>app/(auth)/admin/projects/(section)/page.tsx</code></td><td>StatTile</td><td>1</td><td><code>:58</code></td><td>label + value only</td></tr>
+<tr><td><code>app/(auth)/admin/projects/(section)/reviews/page.tsx</code></td><td>Card layout="metric"</td><td>1</td><td><code>:22</code></td><td>label + value only</td></tr>
+<tr><td><code>app/(auth)/admin/settings/agent-budgets/page.tsx</code></td><td>Card layout="metric"</td><td>3</td><td><code>:45 :46 :47</code></td><td>label + value only</td></tr>
+<tr><td><code>app/(auth)/admin/settings/agreement-templates/page.tsx</code></td><td>Card layout="metric"</td><td>3</td><td><code>:42 :43 :44</code></td><td>label + value only</td></tr>
+<tr><td><code>app/(auth)/admin/settings/offerings/page.tsx</code></td><td>Card layout="metric"</td><td>3</td><td><code>:77 :78 :79</code></td><td>label + value only</td></tr>
+<tr><td><code>app/(auth)/admin/settings/plans/page.tsx</code></td><td>Card layout="metric"</td><td>3</td><td><code>:78 :79 :80</code></td><td>label + value only</td></tr>
+<tr><td><code>app/(auth)/admin/settings/service-lines/page.tsx</code></td><td>Card layout="metric"</td><td>2</td><td><code>:46 :47</code></td><td>label + value only</td></tr>
+<tr><td><code>app/(auth)/admin/settings/services/page.tsx</code></td><td>Card layout="metric"</td><td>3</td><td><code>:74 :75 :76</code></td><td>label + value only</td></tr>
+<tr><td><code>app/(auth)/admin/settings/services/stripe-sync/page.tsx</code></td><td>Card layout="metric"</td><td>7</td><td><code>:211 :212 :213 :214 :215 :216 :224</code></td><td>label + value only</td></tr>
+<tr><td><code>app/(auth)/admin/software/[id]/page.tsx</code></td><td>Card layout="metric"</td><td>3</td><td><code>:164 :165 :173</code></td><td>detail 2</td></tr>
+<tr><td><code>app/(auth)/dashboard/page.tsx</code></td><td>Card layout="metric"</td><td>3</td><td><code>:177 :178 :180</code></td><td>label + value only</td></tr>
+<tr><td><code>app/(auth)/dashboard/payments/page.tsx</code></td><td>Card layout="metric"</td><td>3</td><td><code>:71 :72 :73</code></td><td>label + value only</td></tr>
+<tr><td><code>app/(auth)/dashboard/reporting/page.tsx</code></td><td>Card layout="metric"</td><td>11</td><td><code>:94 :95 :96 :102 :103 :104 :105 :106 :125 :133 :141</code></td><td>detail 3</td></tr>
+<tr><td><code>app/(auth)/dashboard/services/page.tsx</code></td><td>Card layout="metric"</td><td>3</td><td><code>:155 :156 :157</code></td><td>label + value only</td></tr>
+<tr><td><code>components/admin-portfolio-charts.tsx</code></td><td>StatTile</td><td>1</td><td><code>:82</code></td><td>sparkline 1, link 1, detail 1</td></tr>
+<tr><td><code>components/admin-portfolio-charts.tsx</code></td><td>Card layout="metric"</td><td>1</td><td><code>:96</code></td><td>sparkline 1, link 1, detail 1</td></tr>
+<tr><td><code>components/admin-services-list-page.tsx</code></td><td>StatTile</td><td>2</td><td><code>:139 :140</code></td><td>label + value only</td></tr>
+<tr><td><code>components/billing-dashboard-charts.tsx</code></td><td>StatTile</td><td>5</td><td><code>:57 :62 :67 :78 :160</code></td><td>detail 4, sparkline 1</td></tr>
+<tr><td><code>components/brik-cms/blog-posts-panel.tsx</code></td><td>Card layout="metric"</td><td>3</td><td><code>:53 :54 :55</code></td><td>label + value only</td></tr>
+<tr><td><code>components/brik-cms/customer-stories-panel.tsx</code></td><td>Card layout="metric"</td><td>4</td><td><code>:83 :84 :85 :89</code></td><td>label + value only</td></tr>
+<tr><td><code>components/brik-cms/events-panel.tsx</code></td><td>Card layout="metric"</td><td>3</td><td><code>:76 :77 :78</code></td><td>label + value only</td></tr>
+<tr><td><code>components/brik-cms/industries-panel.tsx</code></td><td>Card layout="metric"</td><td>2</td><td><code>:53 :54</code></td><td>label + value only</td></tr>
+<tr><td><code>components/companies-dashboard-charts.tsx</code></td><td>StatTile</td><td>4</td><td><code>:47 :58 :69 :80</code></td><td>sparkline 4, detail 1</td></tr>
+<tr><td><code>components/company-dashboard-charts.tsx</code></td><td>StatTile</td><td>5</td><td><code>:30 :31 :32 :33 :86</code></td><td>detail 3, sparkline 1, link 1</td></tr>
+<tr><td><code>components/company-profile/campaigns-section.tsx</code></td><td>StatTile</td><td>3</td><td><code>:43 :44 :65</code></td><td>label + value only</td></tr>
+<tr><td><code>components/company-profile/listings-rollup-section.tsx</code></td><td>Stat (bare)</td><td>2</td><td><code>:87 :88</code></td><td>label + value only</td></tr>
+<tr><td><code>components/company-profile/projects-tab.tsx</code></td><td>Card layout="metric"</td><td>3</td><td><code>:50 :56 :62</code></td><td>link 3</td></tr>
+<tr><td><code>components/company-profile/website-summary-section.tsx</code></td><td>StatTile</td><td>4</td><td><code>:92 :105 :116 :139</code></td><td>detail 4, indicator 2, link 1</td></tr>
+<tr><td><code>components/company-service-detail/projects-tab.tsx</code></td><td>Card layout="metric"</td><td>4</td><td><code>:111 :112 :118 :119</code></td><td>detail 4</td></tr>
+<tr><td><code>components/documents-dashboard-charts.tsx</code></td><td>StatTile</td><td>5</td><td><code>:22 :23 :24 :29 :55</code></td><td>detail 5</td></tr>
+<tr><td><code>components/ga4-monthly-snapshot.tsx</code></td><td>Card layout="metric"</td><td>1</td><td><code>:43</code></td><td>label + value only</td></tr>
+<tr><td><code>components/ops-sessions-chart.tsx</code></td><td>StatTile</td><td>4</td><td><code>:106 :111 :116 :121</code></td><td>detail 4</td></tr>
+<tr><td><code>components/projects-dashboard-charts.tsx</code></td><td>StatTile</td><td>6</td><td><code>:19 :20 :21 :22 :49 :59</code></td><td>detail 6</td></tr>
+<tr><td><code>components/reporting-dashboard-charts.tsx</code></td><td>StatTile</td><td>4</td><td><code>:29 :34 :35 :36</code></td><td>detail 4</td></tr>
+<tr><td><code>components/search-console-monthly-snapshot.tsx</code></td><td>Card layout="metric"</td><td>1</td><td><code>:38</code></td><td>label + value only</td></tr>
+<tr><td><code>components/services-dashboard-charts.tsx</code></td><td>StatTile</td><td>5</td><td><code>:26 :27 :28 :29 :91</code></td><td>detail 5</td></tr>
+<tr><td><code>components/software-dashboard-charts.tsx</code></td><td>StatTile</td><td>4</td><td><code>:30 :36 :37 :42</code></td><td>detail 4, progress 1</td></tr>
+</table>
+</div>
+
+<h2>5. Re-derive</h2>
+<p>From a brik-client-portal checkout at <code>origin/staging</code> @ <code>8474d5dcb</code>:</p>
+<pre><code>git grep -n 'layout="metric"' origin/staging -- src | wc -l          # 95
+git grep -n '&lt;StatTile' origin/staging -- src | wc -l               # 68
+git grep -n -E '&lt;Stat( |$|/|&gt;)' origin/staging -- src | grep -v stat-tile.tsx | wc -l   # 2</code></pre>
+<p>The element columns came from a TypeScript AST pass over the same tree. Its rules are in § 1.</p>
+
+</body>
+</html>
