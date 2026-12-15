@@ -6,6 +6,7 @@ import { BarChart } from './BarChart';
 import { LineChart } from './LineChart';
 import { AreaChart } from './AreaChart';
 import { DonutChart } from './DonutChart';
+import { StatusStripChart } from './StatusStripChart';
 import { Sparkline } from './Sparkline';
 import { Stat } from '../Stat';
 import { Card } from '../Card';
@@ -225,6 +226,31 @@ describe.each(['light', 'dark'] as const)('Chart family — WCAG 2.1 AA, %s them
     }
     const numericHead = table.querySelector('th.bds-chart__cell--align-end')!;
     expect(getComputedStyle(numericHead).textAlign).toBe('end');
+    expect(await audit()).toEqual([]);
+  });
+
+  it('StatusStripChart: 0 axe violations, every tick named by period and status, legend in text', async () => {
+    const days = ['Mon', 'Tue', 'Wed', 'Thu'];
+    const status = ['healthy', 'down', 'degraded', 'healthy'];
+    await mount(
+      h(StatusStripChart, {
+        title: 'Site health',
+        data: days.map((d, i) => ({ d, s: status[i] })),
+        periodKey: 'd',
+        statusKey: 's',
+      }),
+      theme,
+    );
+    const ticks = [...host.querySelectorAll('svg.bds-chart__svg rect.bds-chart__bar')];
+    expect(ticks.map((t) => t.getAttribute('aria-label'))).toEqual([
+      'Mon: Healthy',
+      'Tue: Down',
+      'Wed: Degraded',
+      'Thu: Healthy',
+    ]);
+    expect(host.querySelector('.bds-chart__legend')?.textContent).toContain('Degraded');
+    const table = await openTable();
+    expect(table.querySelectorAll('tbody tr').length).toBe(4);
     expect(await audit()).toEqual([]);
   });
 

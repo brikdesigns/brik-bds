@@ -3,7 +3,7 @@ title: Chart
 description: Column, bar, line, donut and sparkline charts on one ChartFrame, coloured only by the chart tokens.
 ---
 
-The Chart family draws data as SVG. `BarChart`, `LineChart`, `AreaChart`, `FunnelChart` and `DonutChart` share one `ChartFrame`: a title, an optional legend, axis labels, a tooltip and a "Show data table" toggle. `Sparkline` is the frameless trend that sits inside a [Stat](/docs/components/stat).
+The Chart family draws data as SVG. `BarChart`, `LineChart`, `AreaChart`, `FunnelChart`, `StatusStripChart` and `DonutChart` share one `ChartFrame`: a title, an optional legend, axis labels, a tooltip and a "Show data table" toggle. `Sparkline` is the frameless trend that sits inside a [Stat](/docs/components/stat).
 
 The rules come from ADR-050, the data-visualization layer.
 
@@ -15,13 +15,14 @@ The rules come from ADR-050, the data-visualization layer.
 | How did it change over continuous time? | **Line** (`LineChart`). |
 | What share of the whole? | **Donut** (`DonutChart`), only at 5 categories or fewer. With 6 or more, use column. |
 | How many survive each stage? | **Funnel** (`FunnelChart`). Ordered stages; each shows its count and share of the first. |
+| When was it healthy, degraded or down? | **Status strip** (`StatusStripChart`). One tick per period, coloured by status, with a text legend. |
 | Which way is it trending, next to a number? | **Sparkline** inside `Stat`. |
 | Running total over time? | **Area** (`AreaChart`). One series fills to the axis; several stack. |
 
 ## Import
 
 ```tsx
-import { BarChart, LineChart, FunnelChart, DonutChart, Sparkline } from '@brikdesigns/bds';
+import { BarChart, LineChart, FunnelChart, StatusStripChart, DonutChart, Sparkline } from '@brikdesigns/bds';
 ```
 
 ## Column and bar
