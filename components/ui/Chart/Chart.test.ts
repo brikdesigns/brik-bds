@@ -12,6 +12,7 @@ import {
 import { BarChart } from './BarChart';
 import { AreaChart } from './AreaChart';
 import { FunnelChart } from './FunnelChart';
+import { StatusStripChart } from './StatusStripChart';
 import { Sparkline } from './Sparkline';
 
 /* ADR-050 § 3 — the two legend rules #3182 must unit-test:
@@ -319,5 +320,27 @@ describe('FunnelChart (#3514)', () => {
   it('renders the loading and error states instead of the chart', () => {
     expect(renderToStaticMarkup(createElement(FunnelChart, { ...props, error: 'Boom' }))).toContain('Boom');
     expect(renderToStaticMarkup(createElement(FunnelChart, { ...props, loading: true }))).not.toContain('Show data table');
+  });
+});
+
+describe('StatusStripChart (#3515)', () => {
+  const data = [
+    { d: 'Mon', s: 'healthy' },
+    { d: 'Tue', s: 'down' },
+  ];
+  const props = { title: 'T', data, periodKey: 'd', statusKey: 's' };
+
+  it('offers the data-table alternative and the text legend', () => {
+    const html = renderToStaticMarkup(createElement(StatusStripChart, props));
+    expect(html).toContain('Show data table');
+    expect(html).toContain('bds-chart__legend');
+  });
+
+  it('can hide the legend', () => {
+    expect(renderToStaticMarkup(createElement(StatusStripChart, { ...props, showLegend: false }))).not.toContain('bds-chart__legend');
+  });
+
+  it('renders the empty state when there is no data', () => {
+    expect(renderToStaticMarkup(createElement(StatusStripChart, { ...props, data: [] }))).not.toContain('bds-chart__bar');
   });
 });

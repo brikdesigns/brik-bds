@@ -104,6 +104,7 @@ One frame and five charts, built in `components/ui/Chart/` (#3182). Every chart 
 | **`LineChart`** | One or more continuous series | A line with more than one series labels each line at its end. |
 | **`AreaChart`** | One series filled to the axis, or up to 6 stacked | The top edge of a stack is the total; hiding a series re-stacks the rest (#3513). |
 | **`FunnelChart`** | Ordered stages, each a count | Shows the drop between stages; each stage's name, count and share of the first stage are text outside the mark (#3514). |
+| **`StatusStripChart`** | One tick per period, coloured by status | Statuses map to the existing chart colours. Each tick has an accessible name with its period and status, and the legend names every status in text (#3515). |
 | **`DonutChart`** | Share of a whole | 5 categories or fewer. |
 | **`Sparkline`** | A trend with no axes, legend or tooltip | Lives in `Stat`'s `supplementary` slot ([Stat.tsx:45](../../components/ui/Stat/Stat.tsx#L45)). The Stat's value and trend are its text. |
 

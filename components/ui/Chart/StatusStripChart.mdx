@@ -1,0 +1,21 @@
+import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks';
+import { ComponentLinks } from '../../../.storybook/blocks/ComponentLinks';
+import * as Stories from './StatusStripChart.stories';
+
+<Meta of={Stories} />
+
+# Status strip chart
+
+<ComponentLinks slug="chart" name="Chart" />
+
+Shows when something was healthy, degraded or down: one tick per period, coloured by status. Each tick is named by its period and status for assistive technology, and the legend names every status in text, so colour is never the only label. Use it for health and status rows; to compare magnitudes, use a [bar chart](/?path=/docs/charts-bar-chart--overview). See the [chart-selection guide](/?path=/docs/charts-overview--overview).
+
+## Default
+
+<Canvas of={Stories.Default} />
+
+## Props
+
+`StatusStripChart` extends `ChartBaseProps` (title, description, loading, error, empty, emptyState) with a `40` px default `height`. Statuses are `StatusStripStatus` entries — `{ value, label, color }` — and the colour is one of the chart colours.
+
+<ArgTypes of={Stories} />
