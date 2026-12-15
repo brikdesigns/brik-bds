@@ -318,7 +318,7 @@
    (ADR-050 § 1). Dots and slices keep their surface-primary stroke; the
    transparent hit target is not matched here and so carries no chart colour. */
 
-[data-chart-color='neutral'] :is(.bds-chart__bar, .bds-chart__dot, .bds-chart__slice, .bds-sparkline__dot) {
+[data-chart-color='neutral'] :is(.bds-chart__bar, .bds-chart__area, .bds-chart__dot, .bds-chart__slice, .bds-sparkline__dot) {
   fill: var(--bds-background-chart-neutral);
 }
 [data-chart-color='neutral'] :is(.bds-chart__line, .bds-sparkline__line) {
@@ -329,7 +329,7 @@
   background-color: var(--bds-background-chart-neutral);
 }
 
-[data-chart-color='categorical-1'] :is(.bds-chart__bar, .bds-chart__dot, .bds-chart__slice, .bds-sparkline__dot) {
+[data-chart-color='categorical-1'] :is(.bds-chart__bar, .bds-chart__area, .bds-chart__dot, .bds-chart__slice, .bds-sparkline__dot) {
   fill: var(--bds-background-chart-categorical-1);
 }
 [data-chart-color='categorical-1'] :is(.bds-chart__line, .bds-sparkline__line) {
@@ -340,7 +340,7 @@
   background-color: var(--bds-background-chart-categorical-1);
 }
 
-[data-chart-color='categorical-2'] :is(.bds-chart__bar, .bds-chart__dot, .bds-chart__slice, .bds-sparkline__dot) {
+[data-chart-color='categorical-2'] :is(.bds-chart__bar, .bds-chart__area, .bds-chart__dot, .bds-chart__slice, .bds-sparkline__dot) {
   fill: var(--bds-background-chart-categorical-2);
 }
 [data-chart-color='categorical-2'] :is(.bds-chart__line, .bds-sparkline__line) {
@@ -351,7 +351,7 @@
   background-color: var(--bds-background-chart-categorical-2);
 }
 
-[data-chart-color='categorical-3'] :is(.bds-chart__bar, .bds-chart__dot, .bds-chart__slice, .bds-sparkline__dot) {
+[data-chart-color='categorical-3'] :is(.bds-chart__bar, .bds-chart__area, .bds-chart__dot, .bds-chart__slice, .bds-sparkline__dot) {
   fill: var(--bds-background-chart-categorical-3);
 }
 [data-chart-color='categorical-3'] :is(.bds-chart__line, .bds-sparkline__line) {
@@ -362,7 +362,7 @@
   background-color: var(--bds-background-chart-categorical-3);
 }
 
-[data-chart-color='categorical-4'] :is(.bds-chart__bar, .bds-chart__dot, .bds-chart__slice, .bds-sparkline__dot) {
+[data-chart-color='categorical-4'] :is(.bds-chart__bar, .bds-chart__area, .bds-chart__dot, .bds-chart__slice, .bds-sparkline__dot) {
   fill: var(--bds-background-chart-categorical-4);
 }
 [data-chart-color='categorical-4'] :is(.bds-chart__line, .bds-sparkline__line) {
@@ -373,7 +373,7 @@
   background-color: var(--bds-background-chart-categorical-4);
 }
 
-[data-chart-color='categorical-5'] :is(.bds-chart__bar, .bds-chart__dot, .bds-chart__slice, .bds-sparkline__dot) {
+[data-chart-color='categorical-5'] :is(.bds-chart__bar, .bds-chart__area, .bds-chart__dot, .bds-chart__slice, .bds-sparkline__dot) {
   fill: var(--bds-background-chart-categorical-5);
 }
 [data-chart-color='categorical-5'] :is(.bds-chart__line, .bds-sparkline__line) {
@@ -384,7 +384,7 @@
   background-color: var(--bds-background-chart-categorical-5);
 }
 
-[data-chart-color='categorical-6'] :is(.bds-chart__bar, .bds-chart__dot, .bds-chart__slice, .bds-sparkline__dot) {
+[data-chart-color='categorical-6'] :is(.bds-chart__bar, .bds-chart__area, .bds-chart__dot, .bds-chart__slice, .bds-sparkline__dot) {
   fill: var(--bds-background-chart-categorical-6);
 }
 [data-chart-color='categorical-6'] :is(.bds-chart__line, .bds-sparkline__line) {
@@ -395,7 +395,7 @@
   background-color: var(--bds-background-chart-categorical-6);
 }
 
-[data-chart-color='positive'] :is(.bds-chart__bar, .bds-chart__dot, .bds-chart__slice, .bds-sparkline__dot) {
+[data-chart-color='positive'] :is(.bds-chart__bar, .bds-chart__area, .bds-chart__dot, .bds-chart__slice, .bds-sparkline__dot) {
   fill: var(--bds-background-chart-positive);
 }
 [data-chart-color='positive'] :is(.bds-chart__line, .bds-sparkline__line) {
@@ -406,7 +406,7 @@
   background-color: var(--bds-background-chart-positive);
 }
 
-[data-chart-color='warning'] :is(.bds-chart__bar, .bds-chart__dot, .bds-chart__slice, .bds-sparkline__dot) {
+[data-chart-color='warning'] :is(.bds-chart__bar, .bds-chart__area, .bds-chart__dot, .bds-chart__slice, .bds-sparkline__dot) {
   fill: var(--bds-background-chart-warning);
 }
 [data-chart-color='warning'] :is(.bds-chart__line, .bds-sparkline__line) {
@@ -417,7 +417,7 @@
   background-color: var(--bds-background-chart-warning);
 }
 
-[data-chart-color='negative'] :is(.bds-chart__bar, .bds-chart__dot, .bds-chart__slice, .bds-sparkline__dot) {
+[data-chart-color='negative'] :is(.bds-chart__bar, .bds-chart__area, .bds-chart__dot, .bds-chart__slice, .bds-sparkline__dot) {
   fill: var(--bds-background-chart-negative);
 }
 [data-chart-color='negative'] :is(.bds-chart__line, .bds-sparkline__line) {
@@ -428,7 +428,7 @@
   background-color: var(--bds-background-chart-negative);
 }
 
-[data-chart-color='info'] :is(.bds-chart__bar, .bds-chart__dot, .bds-chart__slice, .bds-sparkline__dot) {
+[data-chart-color='info'] :is(.bds-chart__bar, .bds-chart__area, .bds-chart__dot, .bds-chart__slice, .bds-sparkline__dot) {
   fill: var(--bds-background-chart-info);
 }
 [data-chart-color='info'] :is(.bds-chart__line, .bds-sparkline__line) {

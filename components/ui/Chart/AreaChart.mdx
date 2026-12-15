@@ -1,0 +1,35 @@
+import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks';
+import { ComponentLinks } from '../../../.storybook/blocks/ComponentLinks';
+import * as Stories from './AreaChart.stories';
+
+<Meta of={Stories} />
+
+# Area chart
+
+<ComponentLinks slug="chart" name="Chart" />
+
+Shows how a total builds up over time. Not sure it is the right chart? See the [chart-selection guide](/?path=/docs/charts-overview--overview).
+
+## Default
+
+One series fills down to the axis.
+
+<Canvas of={Stories.Default} />
+
+## Patterns
+
+### Stacked series
+
+With more than one series (up to 6) they stack, first series at the bottom, so the top edge is the total. Hiding a series in the legend re-stacks the rest.
+
+<Canvas of={Stories.Stacked} />
+
+### Dark theme
+
+<Canvas of={Stories.AreaDark} />
+
+## Props
+
+`AreaChart` extends `ChartBaseProps` (title, description, height, loading, error, empty, emptyState). Data rows are `ChartDatum`; value text goes through a `ChartValueFormatter`.
+
+<ArgTypes of={Stories} />

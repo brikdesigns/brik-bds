@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import axe from 'axe-core';
 import { BarChart } from './BarChart';
 import { LineChart } from './LineChart';
+import { AreaChart } from './AreaChart';
 import { DonutChart } from './DonutChart';
 import { Sparkline } from './Sparkline';
 import { Stat } from '../Stat';
@@ -190,6 +191,20 @@ const framed: Array<[string, () => ReactElement, string]> = [
         ],
       }),
     'svg.bds-chart__svg path.bds-chart__line',
+  ],
+  [
+    'AreaChart',
+    () =>
+      h(AreaChart, {
+        title: 'Weekly visits',
+        data: visits,
+        xKey: 'week',
+        series: [
+          { key: 'organic', label: 'Organic' },
+          { key: 'paid', label: 'Paid' },
+        ],
+      }),
+    'svg.bds-chart__svg path.bds-chart__area',
   ],
   [
     'DonutChart',
