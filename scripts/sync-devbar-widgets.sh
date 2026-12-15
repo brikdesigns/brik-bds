@@ -16,15 +16,31 @@
 # deletion — brik-client-portal carried `dom_path` support in its inspect widget
 # that BDS lacked, and only the portal's own pre-commit tests caught the loss.
 #
-# So the sync now runs in two phases. Phase 1 hashes every destination and
-# compares it to the canonical content last written there (recorded in
-# scripts/devbar-sync-state.txt); phase 2 copies only if nothing diverged. A
-# divergent consumer fails the whole run by name and copies nothing, so
-# divergence surfaces as a decision instead of a loss.
+# So the sync now runs in two phases. Phase 1 checks every destination against
+# every version of its canonical widget ever committed to brik-bds (git history)
+# plus the current source; phase 2 copies only if nothing diverged. A copy that
+# matches some committed version is merely stale and safe to overwrite; one that
+# matches none carries a hand-edit, fails the whole run by name and copies
+# nothing, so divergence surfaces as a decision instead of a loss.
+#
+# History, not a recorded last-synced hash (#2398): the cross-repo copies land
+# on their own schedule (the portal mirror only at its next bds bump, via
+# propagate.sh), so a recorded hash claimed content no consumer held yet and the
+# next run read that gap as divergence. A merge can no longer arm the guard.
+#
+# Editing a widget — the whole sequence:
+#   1. Edit components/ui/BrikDevBar/widgets/<widget>.js.
+#   2. Run this sync and commit the .storybook/public/ copy in the same PR
+#      (scripts/__tests__/devbar-widget-sync.test.mjs fails until you do).
+#   3. Nothing else in that PR. The cross-repo copies catch up later: the portal
+#      mockup-shared/ mirror via propagate.sh at its next bds bump (its parity
+#      test pins it to the INSTALLED package, so never PR it ahead of a bump);
+#      portal public/, brikdesigns public/ and the brik-llm cache on the next
+#      run of this sync, PR'd in each repo.
 #
 # Usage:
 #   ./scripts/sync-devbar-widgets.sh            # guarded sync
-#   ./scripts/sync-devbar-widgets.sh --force    # overwrite divergent copies, reseed state
+#   ./scripts/sync-devbar-widgets.sh --force    # overwrite divergent copies
 #   ./scripts/sync-devbar-widgets.sh --list-portal-mirror
 #       Print the widget filenames mirrored into brik-client-portal's
 #       scripts/mockup-shared/, one per line, and exit. propagate.sh reads this
@@ -78,34 +94,17 @@ GH_ROOT="$(cd "$BDS_PRIMARY/../.." && pwd)"
 
 GREEN='\033[0;32m'; YELLOW='\033[1;33m'; RED='\033[0;31m'; NC='\033[0m'
 
-STATE_FILE="$WORKTREE_ROOT/scripts/devbar-sync-state.txt"
-STATE_REL="scripts/devbar-sync-state.txt"
-
-# shasum on macOS, sha256sum on the CI images that lack it.
-sha_of() {
-  if command -v shasum >/dev/null 2>&1; then
-    shasum -a 256 "$1" | awk '{print $1}'
-  else
-    sha256sum "$1" | awk '{print $1}'
-  fi
+# Every blob the canonical widget has been committed as, one per line. --follow
+# keeps versions from before a rename. A shallow clone lists fewer — the guard
+# then flags more, never less.
+committed_blobs() {
+  git -C "$(dirname "$1")" log --raw --no-abbrev --follow --format= -- "$(basename "$1")" \
+    | awk '{print $4}'
 }
 
-# Stable key for a destination, independent of where this checkout lives: BDS's
-# own paths key off the repo root (so a worktree and the primary agree), every
-# other consumer keys off the GitHub root.
-state_key() {
-  local dest="$1"
-  case "$dest" in
-    "$WORKTREE_ROOT"/*) printf 'brik-bds/%s' "${dest#"$WORKTREE_ROOT"/}" ;;
-    "$GH_ROOT"/*)       printf '%s' "${dest#"$GH_ROOT"/}" ;;
-    *)                  printf '%s' "$dest" ;;
-  esac
-}
-
-# The canonical hash last written to this destination, or empty if unrecorded.
-recorded_sha() {
-  [[ -f "$STATE_FILE" ]] || return 0
-  awk -v k="$1" '$2 == k { print $1; exit }' "$STATE_FILE"
+# Destination path for messages, relative to the GitHub root.
+display_path() {
+  printf '%s' "${1#"$GH_ROOT"/}"
 }
 
 # Registered (src, dest, label) triples. Parallel indexed arrays rather than an
@@ -175,50 +174,31 @@ register "$WIDGETS/events-widget.js"   "$LLM_WIDGETS/events-widget.js"   "brik-l
 
 # ── Phase 1: refuse to clobber a diverged consumer ──────────────────────────
 #
-# A destination is safe to overwrite when it still holds the canonical content
-# we last wrote there (or already holds the new canonical). Anything else means
+# A destination is safe to overwrite when it holds the current source or any
+# committed version of it — stale, but nothing of its own. Anything else means
 # someone edited the consumer copy directly, and copying over it would delete
 # that work — so name the file and stop before writing anything.
 DIVERGED=()
-UNRECORDED=()
 for i in "${!DESTS[@]}"; do
   dest="${DESTS[$i]}"
   [[ -d "$(dirname "$dest")" ]] || continue   # consumer not checked out — phase 2 skips it
   [[ -f "$dest" ]] || continue                # new file at a known consumer — nothing to lose
 
-  key="$(state_key "$dest")"
-  actual="$(sha_of "$dest")"
-  recorded="$(recorded_sha "$key")"
-  src_sha="$(sha_of "${SRCS[$i]}")"
-
-  if [[ -z "$recorded" ]]; then
-    [[ "$actual" == "$src_sha" ]] && continue  # already identical — nothing to record or lose
-    UNRECORDED+=("${LABELS[$i]}  →  $key")
-  elif [[ "$actual" != "$recorded" && "$actual" != "$src_sha" ]]; then
-    DIVERGED+=("${LABELS[$i]}  →  $key")
-  fi
+  actual="$(git hash-object "$dest")"
+  [[ "$actual" == "$(git hash-object "${SRCS[$i]}")" ]] && continue
+  committed_blobs "${SRCS[$i]}" | grep -qx "$actual" && continue
+  DIVERGED+=("${LABELS[$i]}  →  $(display_path "$dest")")
 done
 
-if (( FORCE == 0 )) && (( ${#DIVERGED[@]} + ${#UNRECORDED[@]} > 0 )); then
+if (( FORCE == 0 )) && (( ${#DIVERGED[@]} > 0 )); then
   echo -e "${RED}✗ Refusing to sync — nothing was copied.${NC}" >&2
   echo "" >&2
-  if (( ${#DIVERGED[@]} > 0 )); then
-    echo -e "${RED}  Diverged from the last-synced canonical:${NC}" >&2
-    for d in "${DIVERGED[@]}"; do echo "    $d" >&2; done
-    echo "" >&2
-    echo "  These consumer copies carry edits BDS does not have. Copying over them" >&2
-    echo "  would delete that work (#1538). Upstream the change into" >&2
-    echo "  components/ui/BrikDevBar/widgets/ first, then re-run this sync." >&2
-  fi
-  if (( ${#UNRECORDED[@]} > 0 )); then
-    (( ${#DIVERGED[@]} > 0 )) && echo "" >&2
-    echo -e "${YELLOW}  No last-synced baseline recorded:${NC}" >&2
-    for u in "${UNRECORDED[@]}"; do echo "    $u" >&2; done
-    echo "" >&2
-    echo "  $STATE_REL has no entry for these, so divergence cannot be" >&2
-    echo "  distinguished from staleness. Diff each against the canonical, then" >&2
-    echo "  re-run with --force to overwrite and seed the baseline." >&2
-  fi
+  echo -e "${RED}  Matches no committed version of its canonical widget:${NC}" >&2
+  for d in "${DIVERGED[@]}"; do echo "    $d" >&2; done
+  echo "" >&2
+  echo "  These consumer copies carry edits BDS does not have. Copying over them" >&2
+  echo "  would delete that work (#1538). Upstream the change into" >&2
+  echo "  components/ui/BrikDevBar/widgets/ first, then re-run this sync." >&2
   echo "" >&2
   echo "  Deliberate overwrite: ./scripts/sync-devbar-widgets.sh --force" >&2
   exit 1
@@ -226,24 +206,16 @@ fi
 
 (( FORCE == 1 )) && echo -e "  ${YELLOW}!${NC} --force: divergence checks bypassed"
 
-# ── Phase 2: copy, then record what we wrote ────────────────────────────────
-: > "$STATE_FILE.tmp"
+# ── Phase 2: copy ───────────────────────────────────────────────────────────
 for i in "${!DESTS[@]}"; do
   src="${SRCS[$i]}"; dest="${DESTS[$i]}"
   if [[ -d "$(dirname "$dest")" ]]; then
     cp "$src" "$dest"
-    printf '%s  %s\n' "$(sha_of "$dest")" "$(state_key "$dest")" >> "$STATE_FILE.tmp"
     echo -e "  ${GREEN}✓${NC} ${LABELS[$i]}"
   else
     echo -e "  ${YELLOW}-${NC} ${LABELS[$i]}  (skipped — destination dir missing)"
-    # Carry the existing entry forward so a consumer that is merely not checked
-    # out here does not lose its recorded baseline.
-    key="$(state_key "$dest")"
-    prev="$(recorded_sha "$key")"
-    [[ -n "$prev" ]] && printf '%s  %s\n' "$prev" "$key" >> "$STATE_FILE.tmp"
   fi
 done
-sort -o "$STATE_FILE" "$STATE_FILE.tmp" && rm -f "$STATE_FILE.tmp"
 
 # The inspector manifest is deliberately NOT synced here (#1552). Copying it was
 # the drift vector: this script only runs on a dev machine with brik-bds checked
@@ -258,4 +230,4 @@ sort -o "$STATE_FILE" "$STATE_FILE.tmp" && rm -f "$STATE_FILE.tmp"
 # the installed package cannot drift.
 
 echo ""
-echo "Done. Commit the sync in each affected repo (including $STATE_REL)."
+echo "Done. Commit the sync in each affected repo."
