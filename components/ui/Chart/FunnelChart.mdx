@@ -1,0 +1,21 @@
+import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks';
+import { ComponentLinks } from '../../../.storybook/blocks/ComponentLinks';
+import * as Stories from './FunnelChart.stories';
+
+<Meta of={Stories} />
+
+# Funnel chart
+
+<ComponentLinks slug="chart" name="Chart" />
+
+Shows how many survive each stage, with the drop between stages visible in the marks. Each stage's name, count and share of the first stage sit beside the mark, never on it. Use it at 8 stages or fewer; to compare unrelated categories, use a [bar chart](/?path=/docs/charts-bar-chart--overview). See the [chart-selection guide](/?path=/docs/charts-overview--overview).
+
+## Default
+
+<Canvas of={Stories.Default} />
+
+## Props
+
+`FunnelChart` extends `ChartBaseProps` (title, description, height, loading, error, empty, emptyState). Data rows are `ChartDatum`; count text goes through a `ChartValueFormatter`.
+
+<ArgTypes of={Stories} />

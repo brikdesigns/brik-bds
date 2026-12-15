@@ -7,6 +7,7 @@ export {
 export { BarChart, type BarChartProps, type BarChartOrientation } from './BarChart';
 export { LineChart, type LineChartProps } from './LineChart';
 export { AreaChart, type AreaChartProps } from './AreaChart';
+export { FunnelChart, type FunnelChartProps } from './FunnelChart';
 export { DonutChart, type DonutChartProps } from './DonutChart';
 export { Sparkline, type SparklineProps } from './Sparkline';
 export {

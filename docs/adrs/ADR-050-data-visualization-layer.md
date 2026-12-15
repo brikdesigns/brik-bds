@@ -103,6 +103,7 @@ One frame and five charts, built in `components/ui/Chart/` (#3182). Every chart 
 | **`BarChart`** | Column by default; `orientation="horizontal"` for bar | Use horizontal when category labels are long. |
 | **`LineChart`** | One or more continuous series | A line with more than one series labels each line at its end. |
 | **`AreaChart`** | One series filled to the axis, or up to 6 stacked | The top edge of a stack is the total; hiding a series re-stacks the rest (#3513). |
+| **`FunnelChart`** | Ordered stages, each a count | Shows the drop between stages; each stage's name, count and share of the first stage are text outside the mark (#3514). |
 | **`DonutChart`** | Share of a whole | 5 categories or fewer. |
 | **`Sparkline`** | A trend with no axes, legend or tooltip | Lives in `Stat`'s `supplementary` slot ([Stat.tsx:45](../../components/ui/Stat/Stat.tsx#L45)). The Stat's value and trend are its text. |
 

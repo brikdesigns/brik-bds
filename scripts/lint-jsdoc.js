@@ -87,7 +87,7 @@ const MULTI_EXPORT = {
   SheetTypography: ['SheetSectionTitle', 'SheetFieldLabel', 'SheetFieldValue', 'SheetHelperText'],
   DataView: ['TableView', 'ListView', 'ProfileView'],
   Page: ['Page', 'PageContent'],
-  Chart: ['ChartFrame', 'BarChart', 'LineChart', 'AreaChart', 'DonutChart', 'Sparkline'],
+  Chart: ['ChartFrame', 'BarChart', 'LineChart', 'AreaChart', 'FunnelChart', 'DonutChart', 'Sparkline'],
 };
 
 // Build the (file, exportName) scan tasks.
