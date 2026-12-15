@@ -20,6 +20,10 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  /* A grid item (`1fr` track): `min-width: auto` holds the column open at the
+     content's max-content width, so a long one-line breadcrumb scrolled the
+     page sideways at 375px (WCAG 1.4.10, #3380). */
+  min-width: 0;
 }
 
 /* ── Content rhythm (ADR-023 §3) ──────────────────────────────────────────

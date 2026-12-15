@@ -7,9 +7,9 @@ import gapFillsCss from '../../../tokens/gap-fills.css?raw';
 import heroCss from './Hero.css?raw';
 
 /**
- * WCAG 1.4.10 reflow (#3380): the Hero's breadcrumb slot sits in a
- * `align-items: flex-start` column, which shrink-wraps a flex item to its
- * max-content width. A long trail with a switcher crumb (never folds) must
+ * WCAG 1.4.10 reflow (#3380): the Hero's breadcrumb slot sits in an
+ * `align-items: flex-start` column (shrink-wraps to max-content) that is itself
+ * a `1fr` grid item (min-width: auto holds the column open at that width). A long trail with a switcher crumb (never folds) must
  * still stay inside a 375px column instead of scrolling the page sideways.
  */
 
@@ -47,7 +47,15 @@ async function mount() {
   root = createRoot(host);
   await act(async () => {
     root.render(
-      h('div', { className: 'bds-hero__content' }, h('div', { className: 'bds-hero__breadcrumb' }, h(Breadcrumb, { items: trail }))),
+      h(
+        'div',
+        { className: 'bds-hero bds-hero--layout-with-pricing-card' },
+        h(
+          'div',
+          { className: 'bds-hero__container' },
+          h('div', { className: 'bds-hero__content' }, h('div', { className: 'bds-hero__breadcrumb' }, h(Breadcrumb, { items: trail }))),
+        ),
+      ),
     );
   });
   await new Promise((r) => setTimeout(r, 300));
