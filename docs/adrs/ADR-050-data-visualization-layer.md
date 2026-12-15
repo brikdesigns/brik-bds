@@ -95,13 +95,14 @@ All dependency lists are from `npm view <pkg> dependencies`, run 2026-11-16.
 
 ### 3. The Chart family
 
-One frame and four charts, built in `components/ui/Chart/` (#3182). Every chart renders inside `ChartFrame`.
+One frame and five charts, built in `components/ui/Chart/` (#3182). Every chart renders inside `ChartFrame`.
 
 | Component | Draws | Notes |
 |---|---|---|
 | **`ChartFrame`** | Title, legend, axes, tooltip, states, data-table alternative | Owns everything that is not the marks. The tooltip is Radix Popover, already a dependency. Loading, empty and error come from the DataView shells (#404): error → loading → empty → content. Width is measured on the frame itself (ADR-019), so the chart is a client module. |
 | **`BarChart`** | Column by default; `orientation="horizontal"` for bar | Use horizontal when category labels are long. |
 | **`LineChart`** | One or more continuous series | A line with more than one series labels each line at its end. |
+| **`AreaChart`** | One series filled to the axis, or up to 6 stacked | The top edge of a stack is the total; hiding a series re-stacks the rest (#3513). |
 | **`DonutChart`** | Share of a whole | 5 categories or fewer. |
 | **`Sparkline`** | A trend with no axes, legend or tooltip | Lives in `Stat`'s `supplementary` slot ([Stat.tsx:45](../../components/ui/Stat/Stat.tsx#L45)). The Stat's value and trend are its text. |
 
@@ -113,7 +114,7 @@ One frame and four charts, built in `components/ui/Chart/` (#3182). Every chart 
 | How did it change over continuous time? | **Line.** |
 | What share of the whole? | **Donut, only at 5 categories or fewer.** With 6 or more, use column. |
 | Which way is it trending, next to a number? | **Sparkline** inside `Stat`. |
-| Running total over time? | **Area** is the vendor answer, and it is not in v1. Render it as a line until a consumer needs area. |
+| Running total over time? | **Area** (`AreaChart`), stacked when the series sum to the total. |
 
 **Rules the family enforces:**
 
