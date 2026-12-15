@@ -10,6 +10,7 @@ import {
   toggleSeries,
 } from './chartTypes';
 import { BarChart } from './BarChart';
+import { AreaChart } from './AreaChart';
 import { Sparkline } from './Sparkline';
 
 /* ADR-050 § 3 — the two legend rules #3182 must unit-test:
@@ -267,5 +268,33 @@ describe('chart block slots (#3511)', () => {
     const out = html({ empty: true, headline: { value: '1', label: 'x' }, aside: 'Side' });
     expect(out).not.toContain('bds-chart__headline');
     expect(out).not.toContain('bds-chart__aside');
+  });
+});
+
+describe('AreaChart (#3513)', () => {
+  const data = [
+    { m: 'Jan', a: 2, b: 3 },
+    { m: 'Feb', a: 4, b: 1 },
+  ];
+  const series = [
+    { key: 'a', label: 'Alpha' },
+    { key: 'b', label: 'Beta' },
+  ];
+
+  it('renders no legend for a single series and one legend for several', () => {
+    const one = renderToStaticMarkup(createElement(AreaChart, { title: 'T', data, xKey: 'm', series: series.slice(0, 1) }));
+    const two = renderToStaticMarkup(createElement(AreaChart, { title: 'T', data, xKey: 'm', series }));
+    expect(one).not.toContain('bds-chart__legend');
+    expect(two).toContain('bds-chart__legend');
+  });
+
+  it('renders the empty state when there is no data', () => {
+    const html = renderToStaticMarkup(createElement(AreaChart, { title: 'T', data: [], xKey: 'm', series }));
+    expect(html).not.toContain('bds-chart__area');
+  });
+
+  it('offers the data-table alternative', () => {
+    const html = renderToStaticMarkup(createElement(AreaChart, { title: 'T', data, xKey: 'm', series }));
+    expect(html).toContain('Show data table');
   });
 });
