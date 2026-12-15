@@ -325,6 +325,10 @@ def manifest_doc(rows: list[dict]) -> str:
         row = {f.removeprefix("report-"): m.get(f) for f in FIELDS}
         if row["themes"] is not None:
             row["themes"] = themes_of(row["themes"])
+        # The rows in document order; an empty list is a report with no
+        # Follow-ups block, which the portal index shows as "Not tracked"
+        # (brik-client-portal#8322).
+        row["followups"] = list(r["meta"].get(FOLLOWUP_TAG, []))
         reports.append({"path": r["path"], "title": r["title"], **row})
     doc = {
         "schema": 1,
