@@ -476,9 +476,13 @@
    inline-level child (the old inline-flex switcher root), so the wrapper adds no
    line-box strut (+4px at 390px, #2284). The `[data-service-line] .bds-breadcrumb`
    tint (#781) resolves through it. Matches the Astro rail, which carries the
-   class on the `<nav>` itself. */
+   class on the `<nav>` itself. The column is `align-items: flex-start`, which
+   shrink-wraps this item to the trail's max-content width; `max-width: 100%`
+   clamps it to the column so a long trail folds or ellipsises instead of
+   scrolling the page sideways at 375px (WCAG 1.4.10, #3380). */
 .bds-hero__breadcrumb {
   display: flex;
+  max-width: 100%;
   margin-bottom: var(--bds-gap-sm);
 }
 
