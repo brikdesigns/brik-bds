@@ -82,7 +82,13 @@
       "supersedes": "none",
       "cadence": "once",
       "source": "manual",
-      "followups": []
+      "followups": [
+        "brikdesigns/brik-bds#2666",
+        "brikdesigns/brik-bds#2651",
+        "brikdesigns/brik-bds#2632",
+        "brik-client-portal#4413",
+        "dropped: forks ratified via ADR-043; hook/RAG-freshness asks overtaken (daily reingest, Figma-generated registry)"
+      ]
     },
     {
       "path": "docs/reports/2026-11-11-token-naming-drift-audit.html",
@@ -235,7 +241,12 @@
       "supersedes": "none",
       "cadence": "once",
       "source": "manual",
-      "followups": []
+      "followups": [
+        "brikdesigns/brik-bds#3279",
+        "brikdesigns/brik-bds#3310",
+        "brikdesigns/brik-bds#3300",
+        "digest:brik-llm#6216"
+      ]
     },
     {
       "path": "docs/reports/lint-gate-inventory-2026-12-10.html",
