@@ -11,6 +11,7 @@ import {
 } from './chartTypes';
 import { BarChart } from './BarChart';
 import { AreaChart } from './AreaChart';
+import { FunnelChart } from './FunnelChart';
 import { Sparkline } from './Sparkline';
 
 /* ADR-050 § 3 — the two legend rules #3182 must unit-test:
@@ -296,5 +297,27 @@ describe('AreaChart (#3513)', () => {
   it('offers the data-table alternative', () => {
     const html = renderToStaticMarkup(createElement(AreaChart, { title: 'T', data, xKey: 'm', series }));
     expect(html).toContain('Show data table');
+  });
+});
+
+describe('FunnelChart (#3514)', () => {
+  const data = [
+    { s: 'Sent', n: 100 },
+    { s: 'Signed', n: 25 },
+  ];
+  const props = { title: 'T', data, stageKey: 's', valueKey: 'n' };
+
+  it('offers the data-table alternative', () => {
+    expect(renderToStaticMarkup(createElement(FunnelChart, props))).toContain('Show data table');
+  });
+
+  it('renders the empty state when there is no data', () => {
+    const html = renderToStaticMarkup(createElement(FunnelChart, { ...props, data: [] }));
+    expect(html).not.toContain('bds-chart__slice');
+  });
+
+  it('renders the loading and error states instead of the chart', () => {
+    expect(renderToStaticMarkup(createElement(FunnelChart, { ...props, error: 'Boom' }))).toContain('Boom');
+    expect(renderToStaticMarkup(createElement(FunnelChart, { ...props, loading: true }))).not.toContain('Show data table');
   });
 });
