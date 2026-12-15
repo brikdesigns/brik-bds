@@ -5,7 +5,7 @@ description: Hover, scroll reveals, overlays, typography, video — patterns by 
 
 import { Cards, Card } from 'fumadocs-ui/components/card';
 
-The five effect categories the Motion system covers. Each has reference implementations across the appropriate tier — `css/animations.css` (Lightweight), `css/premium-effects.css` (Premium CSS), or `js/premium-scroll.js` (Premium JS).
+The five effect categories the Motion system covers. The category-to-tier mapping lives on the [Motion overview](/docs/motion#effect-tier-mapping).
 
 <Cards>
   <Card title="Hover" href="/docs/motion/effects/hover" description="Lift, scale, glow, dim, animated underline. CSS-only micro-interactions. Magnetic + cursor-spotlight variants require Premium JS." />
@@ -14,19 +14,3 @@ The five effect categories the Motion system covers. Each has reference implemen
   <Card title="Typography" href="/docs/motion/effects/typography" description="Gradient fill, stroke, glow, animated highlight. Heading-level only — never on body or labels." />
   <Card title="Video" href="/docs/motion/effects/video" description="Full-bleed video backgrounds with overlay variants. Scroll-scrubbed video lives in Premium." />
 </Cards>
-
-## Tier mapping
-
-| Effect category | Default tier | Escalates to |
-|---|---|---|
-| Hover | Lightweight | Magnetic cursor, cursor spotlight (Premium) |
-| Scroll Reveals | Lightweight (fade/slide/stagger) | Clip-path reveals (Premium CSS); scroll-scrubbed + parallax (GSAP) |
-| Overlays | Premium | (entire category — `premium-effects.css`) |
-| Typography | Premium (`.text-*` in `premium-effects.css`) | Letter-by-letter SplitText (GSAP) |
-| Video | Premium | Scroll-scrubbed video (Premium JS) |
-
-## Related
-
-- [Tiers Overview](/docs/motion/tiers) — when to escalate
-- [Motion Overview](/docs/motion) — the three-tier philosophy
-- [Atmospheres](/docs/theming/atmospheres) — Premium overlays compose into atmospheres
