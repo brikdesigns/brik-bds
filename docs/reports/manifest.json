@@ -163,7 +163,12 @@
       "cadence": "once",
       "source": "manual",
       "followups": [
-        "digest:brik-llm#6054"
+        "digest:brik-llm#6054",
+        "brik-bds#3513",
+        "brik-bds#3514",
+        "brik-bds#3515",
+        "brik-bds#3509",
+        "brik-client-portal#8206"
       ]
     },
     {
@@ -266,7 +271,10 @@
       "supersedes": "none",
       "cadence": "once",
       "source": "manual",
-      "followups": []
+      "followups": [
+        "brik-llm#3566",
+        "brik-bds#2226"
+      ]
     },
     {
       "path": "docs/reports/prop-union-audit-2026-11-22.html",
@@ -322,7 +330,8 @@
       "cadence": "once",
       "source": "manual",
       "followups": [
-        "digest:brikdesigns/brik-llm#6216"
+        "digest:brikdesigns/brik-llm#6216",
+        "brik-bds#3532"
       ]
     },
     {
@@ -341,7 +350,8 @@
       "source": "manual",
       "followups": [
         "digest:brikdesigns/brik-llm#6054",
-        "dropped: #2119 gate-scope widening needs the operator to name the class (CLAUDE.md gate rule); carried in the session hand-off"
+        "dropped: #2119 gate-scope widening needs the operator to name the class (CLAUDE.md gate rule); carried in the session hand-off",
+        "digest:brik-llm#6216"
       ]
     },
     {
@@ -414,7 +424,10 @@
       "supersedes": "none",
       "cadence": "once",
       "source": "manual",
-      "followups": []
+      "followups": [
+        "brik-bds#3431",
+        "digest:brik-llm#6216"
+      ]
     }
   ]
 }
