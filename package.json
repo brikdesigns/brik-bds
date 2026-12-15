@@ -52,6 +52,7 @@
     "./bridge.css": "./dist/bridge.css",
     "./retired-token-names.json": "./dist/retired-token-names.json",
     "./page-base.css": "./dist/page-base.css",
+    "./layers.css": "./dist/layers.css",
     "./bds-manifest.json": "./dist/bds-manifest.json",
     "./contrast-pairings.json": "./tokens/contrast-pairings.json",
     "./contrast-pairings.resolved.json": "./dist/contrast-pairings.resolved.json",

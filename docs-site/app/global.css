@@ -24,7 +24,7 @@
  * This site declares no client-theme — it renders the Brik brand directly —
  * but the two client layers are declared anyway so the order matches every
  * other consumer and a future theme has somewhere to land. */
-@layer bds-tokens, bds-components, client-theme, client-overrides;
+@layer bds-reset, bds-tokens, bds-components, client-theme, client-overrides;
 
 @import '@brikdesigns/bds/tokens.css' layer(bds-tokens);
 @import '@brikdesigns/bds/styles.css' layer(bds-components);

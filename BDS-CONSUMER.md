@@ -49,10 +49,13 @@ For BDS development itself, edit in `~/Documents/GitHub/brik/brik-bds/`, run `np
 **Standard globals.css cascade** (every active consumer):
 
 ```css
+@layer bds-reset, bds-tokens, bds-components, client-theme, client-overrides;
 @import '@brikdesigns/bds/tokens.css' layer(bds-tokens);
 @import './styles/theme-{client}.css';
 @import '@brikdesigns/bds/styles.css' layer(bds-components);
 ```
+
+**Put your reset in `@layer bds-reset`, never unlayered.** Unlayered CSS beats every layer, so an unlayered `*{padding:0}` or `button{background:none}` strips BDS button padding and fill (brikdesigns/vale-partners#308). Astro / Vite JS imports can't carry a `layer()` clause — `import '@brikdesigns/bds/layers.css'` first in the base layout, before `styles.css`, so the order is set before any layer appears.
 
 Per-tier breakdown + atmosphere overlays in [The Cascade](https://design.brikdesigns.com/docs/getting-started/cascade).
 
