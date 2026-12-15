@@ -1,8 +1,9 @@
-import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, copyFileSync, rmSync } from 'node:fs';
+import { spawnSync, execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { dirname, join, basename } from 'node:path';
+import { dirname, join } from 'node:path';
 
 /**
  * Devbar-widget canonical-vs-mirror drift gate.
@@ -20,10 +21,13 @@ import { dirname, join, basename } from 'node:path';
  * fix back-ports the mirror into canonical; this gate keeps canonical the
  * most-advanced copy by failing the moment a committed in-repo mirror diverges.
  *
- * Cross-repo mirrors (portal `scripts/mockup-shared/`, brik-llm cache) live in
- * other repos and are gated in their own CI; this test covers the mirrors this
- * repo commits (the `.storybook/public/` iframe copies). Fix on failure: run
- * `bash scripts/sync-devbar-widgets.sh` and commit the result.
+ * Cross-repo mirrors (portal `scripts/mockup-shared/` + `public/`, brikdesigns
+ * `public/`, brik-llm cache) live in other repos and land on their own schedule
+ * — the portal mirror only at its next bds bump, since its parity test pins it
+ * to the INSTALLED package (portal#1583). This test covers the mirrors this repo
+ * commits (the `.storybook/public/` iframe copies). Fix on failure: run
+ * `bash scripts/sync-devbar-widgets.sh` and commit the `.storybook/public/`
+ * result — the full edit sequence is in that script's header.
  */
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -49,83 +53,65 @@ describe('devbar widgets — Storybook mirror matches canonical', () => {
 });
 
 /**
- * Cross-repo drift gate (brik-bds#2194).
+ * Divergence-guard gate (brik-bds#2398).
  *
- * The byte test above only covers the in-repo Storybook mirror, so a consumer
- * in ANOTHER repo could freeze at an old inspector and CI here would stay green
- * — which is exactly how brikdesigns and both brik-client-portal copies shipped
- * a stale inspector (wrong declared border-color, unselectable ratio frames)
- * while `.storybook/public` was current.
- *
- * `scripts/devbar-sync-state.txt` records the canonical hash last written to
- * each consumer (in-repo AND cross-repo). This repo's CI cannot read the
- * cross-repo files, but it CAN read that recorded hash: when canonical advances
- * without the sync being re-run, the recorded hash rots. This gate fails the
- * moment any recorded hash != the current canonical source hash, forcing
- * `bash scripts/sync-devbar-widgets.sh` (which rewrites the state AND the
- * consumer files) to run in the same change. Fix on failure: run the sync and
- * commit the state + consumer files.
- *
- * DEFERRED_PREFIXES is now empty (#2199): the two consumers once excluded —
- * product/brik-client-portal/* (version-locked to the INSTALLED package, so it
- * had to wait for a bds release + `npm update` + propagate before its copies
- * could match canonical) and brik/brik-llm/* (the mockup-pipeline cache) — were
- * resynced to bds 0.180.0 and now sit under the gate like every other consumer.
- * A recorded hash for any of them that rots will fail this suite. Re-defer a
- * consumer ONLY by adding its prefix back here with a tracking issue, never by
- * hand-editing its recorded hash to pass.
- *
- * Re-deferred for #2711 (the `--bds-` widget rename): brikdesigns and
- * brik-client-portal read the widgets against their PINNED bds. The portal also
- * gates its mockup copy byte-for-byte against node_modules (portal#1583). Each
- * one resyncs in the same PR as its bump past the bridge-removal release. Their
- * recorded hashes are still the ones their files carry.
+ * The sync's phase 1 refuses to overwrite a consumer copy that carries edits BDS
+ * lacks (#1538). It used to judge that against a recorded last-synced hash in
+ * `scripts/devbar-sync-state.txt`, which a merged canonical edit advanced before
+ * any cross-repo copy could hold it — so the next run failed on consumers that
+ * were merely stale (a merge armed the guard). It now judges against every
+ * committed version of the canonical widget. These cases run the real script in
+ * a throwaway brik-bds repo with one cross-repo consumer (the brik-llm cache):
+ * a copy at an older committed version must copy cleanly, a hand-edited copy
+ * must still stop the run by name.
  */
-const STATE_FILE = join(repoRoot, 'scripts/devbar-sync-state.txt');
-const DEFERRED_PREFIXES = ['brik/brikdesigns/', 'product/brik-client-portal/'];
+const SCRIPT = join(repoRoot, 'scripts/sync-devbar-widgets.sh');
+const WIDGETS = ['devbar.js', 'inspect-widget.js', 'feedback-widget.js', 'events-widget.js'];
 
-// consumer basename (either the bare canonical name or the brik-*.js public
-// name) → canonical source filename in CANONICAL_DIR.
-const CONSUMER_TO_CANONICAL = {
-  'devbar.js': 'devbar.js',
-  'brik-devbar.js': 'devbar.js',
-  'inspect-widget.js': 'inspect-widget.js',
-  'brik-inspect.js': 'inspect-widget.js',
-  'feedback-widget.js': 'feedback-widget.js',
-  'brik-feedback-widget.js': 'feedback-widget.js',
-  'events-widget.js': 'events-widget.js',
-  'brik-events-widget.js': 'events-widget.js',
-};
+// A hook or CI step can export GIT_DIR / GIT_INDEX_FILE, which would point the
+// fixture's git calls at this repo instead of the throwaway one.
+const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
 
-const sha256 = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
+describe('sync-devbar-widgets.sh — divergence guard reads git history (#2398)', () => {
+  let root, bds, consumer;
+  const git = (...args) =>
+    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args], {
+      cwd: bds,
+      env,
+    });
+  const widget = (name) => join(bds, 'components/ui/BrikDevBar/widgets', name);
+  const runSync = () => spawnSync('bash', [join(bds, 'scripts/sync-devbar-widgets.sh')], { env, encoding: 'utf8' });
 
-const canonicalHash = Object.fromEntries(
-  [...new Set(Object.values(CONSUMER_TO_CANONICAL))].map((f) => [f, sha256(join(CANONICAL_DIR, f))]),
-);
-
-const stateEntries = readFileSync(STATE_FILE, 'utf8')
-  .split('\n')
-  .filter((l) => l.trim())
-  .map((line) => {
-    const [hash, key] = line.trim().split(/\s+/);
-    return { hash, key };
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), 'devbar-sync-'));
+    bds = join(root, 'brik/brik-bds');
+    consumer = join(root, 'brik/brik-llm/scripts/brik-dev-tool/widgets');
+    mkdirSync(join(bds, 'scripts'), { recursive: true });
+    mkdirSync(join(bds, 'components/ui/BrikDevBar/widgets'), { recursive: true });
+    mkdirSync(consumer, { recursive: true });
+    copyFileSync(SCRIPT, join(bds, 'scripts/sync-devbar-widgets.sh'));
+    for (const w of WIDGETS) writeFileSync(widget(w), `// ${w} v1\n`);
+    git('init', '-q');
+    git('add', '-A');
+    git('commit', '-qm', 'v1');
+    writeFileSync(widget('feedback-widget.js'), '// feedback-widget.js v2\n');
+    git('commit', '-qam', 'v2');
   });
 
-const gatedEntries = stateEntries.filter((e) => !DEFERRED_PREFIXES.some((p) => e.key.startsWith(p)));
+  afterEach(() => rmSync(root, { recursive: true, force: true }));
 
-describe('devbar widgets — recorded consumer hash matches canonical (#2194)', () => {
-  it('the state file has gated entries to check', () => {
-    // Guard: a mapping or path rename that silently drops every gated entry
-    // would make this suite vacuously pass. Keep at least the in-repo mirrors.
-    expect(gatedEntries.length).toBeGreaterThan(0);
+  it('a consumer at an older committed version is stale, not divergent — it copies cleanly', () => {
+    writeFileSync(join(consumer, 'feedback-widget.js'), '// feedback-widget.js v1\n');
+    const run = runSync();
+    expect(run.status, run.stderr).toBe(0);
+    expect(readFileSync(join(consumer, 'feedback-widget.js'), 'utf8')).toBe('// feedback-widget.js v2\n');
   });
 
-  it.each(gatedEntries.map((e) => [e.key, e.hash]))(
-    '%s is synced to canonical (recorded hash is current)',
-    (key, recordedHash) => {
-      const canonical = CONSUMER_TO_CANONICAL[basename(key)];
-      expect(canonical, `no canonical mapping for ${key}`).toBeDefined();
-      expect(recordedHash).toBe(canonicalHash[canonical]);
-    },
-  );
+  it('a hand-edited consumer stops the run by name and is left untouched', () => {
+    writeFileSync(join(consumer, 'feedback-widget.js'), '// feedback-widget.js v1 + local edit\n');
+    const run = runSync();
+    expect(run.status).toBe(1);
+    expect(run.stderr).toContain('brik/brik-llm/scripts/brik-dev-tool/widgets/feedback-widget.js');
+    expect(readFileSync(join(consumer, 'feedback-widget.js'), 'utf8')).toBe('// feedback-widget.js v1 + local edit\n');
+  });
 });
