@@ -3,7 +3,7 @@ title: Chart
 description: Column, bar, line, donut and sparkline charts on one ChartFrame, coloured only by the chart tokens.
 ---
 
-The Chart family draws data as SVG. `BarChart`, `LineChart` and `DonutChart` share one `ChartFrame`: a title, an optional legend, axis labels, a tooltip and a "Show data table" toggle. `Sparkline` is the frameless trend that sits inside a [Stat](/docs/components/stat).
+The Chart family draws data as SVG. `BarChart`, `LineChart`, `AreaChart` and `DonutChart` share one `ChartFrame`: a title, an optional legend, axis labels, a tooltip and a "Show data table" toggle. `Sparkline` is the frameless trend that sits inside a [Stat](/docs/components/stat).
 
 The rules come from ADR-050, the data-visualization layer.
 
@@ -15,7 +15,7 @@ The rules come from ADR-050, the data-visualization layer.
 | How did it change over continuous time? | **Line** (`LineChart`). |
 | What share of the whole? | **Donut** (`DonutChart`), only at 5 categories or fewer. With 6 or more, use column. |
 | Which way is it trending, next to a number? | **Sparkline** inside `Stat`. |
-| Running total over time? | Area is not in v1. Render it as a line. |
+| Running total over time? | **Area** (`AreaChart`). One series fills to the axis; several stack. |
 
 ## Import
 
