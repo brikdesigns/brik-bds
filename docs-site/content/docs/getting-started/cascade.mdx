@@ -26,17 +26,20 @@ Different concepts, different words. Mixing them produces parallel-taxonomy drif
 Every consumer's `globals.css` declares this `@layer` order **before any imports**:
 
 ```css
-@layer bds-tokens, bds-components, client-theme, client-overrides;
+@layer bds-reset, bds-tokens, bds-components, client-theme, client-overrides;
 ```
+
+`@brikdesigns/bds/layers.css` ships this statement as one file — import it first when you can't write the statement yourself (Astro / Vite JS imports).
 
 {/* cascade-vocab-ok:start — the four named CSS @layers, not the retired cascade "layers" */}
 
-The four Layers, in cascade order (last wins):
+The four Layers, in cascade order (last wins), after the `bds-reset` slot that holds the consumer's own reset:
 
 {/* cascade-vocab-ok:end */}
 
 | Layer | What lives here | Editable by consumers? |
 |---|---|---|
+| `bds-reset` | The consumer's own reset (`*{margin:0}`, `button{background:none}`). BDS ships nothing here. It sits below `bds-components` so a reset never beats a component rule; an unlayered reset beats every layer and strips BDS padding and fill | **Yes** — the only place a reset goes |
 | `bds-tokens` | Foundations Library output (`figma-tokens.css` + `figma-tokens-dark.css`) — primitives + base semantics | **No** — comes from BDS |
 | `bds-components` | BDS component CSS (`@brikdesigns/bds/styles.css` and per-component CSS files) | **No** — comes from BDS |
 | `client-theme` | The client's Brand Kit output (`theme-{client}.css`) — same semantic names, brand values | **Yes** — one per client |
@@ -165,7 +168,7 @@ Storybook's paintbrush toolbar sets `data-theme` automatically. React apps use `
 
 This page is the **canonical adoption contract**: every consumer (portal, brikdesigns, every client site) wires the cascade the same way, and [Installation](/docs/getting-started/installation) links here as the one setup path. A consumer is compliant when all four hold:
 
-1. **Declare the layer order** — `@layer bds-tokens, bds-components, client-theme, client-overrides;` before any imports ([CSS layers](#css-layers)).
+1. **Declare the layer order** — `@layer bds-reset, bds-tokens, bds-components, client-theme, client-overrides;` before any imports ([CSS layers](#css-layers)).
 2. **Set the mode switches on `<html>`** — `data-theme` and any `data-mode-*` the consumer opts into ([switchboard](#html-attribute-switchboard)); omit an attribute to take the default.
 3. **Import each BDS file into its layer** — `@import '@brikdesigns/bds/tokens.css' layer(bds-tokens);` and `styles.css layer(bds-components);`. `tokens.css` ships **unlayered**, so the `layer()` clause is what places it — without it the file wins as unlayered CSS and the client theme can never override. Never the internal bundle files directly, never a hand-rolled copy of a scale. A bare `layer` (no name) fails too: an anonymous layer can't be named in a `@layer` statement, so it can't be ordered against `client-theme`. Enforced by the `import-layer` rule in [`cascade-contract-check`](#where-the-cascade-is-enforced). (Astro/Vite JS `import`s can't carry `layer()`; those consumers cascade by source order instead — see [Framework guides](/docs/getting-started/framework-guides) — and the rule skips them by construction.)
 4. **Hold zero token redefinitions** — see the rule below.

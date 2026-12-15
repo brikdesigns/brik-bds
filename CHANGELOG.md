@@ -18,6 +18,8 @@ a consumer greps this file before bumping.
 
 ## Unreleased
 
+**Fixed (consumer CSS):** the Hero's breadcrumb slot no longer scrolls the page sideways at 375px ([#3380](https://github.com/brikdesigns/brik-bds/issues/3380), WCAG 1.4.10). Since 0.251 the Breadcrumb never wraps ([#3344](https://github.com/brikdesigns/brik-bds/issues/3344)); inside the Hero's `align-items: flex-start` column the `.bds-hero__breadcrumb` wrapper shrink-wrapped to the full one-line trail and overran the gutter. The wrapper now carries `max-width: 100%`, so a long trail folds into its `More breadcrumbs` menu or ellipsises. A consumer override that sets `max-width` on `.bds-hero__breadcrumb` needs no change.
+
 **Breaking (consumer CSS + TS):** the 8 typography role aliases are deleted — weight and line-height are root scales with no role alias ([#3429](https://github.com/brikdesigns/brik-bds/issues/3429), ADR-029 § Amendment). The Figma variables are gone, so the names no longer resolve; `weight.heading` / `weight.label` / `weight.body` and `lineHeight.<role>` leave `tokens/index.ts`. A role composes a step:
 
 | Old | New |

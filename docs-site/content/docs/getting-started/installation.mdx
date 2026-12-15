@@ -45,14 +45,14 @@ bun add @brikdesigns/bds
 In your global stylesheet (`globals.css`, `app.css`, etc.) declare the `@layer` order first — **before any `@import`** — then import each file into its layer:
 
 ```css
-@layer bds-tokens, bds-components, client-theme, client-overrides;
+@layer bds-reset, bds-tokens, bds-components, client-theme, client-overrides;
 
 @import '@brikdesigns/bds/tokens.css' layer(bds-tokens);
 @import '@brikdesigns/bds/styles.css'  layer(bds-components);
 @import './styles/theme-{client}.css'  layer(client-theme); /* your client's brand overrides */
 ```
 
-The `layer()` clause is load-bearing — `tokens.css` ships **unlayered**, so without it the file wins the cascade and the client theme can never override. The full reason, what each file contains, and the rule against redefining BDS tokens live in [The cascade](/docs/getting-started/cascade#the-adoption-contract).
+The `layer()` clause is load-bearing — `tokens.css` ships **unlayered**, so without it the file wins the cascade and the client theme can never override. The same rule covers your own reset: put it in `@layer bds-reset`, never unlayered, or it strips BDS component padding and fill. The full reason, what each file contains, and the rule against redefining BDS tokens live in [The cascade](/docs/getting-started/cascade#the-adoption-contract).
 
 ## Theme + mode switches
 

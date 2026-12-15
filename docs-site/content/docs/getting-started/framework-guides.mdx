@@ -51,7 +51,7 @@ export const poppins = Poppins({
 /* src/app/globals.css */
 
 /* Declare the layer order first — before any @import. */
-@layer bds-tokens, bds-components, client-theme, client-overrides;
+@layer bds-reset, bds-tokens, bds-components, client-theme, client-overrides;
 
 /* 1. BDS canon — never edit. tokens.css ships unlayered; layer() places it. */
 @import '@brikdesigns/bds/tokens.css' layer(bds-tokens);
@@ -220,6 +220,7 @@ Vite (Astro's bundler) lets you `import` CSS files. Unlike a CSS `@import`, a JS
 // src/layouts/BaseLayout.astro
 
 // Cascade by source order (JS imports can't assign a layer): BDS canon → client overrides last.
+import '@brikdesigns/bds/layers.css'; // layer order first — before any stylesheet that opens a layer
 import '@brikdesigns/bds/tokens.css';
 import '@brikdesigns/bds/styles.css';
 import '../styles/global.css';
@@ -251,6 +252,18 @@ const { title, description } = Astro.props;
   </body>
 </html>
 ```
+
+`styles.css` wraps every component in `@layer bds-components`, and unlayered CSS beats every layer. So your reset in `global.css` must sit in `@layer bds-reset` — an unlayered `*{padding:0}` or `button{background:none}` strips BDS button padding and fill (brikdesigns/vale-partners#308). Your theme and overrides stay unlayered, so they still win over BDS:
+
+```css
+/* src/styles/global.css */
+@layer bds-reset {
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  button { font: inherit; background: none; border: 0; }
+}
+```
+
+`layers.css` has to be the first import. The minifier folds its `@layer` statement into ordered `@layer` blocks rather than keeping it as a statement, so a layer that appears before it is ordered by first appearance instead.
 
 ### 5. Theme and mode switches
 
