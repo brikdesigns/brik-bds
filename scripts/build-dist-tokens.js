@@ -91,6 +91,20 @@ async function main() {
   fs.writeFileSync(path.join(DIST_DIR, 'page-base.css'), pageBase);
   console.log('  ✓ dist/page-base.css');
 
+  // Write layers.css — the canonical @layer order as one importable statement.
+  // bds-reset sits below bds-components so a consumer reset placed in it
+  // (`*{padding:0}`, `button{background:none}`) can never beat a component
+  // rule; an unlayered reset beats every layer (brikdesigns/vale-partners#308).
+  // Import it first: in Astro (JS imports, no layer() clause) the minifier folds
+  // this statement into ordered @layer blocks, so it must precede styles.css.
+  const layers = [
+    '/* @brikdesigns/bds — canonical cascade layer order. Import before any other stylesheet. */',
+    '@layer bds-reset, bds-tokens, bds-components, client-theme, client-overrides;',
+    '',
+  ].join('\n');
+  fs.writeFileSync(path.join(DIST_DIR, 'layers.css'), layers);
+  console.log('  ✓ dist/layers.css');
+
   console.log('Token CSS build complete.');
 }
 
