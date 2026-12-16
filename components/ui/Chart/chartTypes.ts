@@ -91,6 +91,8 @@ export interface ChartBaseProps {
   aside?: ReactNode;
   /** `stacked` (default) or `split` — plot beside the `aside`, stacking at narrow widths. */
   arrangement?: ChartArrangement;
+  /** Frame the chart as a panel, matching `Card layout="metric"`. Default `false`; off inside a container that already has a surface. */
+  bordered?: boolean;
   /** Plot height in px, excluding title, legend and axis labels. Default `240`. */
   height?: number;
   /** Render the loading skeleton instead of the chart. */

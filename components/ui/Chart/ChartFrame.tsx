@@ -65,6 +65,12 @@ export interface ChartFrameProps
    * the numbers does not push the page down. Ignored without `table`.
    */
   tableMode?: ChartTableMode;
+  /**
+   * Paints the frame as a panel — the fill, border, radius and padding of
+   * `Card layout="metric"` — so a chart sits level with the KPI cards beside it.
+   * Default `false`. Leave it off inside a container that already has a surface.
+   */
+  bordered?: boolean;
   /** Plot height in px. Default `240`. */
   height?: number;
   /** Render the loading skeleton instead of the plot. */
@@ -107,6 +113,7 @@ export function ChartFrame({
   tooltip = null,
   table,
   tableMode = 'inline',
+  bordered = false,
   height = DEFAULT_CHART_HEIGHT,
   loading,
   error,
@@ -172,7 +179,7 @@ export function ChartFrame({
   );
 
   return (
-    <section className={bdsClass('bds-chart', isSplit && 'bds-chart--layout-split', className)} aria-labelledby={titleId} {...props}>
+    <section className={bdsClass('bds-chart', bordered && 'bds-chart--bordered', isSplit && 'bds-chart--layout-split', className)} aria-labelledby={titleId} {...props}>
       <div className="bds-chart__header">
         <div className="bds-chart__heading">
           <h2 id={titleId} className="bds-chart__title">

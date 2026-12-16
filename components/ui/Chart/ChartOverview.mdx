@@ -30,6 +30,13 @@ Colour comes only from the 11 chart colours: bars, dots, slices and swatches fil
 
 `ChartFrame` has no story of its own — it draws nothing until a render function gives it marks. Its props are `ChartFrameProps`; the props the framed charts share with it (title, description, height, loading, error, emptyState) are `ChartBaseProps`. Data rows are `ChartDatum`; value text goes through a `ChartValueFormatter`.
 
+### When to use `bordered`
+
+`bordered` on `ChartFrame` (so on every chart) paints the fill, border, radius and padding of `Card layout="metric"`.
+
+- On a dashboard, always. Charts then share the metric cards' frame.
+- Inside a container that already has a surface (a `Card` or a panel), never. It would draw a double border.
+
 ## Pages
 
 - [Bar chart](/?path=/docs/charts-bar-chart--overview) — column, horizontal, grouped, stacked.

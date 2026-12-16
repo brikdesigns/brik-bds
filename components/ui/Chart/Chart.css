@@ -17,6 +17,16 @@
   color: var(--bds-text-primary);
 }
 
+/* Bordered panel (#3566) — the frame of `Card layout="metric"`: Card.css
+   `.bds-card--layout-metric` (fill, border), `.bds-card` (radius) and
+   `.bds-card__metric-inner` (padding), so a chart and a KPI card share one edge. */
+.bds-chart--bordered {
+  padding: var(--bds-padding-lg);
+  background-color: var(--bds-surface-primary);
+  border: var(--bds-border-width-md) solid var(--bds-border-muted);
+  border-radius: var(--bds-border-radius-md);
+}
+
 /* Headline, KPI strip, aside + split (#3511). The split block is the size
    container, so the plot/aside columns follow the block's own width, not the
    viewport. Only `--layout-split` takes containment; stacked charts are unchanged.

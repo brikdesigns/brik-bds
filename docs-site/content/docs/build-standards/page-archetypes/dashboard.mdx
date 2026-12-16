@@ -16,7 +16,7 @@ Five slots, top to bottom.
 | Slot | Component | Carries |
 |---|---|---|
 | 1. Page header | `PageHeader` with the time-range control in `actions` | The one range every chart on the page reads |
-| 2. KPI row | 2–4 `Card layout="metric"`, each with a `trend` delta and an optional `Sparkline` in `supplementary` | The headline figures; the most important one goes top-left |
+| 2. KPI row | 2–4 `Card layout="metric"`, each with a `trend` delta and, on every card in the row or none, a `Sparkline` in `supplementary` | The headline figures; the most important one goes top-left |
 | 3. Primary chart | One chart in a `ChartFrame`, full width | The page's main question, at the largest size |
 | 4. Secondary charts | Charts in a `Grid` | Supporting measures — fewer charts, not smaller ones |
 | 5. Detail | `TableView` around a `Table` | The rows behind the charts, when the reader needs to act on records |
@@ -26,10 +26,10 @@ Five slots, top to bottom.
   <PageHeader title="Billing" actions={rangeControl} /> {/* the app's own range control */}
   <PageContent>
     <Grid columns="auto-fit" minColumnWidth="260px" gap="lg">{/* 2–4 <Card layout="metric" trend={…} supplementary={<Sparkline … />} /> */}</Grid>
-    <ChartFrame title="Monthly recurring revenue">{/* primary chart */}</ChartFrame>
+    <ChartFrame bordered title="Monthly recurring revenue">{/* primary chart */}</ChartFrame>
     <Grid columns="auto-fit" minColumnWidth="320px" gap="lg">
-      <ChartFrame title="Invoices by status">{/* secondary */}</ChartFrame>
-      <ChartFrame title="Revenue by service line">{/* secondary */}</ChartFrame>
+      <ChartFrame bordered title="Invoices by status">{/* secondary */}</ChartFrame>
+      <ChartFrame bordered title="Revenue by service line">{/* secondary */}</ChartFrame>
     </Grid>
     <TableView>{/* the rows */}</TableView>
   </PageContent>
@@ -49,7 +49,7 @@ Keep the range in the URL (`?range=`) so a dashboard view can be shared and relo
 - **The most important data gets the highest contrast and the largest area.** It uses `--bds-background-chart-categorical-1` and sits in the primary slot.
 - **The page reads in an F shape.** Top row left to right, then down the left edge — so the lead KPI is top-left and the primary chart spans the full width.
 - **One data set keeps one colour on every chart.** A series maps to a categorical index by data set, not by its position in one chart.
-- **Every chart shares one frame.** `ChartFrame` owns the spacing, title and legend position, so charts on the page line up.
+- **Every chart and every KPI is framed.** Charts take `bordered`, KPIs are `Card layout="metric"`, so both share one edge. `ChartFrame` owns the spacing, title and legend position, so charts on the page line up.
 
 ## Summary variant
 
