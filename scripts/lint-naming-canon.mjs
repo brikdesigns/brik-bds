@@ -348,7 +348,7 @@ const BOOLEAN_MODIFIERS = new Set([
   'indeterminate', 'interactive', 'sortable', 'today', 'placeholder', 'last',
   'origin', 'link', 'pulse',
   // Structural booleans (#1927 kind A).
-  'content-fit', 'full-width', 'auto-width', 'icon-only', 'no-border', 'wrap', 'nowrap',
+  'content-fit', 'full-width', 'auto-width', 'icon-only', 'no-border', 'bordered', 'wrap', 'nowrap',
   'has-dot', 'has-errors', 'has-icon', 'has-icon-after', 'has-icon-before', 'has-media',
   'has-tabs', 'has-trailing', 'with-control', 'with-description',
 ]);

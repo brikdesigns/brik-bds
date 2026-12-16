@@ -557,7 +557,7 @@ describe('rule 4 — a BEM modifier carries its axis prefix (ADR-033 § 4)', () 
     const admitted = [
       'clickable', 'non-clickable', 'exiting', 'flash', 'highlighted',
       'indeterminate', 'interactive', 'sortable', 'today', 'placeholder', 'last',
-      'origin', 'pulse', 'full-width', 'auto-width', 'icon-only', 'no-border', 'wrap',
+      'origin', 'pulse', 'full-width', 'auto-width', 'icon-only', 'no-border', 'bordered', 'wrap',
       'nowrap', 'has-dot', 'has-errors', 'has-icon', 'has-icon-after',
       'has-icon-before', 'has-media', 'has-tabs', 'has-trailing', 'with-control', 'with-description',
     ];

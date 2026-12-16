@@ -1,10 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { BarChart } from './BarChart';
 import { Stat } from '../Stat';
-import { Card } from '../Card';
-import { Grid } from '../Grid';
-import { Stack } from '../Stack';
-import { DonutChart } from './DonutChart';
 
 /* ─── Sample data ─────────────────────────────────────────────── */
 
@@ -23,12 +19,6 @@ const servicesByHours = [
   { service: 'Search engine optimisation', hours: 74 },
   { service: 'Email campaign production', hours: 51 },
   { service: 'Photography direction', hours: 23 },
-];
-
-const invoiceStatus = [
-  { status: 'Paid', count: 42 },
-  { status: 'Due', count: 11 },
-  { status: 'Overdue', count: 4 },
 ];
 
 const dollars = (v: number) =>
@@ -220,43 +210,6 @@ export const BlockSplit: Story = {
       </div>
     ),
   },
-};
-
-/* ─── Bordered — a chart level with the KPI cards beside it ───── */
-
-/** @summary Bordered charts level with a row of metric cards */
-export const Bordered: Story = {
-  args: { ...Default.args, bordered: true },
-  render: (args) => (
-    <Stack gap="lg">
-      <Grid columns="auto-fit" minColumnWidth="160px" gap="lg">
-        <Card layout="metric" overline="Revenue" title="$143,800" detail="Last 6 months" />
-        <Card layout="metric" overline="Hours logged" title="1,240" detail="Last 90 days" />
-        <Card layout="metric" overline="Active engagements" title="14" detail="3 of 12 clients" />
-        <Card layout="metric" overline="Overdue invoices" title="4" detail="Of 57 this period" />
-      </Grid>
-      <BarChart {...args} />
-      <Grid columns="auto-fit" minColumnWidth="320px" gap="lg">
-        <BarChart
-          bordered
-          title="Hours by service"
-          description="Last 90 days"
-          data={servicesByHours}
-          categoryKey="service"
-          series={[{ key: 'hours', label: 'Hours' }]}
-          orientation="horizontal"
-        />
-        <DonutChart
-          bordered
-          title="Invoices by status"
-          data={invoiceStatus}
-          categoryKey="status"
-          valueKey="count"
-          centerLabel="Invoices"
-        />
-      </Grid>
-    </Stack>
-  ),
 };
 
 /* ─── States — loading, empty, error via the DataView shell ───── */

@@ -1,6 +1,38 @@
-import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks';
+import { Meta, Canvas, ArgTypes, Unstyled } from '@storybook/addon-docs/blocks';
 import { ComponentLinks } from '../../../.storybook/blocks/ComponentLinks';
 import * as Stories from './BarChart.stories';
+import { BarChart } from './BarChart';
+import { DonutChart } from './DonutChart';
+import { Card } from '../Card';
+import { Grid } from '../Grid';
+import { Stack } from '../Stack';
+
+export const BorderedDashboardDemo = () => (
+  <Stack gap="lg">
+    <Grid columns="auto-fit" minColumnWidth="160px" gap="lg">
+      <Card layout="metric" overline="Revenue" title="$143,800" detail="Last 6 months" />
+      <Card layout="metric" overline="Hours logged" title="1,240" detail="Last 90 days" />
+      <Card layout="metric" overline="Active engagements" title="14" detail="3 of 12 clients" />
+      <Card layout="metric" overline="Overdue invoices" title="4" detail="Of 57 this period" />
+    </Grid>
+    <BarChart {...Stories.Default.args} bordered />
+    <Grid columns="auto-fit" minColumnWidth="320px" gap="lg">
+      <BarChart {...Stories.Horizontal.args} bordered />
+      <DonutChart
+        bordered
+        title="Invoices by status"
+        data={[
+          { status: 'Paid', count: 42 },
+          { status: 'Due', count: 11 },
+          { status: 'Overdue', count: 4 },
+        ]}
+        categoryKey="status"
+        valueKey="count"
+        centerLabel="Invoices"
+      />
+    </Grid>
+  </Stack>
+);
 
 <Meta of={Stories} />
 
@@ -48,9 +80,11 @@ More than one series shows a legend. Set `detail` on a series to show a value (i
 
 ### Bordered
 
-`bordered` frames the chart as a panel with the fill, border, radius and padding of `Card layout="metric"`, so a chart and the KPI cards beside it share one edge. Every chart in the family takes it, because it lives on `ChartFrame`. Set it on a dashboard; leave it off inside a `Card` or panel that already has a surface. The story shows a KPI row of metric cards with one slot shape, a full-width bordered chart, and a grid of two bordered secondary charts.
+`bordered` frames the chart as a panel with the fill, border, radius and padding of `Card layout="metric"`, so a chart and the KPI cards beside it share one edge. Every chart in the family takes it, because it lives on `ChartFrame`. Set it on a dashboard; leave it off inside a `Card` or panel that already has a surface. Below: a KPI row of metric cards with one slot shape, a full-width bordered chart, and a grid of two bordered secondary charts.
 
-<Canvas of={Stories.Bordered} />
+<Unstyled>
+  <BorderedDashboardDemo />
+</Unstyled>
 
 ### Data table in a Sheet
 
