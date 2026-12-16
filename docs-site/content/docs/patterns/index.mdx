@@ -1,0 +1,24 @@
+---
+title: Patterns
+description: Reusable interactions built from existing BDS components. A pattern defines the behavior and the rules, not a new component.
+---
+
+import { Cards, Card } from 'fumadocs-ui/components/card';
+
+A pattern is an interaction that products build more than once: it names the problem, the shapes it takes, and which BDS components carry each part. Patterns add no components. If a pattern needs new markup, the component is proposed on its own.
+
+<Cards>
+  <Card title="Multi-step workflow" href="/docs/patterns/multi-step-workflow" description="Guide a person through a task made of steps. Stepper, timeline and wizard, nested and non-linear workflows, save and resume." />
+</Cards>
+
+## Planned
+
+- **Onboarding.** A multi-step workflow that collects what a service needs before work starts.
+- **Checkout.** A multi-step workflow that ends in a purchase.
+
+Both build on [Multi-step workflow](/docs/patterns/multi-step-workflow) and get a page when their first product build settles the shape.
+
+## Related
+
+- [Recipes in React Reference](/docs/react-reference/patterns): short component compositions such as forms and sheets.
+- [Components](/docs/components): the building blocks every pattern composes.
