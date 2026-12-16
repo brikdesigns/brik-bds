@@ -18,7 +18,16 @@
       "supersedes": "none",
       "cadence": "once",
       "source": "manual",
-      "followups": []
+      "followups": [
+        "brik-bds#2594",
+        "brik-bds#2227",
+        "brik-bds#2599",
+        "brik-bds#2600",
+        "brik-bds#2601",
+        "brik-bds#2602",
+        "brik-bds#2603",
+        "dropped: gate and monthly pull superseded by brik-bds#3239 Figma-only names and #3278 path-rule generator; index.ts header now says HAND-MAINTAINED"
+      ]
     },
     {
       "path": "docs/reports/2026-09-30-foundations-modes-viewport-audit.html",
@@ -34,7 +43,17 @@
       "supersedes": "none",
       "cadence": "once",
       "source": "manual",
-      "followups": []
+      "followups": [
+        "brik-bds#2641",
+        "brik-bds#2643",
+        "brik-bds#2660",
+        "brik-bds#2738",
+        "brik-bds#2739",
+        "brik-bds#2644",
+        "brik-client-portal#4382",
+        "brikdesigns#1931",
+        "dropped: industry values ingested; brik-rag query returns ADR-042 D4 with Carbon values, tokens/layout-fluid.css exists"
+      ]
     },
     {
       "path": "docs/reports/2026-10-01-brik-bds-remaining-work.html",
@@ -104,7 +123,13 @@
       "supersedes": "none",
       "cadence": "once",
       "source": "manual",
-      "followups": []
+      "followups": [
+        "brik-bds#3088",
+        "brik-bds#3089",
+        "brik-client-portal#6731",
+        "brik-bds#3338",
+        "digest:brik-llm#6216"
+      ]
     },
     {
       "path": "docs/reports/2026-11-29-token-drift-why-corrections-dont-stick.html",
@@ -136,7 +161,12 @@
       "supersedes": "none",
       "cadence": "once",
       "source": "manual",
-      "followups": []
+      "followups": [
+        "brik-bds#2639",
+        "brik-bds#2871",
+        "brik-client-portal#5771",
+        "brik-bds#2393"
+      ]
     },
     {
       "path": "docs/reports/card-usage-audit-2026-11-15.html",
@@ -152,7 +182,20 @@
       "supersedes": "none",
       "cadence": "once",
       "source": "manual",
-      "followups": []
+      "followups": [
+        "brik-bds#3176",
+        "brik-bds#3177",
+        "brik-bds#3178",
+        "brik-bds#3179",
+        "brik-bds#3180",
+        "brik-bds#3181",
+        "brik-bds#3182",
+        "brik-client-portal#6894",
+        "brik-client-portal#6895",
+        "brik-client-portal#6896",
+        "brik-client-portal#6897",
+        "brik-client-portal#6898"
+      ]
     },
     {
       "path": "docs/reports/design-system-maturity-and-chart-blocks-study.html",
@@ -191,7 +234,11 @@
       "supersedes": "none",
       "cadence": "once",
       "source": "manual",
-      "followups": []
+      "followups": [
+        "brik-bds#3428",
+        "brik-bds#3426",
+        "digest:brik-llm#6216"
+      ]
     },
     {
       "path": "docs/reports/handwritten-token-name-verdicts.html",
@@ -207,7 +254,13 @@
       "supersedes": "none",
       "cadence": "once",
       "source": "manual",
-      "followups": []
+      "followups": [
+        "brik-bds#3241",
+        "brik-bds#3244",
+        "brik-bds#3246",
+        "brik-bds#3247",
+        "brik-bds#3338"
+      ]
     },
     {
       "path": "docs/reports/interactive-state-system-assessment.html",
@@ -302,7 +355,19 @@
       "supersedes": "none",
       "cadence": "once",
       "source": "manual",
-      "followups": []
+      "followups": [
+        "brik-bds#3310",
+        "brik-bds#3313",
+        "brik-bds#3314",
+        "brik-bds#3315",
+        "brik-bds#3316",
+        "brik-bds#3317",
+        "brik-bds#3318",
+        "brik-bds#3319",
+        "brik-bds#3320",
+        "brik-bds#1984",
+        "digest:brik-llm#6216"
+      ]
     },
     {
       "path": "docs/reports/stat-card-audit-2026-12-14.html",
@@ -418,7 +483,15 @@
       "supersedes": "none",
       "cadence": "once",
       "source": "manual",
-      "followups": []
+      "followups": [
+        "brik-bds#3278",
+        "brik-bds#3279",
+        "brik-bds#3281",
+        "brik-bds#3058",
+        "brik-bds#3239",
+        "brik-bds#3280",
+        "brik-llm#5770"
+      ]
     },
     {
       "path": "docs/reports/typography-token-and-link-drift-2026-11-30.html",
