@@ -11,6 +11,8 @@ import {
 } from './chartTypes';
 import { BarChart } from './BarChart';
 import { AreaChart } from './AreaChart';
+import { LineChart } from './LineChart';
+import { DonutChart } from './DonutChart';
 import { FunnelChart } from './FunnelChart';
 import { StatusStripChart } from './StatusStripChart';
 import { Sparkline } from './Sparkline';
@@ -343,4 +345,27 @@ describe('StatusStripChart (#3515)', () => {
   it('renders the empty state when there is no data', () => {
     expect(renderToStaticMarkup(createElement(StatusStripChart, { ...props, data: [] }))).not.toContain('bds-chart__bar');
   });
+});
+
+describe('bordered frame (#3566)', () => {
+  const frames = {
+    BarChart: [BarChart, { categoryKey: 'k', series: [{ key: 'v', label: 'V' }] }],
+    LineChart: [LineChart, { xKey: 'k', series: [{ key: 'v', label: 'V' }] }],
+    AreaChart: [AreaChart, { xKey: 'k', series: [{ key: 'v', label: 'V' }] }],
+    DonutChart: [DonutChart, { categoryKey: 'k', valueKey: 'v' }],
+    FunnelChart: [FunnelChart, { stageKey: 'k', valueKey: 'v' }],
+    StatusStripChart: [StatusStripChart, { periodKey: 'k', statusKey: 'v' }],
+  } as const;
+  const render = (name: keyof typeof frames, extra: Record<string, unknown>) => {
+    const [Chart, props] = frames[name];
+    return renderToStaticMarkup(createElement(Chart as never, { title: 'T', data: [], ...props, ...extra }));
+  };
+
+  for (const name of Object.keys(frames) as (keyof typeof frames)[]) {
+    it(`${name} paints the bordered frame only when bordered is set`, () => {
+      expect(render(name, { bordered: true })).toContain('bds-chart--bordered');
+      expect(render(name, {})).not.toContain('bds-chart--bordered');
+      expect(render(name, { bordered: false })).not.toContain('bds-chart--bordered');
+    });
+  }
 });

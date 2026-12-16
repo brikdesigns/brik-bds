@@ -191,6 +191,8 @@ Each slot holds one thing:
 | `action` | One link to the list or record behind the figure (`TextLink size="sm"`, `LinkButton`) | Optional. Navigation only |
 | `media` | A leading glyph for a labelled selection (a `ServiceTag`) | Optional |
 
+Metric cards in one row use the same slots: all bare (`overline` and `title`), all with one `detail` line, or all with one `supplementary` visual. A row that mixes a bare figure with a figure plus a sentence reads as two card shapes.
+
 #### Never in a stat card
 
 - A Badge, Tag or Dot. The figure's state reads from `trend` or a Meter's thresholds; a status that needs a label belongs on the record page. `layout="metric"` does not pass Stat's `meta` slot through.

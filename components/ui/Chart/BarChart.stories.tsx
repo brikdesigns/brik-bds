@@ -47,6 +47,7 @@ const meta: Meta<typeof BarChart> = {
       options: ['inline', 'sheet'],
       description: '`inline` (default) reveals the data table under the plot; `sheet` opens it in a Sheet titled with the chart title',
     },
+    bordered: { control: 'boolean', description: 'Frame the chart as a panel — the fill, border, radius and padding of `Card layout="metric"`. Default `false`' },
     height: { control: { type: 'number', min: 120, max: 480, step: 20 }, description: 'Plot height in px' },
     loading: { control: 'boolean', description: 'Render the loading skeleton' },
     error: { control: 'text', description: 'Render an error Banner with this message' },

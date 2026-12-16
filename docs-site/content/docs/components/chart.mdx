@@ -82,6 +82,17 @@ The total sits in the centre. A static legend lists each slice with its value an
 
 `label` is required. It names the image and captions a visually hidden table of every value.
 
+## Bordered
+
+`bordered` on any chart paints the fill, border, radius and padding of `Card layout="metric"`.
+
+- On a dashboard, always. Charts then share the metric cards' frame.
+- Inside a container that already has a surface (a `Card` or a panel), never. It would draw a double border.
+
+```tsx
+<BarChart bordered title="Monthly revenue" data={revenue} categoryKey="month" series={[{ key: 'revenue', label: 'Revenue' }]} />
+```
+
 ## Colour
 
 Charts use only the 12 `--bds-background-chart-*` tokens (fills; a same-valued `--bds-border-chart-*` stroke set exists for line and axis marks). Set a series colour with `color` on the series (`brand`, `neutral`, `categorical-1` to `-6`, `positive`, `warning`, `negative`, `info`).
