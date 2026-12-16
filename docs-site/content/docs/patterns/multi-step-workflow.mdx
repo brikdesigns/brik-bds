@@ -1,0 +1,72 @@
+---
+title: Multi-step workflow
+description: Guide a person through a task made of steps. When to use one instead of a form, the three basic types, nested and non-linear workflows, save and resume, and the BDS components for each part.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+A multi-step workflow splits one task into steps the person completes and the product records. It suits work that is long, has a natural order, or needs outside input along the way. The [Clarity multi-step workflow guidance](https://clarity.design/documentation/multi-step-workflow) is the starting reference for the vocabulary used here.
+
+## Workflow or form
+
+Use a single [Form](/docs/components/form) when the person can finish in one sitting and every field is visible at once. Use a workflow when any of these hold:
+
+- The task takes more than one sitting, so progress has to survive leaving.
+- Later steps depend on earlier answers or on work done elsewhere.
+- Different steps need different people, or wait on a result.
+- The person needs to see what is done and what remains.
+
+If none hold, a longer form is simpler. Splitting a short form into steps adds clicks and nothing else.
+
+## Basic types
+
+| Type | Shape | Reach for it when |
+|---|---|---|
+| **Stepper** | A row or column of labeled steps with the current one marked | The steps are short and the person moves through them in order |
+| **Timeline** | A chronological list of what happened and what is next | Steps happen over days and the history matters |
+| **Wizard** | One step on screen at a time with back and next | One person completes the whole task in one flow |
+
+A stepper shows position. A wizard controls the flow. They combine: a wizard usually carries a stepper.
+
+## Nested workflows
+
+A nested workflow is an overview page plus a small workflow per step. The overview lists every step with its status. Opening a step goes into its own short workflow, and finishing it returns to the overview.
+
+Choose nesting over one long wizard when steps are large, owned by different people, or finished in any order. The overview is the place the person returns to, so it carries the status of the whole task.
+
+<Callout type="info">
+The portal's engagement builders are nested workflows, not wizards. Each task is its own small workflow, and the project is the overview. See [delivery-model](https://github.com/brikdesigns/brik-client-portal/blob/staging/.claude/references/delivery-model.md#project--phase--task-delivery-model).
+</Callout>
+
+## Linear or non-linear
+
+In a **linear** workflow, step N unlocks when step N-1 is done. Use it when a step needs the previous result. In a **non-linear** workflow, steps open in any order. Use it when steps are independent. A workflow can mix both: groups run in order, steps inside a group do not.
+
+Show a locked step as locked, with the reason, never hidden.
+
+## Save and resume
+
+Every step saves on its own, so leaving never loses work. On return, the person lands on the overview or the first unfinished step, not at the start.
+
+Save what the person entered, and let the step's status come from the record (see below), so a half-filled step reads as in progress and a finished one as complete.
+
+## Components
+
+| Part | Component | Use |
+|---|---|---|
+| Position in an ordered flow | [ProgressStepper](/docs/components/progress-stepper) | Labeled steps with the active one marked; `linear` controls whether steps are clickable |
+| Overview of every step | [StatusList](/docs/components/status-list) | Read-only rows with complete, in progress, not started, blocked, on hold or failed |
+| Steps the person ticks off | [Checklist](/docs/components/checklist) | Row-style completion for simple tasks |
+| History of what happened | [ActivityTimeline](/docs/components/activity-timeline) | Chronological events for the timeline type |
+
+## Status comes from recorded output
+
+A step's status is read from what the step recorded, never set by hand and never inferred from the person having opened it. A step is complete when its output exists and is valid, in progress when some output exists, and failed when the recorded output says so. The workflow stores no second copy of status that can drift from the record.
+
+This is why [StatusList](/docs/components/status-list) is read-only: it displays a result, and the step's own record is the only writer.
+
+## Related
+
+- [Progress stepper](/docs/components/progress-stepper)
+- [Status list](/docs/components/status-list)
+- [Patterns](/docs/patterns): the other reusable interactions.
