@@ -268,6 +268,24 @@ assert_eq "…and the row leaves the three-field parse untouched" \
   "$(parse_claim "$(claim_marker_body h task/dev-1 2026-10-10T00:00:00Z s p "" 2026-12-09T03:32:00Z)")"
 assert_not "parse_claim_resumed rejects a body that is not a claim" parse_claim_resumed "just a normal comment"
 
+echo "── Hold project (brik-llm#6293) ──"
+assert_eq "a hold with no Project renders no Hold project row" \
+  "" "$(parse_claim_hold_project "$(claim_marker_body h hold-for-resume 2026-10-10T00:00:00Z s "" 2026-12-09T05:00:00Z)")"
+assert_eq "a hold's Project round-trips through the rendered marker" \
+  "o/r#100" "$(parse_claim_hold_project "$(claim_marker_body h hold-for-resume 2026-10-10T00:00:00Z s "" 2026-12-09T05:00:00Z "" o/r#100)")"
+assert_eq "…beside its hand-off stamp" \
+  "2026-12-09T05:00:00Z" "$(parse_claim_hold "$(claim_marker_body h hold-for-resume 2026-10-10T00:00:00Z s "" 2026-12-09T05:00:00Z "" o/r#100)")"
+assert_ok "…and the body says any /resume of the Project takes it" \
+  grep -qF 'until any /resume of `o/r#100` takes it' <<<"$(claim_marker_body h hold-for-resume 2026-10-10T00:00:00Z s "" 2026-12-09T05:00:00Z "" o/r#100)"
+assert_eq "a Project with no hold renders no row — the Project scopes a hold only" \
+  "" "$(parse_claim_hold_project "$(claim_marker_body h task/dev-1 2026-10-10T00:00:00Z s "" "" "" o/r#100)")"
+assert_not "parse_claim_hold_project rejects a body that is not a claim" parse_claim_hold_project "just a normal comment"
+assert_ok  "hold_matches: the hand-off's own stamp" env BRIK_RESUME_HANDOFF=T1 "$BASH" -c 'source "$1"; hold_matches T1 ""' _ "$LIB"
+assert_ok  "hold_matches: the hold's Project, from another hand-off" env BRIK_RESUME_HANDOFF=T2 BRIK_RESUME_PROJECT=o/r#1 "$BASH" -c 'source "$1"; hold_matches T1 o/r#1' _ "$LIB"
+assert_not "hold_matches: another stamp, no Project on the hold" env BRIK_RESUME_HANDOFF=T2 BRIK_RESUME_PROJECT=o/r#1 "$BASH" -c 'source "$1"; hold_matches T1 ""' _ "$LIB"
+assert_not "hold_matches: another Project" env BRIK_RESUME_PROJECT=o/r#2 "$BASH" -c 'source "$1"; hold_matches T1 o/r#1' _ "$LIB"
+assert_not "hold_matches: no hold at all" env BRIK_RESUME_HANDOFF=T1 BRIK_RESUME_PROJECT=o/r#1 "$BASH" -c 'source "$1"; hold_matches "" o/r#1' _ "$LIB"
+
 echo "── CLAIM_PENDING_DISPATCH — a merged promotion that still owes dispatches (brik-client-portal#7826) ──"
 assert_eq "an ordinary claim renders no Pending dispatch row" \
   "" "$(parse_claim_pending_dispatch "$(claim_marker_body h task/dev-1 2026-10-10T00:00:00Z)")"
@@ -783,6 +801,20 @@ assert_ok "a hold placed by a DIFFERENT hand-off still refuses, rc 1" grep -q '^
 assert_ok "…and names the hold it refused on" grep -qF "Held for the /resume of the hand-off posted $HOLD_AT" <<<"$OUT"
 OUT="$(claim_out ':')"
 assert_ok "a hold refuses new-task.sh (no BRIK_RESUME_HANDOFF), rc 1" grep -q '^rc=1$' <<<"$OUT"
+
+# A hold names its Project: any /resume of that Project takes it, so a
+# sibling hand-off posted seconds later cannot strand it (brik-llm#6293).
+jq -cn --arg b "$(claim_marker_body rival-host task/theirs "$(date -u +%Y-%m-%dT%H:%M:%SZ)" rival-session "" "$HOLD_AT" "" o/r#100)" \
+  '{id: 42, login: "nstaner", created_at: "2026-12-09T12:46:00Z", body: $b}' >"$GH_COMMENTS"
+OUT="$(claim_out "export BRIK_RESUME_HANDOFF='2026-12-09T09:00:00Z' BRIK_RESUME_PROJECT='o/r#100'")"
+assert_ok "a /resume of the hold's Project takes it from ANOTHER hand-off, rc 0" grep -q '^rc=0$' <<<"$OUT"
+OUT="$(claim_out "export BRIK_RESUME_PROJECT='O/R#100'")"
+assert_ok "…matched case-folded, as GitHub reads owner/repo" grep -q '^rc=0$' <<<"$OUT"
+OUT="$(claim_out "export BRIK_RESUME_HANDOFF='2026-12-09T09:00:00Z' BRIK_RESUME_PROJECT='o/r#101'")"
+assert_ok "a /resume of a DIFFERENT Project is refused, rc 1" grep -q '^rc=1$' <<<"$OUT"
+assert_ok "…and the refusal names the hold's Project" grep -qF "posted $HOLD_AT on o/r#100" <<<"$OUT"
+OUT="$(claim_out ':')"
+assert_ok "a Project hold still refuses new-task.sh, rc 1" grep -q '^rc=1$' <<<"$OUT"
 
 # The holder's own refresh — new-task.sh after the /resume claim — carries no
 # stamp. Dropping the row there would blind every later pickup.
