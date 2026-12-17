@@ -75,7 +75,8 @@ fresh.
 
 ## Class-hook gate
 
-`dist/class-hooks.json` lists every `.bds-*` / `.bp-*` class BDS ships
+`dist/class-hooks.json` lists every `.bds-*` / `.bp-*` class BDS ships CSS for
+or a component renders
 ([#1186](https://github.com/brikdesigns/brik-bds/issues/1186)). `prepublishOnly`
 runs `node scripts/class-hooks-gate.mjs release`: it packs the last published
 version, and fails the publish when a hook in that manifest is gone from this
