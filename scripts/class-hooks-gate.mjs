@@ -11,9 +11,9 @@
  *               class-hooks-gate consumer <css file|dir>... [--manifest node_modules/@brikdesigns/bds/dist/class-hooks.json]
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HOOK_RE = /\.((?:bds|bp)-[a-z][a-z0-9_-]*)/g;
@@ -133,7 +133,8 @@ function runConsumer(args) {
   return 1;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+// realpath both sides: npm runs the bin through a node_modules/.bin symlink.
+if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1])) {
   const [mode, ...rest] = process.argv.slice(2);
   const modes = { release: runRelease, consumer: runConsumer };
   if (!modes[mode]) {
