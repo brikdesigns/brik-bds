@@ -189,7 +189,10 @@ CLAIM_PENDING_DISPATCH="${CLAIM_PENDING_DISPATCH:-}"
 # hold is a claim marker with a `Hold for` row naming the hand-off, so every
 # reader that already refuses on a claim (check_issue_claim, claim-probe.sh,
 # claim-write.sh) refuses it too. Only the /resume of THAT hand-off passes
-# (BRIK_RESUME_HANDOFF, set by claim-write.sh --resume-handoff). It ages out at
+# (BRIK_RESUME_HANDOFF, set by claim-write.sh --resume-handoff), or, when the
+# hold has a `Hold project` row, any /resume of that Project (BRIK_RESUME_PROJECT,
+# --resume-project; brik-llm#6293: two hand-offs 8 s apart on one Project left
+# the first one's Next held for a stamp no pickup would ever carry). It ages out at
 # 4 h, not 12h: a hold is a bridge to the next /resume, not a lease on work. It
 # was 30 min until #5877: 18 of 50 measured pickups arrived inside that, 37 of 50
 # inside 4 h (brik-mini, 2026-11-15 → 2026-11-29).
@@ -249,7 +252,7 @@ _ic_entry_repo()   { case "${1:-}" in *:*) printf '%s' "${1%%:*}" ;; *) printf '
 
 claim_marker_body() {
   local host="${1:?}" branches="${2:?}" stamp="${3:?}" session="${4:-}" peer="${5:-}" hold_for="${6:-}"
-  local resumed_from="${7:-}"
+  local resumed_from="${7:-}" hold_project="${8:-}"
   local BT='`' cell="" rest="$branches" entry session_row="" peer_row="" resumed_row=""
   while [ -n "$rest" ]; do
     case "$rest" in
@@ -303,6 +306,14 @@ claim_marker_body() {
     if hold_epoch="$(claim_stamp_to_epoch "$stamp" 2>/dev/null)"; then
       hold_expiry="$(claim_epoch_to_stamp $(( hold_epoch + CLAIM_HOLD_SECONDS )) 2>/dev/null)" || hold_expiry=""
     fi
+    # The Project the hand-off was posted on (brik-llm#6293): any /resume of
+    # that Project may take the hold, so two hand-offs seconds apart on one
+    # Project never strand each other's Next item behind an unreachable stamp.
+    local project_row="" taker="the /resume of the hand-off posted at ${BT}${hold_for}${BT}"
+    if [ -n "$hold_project" ]; then
+      project_row="| Hold project | ${BT}${hold_project}${BT} |"
+      taker="any /resume of ${BT}${hold_project}${BT}"
+    fi
     cat <<EOF
 ${CLAIM_MARKER}
 🤖 **Held for /resume** — a hand-off named this ticket as its ${BT}Next:${BT} item.
@@ -315,9 +326,10 @@ ${session_row:+${session_row}
 }${peer_row:+${peer_row}
 }| Since | ${stamp} |
 | Hold for | ${BT}${hold_for}${BT} |
-${hold_expiry:+| Expected release | ${hold_expiry} (hold) |
+${project_row:+${project_row}
+}${hold_expiry:+| Expected release | ${hold_expiry} (hold) |
 }
-Another session's pickup of this ticket is refused until the /resume of the hand-off posted at ${BT}${hold_for}${BT} takes it, or the hold ages out (${CLAIM_HOLD_SECONDS}s). Never renewed.
+Another session's pickup of this ticket is refused until ${taker} takes it, or the hold ages out (${CLAIM_HOLD_SECONDS}s). Never renewed.
 EOF
     return 0
   fi
@@ -397,6 +409,29 @@ parse_claim_hold() {
     *) return 1 ;;
   esac
   printf '%s\n' "$body" | sed -n 's/^| Hold for | `\(.*\)` |$/\1/p' | head -1
+}
+
+# Echo the Project ref a hold names (brik-llm#6293); empty for a hold written
+# before it, which only the exact hand-off stamp can take.
+parse_claim_hold_project() {
+  local body="${1:-}"
+  case "$body" in
+    *"$CLAIM_MARKER"*) : ;;
+    *) return 1 ;;
+  esac
+  printf '%s\n' "$body" | sed -n 's/^| Hold project | `\(.*\)` |$/\1/p' | head -1
+}
+
+# Is a hold this pickup's to take? (brik-llm#6293) hold_matches <hold_for> <hold_project>
+# True when BRIK_RESUME_HANDOFF is the hold's own stamp, or BRIK_RESUME_PROJECT
+# names the Project the hold was placed for. Refs compare case-folded.
+hold_matches() {
+  local hold="${1:-}" project="${2:-}"
+  [ -n "$hold" ] || return 1
+  [ -n "${BRIK_RESUME_HANDOFF:-}" ] && [ "$BRIK_RESUME_HANDOFF" = "$hold" ] && return 0
+  [ -n "$project" ] && [ -n "${BRIK_RESUME_PROJECT:-}" ] || return 1
+  [ "$(printf '%s' "$project" | tr '[:upper:]' '[:lower:]')" = \
+    "$(printf '%s' "$BRIK_RESUME_PROJECT" | tr '[:upper:]' '[:lower:]')" ]
 }
 
 # Echo the hand-off created_at a /resume pickup claimed from; empty for any
@@ -1192,7 +1227,7 @@ check_issue_claim() {
   my_repo="$(_ic_repo_slug 2>/dev/null || true)"
   my_entry="${my_repo:+${my_repo}:}${my_branch}"
 
-  local found id body parsed their_host their_branch their_session their_hold="" their_resumed="" stamp now age
+  local found id body parsed their_host their_branch their_session their_hold="" their_hold_project="" their_resumed="" stamp now age
   local mine=0 release_reason=""
   # Primed HERE, not inside the substitution below: a subshell's assignment to
   # _IC_COMMENTS_NDJSON is lost, and then report_issue_comments would pay for a
@@ -1218,6 +1253,7 @@ check_issue_claim() {
     stamp="$(printf '%s' "$parsed" | cut -f3)"
     their_session="$(parse_claim_session "$body")"
     their_hold="$(parse_claim_hold "$body")"
+    their_hold_project="$(parse_claim_hold_project "$body")"
     their_resumed="$(parse_claim_resumed "$body")"
     now="$(date -u +%s)"
 
@@ -1228,10 +1264,11 @@ check_issue_claim() {
       mine=1
     fi
 
-    # A hold is taken over by the /resume of the hand-off it was placed for, and
-    # never merged into a branch set: it names no branch.
+    # A hold is taken over by the /resume of the hand-off it was placed for, or
+    # by any /resume of the Project it names (brik-llm#6293), and never merged
+    # into a branch set: it names no branch.
     if [ -n "$their_hold" ]; then
-      [ "$mine" -eq 0 ] && [ "${BRIK_RESUME_HANDOFF:-}" = "$their_hold" ] && mine=1
+      [ "$mine" -eq 0 ] && hold_matches "$their_hold" "$their_hold_project" && mine=1
       [ "$mine" -eq 1 ] && their_branch=""
     fi
 
@@ -1257,7 +1294,7 @@ check_issue_claim() {
         echo "    Host:   ${their_host}"
         echo "    Branch: ${their_branch}"
         [ -n "$their_session" ] && echo "    Session: ${their_session}"
-        [ -n "$their_hold" ] && echo "    Held for the /resume of the hand-off posted ${their_hold} (hold, ${CLAIM_HOLD_SECONDS}s)"
+        [ -n "$their_hold" ] && echo "    Held for the /resume of the hand-off posted ${their_hold}${their_hold_project:+ on ${their_hold_project}} (hold, ${CLAIM_HOLD_SECONDS}s)"
         # One hand-off, one pickup (brik-llm#6116): the same hand-off resumed
         # twice is a duplicate window, never a rival to route around.
         if [ -n "$their_resumed" ] && [ "${BRIK_RESUME_HANDOFF:-}" = "$their_resumed" ]; then
@@ -1458,15 +1495,17 @@ release_issue_claim() {
   return 0
 }
 
-# hold_issue_claim <issue-ref> <handoff-created-at> — leave a hold on the
+# hold_issue_claim <issue-ref> <handoff-created-at> [<project-ref>] — leave a hold on the
 # `Next:` item of a hand-off that has just posted (brik-llm#5832). Run AFTER the
 # release (/hand-off step 7), which would otherwise delete it: same session id.
 #
 # Returns 0 held · 1 write failed · 2 bad ref, bad stamp or no session id ·
 # 3 left alone, a live claim by another session. The one-claim-per-session rule
 # is not applied: a hold is not a pickup, and session-budget.sh never sees it.
+# <project-ref> is the issue the hand-off was posted on (brik-llm#6293): any
+# /resume of it may take the hold, not only the /resume of this one hand-off.
 hold_issue_claim() {
-  local ref="${1:-}" hold_for="${2:-}" my_session resolved owner repo num
+  local ref="${1:-}" hold_for="${2:-}" hold_project="${3:-}" my_session resolved owner repo num
   my_session="$(claim_session_id)"
   if [ -z "$my_session" ]; then
     echo -e "${_IC_YELLOW}⚠  No session id (CLAUDE_CODE_SESSION_ID) — a hold needs one. Holding nothing.${_IC_NC}" >&2
@@ -1502,13 +1541,13 @@ hold_issue_claim() {
 
   ident="$(claim_identity "")"
   my_host="${ident%%$'\t'*}"
-  new_body="$(claim_marker_body "$my_host" "hold-for-resume" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$my_session" "$(claim_peer_name)" "$hold_for")"
+  new_body="$(claim_marker_body "$my_host" "hold-for-resume" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$my_session" "$(claim_peer_name)" "$hold_for" "" "$hold_project")"
   if [ -n "$id" ]; then
     gh api -X PATCH "repos/$owner/$repo/issues/comments/$id" -f body="$new_body" >/dev/null 2>&1 || return 1
   else
     gh api -X POST "repos/$owner/$repo/issues/$num/comments" -f body="$new_body" >/dev/null 2>&1 || return 1
   fi
-  echo -e "${_IC_GREEN}✓ Held ${owner}/${repo}#${num} for the /resume of the hand-off posted ${hold_for} (${CLAIM_HOLD_SECONDS}s).${_IC_NC}"
+  echo -e "${_IC_GREEN}✓ Held ${owner}/${repo}#${num} for the /resume of the hand-off posted ${hold_for}${hold_project:+ on ${hold_project}} (${CLAIM_HOLD_SECONDS}s).${_IC_NC}"
   return 0
 }
 
