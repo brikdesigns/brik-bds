@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { extractClassHooks } from './build-class-hooks.mjs';
+import { extractClassHooks, extractRenderedClassHooks } from './build-class-hooks.mjs';
 
 describe('extractClassHooks', () => {
   it('captures bds- and bp- classes, elements and modifiers included', () => {
@@ -18,5 +18,24 @@ describe('extractClassHooks', () => {
 
   it('captures compound selectors as separate hooks', () => {
     expect([...extractClassHooks('.foo.bds-fake.bp-real { }')].sort()).toEqual(['bds-fake', 'bp-real']);
+  });
+});
+
+describe('extractRenderedClassHooks', () => {
+  // SectionHeader.tsx renders .bds-section-header, which no CSS rule names.
+  it('captures whole literal class names a component renders', () => {
+    const tsx = "className={bdsClass('bds-section-header', `bds-section-header--align-${align}`)}";
+    expect([...extractRenderedClassHooks(tsx)]).toEqual(['bds-section-header']);
+  });
+
+  it('skips template prefixes, comments, CSS variables and paths', () => {
+    const tsx = [
+      'const c = `bds-avatar--size-${size}`;',
+      '// bds-gone',
+      '/* bds-also-gone */',
+      "style={{ color: 'var(--bds-text-primary)' }}",
+      "import './bds-thing.css';",
+    ].join('\n');
+    expect([...extractRenderedClassHooks(tsx)]).toEqual([]);
   });
 });
