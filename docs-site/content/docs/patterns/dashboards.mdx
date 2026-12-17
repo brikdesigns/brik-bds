@@ -1,0 +1,94 @@
+---
+title: Dashboards
+description: Build a dashboard that reads at a glance. When to use one, how a panel is built, how a KPI row is balanced, how far apart sections sit, and one range for the page.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+A dashboard answers "how is it going" across several measures at once. It suits a trend or a total. The [Dashboard archetype](/docs/build-standards/page-archetypes/dashboard) fixes the order of its slots; this page covers how each part is built and how far apart the parts sit. The [GitLab dashboards pattern](https://design.gitlab.com/patterns/dashboards/) is the starting reference for the vocabulary used here.
+
+## When to use one
+
+Use a dashboard when the question is a trend or a total and the reader compares several measures over one period.
+
+Do not use one when the reader scans rows to pick one and act on it. That page is a [Collection](/docs/build-standards/page-archetypes/collection). A page that shows one record's attributes is a [Record read](/docs/build-standards/page-archetypes/record-read).
+
+## Structure
+
+A dashboard stacks four kinds of part, top to bottom:
+
+1. A header with the page's one range.
+2. A KPI row of headline figures.
+3. Panels that chart the measures.
+4. Optionally, the rows behind them.
+
+[Page](/docs/components/page) holds the column, [PageHeader](/docs/components/page-header) the title and range, and [Grid](/docs/components/grid) lays out the KPI row and any row of panels. Slot order, and what each slot carries, is set by the [archetype](/docs/build-standards/page-archetypes/dashboard#composition).
+
+## Panel
+
+A panel is one chart in a `ChartFrame` with `bordered`. It has six parts:
+
+| Part | Component or prop | Rule |
+|---|---|---|
+| Title | `ChartFrame` `title` | Names the measure. Renders an `<h2>`, so a screen-reader user can navigate by it. |
+| Description | `ChartFrame` `description` | One line: the period, the unit, the source. |
+| Plot | `BarChart`, `LineChart` or `DonutChart` | Column to compare categories, line for change over time, donut at five categories or fewer ([ADR-050 § 3](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-050-data-visualization-layer.md)). |
+| Legend | `ChartFrame` `legend` | Only when the chart has more than one series. The title names a single series. |
+| States | `loading`, `empty`, `error` | The frame owns all three. A slow or failed query affects one panel, never the page. |
+| Frame | `ChartFrame` `bordered` | Paints the fill, border, radius and padding of `Card layout="metric"`, so a panel sits level with the KPI cards. |
+
+Every panel on a dashboard takes `bordered`. Leave it off only inside a container that already has a surface, such as a `Card`, or the edge doubles.
+
+A panel's data table is part of the panel. Pass `table` so a reader who cannot read the plot gets the numbers; `tableMode="sheet"` keeps the page from growing when it opens.
+
+## KPI row
+
+A KPI row is two to four `Card layout="metric"` in a `Grid`. The most important figure goes top-left.
+
+- **One slot shape per row.** Each card carries a `trend` delta. Either every card in the row has a `Sparkline` in `supplementary`, or none does. A row where only some cards have one reads as uneven.
+- **Two to four cards.** One card is a figure, not a row. More than four stops reading as a set.
+- **Load each card on its own.** `Stat` has no loading state of its own, so the app puts a loading boundary around each card.
+
+## Spacing
+
+Spacing separates parts by how closely they relate.
+
+| Where | Value | Why |
+|---|---|---|
+| Between sections of the page | `PageContent` `gap="huge"` | A KPI row, a primary chart and a row of panels are different questions and need clear air between them. |
+| Inside a row of cards or panels | `Grid` `gap="lg"` | Siblings that answer one question sit close enough to compare. |
+
+`ChartFrame` sets the space inside a panel: title, legend and plot already line up, so panels need no padding from the page.
+
+## One range for the page
+
+A dashboard has one time range. It lives in the `PageHeader` `actions` and governs every KPI and chart below it. A chart never carries its own range control, because two charts on two ranges cannot be read against each other.
+
+BDS ships no range control, so the app supplies one and keeps the value in the URL (`?range=`) so a view can be shared and reloaded. A page that no range drives, such as a count of current state, omits the control.
+
+## Do and don't
+
+<Callout type="info">
+  Give each panel and each KPI card its own loading boundary. When the range changes, each part shows its own placeholder while it re-queries; the header and its range control keep rendering.
+</Callout>
+
+**Do**
+
+- Put the most important figure top-left and the primary chart at full width.
+- Keep one colour per data set on every chart, by data set and not by position.
+- Show fewer charts before showing smaller ones.
+
+**Don't**
+
+- Don't give a chart its own time range.
+- Don't mix `Sparkline` and no `Sparkline` in one KPI row.
+- Don't show a legend for a single series.
+- Don't wrap the whole page in one loading state.
+- Don't frame a panel that already sits inside a surface.
+
+## Related
+
+- [Dashboard archetype](/docs/build-standards/page-archetypes/dashboard): slot order, the Summary variant, the state shell and the heading ramp.
+- [Chart](/docs/components/chart): the chart family and its props.
+- [Stat](/docs/components/stat) and [Card](/docs/components/card): the KPI card.
+- [ADR-050: Data visualization layer](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-050-data-visualization-layer.md): the source of the chart-type rule and chart tokens.
