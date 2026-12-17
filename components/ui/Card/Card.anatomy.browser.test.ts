@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { Card, CardDescription } from './Card';
+import { TextLink } from '../TextLink';
 
 /**
  * Card flat anatomy API (ADR-038, post preset-union removal). Two contracts:
@@ -85,6 +86,47 @@ describe('Card anatomy API (ADR-038)', () => {
     expect(el.querySelector('.bds-card--layout-metric')).not.toBeNull();
     expect(el.querySelector('.bds-stat__label')?.textContent).toBe('Revenue');
     expect(el.querySelector('.bds-stat__value')?.textContent).toBe('$48,250');
+  });
+
+  // Operator report: portal /admin KPI row. A grid row stretches the cards to
+  // the tallest; short cards must keep their label at the top, and a trailing
+  // action must size to its content instead of taking half the card.
+  describe('layout="metric" in a stretched row', () => {
+    const row = async () => {
+      const el = await mount(
+        h(
+          'div',
+          { style: { display: 'grid', gridTemplateColumns: '300px 300px', width: 600 } },
+          h(Card as never, {
+            layout: 'metric',
+            overline: 'Collected This Month',
+            title: '$12,400',
+            detail: 'Across 14 invoices',
+            action: h(TextLink as never, { href: '#', size: 'sm' }, 'View billing'),
+            style: { minHeight: 240 },
+          }),
+          h(Card as never, { layout: 'metric', overline: 'Open', title: '3' }),
+        ),
+      );
+      const cards = el.querySelectorAll<HTMLElement>('.bds-card--layout-metric');
+      return { tall: cards[0], short: cards[1] };
+    };
+    const labelOffset = (card: HTMLElement) =>
+      card.querySelector('.bds-stat__label')!.getBoundingClientRect().top - card.getBoundingClientRect().top;
+
+    it('top-aligns a short card stretched to the tallest card in the row', async () => {
+      const { tall, short } = await row();
+      expect(short.getBoundingClientRect().height).toBe(tall.getBoundingClientRect().height);
+      expect(Math.abs(labelOffset(short) - labelOffset(tall))).toBeLessThan(1);
+    });
+
+    it('sizes the trailing action to its content, not half the card', async () => {
+      const { tall } = await row();
+      const action = tall.querySelector('.bds-card__metric-action')!.getBoundingClientRect().width;
+      const content = tall.querySelector('.bds-card__metric-content')!.getBoundingClientRect().width;
+      expect(action).toBeLessThan(tall.getBoundingClientRect().width * 0.4);
+      expect(content).toBeGreaterThan(action);
+    });
   });
 
   it('layout="control" renders the control block with title', async () => {

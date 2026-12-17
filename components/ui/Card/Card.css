@@ -323,7 +323,9 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  justify-content: center;
+  /* Top-aligned: a grid row stretches every card to the tallest, and the
+   * shorter cards' content must sit at the top, not float centred. */
+  justify-content: flex-start;
 }
 
 .bds-card__metric-inner {
@@ -356,7 +358,8 @@
 }
 
 .bds-card__metric-action {
-  flex: 1 0 0;
+  /* Sizes to its content — the content slot takes the rest of the row. */
+  flex: 0 1 auto;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
