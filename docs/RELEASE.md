@@ -73,6 +73,27 @@ fresh.
    bump PR is that issue's work. Fix the consumer code on the bump PR's
    branch; never open a fresh hand-bump PR (brik-llm#5388, gap 2).
 
+## Class-hook gate
+
+`dist/class-hooks.json` lists every `.bds-*` / `.bp-*` class BDS ships
+([#1186](https://github.com/brikdesigns/brik-bds/issues/1186)). `prepublishOnly`
+runs `node scripts/class-hooks-gate.mjs release`: it packs the last published
+version, and fails the publish when a hook in that manifest is gone from this
+build with no row in `CHANGELOG.md` whose **first** cell names it (the
+`Old class hook | New class hook` table, dot optional). A previous version with
+no `class-hooks.json` has no baseline, so the gate skips.
+
+**Consumers** run the same script against the BDS they installed, in CI after
+`npm ci`:
+
+```bash
+npx class-hooks-gate consumer src            # brikdesigns, brik-client-portal: pass the dirs holding CSS
+```
+
+It exits 1 and prints `file:line .class` for each CSS reference to a BDS class
+the installed version does not ship. Look the name up in the CHANGELOG tables.
+Wire it beside `canonical-class-check`.
+
 ## Re-running a failed publish
 
 If the workflow fails after `npm publish` ran (e.g. validate passed but a
