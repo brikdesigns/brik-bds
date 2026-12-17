@@ -129,7 +129,8 @@ function runConsumer(args) {
   }
   console.error(`class-hooks-gate: ${stale.length} reference(s) to a BDS class the installed version does not ship:`);
   for (const { file, line, hook } of stale) console.error(`  ${file}:${line} .${hook}`);
-  console.error('Look the name up in the Breaking (consumer CSS) tables of @brikdesigns/bds CHANGELOG.md.');
+  // CHANGELOG.md is not in package.json `files`, so point at the repo copy, not node_modules.
+  console.error('Look the name up in the Breaking (consumer CSS) tables of https://github.com/brikdesigns/brik-bds/blob/main/CHANGELOG.md');
   return 1;
 }
 
