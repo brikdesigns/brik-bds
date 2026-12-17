@@ -150,6 +150,7 @@
     "scripts/lint-consumer-shadows.mjs",
     "scripts/lint-consumer-pairings.mjs",
     "scripts/check-bds-binding.mjs",
+    "scripts/class-hooks-gate.mjs",
     "scripts/codemod-tag-appearance.mjs",
     "components/ui/BrikDevBar/widgets/*.js"
   ],
@@ -162,7 +163,8 @@
     "lint-icon-weight-parity": "scripts/lint-icon-weight-parity.mjs",
     "lint-consumer-shadows": "scripts/lint-consumer-shadows.mjs",
     "lint-consumer-pairings": "scripts/lint-consumer-pairings.mjs",
-    "bds-check-binding": "scripts/check-bds-binding.mjs"
+    "bds-check-binding": "scripts/check-bds-binding.mjs",
+    "class-hooks-gate": "scripts/class-hooks-gate.mjs"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
@@ -357,7 +359,7 @@
     "propagate:dry": "bash scripts/propagate.sh --dry-run",
     "sync:devbar-widgets": "bash scripts/sync-devbar-widgets.sh",
     "prepare": "husky || true",
-    "prepublishOnly": "rm -rf dist && npm run build:lib && npm run check:esm",
+    "prepublishOnly": "rm -rf dist && npm run build:lib && npm run check:esm && node scripts/class-hooks-gate.mjs release",
     "verify:blueprints-astro": "node scripts/verify-blueprints-astro-exports.mjs",
     "lint-gate-pathspecs": "node scripts/lint-gate-pathspecs.mjs",
     "render:astro-stories": "node scripts/render-astro-blueprints.mjs",

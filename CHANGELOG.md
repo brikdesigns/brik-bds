@@ -13,8 +13,9 @@ error, no type error, no lint ([#1186](https://github.com/brikdesigns/brik-bds/i
 So a rename or removal of a public class hook gets an old → new table here, and
 a consumer greps this file before bumping.
 
-> `#1186` will add the manifest + CI check that *enforces* this section. Until
-> it lands, the entry is a convention, not a gate.
+`prepublishOnly` enforces this section: a removed hook with no table row fails
+the publish, and consumers can run `class-hooks-gate consumer <dir>` in CI
+([`docs/RELEASE.md`](docs/RELEASE.md) § Class-hook gate).
 
 ## Unreleased
 
