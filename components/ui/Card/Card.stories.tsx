@@ -4,6 +4,7 @@ import { Card, CardTitle, CardDescription, CardFooter } from './Card';
 import { Image } from '../Image';
 import { Logo } from '../Logo';
 import { Button } from '../Button';
+import { TextLink } from '../TextLink';
 import { Badge } from '../Badge';
 import { Tag } from '../Tag';
 import { Sparkline } from '../Chart';
@@ -469,6 +470,35 @@ export const MetricWithSparkline: Story = {
       canvas.getByRole('img', { name: 'Monthly recurring revenue, last 8 weeks' }),
     ).toBeInTheDocument();
   },
+};
+
+/**
+ * A row of `layout="metric"` cards with uneven content, stretched to equal
+ * height by a grid (the dashboard KPI row). Short cards keep their label at the
+ * top; the trailing `action` sizes to its content, so the label and detail do
+ * not wrap against it.
+ *
+ * @summary layout="metric" — uneven row (stretched, top-aligned)
+ */
+export const MetricUnevenRow: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, width: 720 }}>
+      <Card
+        layout="metric"
+        overline="Collected this month"
+        title="$12,400"
+        detail="Across 14 invoices"
+        action={
+          <TextLink href="#" size="sm">
+            View billing
+          </TextLink>
+        }
+      />
+      <Card layout="metric" overline="Open projects" title="3" />
+      <Card layout="metric" overline="Active clients" title="27" />
+    </div>
+  ),
+  parameters: { controls: { disable: true } },
 };
 
 /**
