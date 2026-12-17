@@ -1,3 +1,8 @@
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { mappedOldHooks, removedHooks, staleReferences, unmappedRemovals } from './class-hooks-gate.mjs';
 
@@ -52,5 +57,20 @@ describe('consumer check', () => {
 
   it('is clean when every reference is shipped', () => {
     expect(staleReferences(NEW, [{ path: 'a.css', text: '.bds-hero .bds-btn { }' }])).toEqual([]);
+  });
+});
+
+describe('bin', () => {
+  // npm installs the bin as a symlink in node_modules/.bin; run through it, the
+  // gate must still execute and fail on a stale reference, not exit 0 silently.
+  it('runs and fails when invoked through a symlink', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'class-hooks-gate-'));
+    writeFileSync(join(dir, 'manifest.json'), JSON.stringify(NEW));
+    writeFileSync(join(dir, 'a.css'), '.bp-hero-img-card { }\n');
+    const bin = join(dir, 'class-hooks-gate');
+    symlinkSync(fileURLToPath(new URL('./class-hooks-gate.mjs', import.meta.url)), bin);
+    const run = spawnSync(process.execPath, [bin, 'consumer', join(dir, 'a.css'), '--manifest', join(dir, 'manifest.json')], { encoding: 'utf8' });
+    expect(run.status).toBe(1);
+    expect(run.stderr).toContain('.bp-hero-img-card');
   });
 });
