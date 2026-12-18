@@ -47,7 +47,7 @@
    --bds-text-neutral resolves to the same value as this fill and measures 1.00:1. */
 .bds-tag--appearance-solid.bds-tag--color-neutral {
   background-color: var(--bds-background-neutral);
-  color: var(--bds-text-on-color-dark);
+  color: var(--bds-text-primary);
 }
 
 .bds-tag--appearance-subtle.bds-tag--color-neutral {

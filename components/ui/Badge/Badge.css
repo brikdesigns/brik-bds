@@ -153,12 +153,12 @@
   color: var(--bds-text-on-color-dark);
 }
 
-/* Neutral — the saturated system neutral. `--bds-text-neutral` resolves to the
-   same #363636, so the label must be --bds-text-on-color-dark (10.6:1), not
-   --bds-text-neutral (1.00:1 — the trap contrast-pairings.json records). */
+/* Neutral — `--bds-background-neutral` is grayscale-200 in light and grayscale-800
+   in dark, so the label flips with the theme: `--bds-text-primary` (950 on 200,
+   white on 800). `--bds-text-on-color-dark` stays white and fails on the light fill. */
 .bds-badge--appearance-solid.bds-badge--tone-neutral {
   background-color: var(--bds-background-neutral);
-  color: var(--bds-text-on-color-dark);
+  color: var(--bds-text-primary);
 }
 
 /* ─── Tone × Subtle (pale -light fill, dark-ink label) ───────── */

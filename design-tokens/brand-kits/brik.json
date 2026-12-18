@@ -1875,15 +1875,6 @@
         "$type": "color",
         "$value": "{color.grayscale.950}"
       },
-      "on-color-dark": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.100}"
-      },
       "inverse": {
         "$extensions": {
           "com.figma.scopes": [
@@ -3135,15 +3126,6 @@
         },
         "$type": "color",
         "$value": "{color.grayscale.white}"
-      },
-      "on-color-dark": {
-        "$extensions": {
-          "com.figma.scopes": [
-            "ALL_SCOPES"
-          ]
-        },
-        "$type": "color",
-        "$value": "{color.grayscale.950}"
       },
       "inverse": {
         "$extensions": {
