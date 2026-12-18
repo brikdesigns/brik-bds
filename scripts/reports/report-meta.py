@@ -63,6 +63,8 @@ same marked block. A row is `<repo>#N` or `<owner>/<repo>#N` (an issue that exis
 `digest:<repo>#N` (an issue labelled `meta:digest`), or `dropped: <reason>`. A report
 with no asks carries the single row `none`. A report dated before FOLLOWUPS_FROM is
 grandfathered: it may omit the block, but a row it does carry is still checked.
+From ALL_DROPPED_FROM on, an audit, assessment or plan whose rows are all `dropped:`
+fails: its backlog is filed, and at least one row names an issue (brik-llm#6317).
 Existence is looked up with `gh api`; `--offline` skips the lookup and says so.
 
 A supersedes URL names a predecessor this repo does not hold — a claude.ai
@@ -131,6 +133,11 @@ ISSUE_RE = re.compile(rf"^{ISSUE_REF}$")
 DIGEST_RE = re.compile(rf"^digest:\s*{ISSUE_REF}$")
 DROPPED_RE = re.compile(r"^dropped:\s*(?P<why>\S.*)$")
 DIGEST_LABEL = "meta:digest"
+# brik-llm#6317: an audit, assessment or plan lists work, so a block of only
+# `dropped:` rows is a backlog left unfiled. Dated from the day the rule landed,
+# so no merged report is re-judged.
+ALL_DROPPED_FROM = "2026-12-18"
+BACKLOG_TYPES = ("audit", "assessment", "plan")
 
 BLOCK_OPEN = "<!-- report-meta: contract in docs/reports/README.md (ADR-046) -->"
 BLOCK_CLOSE = "<!-- /report-meta -->"
@@ -248,6 +255,12 @@ def followup_errors(meta: dict[str, list[str]], generated: str | None,
             errs.append(f"{FOLLOWUP_TAG}=\"{row}\" — no such issue")
         elif digest and DIGEST_LABEL not in found[1]:
             errs.append(f"{FOLLOWUP_TAG}=\"{row}\" — a digest row must name a {DIGEST_LABEL} issue")
+    kind = (meta.get("report-type") or [""])[0]
+    dated = bool(generated) and DATE_RE.match(generated) is not None and generated >= ALL_DROPPED_FROM
+    if dated and kind in BACKLOG_TYPES and all(DROPPED_RE.match(r) for r in rows):
+        errs.append(f"every {FOLLOWUP_TAG} row is `dropped:` — a report of type {kind} dated {ALL_DROPPED_FROM} or later "
+                    f"files its backlog and lists at least one <repo>#N row "
+                    f"(session-contract.md § During, Commissioned backlog)")
     return errs
 
 
