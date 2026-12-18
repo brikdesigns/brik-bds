@@ -10,10 +10,10 @@ Spacing tokens control padding, margins, and gaps. Each token answers to exactly
 
 | Axis | Tokens | Varies with |
 |---|---|---|
-| **Density** | `--padding-*`, `--gap-*` | `[data-mode-spacing]` on `:root` — one value at every viewport |
+| **Density** | `--padding-*`, `--gap-*` | `[data-mode-spacing]` on `:root`. One value at every viewport unless the site opts into `[data-mode-spacing-mobile]` ([device map](/docs/getting-started/cascade#device-to-mode-map)) |
 | **Device** | `--bds-page-inset`, `--bds-section-padding-block` (the [layout tier](#layout-tier)) | Viewport width — fluid from mobile to desktop, never by density |
 
-No token takes both, so density modes and device modes never multiply ([ADR-042](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-042-layout-tier-device-clamp.md)).
+No token takes a per-device value of its own, so density modes and device modes never multiply ([ADR-042](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-042-layout-tier-device-clamp.md)).
 
 <Callout type="warn">
   **Spacing values are multiples of 4px, with two named exceptions.** `npm run lint-tokens:grid` reports off-grid values as warnings — it is a review aid, not a merge gate. What *does* block is `spacing-mode-track` (part of `npm run validate`): every `[data-mode-spacing]` track must stay a strictly increasing seven-rung scale with no rung at 0px, and any override it declares must be on-grid.

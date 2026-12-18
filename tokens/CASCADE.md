@@ -111,6 +111,15 @@ AGENT DECIDED (revisable): contrast is a separate `data-contrast` switch, not a 
 | `breakpoint` | `data-mode-breakpoint` | `default` | — (single-mode since #2738) | 🚫 excluded (#931) — no `[data-mode-*]` block; `var()` can't parametrize `@media`/`@container` conditions. Not unwired: it ships as **build-time** tokens instead (see § Breakpoint is intentionally excluded) |
 | `icon` | `data-mode-icon` | `solid` | `outline` | ⏳ pending #340 |
 
+### Device-to-mode map (ADR-051 § 4)
+
+`spacing` and `typography` also take a per-device pick: `data-mode-spacing-mobile="compact"` (and `data-mode-typography-mobile`) applies that mode below the `tablet` rung of `breakpoint/default`. The generator emits one block per mode under `@media (width < <tablet px>)`, with the px read from `breakpoint/default` at build time, because a media condition cannot read a custom property (the same reason as the layout tier, ADR-042 D3).
+
+- **Full value set, not a diff.** Each block carries every token that varies by mode, so the mobile pick wins over a different site-wide `data-mode-spacing`, including for a token that equals the default in that mode. Mode-invariant tokens (typography's `display-*`) are left out.
+- **Every mode is a valid pick**, `default` included, so a site on `compact` at desktop can return to `default` on a phone.
+- **A Brand Kit value is invariant at every width.** The attribute belongs on `<html>`, beside the brand's own `:root` declaration: the `client-theme` layer is later than the `bds-tokens` layer the mode files ship in, so a token the brand set keeps its brand value and the rest follow the mapped mode. A brand that wants a token to vary by device moves it to the layout tier.
+- Proven at 375px and 1024px by `tokens/modes-device-map.browser.test.ts`.
+
 ### Breakpoint is intentionally excluded (#931)
 
 `breakpoint` (single `default` mode since #2738; it had `compact` / `comfortable` copies before) is the one Figma collection that is **deliberately not wired** to `[data-mode-*]`, and never will be. The other axes work because a CSS custom property can be *consumed* anywhere a value is legal — but a responsive breakpoint's whole job is to drive a **condition** (`@media (min-width: …)` / `@container (…)`), and `var()` is **invalid inside a media/container query condition** (custom properties resolve only in declaration values). An emitted `[data-mode-breakpoint]` block of vars would therefore be inert for the responsive switching the collection is named for — a decorative "looks-wired-isn't" collection, exactly the gap #340 exists to close.
