@@ -5483,7 +5483,7 @@
             ]
           },
           "$type": "color",
-          "$value": "{color.grayscale.500}",
+          "$value": "{color.grayscale.200}",
           "$description": "Chart stroke — line, outline, axis series mark. Same value as background/chart/neutral; this one styles a border/stroke."
         },
         "positive": {
@@ -5725,7 +5725,7 @@
           ]
         },
         "$type": "color",
-        "$value": "{color.grayscale.800}"
+        "$value": "{color.grayscale.200}"
       },
       "disabled": {
         "$extensions": {
@@ -5755,7 +5755,7 @@
             ]
           },
           "$type": "color",
-          "$value": "{color.grayscale.500}"
+          "$value": "{color.grayscale.200}"
         },
         "positive": {
           "$extensions": {
@@ -6034,7 +6034,7 @@
           ]
         },
         "$type": "color",
-        "$value": "{color.grayscale.300}"
+        "$value": "{color.grayscale.200}"
       },
       "accent-yellow": {
         "$extensions": {
@@ -6495,7 +6495,7 @@
             ]
           },
           "$type": "color",
-          "$value": "{color.grayscale.400}",
+          "$value": "{color.grayscale.800}",
           "$description": "Chart stroke — line, outline, axis series mark. Same value as background/chart/neutral; this one styles a border/stroke."
         },
         "positive": {
@@ -6767,7 +6767,7 @@
             ]
           },
           "$type": "color",
-          "$value": "{color.grayscale.400}"
+          "$value": "{color.grayscale.800}"
         },
         "positive": {
           "$extensions": {
@@ -7046,7 +7046,7 @@
           ]
         },
         "$type": "color",
-        "$value": "{color.grayscale.300}"
+        "$value": "{color.grayscale.800}"
       },
       "accent-yellow": {
         "$extensions": {

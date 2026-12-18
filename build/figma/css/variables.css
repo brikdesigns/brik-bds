@@ -375,7 +375,7 @@
   --bds-border-accent-purple: var(--bds-color-system-purple-500);
   --bds-border-accent-orange: var(--bds-color-system-orange-500);
   --bds-border-accent-red: var(--bds-color-system-red-500);
-  --bds-border-chart-neutral: var(--bds-color-grayscale-500); /** Chart stroke — line, outline, axis series mark. Same value as background/chart/neutral; this one styles a border/stroke. */
+  --bds-border-chart-neutral: var(--bds-color-grayscale-200); /** Chart stroke — line, outline, axis series mark. Same value as background/chart/neutral; this one styles a border/stroke. */
   --bds-border-chart-positive: var(--bds-color-system-green-500); /** Chart stroke — line, outline, axis series mark. Same value as background/chart/positive; this one styles a border/stroke. */
   --bds-border-chart-warning: var(--bds-color-system-yellow-500); /** Chart stroke — line, outline, axis series mark. Same value as background/chart/warning; this one styles a border/stroke. */
   --bds-border-chart-negative: var(--bds-color-system-red-500); /** Chart stroke — line, outline, axis series mark. Same value as background/chart/negative; this one styles a border/stroke. */
@@ -400,10 +400,10 @@
   --bds-background-on-color-dark: var(--bds-color-grayscale-white);
   --bds-background-on-color-light: var(--bds-color-grayscale-950);
   --bds-background-accent-yellow: var(--bds-color-system-yellow-500);
-  --bds-background-neutral: var(--bds-color-grayscale-800);
+  --bds-background-neutral: var(--bds-color-grayscale-200);
   --bds-background-disabled: var(--bds-color-grayscale-300); /** Disabled button background (all variants) */
   --bds-background-accent-orange: var(--bds-color-system-orange-500);
-  --bds-background-chart-neutral: var(--bds-color-grayscale-500);
+  --bds-background-chart-neutral: var(--bds-color-grayscale-200);
   --bds-background-chart-positive: var(--bds-color-system-green-500);
   --bds-background-chart-warning: var(--bds-color-system-yellow-500);
   --bds-background-chart-negative: var(--bds-color-system-red-500);
@@ -426,7 +426,7 @@
   --bds-surface-secondary: var(--bds-color-grayscale-100);
   --bds-surface-secondary-pressed: var(--bds-color-grayscale-700);
   --bds-surface-inverse: var(--bds-color-grayscale-950);
-  --bds-surface-neutral: var(--bds-color-grayscale-300);
+  --bds-surface-neutral: var(--bds-color-grayscale-200);
   --bds-surface-accent-yellow: var(--bds-color-system-yellow-200);
   --bds-surface-accent-blue: var(--bds-color-system-blue-200);
   --bds-surface-accent-green: var(--bds-color-system-green-200);

@@ -992,6 +992,15 @@
         },
         "$type": "color",
         "$value": "{color.blue.200}"
+      },
+      "primary": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "color",
+        "$value": "{color.grayscale.white}"
       }
     },
     "background": {
@@ -1312,7 +1321,7 @@
             ]
           },
           "$type": "color",
-          "$value": "{color.blue.700}"
+          "$value": "{color.blue.500}"
         },
         "categorical-2": {
           "$extensions": {
@@ -1332,7 +1341,7 @@
             ]
           },
           "$type": "color",
-          "$value": "{color.yellow.600}"
+          "$value": "{color.yellow.500}"
         },
         "categorical-4": {
           "$extensions": {
@@ -1342,7 +1351,7 @@
             ]
           },
           "$type": "color",
-          "$value": "{color.green.700}"
+          "$value": "{color.green.600}"
         },
         "categorical-5": {
           "$extensions": {
@@ -1352,7 +1361,7 @@
             ]
           },
           "$type": "color",
-          "$value": "{color.pink.600}"
+          "$value": "{color.pink.500}"
         },
         "categorical-6": {
           "$extensions": {
@@ -1364,6 +1373,15 @@
           "$type": "color",
           "$value": "{color.orange.500}"
         }
+      },
+      "muted": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "color",
+        "$value": "{color.grayscale.300}"
       }
     },
     "surface": {
@@ -1693,7 +1711,7 @@
           ]
         },
         "$type": "color",
-        "$value": "{color.grayscale.700}"
+        "$value": "{color.grayscale.600}"
       },
       "on-color-light": {
         "$extensions": {
@@ -1847,6 +1865,24 @@
         },
         "$type": "color",
         "$value": "{color.tan.700}"
+      },
+      "primary": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "color",
+        "$value": "{color.grayscale.950}"
+      },
+      "inverse": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "color",
+        "$value": "{color.grayscale.950}"
       }
     },
     "border": {
@@ -2208,6 +2244,15 @@
         },
         "$type": "color",
         "$value": "{color.blue.200}"
+      },
+      "primary": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "color",
+        "$value": "{color.grayscale.black}"
       }
     },
     "background": {
@@ -2580,6 +2625,15 @@
           "$type": "color",
           "$value": "{color.orange.400}"
         }
+      },
+      "muted": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "color",
+        "$value": "{color.grayscale.700}"
       }
     },
     "surface": {
@@ -3063,6 +3117,24 @@
         },
         "$type": "color",
         "$value": "{color.tan.400}"
+      },
+      "primary": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "color",
+        "$value": "{color.grayscale.white}"
+      },
+      "inverse": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "color",
+        "$value": "{color.grayscale.white}"
       }
     },
     "border": {
