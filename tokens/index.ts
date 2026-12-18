@@ -515,7 +515,7 @@ export const lineHeight = {
 //
 // Role → scale composition (the one table; CSS components follow it):
 //   display  semibold / tight     heading  semibold / snug
-//   label    medium   / snug      body     regular  / normal
+//   label    semibold / snug      body     regular  / normal
 // No bold(700) in a heading preset, full stop.
 
 export const text = {
@@ -639,7 +639,7 @@ export const label = {
   subtitle: {
     fontFamily: 'var(--bds-font-family-label)',
     fontSize: 'var(--bds-label-sm)',
-    fontWeight: weight.medium,
+    fontWeight: weight.semibold,
     color: 'var(--bds-text-secondary)',
     textTransform: 'uppercase' as const,
     letterSpacing: 'var(--bds-letter-spacing-wide)',
@@ -649,7 +649,7 @@ export const label = {
   sm: {
     fontFamily: 'var(--bds-font-family-label)',
     fontSize: 'var(--bds-label-sm)',
-    fontWeight: weight.medium,
+    fontWeight: weight.semibold,
     color: 'var(--bds-text-primary)',
   } satisfies CSSProperties,
 
@@ -657,7 +657,7 @@ export const label = {
   md: {
     fontFamily: 'var(--bds-font-family-label)',
     fontSize: 'var(--bds-label-md)',
-    fontWeight: weight.medium,
+    fontWeight: weight.semibold,
     color: 'var(--bds-text-primary)',
   } satisfies CSSProperties,
 
