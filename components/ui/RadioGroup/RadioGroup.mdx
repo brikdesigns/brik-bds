@@ -18,7 +18,7 @@ Single-select group of [`Radio`](/?path=/docs/components-radio--docs) options in
 
 ### Children mode
 
-With `children`, the group provides its `name`, selected value, change handler and `disabled` to [`SelectableMediaTile`](/?path=/docs/components-selectable-media-tile--docs) and [`InteractiveListItem`](/?path=/docs/components-interactive-list-item--docs) through one shared hook (`useSelectionGroup`, internal). Each item then renders a `<label>` around a visually hidden native radio instead of an `aria-pressed` button. Give each item a `value`; the group is still one Tab stop.
+With `children`, the group provides its `name`, selected value, change handler and `disabled` to [`SelectableMediaTile`](/?path=/docs/components-selectable-media-tile--docs) and [`InteractiveListItem`](/?path=/docs/containers-interactive-list-item--docs) through one shared hook (`useSelectionGroup`, internal). Each item then renders a `<label>` around a visually hidden native radio instead of an `aria-pressed` button. Give each item a `value`; the group is still one Tab stop.
 
 <Canvas of={Stories.ChildrenMode} />
 

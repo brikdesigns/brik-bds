@@ -34,7 +34,7 @@ const Trash = () => (
 /* ─── Meta ────────────────────────────────────────────────────── */
 
 const meta: Meta<typeof ButtonGroup> = {
-  title: 'Components/button-group',
+  title: 'Containers/button-group',
   component: ButtonGroup,
   tags: ['surface-shared'],
   parameters: { layout: 'centered' },

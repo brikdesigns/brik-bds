@@ -27,7 +27,7 @@ const channelOptions = [
 /* ─── Meta ────────────────────────────────────────────────────── */
 
 const meta: Meta<typeof CalendarToolbar> = {
-  title: 'Components/calendar-toolbar',
+  title: 'Containers/calendar-toolbar',
   component: CalendarToolbar,
   tags: ['surface-product'],
   parameters: { layout: 'padded' },

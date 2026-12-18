@@ -4,7 +4,7 @@ import { Banner } from '../Banner';
 import { Button } from '../Button';
 
 const meta: Meta<typeof BannerGroup> = {
-  title: 'Components/banner-group',
+  title: 'Containers/banner-group',
   component: BannerGroup,
   tags: ['surface-shared'],
   parameters: { layout: 'padded' },

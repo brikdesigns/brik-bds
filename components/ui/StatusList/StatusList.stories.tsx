@@ -5,7 +5,7 @@ import { StatusList, type StatusListItem } from './StatusList';
 /* ─── Meta ────────────────────────────────────────────────────── */
 
 const meta: Meta<typeof StatusList> = {
-  title: 'Components/status-list',
+  title: 'Containers/status-list',
   component: StatusList,
   tags: ['surface-product'],
   parameters: { layout: 'padded', a11y: { test: 'error' } },

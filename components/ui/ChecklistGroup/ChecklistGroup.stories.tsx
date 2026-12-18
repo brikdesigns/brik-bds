@@ -5,7 +5,7 @@ import { ChecklistGroup, type ChecklistGroupItem } from './ChecklistGroup';
 /* ─── Meta ────────────────────────────────────────────────────── */
 
 const meta: Meta<typeof ChecklistGroup> = {
-  title: 'Components/checklist-group',
+  title: 'Containers/checklist-group',
   component: ChecklistGroup,
   tags: ['surface-product'],
   parameters: { layout: 'padded' },

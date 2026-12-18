@@ -8,7 +8,7 @@ import { FileUploader } from '../FileUploader';
  * @summary No-data placeholder with optional action
  */
 const meta: Meta<typeof EmptyState> = {
-  title: 'Components/empty-state',
+  title: 'Containers/empty-state',
   component: EmptyState,
   tags: ['surface-shared'],
   parameters: { layout: 'centered' },

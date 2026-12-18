@@ -18,7 +18,7 @@ Multi-select group of [`Checkbox`](/?path=/docs/components-checkbox--docs) optio
 
 ### Children mode
 
-With `children`, the group provides its selected array, toggle handler, optional `name` and `disabled` to [`InteractiveListItem`](/?path=/docs/components-interactive-list-item--docs) and [`SelectableMediaTile`](/?path=/docs/components-selectable-media-tile--docs) through one shared hook (`useSelectionGroup`, internal). Each item then renders a `<label>` around a visually hidden native checkbox instead of an `aria-pressed` button. Give each item a `value`. See the live pick-many list on [`InteractiveListItem`](/?path=/docs/components-interactive-list-item--docs#pick-many) (ADR-045). Select-all is an `options`-mode feature; it is not rendered with `children`.
+With `children`, the group provides its selected array, toggle handler, optional `name` and `disabled` to [`InteractiveListItem`](/?path=/docs/containers-interactive-list-item--docs) and [`SelectableMediaTile`](/?path=/docs/components-selectable-media-tile--docs) through one shared hook (`useSelectionGroup`, internal). Each item then renders a `<label>` around a visually hidden native checkbox instead of an `aria-pressed` button. Give each item a `value`. See the live pick-many list on [`InteractiveListItem`](/?path=/docs/containers-interactive-list-item--docs#pick-many) (ADR-045). Select-all is an `options`-mode feature; it is not rendered with `children`.
 
 <Canvas of={Stories.ChildrenMode} />
 
@@ -32,4 +32,4 @@ With `children`, the group provides its selected array, toggle handler, optional
 
 > **Note** — Supersedes the former "no CheckboxGroup wrapper" guidance on [`Checkbox`](/?path=/docs/components-checkbox--docs). Use CheckboxGroup for any multi-option selection; reach for a bare `Checkbox` only for a single binary choice.
 
-> **Note** — For single-select (choose one), use [`RadioGroup`](/?path=/docs/components-radio-group--docs). For task/item completion state, use [`ChecklistGroup`](/?path=/docs/components-checklist-group--docs).
+> **Note** — For single-select (choose one), use [`RadioGroup`](/?path=/docs/components-radio-group--docs). For task/item completion state, use [`ChecklistGroup`](/?path=/docs/containers-checklist-group--docs).

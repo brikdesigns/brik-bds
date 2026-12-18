@@ -1,6 +1,6 @@
 # ADR-006 — Storybook Taxonomy + Story Shape
 
-**Status:** Accepted (2026-04-26); Part A amended 2026-05-16 (6-bucket flat taxonomy — see Amendments); Part B amended 2026-05-18 (canonical first-story name → `Default`); Part A amended 2026-05-18 (post-flatten audit corrections); Part A amended 2026-05-18 (table top-up for net-new members since 2026-05-16 — see Amendments); Part A amended 2026-12-14 (`Charts/` top-level, chart family split per chart); Part A amended 2026-07-22 (Cards top-level, Sections→Navigation, Blueprints promoted, Foundation/Assets populated, Displays dissolved — see Amendments)
+**Status:** Accepted (2026-04-26); Part A amended 2026-05-16 (6-bucket flat taxonomy — see Amendments); Part B amended 2026-05-18 (canonical first-story name → `Default`); Part A amended 2026-05-18 (post-flatten audit corrections); Part A amended 2026-05-18 (table top-up for net-new members since 2026-05-16 — see Amendments); Part A amended 2026-12-18 (composition test replaces the border test for `Components/` vs `Containers/`); Part A amended 2026-12-14 (`Charts/` top-level, chart family split per chart); Part A amended 2026-07-22 (Cards top-level, Sections→Navigation, Blueprints promoted, Foundation/Assets populated, Displays dissolved — see Amendments)
 **Date:** 2026-04-26
 **Supersedes:** —
 **Superseded by:** —
@@ -160,6 +160,60 @@ Pre-existing `*.stories.tsx` files keep whatever shape ADR-007's page-recipe pas
 - Existing files are not retroactively swept. See Migration above for why.
 
 ## Amendments
+
+### 2026-12-18 — Part A: a composition test replaces the border test (#3583)
+
+OPERATOR SAID 2026-12-18 (chat, `~/.claude/projects/-Users-nickstanerson-Documents-GitHub-brik-brik-bds/9293aeee-958e-44c5-a114-8ff873138db7.jsonl:85`): "let's continue with the existing rule, but let's better define as the current ruling is too restrictive. We're not clear on the container logic with it's own border and padding since that technicallly pertains to any component and seems vague. Let's redefine our existing rules for better clarity. Calendar, for instance, is NOT a component considering it's comprised of several elements. status-list is NOT a component. Let's reasses - deep work."
+
+The bucket set is unchanged. What changes is the test that sorts a member into `Components/` or `Containers/`. The old test ("styled holder with own border/padding/elevation/radius") sorted nothing: `text-input` has a border and is an atom, and `status-list` has none and is built from rows of `InteractiveListItem` + `Badge`. The new test asks what a thing is made of, not how it is painted.
+
+**The test: one thing, or several things put together?** Ask in order. The first yes decides.
+
+1. **Does a family bucket claim it?** A form-family holder goes to `Forms/`, a chart to `Charts/`, page content with no controls of its own (quote, prose, stat) to `Content/`, anything rendering a `<nav>` or page chrome to `Navigation/`, a pure arranger of any children to `Layouts/`, a full page section to `Blueprints/`.
+2. **Is it several things?** Set aside the parts that belong to one thing (list below). If two or more parts are left that each do their own job, or it has a slot built to hold other components (a body, an action, a leading or trailing item), it goes to `Containers/`.
+3. **Otherwise it is one thing** and goes to `Components/`.
+
+**Parts that belong to one thing, and don't count:**
+
+- its icon, image, avatar or status-badge icon
+- its label, help text and its own value (a `Field`'s value, a `MultiSelect`'s chips)
+- its own options and dropdown (a `RadioGroup`'s radios, a `Select`'s listbox)
+- a button that acts only on itself: clear, reveal, step, remove, dismiss
+
+Border, padding, radius and shadow play no part. A Container can be borderless (`status-list`), and a Component can be bordered (`text-input`).
+
+In atomic-design terms ([Frost, ch. 2](https://atomicdesign.bradfrost.com/chapter-2/)), `Components/` holds atoms and `Containers/` holds molecules and organisms. In the [composition layers](../../docs-site/content/docs/build-standards/composition-layers.mdx) model, the Component layer is `Components/`; the Block, Control and Container layers are all `Containers/` unless step 1 claims them.
+
+**Moves (23).** Forward-only `title:` re-titles; no component code or export changes.
+
+| Member | From → to | Why |
+| --- | --- | --- |
+| `badge-group`, `tag-group`, `banner-group`, `button-group` | Components → Containers | A group of several components, each with its own job |
+| `checklist-group` | Components → Containers | Several independent task rows under one title. `checkbox-group` stays because its boxes are one field's options |
+| `field-grid` | Components → Containers | Holds several `Field`s. It is field-specific, so `Layouts/` does not claim it |
+| `calendar` | Components → Containers | `CalendarToolbar` + the FullCalendar grid ([Calendar.tsx:16](../../components/ui/Calendar/Calendar.tsx#L16)). Supersedes the 2026-11-12 entry below |
+| `calendar-toolbar` | Components → Containers | `Button`, `Popover` and `SegmentedControl`, each operated on its own |
+| `filter-bar` | Components → Containers | `SearchInput` + filter controls + `Counter` |
+| `comment-composer` | Components → Containers | `TextArea` + `Tag` + submit `Button` |
+| `empty-state` | Components → Containers | Message + an action `Button` that acts elsewhere |
+| `banner` | Components → Containers | Has an `action` slot ([Banner.tsx:43](../../components/ui/Banner/Banner.tsx#L43)). `toast` stays: its badge is its status icon and its close button only dismisses itself |
+| `status-list` | Components → Containers | Rows of `InteractiveListItem` + `Badge` |
+| `interactive-list-item` | Components → Containers | `leading` / `trailing` slots built to hold an avatar, badge or control ([InteractiveListItem.tsx:36-49](../../components/ui/InteractiveListItem/InteractiveListItem.tsx#L36-L49)) |
+| `popover` | Components → Containers | A body slot that holds any component. `tooltip` stays: its content is a text hint |
+| `dependent-select` | Components → Containers | Two fields (`Select` + `MultiSelect`), filled separately |
+| `file-card` | Components → Containers | File preview + `ButtonGroup` actions + `FileUploader` |
+| `search-overlay` | Components → Containers | `Modal` + `SearchInput` + `FilterToggle` + results |
+| `pagination` | Components → Navigation | Renders `<nav aria-label="Pagination">` ([Pagination.tsx:145](../../components/ui/Pagination/Pagination.tsx#L145)), the same reason `period-nav` moved (#2611) |
+| `progress-stepper` | Components → Navigation | Renders `<nav>` ([ProgressStepper.tsx:152](../../components/ui/ProgressStepper/ProgressStepper.tsx#L152)) |
+| `block-quote`, `testimonial` | Components → Content | Page content with no controls of their own |
+| `ambient-field` | Containers → Components | One decorative element: no slot, and it renders no other BDS component |
+
+**Kept in `Components/` under the new test** (the near-misses): `toast`, `chip`, `close-button`, `tooltip`, `field`, `checklist`, `checkbox-group`, `radio-group`, `segmented-control`, `select`, `multi-select`, `service-tag-select`, `date-picker`, `time-picker`, `password-input`, `search-input`, `number-input`, `filter-button`, `cell-link`, `selectable-media-tile`, `file-uploader`. Every other `Containers/` member passes step 2 and stays.
+
+AGENT DECIDED (revisable): `banner` → Containers while `toast` stays a Component, and `field` stays a Component while `field-grid` moves. Both follow from the test as written. Evidence: the rows above. Revert: re-title the member back and add it to the near-miss list with the reason.
+
+- **Revert (whole amendment).** Restore the 2026-11-12 Part A wording in `storybook-story-shape.md` § Sidebar taxonomy and `composition-layers.mdx`, and re-title the 23 members back.
+- **Visual baselines.** The moved story ids are re-keyed by the **Update Visual Baselines** workflow (`visual:rebaseline` label), never locally.
 
 ### 2026-12-14 — Part A: `Charts/` top-level added; chart family split into one page per chart
 

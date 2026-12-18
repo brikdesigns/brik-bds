@@ -89,7 +89,7 @@ const baseArgs = {
 /* ─── Meta ────────────────────────────────────────────────────── */
 
 const meta: Meta<typeof SearchOverlay> = {
-  title: 'Components/search-overlay',
+  title: 'Containers/search-overlay',
   component: SearchOverlay,
   tags: ['surface-product'],
   parameters: { layout: 'fullscreen' },

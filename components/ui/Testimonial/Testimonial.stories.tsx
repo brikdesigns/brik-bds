@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Testimonial } from './Testimonial';
 
 const meta: Meta<typeof Testimonial> = {
-  title: 'Components/testimonial',
+  title: 'Content/testimonial',
   component: Testimonial,
   tags: ['surface-web'],
   parameters: { layout: 'centered' },

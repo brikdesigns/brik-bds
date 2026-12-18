@@ -8,7 +8,7 @@ import { Field } from '../Field';
  * @summary Equal-column grid for laying out Fields side by side
  */
 const meta: Meta<typeof FieldGrid> = {
-  title: 'Components/field-grid',
+  title: 'Containers/field-grid',
   component: FieldGrid,
   tags: ['surface-product'],
   parameters: { layout: 'padded' },

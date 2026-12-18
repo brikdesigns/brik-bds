@@ -322,7 +322,7 @@ Never combine two prop axes in one story. Write `Sizes` and `Variants` as separa
 
 ## Sidebar taxonomy
 
-**[ADR-006](../../docs/adrs/ADR-006-storybook-taxonomy-and-story-shape.md) (last amended 2026-12-14) defines the flat sidebar taxonomy.** Current component top-levels: `Components/`, `Containers/`, `Charts/`, `Forms/`, `Content/`, `Layouts/`, `Navigation/`, `Blueprints/`, `Tools/` — plus the structural top-levels below. `Charts/` was added on 2026-12-14 (ADR-006 amendment): the chart family (`bar-chart`, `line-chart`, `donut-chart`, `sparkline`) has one story file and one MDX page per chart, plus a docs-only `overview` pinned first. The `Cards/` top-level was folded back into `Containers/` on 2026-09-10 (#2386, overriding the 2026-07-22 #1330 split); the card family (`card`, `card-list`, `product-summary-card`) and `collapsible` now sit under `Containers/`. `Blocks/` was dissolved into `Components/` on 2026-07-29; its former members (`field`, `field-grid`, `bullet-list`, `checklist`, `interactive-list-item`, `selectable-media-tile`) now sit under `Components/`. `Forms/` was added on 2026-07-29 (#1565); the form family (`form`, `contact-form`, `feedback-form`, `login-form`, `sign-up-form`, `search-form`) moved there out of `Containers/`. [`.storybook/preview.tsx`](../../.storybook/preview.tsx) `storySort.order` is the live source of truth and matches this table.
+**[ADR-006](../../docs/adrs/ADR-006-storybook-taxonomy-and-story-shape.md) (last amended 2026-12-18) defines the flat sidebar taxonomy.** On 2026-12-18 (#3583) a composition test replaced the border test for `Components/` vs `Containers/` (see **Components or Containers** below). Current component top-levels: `Components/`, `Containers/`, `Charts/`, `Forms/`, `Content/`, `Layouts/`, `Navigation/`, `Blueprints/`, `Tools/` — plus the structural top-levels below. `Charts/` was added on 2026-12-14 (ADR-006 amendment): the chart family (`bar-chart`, `line-chart`, `donut-chart`, `sparkline`) has one story file and one MDX page per chart, plus a docs-only `overview` pinned first. The `Cards/` top-level was folded back into `Containers/` on 2026-09-10 (#2386, overriding the 2026-07-22 #1330 split); the card family (`card`, `card-list`, `product-summary-card`) and `collapsible` now sit under `Containers/`. `Blocks/` was dissolved into `Components/` on 2026-07-29; its former members (`field`, `field-grid`, `bullet-list`, `checklist`, `interactive-list-item`, `selectable-media-tile`) now sit under `Components/`. `Forms/` was added on 2026-07-29 (#1565); the form family (`form`, `contact-form`, `feedback-form`, `login-form`, `sign-up-form`, `search-form`) moved there out of `Containers/`. [`.storybook/preview.tsx`](../../.storybook/preview.tsx) `storySort.order` is the live source of truth and matches this table.
 
 **Migration window rule:** existing stories keep their current `title:` strings until the rename sweep touches their file. New stories use the flat bucket path from 2026-05-16 forward.
 
@@ -339,11 +339,11 @@ Components → Containers → Charts → Forms → Content → Layouts → Navig
 
 | Bucket | Role | Example members |
 | --- | --- | --- |
-| `Components/` | Atomic UI control — including composite input controls operated as one form field (`select`, `date-picker`) and slot-shaped fillers filled with atoms (`field`, `checklist`) | button, badge, checkbox, text-input, select, date-picker, progress-stepper, field, field-grid, bullet-list, checklist, interactive-list-item, selectable-media-tile |
+| `Components/` | One thing (an atom): one element, or one field the user fills in one place | button, badge, checkbox, text-input, select, radio-group, date-picker, field, checklist, toast, tooltip, chip |
 | `Charts/` | Data-visualization family — SVG charts coloured only by the chart tokens, one page per chart plus a docs-only overview | bar-chart, line-chart, donut-chart, sparkline |
 | `Forms/` | Form-family holder — the base form container + composed form demos | form, contact-form, feedback-form, login-form, sign-up-form, search-form |
 | `Content/` | Content-rendering component — renders page content, no bounded surface (distinct from the `Content System/` BCS docs) | prose, content-block, section-header, marquee |
-| `Containers/` | Bounded holder with own border/padding/elevation (non-form) — includes the card family | card, card-list, product-summary-card, collapsible, accordion, sheet, table, data-view |
+| `Containers/` | Several things put together (molecules and organisms), with or without a border — includes the card family | card, modal, sheet, accordion, table, data-view, calendar, status-list, filter-bar, empty-state, button-group, interactive-list-item |
 | `Layouts/` | Pure arrangement — no styling beyond structure | stack, cluster, grid, frame, page |
 | `Navigation/` | Navigation + page-level chrome region | nav-bar, breadcrumb, sidebar-navigation, sub-navigation, tab-bar, page-header |
 | `Blueprints/` | Full-page composed section template | hero, cta, features, footer |
@@ -351,16 +351,23 @@ Components → Containers → Charts → Forms → Content → Layouts → Navig
 
 **Unchanged top-levels:** `Overview/`, `Foundation/` (icon-family + logo + avatar + image live under `Foundation/Assets/`), `Motion/`, `Content System/`, `Deprecated/`.
 
+**Components or Containers: one thing, or several things put together?** Ask in order. The first yes decides.
+
+1. **Does a family bucket claim it?** `Forms/`, `Charts/`, `Content/` (page content with no controls of its own), `Navigation/` (renders a `<nav>` or page chrome), `Layouts/` (arranges any children, no look of its own), `Blueprints/`.
+2. **Is it several things?** Set aside the parts that belong to one thing (below). If two or more parts are left that each do their own job, or it has a slot built to hold other components (a body, an action, a leading or trailing item) → `Containers/`.
+3. **Otherwise** → `Components/`.
+
+Parts that belong to one thing, and don't count: its icon, image, avatar or status-badge icon; its label, help text and its own value; its own options and dropdown; a button that acts only on itself (clear, reveal, step, remove, dismiss). Border, padding, radius and shadow play no part. The worked cases and the near-misses are in the ADR-006 2026-12-18 amendment.
+
 **Canonical prefixes:**
 
 | Folder / file | Title prefix |
 | --- | --- |
-| `components/ui/<Component>` (atomic primitive) | `Components/<component>` (e.g. `Components/button`) |
+| `components/ui/<Component>` (one thing) | `Components/<component>` (e.g. `Components/button`, `Components/field`) |
 | `components/ui/Chart` (one story file per chart) | `Charts/<chart>` (e.g. `Charts/bar-chart`) |
 | `components/ui/Form` + `stories/patterns/forms/<Form>` (form-family holder) | `Forms/<component>` (e.g. `Forms/form`, `Forms/login-form`) |
 | `components/ui/<Component>` (content-rendering, no surface) | `Content/<component>` (e.g. `Content/prose`, `Content/section-header`) |
-| `components/ui/<Component>` (bounded holder, non-card, non-form) | `Containers/<component>` (e.g. `Containers/table`) |
-| `components/ui/<Component>` (slot + atoms) | `Components/<component>` (e.g. `Components/field`) |
+| `components/ui/<Component>` (several things put together, non-form) | `Containers/<component>` (e.g. `Containers/table`, `Containers/calendar`) |
 | `components/ui/<Component>` (arrangement only) | `Layouts/<component>` (e.g. `Layouts/stack`) |
 | `components/ui/<Component>` (navigation / page chrome) | `Navigation/<component>` (e.g. `Navigation/nav-bar`) |
 | `components/ui/{Icon,Icons,AnimatedIcon,Logo,Avatar,Image}` | `Foundation/Assets/<component>` (e.g. `Foundation/Assets/icon`) |

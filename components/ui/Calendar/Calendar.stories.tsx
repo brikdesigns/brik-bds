@@ -38,7 +38,7 @@ const meta: Meta<typeof Calendar> = {
   // #2148: joins the date/time family (date-picker, time-picker, period-nav) under
   // `Components/`. A date grid is a control, not a bounded holder (ADR-006 amendment
   // 2026-11-12). Revisit if the built component gains its own border/elevation.
-  title: 'Components/calendar',
+  title: 'Containers/calendar',
   component: Calendar,
   tags: ['surface-shared'],
   parameters: { layout: 'padded' },
