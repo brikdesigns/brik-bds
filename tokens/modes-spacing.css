@@ -9,6 +9,8 @@
  *
  * Selector contract: `[data-mode-spacing="compact|comfortable|spacious"]`
  * on :root (html). Default mode requires no attribute (uses figma-tokens.css base).
+ * Device map: `[data-mode-spacing-mobile="default|compact|comfortable|spacious"]`
+ * applies that mode below the `tablet` rung of breakpoint/default (ADR-051 § 4).
  *
  * Companion to figma-tokens-dark.css and modes-borderwidth.css per the cascade
  * documented in tokens/CASCADE.md.
@@ -68,4 +70,83 @@
   --bds-gap-tiny: 4px;
   --bds-gap-xl: 104px;
   --bds-gap-xs: 8px;
+}
+
+/* ─── Device map — below the tablet rung (768px, breakpoint/default) ─── */
+@media (width < 768px) {
+  [data-mode-spacing-mobile="default"] {
+    /* padding */
+    --bds-padding-huge: 48px;
+    --bds-padding-lg: 24px;
+    --bds-padding-md: 16px;
+    --bds-padding-sm: 12px;
+    --bds-padding-tiny: 8px;
+    --bds-padding-xl: 32px;
+    --bds-padding-xs: 10px;
+    /* gap */
+    --bds-gap-huge: 32px;
+    --bds-gap-lg: 16px;
+    --bds-gap-md: 8px;
+    --bds-gap-sm: 6px;
+    --bds-gap-tiny: 2px;
+    --bds-gap-xl: 24px;
+    --bds-gap-xs: 4px;
+  }
+
+  [data-mode-spacing-mobile="compact"] {
+    /* padding */
+    --bds-padding-huge: 32px;
+    --bds-padding-lg: 16px;
+    --bds-padding-md: 12px;
+    --bds-padding-sm: 8px;
+    --bds-padding-tiny: 2px;
+    --bds-padding-xl: 24px;
+    --bds-padding-xs: 4px;
+    /* gap */
+    --bds-gap-huge: 24px;
+    --bds-gap-lg: 12px;
+    --bds-gap-md: 8px;
+    --bds-gap-sm: 4px;
+    --bds-gap-tiny: 1px;
+    --bds-gap-xl: 16px;
+    --bds-gap-xs: 2px;
+  }
+
+  [data-mode-spacing-mobile="comfortable"] {
+    /* padding */
+    --bds-padding-huge: 80px;
+    --bds-padding-lg: 32px;
+    --bds-padding-md: 20px;
+    --bds-padding-sm: 16px;
+    --bds-padding-tiny: 8px;
+    --bds-padding-xl: 40px;
+    --bds-padding-xs: 12px;
+    /* gap */
+    --bds-gap-huge: 64px;
+    --bds-gap-lg: 40px;
+    --bds-gap-md: 16px;
+    --bds-gap-sm: 8px;
+    --bds-gap-tiny: 2px;
+    --bds-gap-xl: 48px;
+    --bds-gap-xs: 4px;
+  }
+
+  [data-mode-spacing-mobile="spacious"] {
+    /* padding */
+    --bds-padding-huge: 128px;
+    --bds-padding-lg: 48px;
+    --bds-padding-md: 28px;
+    --bds-padding-sm: 24px;
+    --bds-padding-tiny: 12px;
+    --bds-padding-xl: 80px;
+    --bds-padding-xs: 16px;
+    /* gap */
+    --bds-gap-huge: 128px;
+    --bds-gap-lg: 56px;
+    --bds-gap-md: 24px;
+    --bds-gap-sm: 16px;
+    --bds-gap-tiny: 4px;
+    --bds-gap-xl: 104px;
+    --bds-gap-xs: 8px;
+  }
 }

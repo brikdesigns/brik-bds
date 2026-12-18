@@ -221,7 +221,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'components-browser',
-          include: ['components/**/*.browser.test.ts', 'content-system/**/*.browser.test.ts'],
+          include: ['components/**/*.browser.test.ts', 'content-system/**/*.browser.test.ts', 'tokens/**/*.browser.test.ts'],
           browser: {
             enabled: true,
             headless: true,

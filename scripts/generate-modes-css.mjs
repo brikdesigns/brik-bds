@@ -12,6 +12,9 @@
  *   - typography  → display-* and heading-* type scales
  *   - border-width → border-width-{sm,md,lg,xl,huge}
  *
+ * spacing and typography also emit a device-to-mode map (ADR-051 § 4):
+ * `[data-mode-{attr}-mobile="{mode}"]` under `@media (width < <tablet px>)`.
+ *
  * Easy to extend to:
  *   - breakpoint / icon
  *
@@ -59,6 +62,9 @@ export const COLLECTIONS = {
     groups: ['padding', 'gap'],
     defaultMode: 'default',
     nonDefaultModes: ['compact', 'comfortable', 'spacious'],
+    // ADR-051 § 4: a site picks one of these modes per device rung
+    // (`data-mode-spacing-mobile`); emitDeviceMap writes it under @media.
+    deviceMap: { rung: 'tablet', attrSuffix: 'mobile' },
     unitSuffix: 'px',
     tokenName: (group, name) => `${PREFIX}${group}-${name}`,
     resolve: resolveSpaceRef,
@@ -72,6 +78,7 @@ export const COLLECTIONS = {
     groups: ['display', 'heading'],
     defaultMode: 'default',
     nonDefaultModes: ['compact', 'comfortable', 'spacious', 'expressive'],
+    deviceMap: { rung: 'tablet', attrSuffix: 'mobile' },
     unitSuffix: '',
     tokenName: (group, name) => `${PREFIX}${group}-${name}`,
     resolve: resolveFontSizeRef,
@@ -257,6 +264,10 @@ function emitCollection(data, collectionKey) {
   lines.push(' *');
   lines.push(` * Selector contract: \`[data-mode-${attr}="${cfg.nonDefaultModes.join('|')}"]\``);
   lines.push(' * on :root (html). Default mode requires no attribute (uses figma-tokens.css base).');
+  if (cfg.deviceMap) {
+    lines.push(` * Device map: \`[data-mode-${attr}-${cfg.deviceMap.attrSuffix}="${[cfg.defaultMode, ...cfg.nonDefaultModes].join('|')}"]\``);
+    lines.push(` * applies that mode below the \`${cfg.deviceMap.rung}\` rung of breakpoint/default (ADR-051 § 4).`);
+  }
   for (const [mode, aliases] of Object.entries(cfg.selectorAliases ?? {})) {
     lines.push(` * Deprecated alias: ${aliases.map((a) => `"${a}"`).join(', ')} → "${mode}" (one release).`);
   }
@@ -329,7 +340,65 @@ function emitCollection(data, collectionKey) {
     }
   }
 
+  if (cfg.deviceMap) lines.push(...emitDeviceMap(data, collectionKey, { attr, groupNames, groupOf, primitives }));
+
   return lines.join('\n');
+}
+
+// ─── Device-to-mode map (ADR-051 § 4) ───────────────────────────────
+//
+// A site picks an existing mode per device rung. The media condition cannot read
+// a custom property, so the rung px is read from `breakpoint/default` here at
+// build time (same source and reason as the layout tier, ADR-042 D3).
+//
+// Unlike the root blocks above, each block carries the mode's FULL value set,
+// not a diff against the default: the root may already sit in another mode, and
+// a token equal to the default in this mode must still win back over it. Tokens
+// that hold one value in every mode (typography's display-*) are left out.
+
+function emitDeviceMap(data, collectionKey, { attr, groupNames, groupOf, primitives }) {
+  const cfg = COLLECTIONS[collectionKey];
+  const { rung, attrSuffix } = cfg.deviceMap;
+  const rungToken = readModeTokens(data, 'breakpoint', 'default')[rung];
+  if (!rungToken || typeof rungToken.$value !== 'number') {
+    throw new Error(`Missing/invalid breakpoint/default rung "${rung}" needed by the ${collectionKey} device map`);
+  }
+
+  const modes = [cfg.defaultMode, ...cfg.nonDefaultModes];
+  const slices = Object.fromEntries(modes.map((m) => [m, readModeTokens(data, collectionKey, m)]));
+  const valueOf = (mode, groupName, tokenName) => {
+    const def = groupOf(slices[mode], groupName)[tokenName];
+    return def ? cfg.resolve(def.$value, primitives) : null;
+  };
+
+  const blocks = [];
+  for (const mode of modes) {
+    const body = [];
+    for (const groupName of groupNames) {
+      const names = Object.keys(groupOf(slices[mode], groupName)).sort((a, b) => a.localeCompare(b));
+      const groupLines = [];
+      for (const tokenName of names) {
+        if (cfg.skipTokens?.includes(tokenName)) continue;
+        const value = valueOf(mode, groupName, tokenName);
+        if (modes.every((m) => valueOf(m, groupName, tokenName) === value)) continue;
+        groupLines.push(`    ${cfg.tokenName(groupName, tokenName)}: ${value}${cfg.unitSuffix};`);
+      }
+      if (groupLines.length === 0) continue;
+      if (groupName !== null) body.push(`    /* ${groupName} */`);
+      body.push(...groupLines);
+    }
+    if (body.length === 0) continue;
+    blocks.push(`  [data-mode-${attr}-${attrSuffix}="${mode}"] {`, ...body, '  }', '');
+  }
+  if (blocks.length === 0) return [];
+
+  return [
+    `/* ─── Device map — below the ${rung} rung (${rungToken.$value}px, breakpoint/default) ─── */`,
+    `@media (width < ${rungToken.$value}px) {`,
+    ...blocks.slice(0, -1),
+    '}',
+    '',
+  ];
 }
 
 // ─── Fluid emit (layout tier, ADR-042) ──────────────────────────────

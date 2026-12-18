@@ -9,6 +9,8 @@
  *
  * Selector contract: `[data-mode-typography="compact|comfortable|spacious|expressive"]`
  * on :root (html). Default mode requires no attribute (uses figma-tokens.css base).
+ * Device map: `[data-mode-typography-mobile="default|compact|comfortable|spacious|expressive"]`
+ * applies that mode below the `tablet` rung of breakpoint/default (ADR-051 § 4).
  *
  * Companion to figma-tokens-dark.css and modes-borderwidth.css per the cascade
  * documented in tokens/CASCADE.md.
@@ -59,4 +61,62 @@
   --bds-heading-tiny: var(--bds-font-size-100);
   --bds-heading-xl: var(--bds-font-size-900);
   --bds-heading-xxl: var(--bds-font-size-1000);
+}
+
+/* ─── Device map — below the tablet rung (768px, breakpoint/default) ─── */
+@media (width < 768px) {
+  [data-mode-typography-mobile="default"] {
+    /* heading */
+    --bds-heading-huge: var(--bds-font-size-900);
+    --bds-heading-lg: var(--bds-font-size-600);
+    --bds-heading-md: var(--bds-font-size-500);
+    --bds-heading-sm: var(--bds-font-size-400);
+    --bds-heading-tiny: var(--bds-font-size-300);
+    --bds-heading-xl: var(--bds-font-size-700);
+    --bds-heading-xxl: var(--bds-font-size-800);
+  }
+
+  [data-mode-typography-mobile="compact"] {
+    /* heading */
+    --bds-heading-huge: var(--bds-font-size-800);
+    --bds-heading-lg: var(--bds-font-size-500);
+    --bds-heading-md: var(--bds-font-size-400);
+    --bds-heading-sm: var(--bds-font-size-300);
+    --bds-heading-tiny: var(--bds-font-size-200);
+    --bds-heading-xl: var(--bds-font-size-600);
+    --bds-heading-xxl: var(--bds-font-size-700);
+  }
+
+  [data-mode-typography-mobile="comfortable"] {
+    /* heading */
+    --bds-heading-huge: var(--bds-font-size-1000);
+    --bds-heading-lg: var(--bds-font-size-700);
+    --bds-heading-md: var(--bds-font-size-600);
+    --bds-heading-sm: var(--bds-font-size-500);
+    --bds-heading-tiny: var(--bds-font-size-400);
+    --bds-heading-xl: var(--bds-font-size-800);
+    --bds-heading-xxl: var(--bds-font-size-900);
+  }
+
+  [data-mode-typography-mobile="spacious"] {
+    /* heading */
+    --bds-heading-huge: var(--bds-font-size-1100);
+    --bds-heading-lg: var(--bds-font-size-800);
+    --bds-heading-md: var(--bds-font-size-700);
+    --bds-heading-sm: var(--bds-font-size-600);
+    --bds-heading-tiny: var(--bds-font-size-500);
+    --bds-heading-xl: var(--bds-font-size-900);
+    --bds-heading-xxl: var(--bds-font-size-1000);
+  }
+
+  [data-mode-typography-mobile="expressive"] {
+    /* heading */
+    --bds-heading-huge: var(--bds-font-size-1200);
+    --bds-heading-lg: var(--bds-font-size-700);
+    --bds-heading-md: var(--bds-font-size-500);
+    --bds-heading-sm: var(--bds-font-size-300);
+    --bds-heading-tiny: var(--bds-font-size-100);
+    --bds-heading-xl: var(--bds-font-size-900);
+    --bds-heading-xxl: var(--bds-font-size-1000);
+  }
 }
