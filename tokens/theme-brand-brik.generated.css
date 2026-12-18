@@ -96,12 +96,6 @@
   --bds-color-yellow-900: #795e1f;
   --bds-color-yellow-950: #634716;
   --bds-background-image: rgba(23, 23, 23, 0.6);
-  --bds-border-width-lg: var(--bds-border-width-200);
-  --bds-padding-huge: var(--bds-space-2300);
-  --bds-padding-xs: var(--bds-space-100);
-  --bds-gap-sm: var(--bds-space-100);
-  --bds-gap-huge: var(--bds-space-2300);
-  --bds-gap-xs: var(--bds-space-50);
   --bds-text-secondary: var(--bds-color-grayscale-800);
   --bds-text-muted: var(--bds-color-grayscale-600);
   --bds-text-inverse: var(--bds-color-grayscale-950);
@@ -227,7 +221,6 @@
 
 :root[data-theme="dark"] .theme-brand-brik {
   --bds-background-image: rgba(0, 0, 0, 0.8);
-  --bds-border-width-lg: var(--bds-border-width-200);
   --bds-text-primary: var(--bds-color-grayscale-white);
   --bds-text-secondary: var(--bds-color-grayscale-300);
   --bds-text-muted: var(--bds-color-grayscale-600);

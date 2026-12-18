@@ -3405,7 +3405,7 @@
         ]
       },
       "$type": "number",
-      "$value": "{border-width.200}"
+      "$value": "{border-width.300}"
     },
     "huge": {
       "$extensions": {
@@ -3444,7 +3444,7 @@
           ]
         },
         "$type": "number",
-        "$value": "{space.100}"
+        "$value": "{space.250}"
       },
       "sm": {
         "$extensions": {
@@ -3489,7 +3489,7 @@
           ]
         },
         "$type": "number",
-        "$value": "{space.2300}"
+        "$value": "{space.1200}"
       }
     },
     "gap": {
@@ -3500,7 +3500,7 @@
           ]
         },
         "$type": "number",
-        "$value": "{space.2300}"
+        "$value": "{space.800}"
       },
       "xl": {
         "$extensions": {
@@ -3536,7 +3536,7 @@
           ]
         },
         "$type": "number",
-        "$value": "{space.100}"
+        "$value": "{space.150}"
       },
       "xs": {
         "$extensions": {
@@ -3545,7 +3545,7 @@
           ]
         },
         "$type": "number",
-        "$value": "{space.50}"
+        "$value": "{space.100}"
       },
       "none": {
         "$extensions": {
