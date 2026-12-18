@@ -3,7 +3,7 @@ import { TagGroup } from './TagGroup';
 import { Tag } from '../Tag';
 
 const meta: Meta<typeof TagGroup> = {
-  title: 'Components/tag-group',
+  title: 'Containers/tag-group',
   component: TagGroup,
   tags: ['surface-shared'],
   parameters: { layout: 'padded' },

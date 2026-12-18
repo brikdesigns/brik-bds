@@ -5,7 +5,7 @@ import { ProgressStepper, type ProgressStep } from './ProgressStepper';
 import { Button } from '../Button';
 
 const meta: Meta<typeof ProgressStepper> = {
-  title: 'Components/progress-stepper',
+  title: 'Navigation/progress-stepper',
   component: ProgressStepper,
   tags: ['surface-product'],
   parameters: {

@@ -13,7 +13,7 @@ const mentions: CommentMention[] = [
  * @summary Comment textarea with submit and optional @mention suggestions
  */
 const meta: Meta<typeof CommentComposer> = {
-  title: 'Components/comment-composer',
+  title: 'Containers/comment-composer',
   component: CommentComposer,
   tags: ['surface-product'],
   parameters: { layout: 'centered' },

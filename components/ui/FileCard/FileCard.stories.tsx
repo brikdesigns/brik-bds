@@ -18,7 +18,7 @@ const SAMPLE_IMAGE =
 /* ─── Meta ────────────────────────────────────────────────────── */
 
 const meta: Meta<typeof FileCard> = {
-  title: 'Components/file-card',
+  title: 'Containers/file-card',
   component: FileCard,
   tags: ['surface-shared'],
   parameters: { layout: 'centered' },

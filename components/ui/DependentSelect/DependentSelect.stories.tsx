@@ -24,7 +24,7 @@ const services: DependentChildOption[] = [
 /* ─── Meta ────────────────────────────────────────────────────── */
 
 const meta: Meta<typeof DependentSelect> = {
-  title: 'Components/dependent-select',
+  title: 'Containers/dependent-select',
   component: DependentSelect,
   tags: ['surface-shared'],
   parameters: { layout: 'padded' },

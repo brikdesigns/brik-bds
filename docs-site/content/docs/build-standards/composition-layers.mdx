@@ -15,10 +15,14 @@ The one-sentence form: *Blueprints compose the page. Containers hold collections
 |---|---|---|---|
 | **Blueprint** | Page role with surrounding structure (vertical rhythm, container, background surface) | Page-level semantic | `Hero`, `Features`, `Cta` |
 | **Layout** | Pure composition primitive — arranges children. No styling beyond structure. | Composition | `Stack`, `Row`, `Cluster`, `Grid`, `Split` |
-| **Container** | Styled holder that composes blocks into a self-contained unit. Carries border / padding / elevation / radius. | Bounded unit | `Card`, `CardList`, `Form`, `Accordion` |
-| **Block** | Composed content unit — fixed slot shape filled with atoms. | Slot + atoms | `ContentBlock`, `MediaBlock`, `Stat`, `InteractiveListItem`, `Field` |
+| **Container** | Holds a body of other components as one self-contained unit. Defined by what it holds, not by its border: a container can be borderless. | Bounded unit | `Card`, `CardList`, `Form`, `Accordion`, `Modal` |
+| **Block** | Composed content unit — fixed slot shape filled with atoms. | Slot + atoms | `ContentBlock`, `MediaBlock`, `Stat`, `InteractiveListItem` |
 | **Control** | Interactive bar that operates on an adjacent display or heads a page. Fixed slot shape filled with controls, not content. | Slot + controls | `FilterBar`, `PageHeader`, `TabBar`, `SubNavigation`, `Pagination` |
-| **Component** | Single primitive atom. | One primitive | `Button`, `TextInput`, `Image`, `Badge`, `Icon` |
+| **Component** | One thing: one element, or one field the user fills in one place. Its own icon, label, value, options and self-acting buttons (clear, reveal, dismiss) are part of it. | One primitive | `Button`, `TextInput`, `Field`, `Badge`, `Icon` |
+
+<Callout type="info">
+  **In Storybook,** the Component layer sorts into `Components/`. The Block, Control and Container layers all sort into `Containers/`, unless a family bucket (`Content/`, `Navigation/`, `Forms/`, `Charts/`) claims them first. In atomic-design terms, `Components/` holds atoms and `Containers/` holds molecules and organisms. The full test is in [ADR-006](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-006-storybook-taxonomy-and-story-shape.md) (2026-12-18 amendment).
+</Callout>
 
 <Callout type="info">
   **"Blueprint" is the layer; "section" is not.** Three different things shared the word `Section` before [ADR-037](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-037-astro-is-the-canonical-blueprint-rail.md) §5 renamed this layer, and the other two are unchanged:
@@ -36,7 +40,7 @@ The one-sentence form: *Blueprints compose the page. Containers hold collections
 | Blueprint | `content-system/blueprints/{react,astro}/` | Blueprint families per ADR-008 play this layer |
 | Layout | `components/ui/` | `Stack`, `Row`, `Cluster`, `Grid`, `Split` |
 | Container | `components/ui/` | `Card`, `Accordion`, `CardList` |
-| Block | `components/ui/` | `Field`, `MediaBlock`, `Stat` |
+| Block | `components/ui/` | `InteractiveListItem`, `MediaBlock`, `Stat` |
 | Control | `components/ui/` | `FilterBar`, `PageHeader`, `TabBar`, `SubNavigation`, `Pagination` |
 | Component | `components/ui/` | Atomic primitives |
 
@@ -46,9 +50,9 @@ The one-sentence form: *Blueprints compose the page. Containers hold collections
 
 ## Block vs container
 
-> If the thing is described primarily by **how its children are styled and bounded** (border, elevation, padding, max-width) → it's a **container**. If it's described by **what slots it offers and which atoms fill them** (heading, body, kicker, action) → it's a **block**.
+> If it has a **body that takes any component** → it's a **container**. If it has **fixed, named slots that atoms fill** (heading, body text, kicker, action) → it's a **block**. Border, elevation and padding decide neither: a borderless list can be a container, and a bordered input is still a component.
 
-`Card` passes "styled and bounded" → container. `ContentBlock` passes "slots and atoms" → block.
+`Card` has a body that takes any component → container. `ContentBlock` has named slots filled with atoms → block.
 
 ## Card is a styled container
 

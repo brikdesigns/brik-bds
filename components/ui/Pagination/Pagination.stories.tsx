@@ -6,7 +6,7 @@ import { usePagination } from './usePagination';
 /* ─── Meta ────────────────────────────────────────────── */
 
 const meta = {
-  title: 'Components/pagination',
+  title: 'Navigation/pagination',
   component: Pagination,
   tags: ['surface-shared'],
   parameters: { layout: 'padded' },

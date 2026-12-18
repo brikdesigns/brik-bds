@@ -13,7 +13,7 @@ import { Banner } from './Banner';
 import { Button } from '../Button';
 
 const meta: Meta<typeof Banner> = {
-  title: 'Components/banner',
+  title: 'Containers/banner',
   component: Banner,
   tags: ['surface-shared'],
   parameters: { layout: 'padded' },

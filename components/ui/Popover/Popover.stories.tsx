@@ -27,7 +27,7 @@ const sampleContent = (
 /* ─── Meta ────────────────────────────────────────────── */
 
 const meta: Meta<typeof Popover> = {
-  title: 'Components/popover',
+  title: 'Containers/popover',
   component: Popover,
   tags: ['surface-shared'],
   parameters: { layout: 'centered' },

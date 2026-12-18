@@ -3,7 +3,7 @@ import { BadgeGroup } from './BadgeGroup';
 import { Badge } from '../Badge';
 
 const meta: Meta<typeof BadgeGroup> = {
-  title: 'Components/badge-group',
+  title: 'Containers/badge-group',
   component: BadgeGroup,
   tags: ['surface-shared'],
   parameters: { layout: 'padded' },

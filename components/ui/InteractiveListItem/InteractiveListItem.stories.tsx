@@ -21,7 +21,7 @@ const Stack = ({
 /* ─── Meta ───────────────────────────────────────────────────────── */
 
 const meta: Meta<typeof InteractiveListItem> = {
-  title: 'Components/interactive-list-item',
+  title: 'Containers/interactive-list-item',
   component: InteractiveListItem,
   tags: ['surface-shared'],
   parameters: { layout: 'centered' },

@@ -51,7 +51,7 @@ const BandContent = ({ label = 'How we work' }: { label?: string }) => (
 /* ─── Meta ────────────────────────────────────────────────────── */
 
 const meta: Meta<typeof AmbientField> = {
-  title: 'Containers/ambient-field',
+  title: 'Components/ambient-field',
   component: AmbientField,
   // no-visual: every story here is JS-driven motion — a looping Lottie or a
   // rAF particle field — which is the exact case the visual gate carves out
