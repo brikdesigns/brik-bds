@@ -195,12 +195,12 @@
 
 /* ── Inverse ── */
 .bds-button--variant-inverse:hover:not(:disabled):not(.bds-button--loading) {
-  background-color: var(--bds-background-secondary-pressed);
+  background-color: var(--bds-background-inverse-hover);
   color: var(--bds-text-inverse);
 }
 
 .bds-button--variant-inverse:active:not(:disabled) {
-  background-color: var(--bds-background-brand-primary-pressed);
+  background-color: var(--bds-background-inverse-pressed);
   color: var(--bds-text-inverse);
   transform: translateY(var(--button-active-translate-y)); /* bds-lint-ignore — component-scoped CSS variable, not a design token */
 }
