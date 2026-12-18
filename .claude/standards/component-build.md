@@ -339,27 +339,15 @@ All sizes follow the 4px grid (24, 32, 40, 48, 56 px). Text and icon-only `Butto
 
 ```
 xs    (24px)   Compact UI — sidebar icons, inline badges, dense lists
-sm    (32px)   Table cells, filter bars, toolbars, section titles, compact card footers
-md    (40px)   Default — page-header actions, form controls, dialog footers, standard cards
-lg    (48px)   Dialog / sheet primary confirm
+sm    (32px)   Table cells, filter bars, toolbars, section titles, cards
+md    (40px)   Default — page-header actions, form controls, sheet/modal footers
+lg    (48px)   Large touch targets
 xl    (56px)   Hero actions — landing pages, mobile touch targets
 ```
 
-**Grouping rules (ButtonGroup):**
+**Grouping and per-container rules:** one table owns max, hierarchy, size and over-the-max behaviour for every container (PageHeader, DataSection, Card, table row, Sheet/Modal footer, FilterBar, Banner/EmptyState), plus the destructive, ghost, icon and label rules → [`button-group.mdx` § Button rules by container](../../docs-site/content/docs/components/button-group.mdx). Do not restate a count, size or variant here.
 
-- **One primary per group.** Everything else is secondary / outline / ghost.
-- **Max 3 buttons per group, primary included.** A 4th+ rolls into an overflow control that opens a `Menu` — ellipsis icon button for icon groups, "View More" text button for text groups.
-- **One size per group.** Text and icon buttons grouped together share a size (and therefore height). If heights look mismatched, fix the child `size`; if they truly differ at the same size, revisit the size tokens.
-
-**Context rules:**
-
-- **Table cells** → `sm`: a single text button, or icon buttons (view / edit / delete) — also `sm`. `TableActionsCell` defaults to `sm`.
-- **Page headers** → `md` for every action in `PageHeaderActions`, one primary.
-- **Filter bars / toolbars** → one size below the page header's buttons (`sm` under an `md` header); never `primary`.
-- **Section titles** → `sm`, text and icon buttons the same size.
-- **Dialog / sheet actions** → `md` for secondary, `lg` for primary confirm.
-- **Card footers** → `sm` for compact cards, `md` for standard cards.
-- **Inline with text** → `xs` only, and only when the button is decorative.
+Two invariants hold in every container: **one size per group** (text and icon buttons grouped together share a size and therefore a height; fix the child `size` if heights look mismatched), and **inline with text** is `xs`, only when the button is decorative.
 
 **IconButton ≠ smaller Button.** An icon-only button at a given size is the same height as a labeled Button at that size. Don't mix sizes in one row to fake a "compact" icon button.
 
@@ -369,7 +357,7 @@ Table cells accept any ReactNode. Consistent patterns per column type:
 
 ```
 Status column       Badge or StatusBadge (never raw text for status)
-Action column       IconButton (md, right-aligned, flex row with gap-xs)
+Action column       IconButton (sm, right-aligned, flex row with gap-xs)
 Name/title column   CellLink (a TextLink — style in TextLink.mdx § Standard)
 Metadata column     Plain text (text-secondary, body-sm)
 Tag column          Tag component (sm size)
@@ -379,10 +367,10 @@ Tag column          Tag component (sm size)
 
 **Action column rules:**
 
-- Use `IconButton` at `md` size for all row-level actions.
+- Row-level actions follow the table-row rules (count, size, overflow) in [`button-group.mdx`](../../docs-site/content/docs/components/button-group.mdx#button-rules-by-container).
 - Right-align actions with `justify-content: flex-end`.
 - Group multiple actions in a flex row with `gap-xs`.
-- Primary action first (leftmost), destructive last.
+- Primary action first (leftmost); destructive actions go in the "⋯" menu, not the visible row.
 - Use `title` prop on every IconButton — it is the only label visible on hover.
 
 **Text links in cells:**

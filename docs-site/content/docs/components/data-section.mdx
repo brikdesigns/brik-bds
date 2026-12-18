@@ -76,10 +76,12 @@ The canonical Read-Mode Page composition — each section has a `[View] [Edit]` 
 
 ### Single-button actions
 
+Max 2 buttons, `sm`, secondary (primary only if needed) — see [Button rules by container](/docs/components/button-group#button-rules-by-container).
+
 ```tsx
 <DataSection
   title="Linked Accounts"
-  actions={<Button size="sm" variant="primary">Connect</Button>}
+  actions={<Button size="sm" variant="secondary">Connect</Button>}
 >
   ...
 </DataSection>
@@ -132,11 +134,11 @@ What each slot holds, and what never goes in it. A fact about the record — a s
 | Slot | Holds | Never |
 |---|---|---|
 | `title` / `subtitle` | Heading text; a one-line description | Status |
-| `actions` | A `ButtonGroup` of secondary text buttons (View · Edit · Refresh). At most one primary action per page. | [Tag](/docs/components/tag), [Badge](/docs/components/badge), [Dot](/docs/components/dot), raw links, icon-only buttons |
+| `actions` | A `ButtonGroup` of at most 2 `sm` secondary text buttons (View · Edit) — [rules](/docs/components/button-group#button-rules-by-container). | [Tag](/docs/components/tag), [Badge](/docs/components/badge), [Dot](/docs/components/dot), raw links, icon-only buttons |
 | `headerControl` | A control that changes the body (toggle, select) | Status |
 | Body `Field` | Every fact about the record | — |
 
-Button ladder on a record page: one primary in the page header (if any), secondary text buttons in section `actions`, ghost buttons only inside a table row or list item. Icon-only buttons belong in a toolbar with a visible group label, not in a section's View/Edit pair.
+Button ladder on a record page: one primary in the page header (if any), secondary text buttons in section `actions`; no `ghost` in any group. Icon-only buttons belong in a toolbar with a visible group label, not in a section's View/Edit pair.
 
 ## Rules
 
