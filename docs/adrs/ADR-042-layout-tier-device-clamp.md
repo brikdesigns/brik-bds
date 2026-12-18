@@ -4,6 +4,7 @@
 **Date:** 2026-10-01
 **Supersedes:** [ADR-021](./ADR-021-blueprint-section-shell.md) — the **7vw** section rhythm clamp only (the shell classes, layer and override hook stand); [ADR-025](./ADR-025-page-grid-standard.md) — `--page-inset`'s fixed value and its `[data-mode-spacing]` ladder only (the width-container recipe stands)
 **Superseded by:** —
+**Amended by:** [ADR-051](./ADR-051-brand-kit-owns-shape-and-density-identity.md) § 5 — D2 gains an opt-in device-to-mode map
 **Owner:** Nick Stanerson
 **Related:** [#2643](https://github.com/brikdesigns/brik-bds/issues/2643) (this decision), [#2595](https://github.com/brikdesigns/brik-bds/issues/2595) (parent; constraint amended here), [#2641](https://github.com/brikdesigns/brik-bds/issues/2641) (the audit), [brikdesigns#1890](https://github.com/brikdesigns/brikdesigns/issues/1890) (the consumer this unblocks), [ADR-041](./ADR-041-one-content-width-ladder.md) (the width ladder this tier pads)
 

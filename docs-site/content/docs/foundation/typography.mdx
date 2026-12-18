@@ -151,16 +151,16 @@ Primitive scale from 10px to 515px. Components reference these only through the 
 
 ## Role composition
 
-Weight and line height are root scales with no role alias — there is no `--bds-font-weight-label`. A role composes a step, in the `tokens/index.ts` presets and in component CSS alike:
+Each text role has one weight token. Every label in every component reads `--bds-font-weight-label`, every heading reads `--bds-font-weight-heading`, and so on. The token names one step on the weight scale. Line height has no role token, so a role uses a scale step directly.
 
-| Role | Weight | Line height |
-|---|---|---|
-| display | `semibold` | `tight` |
-| heading | `semibold` | `snug` |
-| label | `medium` | `snug` |
-| body | `regular` | `normal` |
+| Role | Weight token | Brik binds it to | Line height |
+|---|---|---|---|
+| display | `--bds-font-weight-display` | `semibold` | `tight` |
+| heading | `--bds-font-weight-heading` | `semibold` | `snug` |
+| label | `--bds-font-weight-label` | `semibold` | `snug` |
+| body | `--bds-font-weight-body` | `regular` | `normal` |
 
-A theme overrides colour and font family only, never a scale (ADR-029, amended #3429).
+To change label weight for a client theme, point `font-weight/label` at another step in Figma. Every button, badge, tag and field label follows. The scale itself (`light` … `black`) never changes (ADR-029, amended #3584).
 
 ## Related
 

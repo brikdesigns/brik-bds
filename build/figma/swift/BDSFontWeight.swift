@@ -10,4 +10,8 @@ public enum BDSFontWeight {
     public static let fontWeightBlack: CGFloat = 900
     public static let fontWeightSemibold: CGFloat = 600
     public static let fontWeightExtrabold: CGFloat = 800
+    public static let fontWeightDisplay: CGFloat = 600 /// Role weight: the step every display text composes. A client theme may rebind it to another font-weight step; the scale itself never changes.
+    public static let fontWeightHeading: CGFloat = 600 /// Role weight: the step every heading text composes. A client theme may rebind it to another font-weight step; the scale itself never changes.
+    public static let fontWeightLabel: CGFloat = 600 /// Role weight: the step every label text composes. A client theme may rebind it to another font-weight step; the scale itself never changes.
+    public static let fontWeightBody: CGFloat = 400 /// Role weight: the step every body text composes. A client theme may rebind it to another font-weight step; the scale itself never changes.
 }

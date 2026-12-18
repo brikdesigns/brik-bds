@@ -50,7 +50,7 @@
 .bds-notification-item__title {
   font-family: var(--bds-font-family-label);
   font-size: var(--bds-label-sm);
-  font-weight: var(--bds-font-weight-medium);
+  font-weight: var(--bds-font-weight-label);
   color: var(--bds-text-primary);
   line-height: var(--bds-font-line-height-snug);
 }
@@ -122,7 +122,7 @@
 .bds-notification-popover__title {
   font-family: var(--bds-font-family-label);
   font-size: var(--bds-label-md);
-  font-weight: var(--bds-font-weight-medium);
+  font-weight: var(--bds-font-weight-label);
   color: var(--bds-text-primary);
 }
 
@@ -133,7 +133,7 @@
   cursor: pointer;
   font-family: var(--bds-font-family-label);
   font-size: var(--bds-body-xs);
-  font-weight: var(--bds-font-weight-medium);
+  font-weight: var(--bds-font-weight-label);
   color: var(--bds-text-primary); /* AA-safe on white at body-xs (#1103); brand affordance returns via the #1065 near-Poppy AA step */
   padding: 0;
   transition: opacity 0.15s;

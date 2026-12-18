@@ -88,7 +88,7 @@
   flex-shrink: 0;
   font-family: var(--bds-font-family-label);
   font-size: var(--bds-label-sm);
-  font-weight: var(--bds-font-weight-medium);
+  font-weight: var(--bds-font-weight-label);
   font-variant-numeric: tabular-nums;
   color: var(--bds-text-muted);
   transition: color var(--bds-duration-200) var(--bds-ease-out);
@@ -106,7 +106,7 @@
   min-width: 0;
   font-family: var(--bds-font-family-heading);
   font-size: var(--bds-heading-tiny);
-  font-weight: var(--bds-font-weight-semibold);
+  font-weight: var(--bds-font-weight-heading);
   line-height: var(--bds-font-line-height-snug);
   color: var(--bds-text-secondary);
   transition: color var(--bds-duration-200) var(--bds-ease-out);

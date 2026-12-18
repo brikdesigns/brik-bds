@@ -18,7 +18,7 @@ Theming is one of four **Tenets** of the system: Foundation, Theming, Motion, Co
 
 | Dimension | Decides | Lives in | Override per client? |
 |---|---|---|---|
-| **Tokens** | Color, type, spacing values | `theme-{client}.css` (`@layer client-theme`) | Required |
+| **Tokens** | Color, type, spacing, radius and border-width values | `theme-{client}.css` (`@layer client-theme`) | Required |
 | **Theme Mode** | Light or dark base — the only source of it | `company_profiles.theme_mode`; `<html data-theme>` | Required (one base mode per client) |
 | **Atmospheres** | Ambient decoration — grain, glow, vignettes. Sets no color. Works in light and dark | `@brikdesigns/bds/atmospheres/{slug}.css` | Optional — industry default can win |
 | **Expression Modes** | Density and shape — spacing, radius, type, width, motion | `[data-mode-*]` attributes on `:root` (`tokens/modes-*.css`) | Optional |

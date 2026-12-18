@@ -78,3 +78,25 @@ Enforcement: `tokens/naming-grammar.json` `steps.familySteps` closes `--font-wei
 Operator ruling: OPERATOR SAID 2026-11-30 (chat): "We should never override or deviate from our root scales however for spacing, font-weight, breakpoints and other global scales rooted in our foundations."
 
 Report: [typography-token-and-link-drift-2026-11-30](../reports/typography-token-and-link-drift-2026-11-30.html).
+
+## Amendment — 2026-12-18 (#3584): weight role tokens restored; the scale stays fixed
+
+The 2026-11-30 amendment is reversed for **weight only**. `font-weight/{display,heading,label,body}` are Figma variables again, in the `typography` collection, each aliasing one primitives step in all five modes. Line height keeps no role alias.
+
+| 2026-11-30 | Now |
+|---|---|
+| A role picks a scale step in each preset and component (141 call sites) | Each preset and component reads its role token. One role, one name, one place to change it. |
+| "No retheme point: a theme overrides colour and font-family only" | The role token **is** the retheme point. A client theme rebinds `font-weight/label` to another step. The scale values (`light` 300 … `black` 900) never change. |
+
+Why: the 2026-11-30 ruling was about the scale. It is quoted below. A role token that *names* a step does not override or deviate from the scale; it only chooses one rung. Deleting the role tokens spread one decision ("labels are medium") across 68 call sites. It drifted from the Brik brand library, where every `label/*` text style is SemiBold, and fixing it meant editing every site. Operator, 2026-12-18 (Claude Code chat): "This label-weight should be applied to all labels within a client theme. The 50 other components need to follow this same token logic. Why is a label weight a role rule, not a token? It seems we're overcomplicating a relativley simple solution by using design tokens to single source styles across components."
+
+The original drift (two valid names, `-label` and `-medium`, for one value) is closed by usage, not by deletion. Components use the role token for role text. A scale step is used only where a component deliberately departs from its role.
+
+| Role | Token | Brik binding | Line height |
+|---|---|---|---|
+| display | `--bds-font-weight-display` | semibold | tight |
+| heading | `--bds-font-weight-heading` | semibold | snug |
+| label | `--bds-font-weight-label` | **semibold** (was medium) | snug |
+| body | `--bds-font-weight-body` | regular | normal |
+
+Enforcement: `naming-grammar.json` `steps.familySteps` `--font-weight-` admits the four role words beside the scale. The list stays closed, so `--bds-font-weight-zzlabel` still fails `lint-naming-canon` rule 1.

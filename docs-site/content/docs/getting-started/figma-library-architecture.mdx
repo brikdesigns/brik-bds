@@ -19,7 +19,7 @@ A **Library** is the authoritative source of token definitions for a scope. BDS 
 | Library | Primitives | Semantic tokens | Modes |
 |---|---|---|---|
 | **Foundations** | `--color-grayscale-*`, `--color-system-*`, `--font-size-*`, `--space-*`, `--border-radius-*`, `--shadow-*`, motion primitives, annotation | Universal defaults (`--bds-text-primary`, `--bds-surface-primary`, `--bds-background-positive`, etc.) | borderwidth, spacing, typography, elevation, breakpoint, radius, icon |
-| **Brand Kit** (Brik's own) | Brand color family ramps (`--color-poppy-*`, `--color-tan-*`, etc.) | Brand overrides on the same canonical names (`--bds-background-brand-primary`, `--bds-text-brand-primary`, plus service-line semantics where applicable) | `color` (light / dark) per brand |
+| **Brand Kit** (Brik's own) | Brand color family ramps (`--color-poppy-*`, `--color-tan-*`, etc.) | Brand overrides on the same canonical names (`--bds-background-brand-primary`, `--bds-text-brand-primary`, plus service-line semantics where applicable), and optional `spacing`, `border-radius`, `border-width` and `layout` values on Foundations' semantic names ([ADR-051](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-051-brand-kit-owns-shape-and-density-identity.md)) | `color` (light / dark) per brand; one `value` set per other axis |
 
 <Callout type="warn">
   **Foundations Library MUST NOT carry brand-specific values.** That's the failure pattern brik-bds#712 retired — the deleted `primitives/value.{brand, theme.brik, theme.blue}` groups were brand-specific tokens sitting in Foundations. If a token would change per client, it belongs in a Brand Kit, not in Foundations.

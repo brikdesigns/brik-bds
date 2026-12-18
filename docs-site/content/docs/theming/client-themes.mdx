@@ -155,7 +155,7 @@ Each `.body.theme-{name}` block overrides a fixed set of **semantic color tokens
 
 **Typography tokens** are not overridden by `data-theme="light"` vs `data-theme="dark"` — both share the Brik font stack. The `theme-client-sim` class demonstrates font family overrides only.
 
-**Spacing tokens** are not theme-controlled — spacing comes from the `[data-mode-spacing]` expression mode on `:root` (`tokens/modes-spacing.css`), not from theme classes.
+**Spacing, radius and border-width tokens** can be overridden by a client's Brand Kit, using the same semantic names as Foundations. A `[data-mode-*]` expression mode on `:root` is only a seed, and the brand value wins over it; a mode set on a section beats the brand inside that section. Full stack and responsive rules: [ADR-051](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-051-brand-kit-owns-shape-and-density-identity.md).
 
 ## Adding a custom client brand
 

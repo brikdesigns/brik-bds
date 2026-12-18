@@ -3872,6 +3872,48 @@
         "$type": "number",
         "$value": "{font-size.25}"
       }
+    },
+    "font-weight": {
+      "display": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "FONT_STYLE"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.semibold}",
+        "$description": "Role weight: the step every display text composes. A client theme may rebind it to another font-weight step; the scale itself never changes."
+      },
+      "heading": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "FONT_STYLE"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.semibold}",
+        "$description": "Role weight: the step every heading text composes. A client theme may rebind it to another font-weight step; the scale itself never changes."
+      },
+      "label": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "FONT_STYLE"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.semibold}",
+        "$description": "Role weight: the step every label text composes. A client theme may rebind it to another font-weight step; the scale itself never changes."
+      },
+      "body": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "FONT_STYLE"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.regular}",
+        "$description": "Role weight: the step every body text composes. A client theme may rebind it to another font-weight step; the scale itself never changes."
+      }
     }
   },
   "typography/compact": {
@@ -4191,6 +4233,48 @@
         },
         "$type": "number",
         "$value": "{font-size.300}"
+      }
+    },
+    "font-weight": {
+      "display": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "FONT_STYLE"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.semibold}",
+        "$description": "Role weight: the step every display text composes. A client theme may rebind it to another font-weight step; the scale itself never changes."
+      },
+      "heading": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "FONT_STYLE"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.semibold}",
+        "$description": "Role weight: the step every heading text composes. A client theme may rebind it to another font-weight step; the scale itself never changes."
+      },
+      "label": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "FONT_STYLE"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.semibold}",
+        "$description": "Role weight: the step every label text composes. A client theme may rebind it to another font-weight step; the scale itself never changes."
+      },
+      "body": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "FONT_STYLE"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.regular}",
+        "$description": "Role weight: the step every body text composes. A client theme may rebind it to another font-weight step; the scale itself never changes."
       }
     }
   },
@@ -4512,6 +4596,48 @@
         "$type": "number",
         "$value": "{font-size.500}"
       }
+    },
+    "font-weight": {
+      "display": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "FONT_STYLE"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.semibold}",
+        "$description": "Role weight: the step every display text composes. A client theme may rebind it to another font-weight step; the scale itself never changes."
+      },
+      "heading": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "FONT_STYLE"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.semibold}",
+        "$description": "Role weight: the step every heading text composes. A client theme may rebind it to another font-weight step; the scale itself never changes."
+      },
+      "label": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "FONT_STYLE"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.semibold}",
+        "$description": "Role weight: the step every label text composes. A client theme may rebind it to another font-weight step; the scale itself never changes."
+      },
+      "body": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "FONT_STYLE"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.regular}",
+        "$description": "Role weight: the step every body text composes. A client theme may rebind it to another font-weight step; the scale itself never changes."
+      }
     }
   },
   "typography/spacious": {
@@ -4832,6 +4958,48 @@
         "$type": "number",
         "$value": "{font-size.500}"
       }
+    },
+    "font-weight": {
+      "display": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "FONT_STYLE"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.semibold}",
+        "$description": "Role weight: the step every display text composes. A client theme may rebind it to another font-weight step; the scale itself never changes."
+      },
+      "heading": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "FONT_STYLE"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.semibold}",
+        "$description": "Role weight: the step every heading text composes. A client theme may rebind it to another font-weight step; the scale itself never changes."
+      },
+      "label": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "FONT_STYLE"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.semibold}",
+        "$description": "Role weight: the step every label text composes. A client theme may rebind it to another font-weight step; the scale itself never changes."
+      },
+      "body": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "FONT_STYLE"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.regular}",
+        "$description": "Role weight: the step every body text composes. A client theme may rebind it to another font-weight step; the scale itself never changes."
+      }
     }
   },
   "typography/expressive": {
@@ -5151,6 +5319,48 @@
         },
         "$type": "number",
         "$value": "{font-size.25}"
+      }
+    },
+    "font-weight": {
+      "display": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "FONT_STYLE"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.semibold}",
+        "$description": "Role weight: the step every display text composes. A client theme may rebind it to another font-weight step; the scale itself never changes."
+      },
+      "heading": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "FONT_STYLE"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.semibold}",
+        "$description": "Role weight: the step every heading text composes. A client theme may rebind it to another font-weight step; the scale itself never changes."
+      },
+      "label": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "FONT_STYLE"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.semibold}",
+        "$description": "Role weight: the step every label text composes. A client theme may rebind it to another font-weight step; the scale itself never changes."
+      },
+      "body": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "FONT_STYLE"
+          ]
+        },
+        "$type": "string",
+        "$value": "{font-weight.regular}",
+        "$description": "Role weight: the step every body text composes. A client theme may rebind it to another font-weight step; the scale itself never changes."
       }
     }
   },
