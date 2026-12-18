@@ -97,6 +97,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+const { BRAND_AXES } = require('./lib/tokens-studio-compose.cjs');
 
 // ─── Parse CLI args ──────────────────────────────────────────────
 
@@ -145,6 +146,16 @@ const TOKENS_FILE = targetArg
   ? path.resolve(targetArg.replace(/^--target=/, ''))
   : (resolveLibraryFile(libraryArg)
      ?? path.join(__dirname, '../design-tokens/tokens-studio.json'));
+
+// A Brand Kit file may carry `{axis}/value` sets for the axes in BRAND_AXES
+// (ADR-051 § 6). They are values laid over a Foundations mode, so they are
+// checked against Foundations' names and primitives before they are written.
+const isBrandKitTarget = /^--library=(brand-kit|brand-kits\/)/.test(libraryArg ?? '');
+
+function isBrandAxisSet(setKey) {
+  const [col, mode] = setKey.split('/');
+  return BRAND_AXES.has(col) && mode === 'value';
+}
 
 if (!inputFile) {
   console.error('Usage: node scripts/sync-figma-mcp.js <pull-output.json> [--library=<lib>] [--dry-run] [--build]');
@@ -474,6 +485,7 @@ function resolveValue(modeValue, idToName) {
 const changes = {
   perSet: new Map(),         // setKey → { updated: [], added: [], skipped: [], removed: [] }
   unknownSets: new Set(),    // setKeys missing from tokens-studio.json
+  brandAxis: [],             // { setKey, varName, $value } — Brand Kit {axis}/value entries to lint
   danglingAliases: [],       // { varName, mode, aliasId }
   groupCollisions: [],       // { setKey, varPath } — leaf path conflicts with a group
   seenPaths: new Map(),      // setKey → Set<varName> the dump produced (prune protection)
@@ -500,6 +512,17 @@ function markSeen(setKey, varName) {
 }
 
 function applyToSet(setKey, varName, $value, $type, $description, $extensions) {
+  const brandAxisSet = isBrandKitTarget && isBrandAxisSet(setKey);
+  if (brandAxisSet) {
+    changes.brandAxis.push({ setKey, varName, $value });
+    // A Brand Kit axis set is created on first sight, and ordered after the
+    // sets already there so Foundations' mode sets still come first.
+    if (!tokensStudio[setKey]) {
+      tokensStudio[setKey] = {};
+      const order = tokensStudio.$metadata?.tokenSetOrder;
+      if (Array.isArray(order) && !order.includes(setKey)) order.push(setKey);
+    }
+  }
   const set = tokensStudio[setKey];
   if (!set) {
     changes.unknownSets.add(setKey);
@@ -742,6 +765,56 @@ if (isPullShape && !noPrune) {
     console.error('\nEither:');
     console.error('  • restore the token in Figma, re-pull, and re-run; or');
     console.error(`  • migrate the consumers off it, then re-run with --allow-prune=${blocked.map((b) => b.varName).join(',')}`);
+    process.exit(1);
+  }
+}
+
+// ─── Brand Kit axis lint (ADR-051 § 6) ───────────────────────────
+// A brand `{axis}/value` name must be a Foundations semantic name for that axis
+// (the names its mode sets declare), and a value that aliases must alias a
+// layer-1 primitive. Anything else would render under a name no component
+// reads, or chain through another semantic layer.
+
+function lintBrandAxis(entries, foundations) {
+  const primitives = foundations['primitives/value'] ?? {};
+  const names = {};
+  const problems = [];
+  for (const { setKey, varName, $value } of entries) {
+    const axis = setKey.split('/')[0];
+    if (!names[axis]) {
+      names[axis] = new Set();
+      for (const [key, node] of Object.entries(foundations)) {
+        if (key.startsWith(`${axis}/`) && key !== `${axis}/value`) {
+          const leaves = [];
+          collectLeafPaths(node, '', leaves);
+          for (const leaf of leaves) names[axis].add(leaf);
+        }
+      }
+    }
+    if (!names[axis].has(varName)) {
+      problems.push(`${setKey}: "${varName}" is not a Foundations ${axis} name`);
+    }
+    const ref = typeof $value === 'string' ? $value.match(/^\{(.+)\}$/) : null;
+    if (ref) {
+      let node = primitives;
+      for (const part of ref[1].split('.')) node = node && typeof node === 'object' ? node[part] : undefined;
+      if (!node || node.$value === undefined) {
+        problems.push(`${setKey}: "${varName}" aliases ${$value}, which is not a primitive`);
+      }
+    }
+  }
+  return problems;
+}
+
+if (changes.brandAxis.length > 0) {
+  const foundations = JSON.parse(
+    fs.readFileSync(path.join(__dirname, '../design-tokens/foundations.json'), 'utf8'),
+  );
+  const problems = lintBrandAxis(changes.brandAxis, foundations);
+  if (problems.length > 0) {
+    console.error('\n❌ Brand Kit axis sets break ADR-051 § 6:');
+    for (const p of problems) console.error(`     ${p}`);
+    console.error('\nRename or re-point these variables in the Brand Kit library, re-pull, and re-run.');
     process.exit(1);
   }
 }

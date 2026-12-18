@@ -88,6 +88,9 @@ function mergeLibraries(foundations, brandKit) {
 
 // ─── Flatten (Tokens Studio sets → flat DTCG) ────────────────────
 
+// Axes a Brand Kit can override with a `{axis}/value` set (ADR-051 § 6).
+const BRAND_AXES = new Set(['spacing', 'border-radius', 'border-width']);
+
 // Default modes — these match the Webflow Foundations site defaults
 const DEFAULT_MODES = {
   primitives: 'value',
@@ -271,10 +274,18 @@ function flattenTokensStudio(input, { modes = {}, log = noop, warn = noop } = {}
   // Identify available sets
   const sets = Object.keys(data).filter(k => k[0] !== '$' && k !== 'global');
   const collections = {};
+  // A Brand Kit `{axis}/value` set is not a Foundations mode (ADR-051 § 6): it
+  // lays over the selected mode name by name, so it never takes part in the
+  // mode pick below.
+  const brandSets = {};
   for (const s of sets) {
     const parts = s.split('/');
     const col = parts[0];
     const mode = parts[1] || 'value';
+    if (BRAND_AXES.has(col) && mode === 'value') {
+      brandSets[col] = s;
+      continue;
+    }
     if (!collections[col]) collections[col] = [];
     collections[col].push(mode);
   }
@@ -288,16 +299,11 @@ function flattenTokensStudio(input, { modes = {}, log = noop, warn = noop } = {}
 
   // Merge selected sets
   const merged = {};
-  for (const [col, colModes] of Object.entries(collections)) {
-    const selected = selectedModes[col] || colModes[0];
-    const setKey = colModes.length === 1 && colModes[0] === 'value'
-      ? `${col}/${colModes[0]}`
-      : `${col}/${selected}`;
-
+  const mergeSet = (setKey, col) => {
     const setData = data[setKey];
     if (!setData) {
       warn(`  WARNING: Set "${setKey}" not found, skipping`);
-      continue;
+      return;
     }
 
     // A name is the Figma path (#3278, tokens/naming-grammar.json `body`): no
@@ -317,6 +323,19 @@ function flattenTokensStudio(input, { modes = {}, log = noop, warn = noop } = {}
       deepMergeTree(merged, { [col]: setData });
     } else {
       deepMergeTree(merged, setData);
+    }
+  };
+
+  for (const [col, colModes] of Object.entries(collections)) {
+    const selected = selectedModes[col] || colModes[0];
+    const setKey = colModes.length === 1 && colModes[0] === 'value'
+      ? `${col}/${colModes[0]}`
+      : `${col}/${selected}`;
+
+    mergeSet(setKey, col);
+    if (brandSets[col]) {
+      log(`    ↳ Applying Brand Kit "${brandSets[col]}" over "${setKey}"`);
+      mergeSet(brandSets[col], col);
     }
   }
 
@@ -366,4 +385,4 @@ function flattenTokensStudio(input, { modes = {}, log = noop, warn = noop } = {}
   return cleanTree(merged, warn);
 }
 
-module.exports = { DEFAULT_MODES, mergeLibraries, flattenTokensStudio };
+module.exports = { BRAND_AXES, DEFAULT_MODES, mergeLibraries, flattenTokensStudio };
