@@ -243,6 +243,26 @@
     "extrabold": {
       "$value": "800",
       "$type": "number"
+    },
+    "display": {
+      "$value": "{font-weight.semibold}",
+      "$type": "string",
+      "$description": "Role weight: the step every display text composes. A client theme may rebind it to another font-weight step; the scale itself never changes."
+    },
+    "heading": {
+      "$value": "{font-weight.semibold}",
+      "$type": "string",
+      "$description": "Role weight: the step every heading text composes. A client theme may rebind it to another font-weight step; the scale itself never changes."
+    },
+    "label": {
+      "$value": "{font-weight.semibold}",
+      "$type": "string",
+      "$description": "Role weight: the step every label text composes. A client theme may rebind it to another font-weight step; the scale itself never changes."
+    },
+    "body": {
+      "$value": "{font-weight.regular}",
+      "$type": "string",
+      "$description": "Role weight: the step every body text composes. A client theme may rebind it to another font-weight step; the scale itself never changes."
     }
   },
   "font-family": {

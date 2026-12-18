@@ -297,14 +297,15 @@ describe('rule 1 — step vocabulary (ADR-033 § 3)', () => {
     expect(code).toBe(0);
   });
 
-  // #3429 (ADR-029 § Amendment): weight and line-height are root scales keyed
-  // in `familySteps`, so rule 1 judges them as a CLOSED list even though no
-  // member is numeric or t-shirt. The scale words pass; a role alias — the
-  // exact names #3429 deleted — fails and names the list.
-  it('judges a familySteps word scale as closed — the scale passes, a role alias fails (#3429)', () => {
+  // #3429 (ADR-029 § Amendment): weight and line-height are keyed in
+  // `familySteps`, so rule 1 judges them as a CLOSED list even though no
+  // member is numeric or t-shirt. #3584 admits the four weight role aliases;
+  // line height still carries none, and an unlisted word fails on either.
+  it('judges a familySteps word scale as closed — listed words pass, any other fails (#3429, #3584)', () => {
     const clean = run({ tokens: withTokens(
       '--bds-font-weight-medium: 500;',
       '--bds-font-weight-semibold: 600;',
+      '--bds-font-weight-label: var(--bds-font-weight-semibold);',
       '--bds-font-line-height-snug: 1.25;',
       '--bds-font-line-height-tight: 1.1;',
     ) });
@@ -312,11 +313,11 @@ describe('rule 1 — step vocabulary (ADR-033 § 3)', () => {
     expect(clean.code).toBe(0);
 
     const { code, out } = run({ tokens: withTokens(
-      '--bds-font-weight-label: var(--bds-font-weight-medium);',
+      '--bds-font-weight-zzlabel: var(--bds-font-weight-medium);',
       '--bds-font-line-height-heading: var(--bds-font-line-height-snug);',
     ) });
     expect(code).toBe(1);
-    expect(out).toMatch(/--bds-font-weight-label — step `label` is outside --bds-font-weight-\*'s closed scale \(light \| regular \| medium \| semibold \| bold \| extrabold \| black\)/);
+    expect(out).toMatch(/--bds-font-weight-zzlabel — step `zzlabel` is outside --bds-font-weight-\*'s closed scale \(light \| regular \| medium \| semibold \| bold \| extrabold \| black \| display \| heading \| label \| body\)/);
     expect(out).toMatch(/--bds-font-line-height-heading — step `heading` is outside --bds-font-line-height-\*'s closed scale/);
   });
 

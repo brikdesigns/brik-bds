@@ -29,7 +29,7 @@
 
 .bds-text-area__label {
   font-family: var(--bds-font-family-label);
-  font-weight: var(--bds-font-weight-medium);
+  font-weight: var(--bds-font-weight-label);
   line-height: var(--bds-font-line-height-snug);
   text-transform: var(--bds-text-transform-field-label);
 }
@@ -51,7 +51,7 @@
   min-width: var(--bds-textarea-min-width);
   padding: var(--bds-padding-xs);
   font-family: var(--bds-font-family-body);
-  font-weight: var(--bds-font-weight-regular);
+  font-weight: var(--bds-font-weight-body);
   line-height: var(--bds-font-line-height-normal);
   color: var(--bds-text-primary);
   background-color: var(--bds-background-input);

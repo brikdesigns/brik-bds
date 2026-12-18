@@ -50,7 +50,7 @@
 
 .bds-collapsible__section-label {
   font-family: var(--bds-font-family-heading);
-  font-weight: var(--bds-font-weight-semibold);
+  font-weight: var(--bds-font-weight-heading);
   font-size: var(--bds-heading-tiny);
   color: var(--bds-text-secondary);
   text-transform: var(--bds-text-transform-subtitle);
@@ -63,7 +63,7 @@
 
 .bds-collapsible__title {
   font-family: var(--bds-font-family-heading);
-  font-weight: var(--bds-font-weight-semibold);
+  font-weight: var(--bds-font-weight-heading);
   font-size: var(--bds-heading-sm);
   color: var(--bds-text-primary);
   line-height: var(--bds-font-line-height-snug);
