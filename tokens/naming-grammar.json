@@ -147,10 +147,10 @@
     "tShirt": ["tiny", "3xs", "2xs", "xs", "sm", "md", "lg", "xl", "2xl", "xxl", "3xl", "huge"],
     "slotAuditTShirt": ["tiny", "2xs", "xs", "sm", "md", "lg", "xl", "2xl", "xxl", "huge"],
     "familySteps": {
-      "$comment": "ADR-033 section Amendments, #1285, #3058, #3429. Step words legal in ONE body-keyed family only, ordered low to high. A family keyed here is a CLOSED word scale: lint-naming-canon rule 1 flags any other word tail on it, numeric rung or not. `nano` is three fixed rungs below `tiny`, mode-invariant, padding only. The `--shadow-` depths are the Figma `elevation` collection's shadow/{depth} names. `--font-weight-` and `--font-line-height-` are the Figma primitives scales and carry no role alias (heading/label/body/display) - a role composes a step in its preset or component (ADR-029 as amended by #3429).",
+      "$comment": "ADR-033 section Amendments, #1285, #3058, #3429, #3584. Step words legal in ONE body-keyed family only, ordered low to high. A family keyed here is a CLOSED word scale: lint-naming-canon rule 1 flags any other word tail on it, numeric rung or not. `nano` is three fixed rungs below `tiny`, mode-invariant, padding only. The `--shadow-` depths are the Figma `elevation` collection's shadow/{depth} names. `--font-weight-` is the Figma primitives scale plus the four typography role aliases (display/heading/label/body) a client theme rebinds; `--font-line-height-` is the primitives scale with no role alias (ADR-029 as amended by #3429 and #3584).",
       "--padding-": ["3nano", "2nano", "nano"],
       "--shadow-": ["sunken", "flat", "subtle", "raised", "lifted", "dramatic"],
-      "--font-weight-": ["light", "regular", "medium", "semibold", "bold", "extrabold", "black"],
+      "--font-weight-": ["light", "regular", "medium", "semibold", "bold", "extrabold", "black", "display", "heading", "label", "body"],
       "--font-line-height-": ["none", "tight", "snug", "moderate", "normal", "relaxed", "loose"]
     },
     "reset": ["none", "0"],

@@ -25,7 +25,7 @@
 .bds-filter-bar__title {
   font-family: var(--bds-font-family-heading);
   font-size: var(--bds-heading-sm);
-  font-weight: var(--bds-font-weight-semibold);
+  font-weight: var(--bds-font-weight-heading);
   line-height: var(--bds-font-line-height-snug);
   color: var(--bds-text-primary);
   margin: 0;

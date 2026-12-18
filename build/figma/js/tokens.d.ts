@@ -62,6 +62,14 @@ export const fontWeightLight: string;
 export const fontWeightBlack: string;
 export const fontWeightSemibold: string;
 export const fontWeightExtrabold: string;
+/** Role weight: the step every display text composes. A client theme may rebind it to another font-weight step; the scale itself never changes. */
+export const fontWeightDisplay: string;
+/** Role weight: the step every heading text composes. A client theme may rebind it to another font-weight step; the scale itself never changes. */
+export const fontWeightHeading: string;
+/** Role weight: the step every label text composes. A client theme may rebind it to another font-weight step; the scale itself never changes. */
+export const fontWeightLabel: string;
+/** Role weight: the step every body text composes. A client theme may rebind it to another font-weight step; the scale itself never changes. */
+export const fontWeightBody: string;
 export const fontFamilyDisplay: string;
 export const fontFamilyHeading: string;
 export const fontFamilyLabel: string;
