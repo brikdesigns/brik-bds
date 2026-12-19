@@ -147,7 +147,7 @@
 /* ─── Body cell ──────────────────────────────────────────────── */
 
 .bds-table-cell {
-  font-size: var(--bds-body-md);
+  font-size: var(--bds-body-sm);
   color: var(--bds-text-primary);
   vertical-align: middle;
   overflow-wrap: anywhere;
@@ -169,7 +169,7 @@
 /* ─── Actions cell (right-aligned [View][Edit][⋯] cluster) ──── */
 
 .bds-table-actions-cell {
-  font-size: var(--bds-body-md);
+  font-size: var(--bds-body-sm);
   color: var(--bds-text-primary);
   vertical-align: middle;
   /* Shrink-to-content so action column never competes with content cells */
@@ -313,7 +313,7 @@
 /* ─── Icon cell (fixed-box leading icon + label) ─────────────── */
 
 .bds-table-icon-cell {
-  font-size: var(--bds-body-md);
+  font-size: var(--bds-body-sm);
   color: var(--bds-text-primary);
   vertical-align: middle;
   border-bottom: var(--bds-border-width-md) solid var(--bds-border-muted);

@@ -8,6 +8,8 @@
 .bds-cell-link {
   max-width: 100%;
   min-width: 0;
+  /* Track the cell's size; imported after TextLink.css so it also beats `--size-sm`. */
+  font-size: inherit;
   margin: 0;
   padding: 0;
   border: none;
