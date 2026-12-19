@@ -1882,7 +1882,7 @@
           ]
         },
         "$type": "color",
-        "$value": "{color.grayscale.950}"
+        "$value": "{color.grayscale.white}"
       }
     },
     "border": {
@@ -3134,7 +3134,7 @@
           ]
         },
         "$type": "color",
-        "$value": "{color.grayscale.white}"
+        "$value": "{color.grayscale.950}"
       }
     },
     "border": {

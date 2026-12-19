@@ -98,7 +98,6 @@
   --bds-background-image: rgba(23, 23, 23, 0.6);
   --bds-text-secondary: var(--bds-color-grayscale-800);
   --bds-text-muted: var(--bds-color-grayscale-600);
-  --bds-text-inverse: var(--bds-color-grayscale-950);
   --bds-text-brand-primary: var(--bds-color-poppy-500);
   --bds-text-service-brand: var(--bds-color-yellow-600);
   --bds-text-service-information: var(--bds-color-blue-200);
@@ -224,7 +223,7 @@
   --bds-text-primary: var(--bds-color-grayscale-white);
   --bds-text-secondary: var(--bds-color-grayscale-300);
   --bds-text-muted: var(--bds-color-grayscale-600);
-  --bds-text-inverse: var(--bds-color-grayscale-white);
+  --bds-text-inverse: var(--bds-color-grayscale-950);
   --bds-text-on-color-light: var(--bds-color-grayscale-black);
   --bds-text-brand-primary: var(--bds-color-poppy-500);
   --bds-text-service-brand: var(--bds-color-yellow-600);
