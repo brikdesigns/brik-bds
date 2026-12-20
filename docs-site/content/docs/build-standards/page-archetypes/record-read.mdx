@@ -49,7 +49,8 @@ Stack the sections as direct `PageContent` children. Do not wrap them in a `Stac
 Read-mode panels use `FieldGrid columns={4}`. `columns` is the maximum: the grid steps 4 → 3 → 2 by the width of its own container, not the viewport, so the same call is 4-up on a full page and 2-up in a `Sheet` ([container thresholds](/docs/components/field-grid)).
 
 - **Gap is fixed.** Leave `gap` at its default (`lg`). There is no per-width gap.
-- **Long values take `span="full"`.** A paragraph, an address block or a URL list goes on a `Field` with `span="full"` so it never squeezes a cell; every other `Field` stays one cell.
+- **Long values take `span="full"`.** A value is long when its edit control is a `TextArea`, an entry list, or a list whose items are sentences. A paragraph, an address block, a URL list or a sentence list goes on a `Field` with `span="full"` so it never squeezes a cell; every other `Field` stays one cell.
+- **Scalars come before long values.** In a `FieldGrid`, place the one-cell fields first so they pack into rows, then the `span="full"` values.
 - **Do not choose `columns` per surface.** A narrower surface is handled by the container step-down, not by a smaller `columns`.
 
 This is the one place the read-mode grid rule is stated; [Page Grid](/docs/build-standards/page-grid#read-mode-field-grid) links here.
