@@ -86,12 +86,10 @@ export const Default: Story = {
           {...args}
           isOpen={isOpen}
           onClose={() => setIsOpen(false)}
-          footer={
-            <>
-              <Button variant="ghost" onClick={() => setIsOpen(false)}>Cancel</Button>
-              <Button variant="primary" onClick={() => setIsOpen(false)}>Save</Button>
-            </>
-          }
+          footer={{
+            secondary: <Button variant="secondary" onClick={() => setIsOpen(false)}>Cancel</Button>,
+            primary: <Button variant="primary" onClick={() => setIsOpen(false)}>Save</Button>,
+          }}
         />
       </>
     );
@@ -299,12 +297,10 @@ export const TwoColumnForm: Story = {
           onClose={() => setIsOpen(false)}
           title="Get started"
           size="xl"
-          footer={
-            <>
-              <Button variant="ghost" onClick={() => setIsOpen(false)}>Cancel</Button>
-              <Button variant="primary" onClick={() => setIsOpen(false)}>Submit</Button>
-            </>
-          }
+          footer={{
+            secondary: <Button variant="secondary" onClick={() => setIsOpen(false)}>Cancel</Button>,
+            primary: <Button variant="primary" onClick={() => setIsOpen(false)}>Submit</Button>,
+          }}
         >
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--bds-gap-xl)', alignItems: 'stretch' }}>
             <aside

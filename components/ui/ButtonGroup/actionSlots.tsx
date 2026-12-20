@@ -53,6 +53,20 @@ export type PromptActions = {
   secondary?: ActionElement;
 };
 
+/**
+ * Sheet and Modal footer action slots. Max 2 non-destructive: one `secondary`
+ * (Cancel) + one `primary`, size `md`. `destructive` sits far left and is not
+ * counted.
+ */
+export type FooterActions = {
+  /** Max 1 — the single highest-emphasis action. */
+  primary?: ActionElement;
+  /** Max 1 — typically Cancel. */
+  secondary?: ActionElement;
+  /** Max 1 — rendered far left; not counted toward the max of 2. */
+  destructive?: ActionElement;
+};
+
 interface Slots {
   primary?: ActionElement;
   secondary?: ActionPair;

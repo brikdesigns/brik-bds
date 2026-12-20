@@ -1,5 +1,6 @@
 'use client';
 
+import type { FooterActions } from '../ui/ButtonGroup/actionSlots';
 import {
   createContext,
   useContext,
@@ -68,7 +69,7 @@ export interface SheetConfig {
   /**
    * Custom footer. When provided, overrides the mode-driven auto-footer.
    */
-  footer?: ReactNode;
+  footer?: FooterActions;
   /** Override body content (e.g. skeleton while loading) */
   body?: ReactNode;
   /**
@@ -263,7 +264,7 @@ export function useSheetStack(): SheetStackContextValue {
  * const configureSheet = useConfigureSheet();
  *
  * useLayoutEffect(() => {
- *   configureSheet({ title: user.name, tabs: myTabs, footer: <SaveButton /> });
+ *   configureSheet({ title: user.name, tabs: myTabs, footer: { primary: <SaveButton /> } });
  * }, [user, configureSheet]);
  *
  * return null; // headless — renderer owns the Sheet chrome

@@ -5,4 +5,4 @@ export {
   type ButtonGroupOrientation,
   type ButtonGroupLevel,
 } from './ButtonGroup';
-export type { PageActions, SectionActions, PromptActions } from './actionSlots';
+export type { PageActions, SectionActions, PromptActions, FooterActions } from './actionSlots';

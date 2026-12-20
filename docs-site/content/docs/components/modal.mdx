@@ -31,12 +31,10 @@ const [open, setOpen] = useState(false);
   isOpen={open}
   onClose={() => setOpen(false)}
   title="Edit profile"
-  footer={
-    <>
-      <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
-      <Button variant="primary" onClick={handleSave}>Save</Button>
-    </>
-  }
+  footer={{
+    secondary: <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>,
+    primary: <Button variant="primary" onClick={handleSave}>Save</Button>,
+  }}
 >
   <p>Form content here…</p>
 </Modal>
@@ -110,7 +108,7 @@ Pass a custom `footer` to override the auto-rendered actions while keeping the r
 | `title` | `ReactNode` | — |
 | `size` | `'sm' \| 'md' \| 'lg' \| 'xl' \| 'full'` | `'md'` |
 | `children` | `ReactNode` | — |
-| `footer` | `ReactNode` | — |
+| `footer` | `FooterActions` | — |
 | `closeOnBackdrop` | `boolean` | `true` |
 | `closeOnEscape` | `boolean` | `true` |
 | `showCloseButton` | `boolean` | `true` |

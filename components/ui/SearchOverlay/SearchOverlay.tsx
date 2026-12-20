@@ -212,7 +212,7 @@ export function SearchOverlay({
       size="lg"
       aria-label={ariaLabel}
       showCloseButton={false}
-      footer={
+      footerContent={
         <ul className="bds-search-overlay__hints">
           {KEY_HINTS.map((hint) => (
             <li key={hint.keys} className="bds-search-overlay__hint">

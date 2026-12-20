@@ -64,7 +64,7 @@ Stack buttons in a column. Pair with `fullWidth` on each button for stacked auth
 
 ## Button rules by container
 
-One set of rules for every container that holds buttons. A container adopts its row; the caller does not choose the count, hierarchy or size. This table is the canon — `component-build.md` and the container docs link here instead of restating it. Enforcement lands through the component API ([#3601](https://github.com/brikdesigns/brik-bds/issues/3601)). Enforced now: PageHeader, the section rows (DataSection, SectionHeader, ContentBlock), Card, Banner and EmptyState — `actions` / `headerActions` / `action` take typed slots (`PageActions`, `SectionActions`, `PromptActions`; Card takes `SectionActions`), so an over-max action fails typecheck, and `ButtonGroup level="page" | "section" | "card" | "prompt"` logs a development error for an over-max count or a `ghost` child. Pending: Table row, Sheet / Modal footer, FilterBar — until each lands, treat its row as the rule a review checks.
+One set of rules for every container that holds buttons. A container adopts its row; the caller does not choose the count, hierarchy or size. This table is the canon — `component-build.md` and the container docs link here instead of restating it. Enforcement lands through the component API ([#3601](https://github.com/brikdesigns/brik-bds/issues/3601)). Enforced now: PageHeader, the section rows (DataSection, SectionHeader, ContentBlock), Card, Banner, EmptyState, and the Sheet and Modal footers — `actions` / `headerActions` / `action` take typed slots (`PageActions`, `SectionActions`, `PromptActions`, `FooterActions`; Card takes `SectionActions`; Sheet and Modal `footer` take `FooterActions`), so an over-max action fails typecheck, and `ButtonGroup level="page" | "section" | "card" | "prompt" | "footer"` logs a development error for an over-max count or a `ghost` child. Pending: Table row, FilterBar — until each lands, treat its row as the rule a review checks.
 
 | Container | Max | Hierarchy | Size | Over the max |
 |---|---|---|---|---|
@@ -114,7 +114,7 @@ One set of rules for every container that holds buttons. A container adopts its 
 | `fullWidth` | `boolean` | `false` |
 | `align` | `ButtonGroupAlign` | `'start'` |
 | `size` | `ButtonSize` | the `level` size, else — (children keep their own) |
-| `level` | `'card' \| 'page' \| 'prompt' \| 'section'` | — |
+| `level` | `'card' \| 'footer' \| 'page' \| 'prompt' \| 'section'` | — |
 | `maxVisible` | `number` | `3` |
 
 Plus all standard `<div>` HTML attributes.
