@@ -39,6 +39,7 @@ export * from './CloseButton';
 export * from './Cluster';
 export * from './Collapsible';
 export * from './CollapsibleCard';
+export * from './ColorSwatch';
 export * from './CommentComposer';
 export * from './CommentThread';
 export * from './CompletionToggle';

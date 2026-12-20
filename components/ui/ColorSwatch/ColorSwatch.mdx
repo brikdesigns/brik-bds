@@ -1,0 +1,35 @@
+import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks';
+import { ComponentLinks } from '../../../.storybook/blocks/ComponentLinks';
+import * as Stories from './ColorSwatch.stories';
+
+<Meta of={Stories} />
+
+# ColorSwatch
+
+<ComponentLinks slug="color-swatch" />
+
+One palette colour: a fill, an optional thin ramp strip, the name, an optional tier `Badge`, the hex and an optional Pantone reference. The hex is always printed as text in both sizes, so colour is never the only carrier of the value. The fill and ramp are decorative and hidden from assistive tech. Fill and ramp colours come from the `hex` and `ramp` props, not from tokens.
+
+## Default
+
+<Canvas of={Stories.Default} />
+
+## Variants
+
+`size="card"` is the profile and grid swatch. `size="compact"` is one dense row for sheets and table rows and ignores `ramp`.
+
+<Canvas of={Stories.Compact} />
+
+## Patterns
+
+Without a ramp no strip is drawn. Without tier or Pantone those lines are omitted.
+
+<Canvas of={Stories.WithoutRamp} />
+
+<Canvas of={Stories.Minimal} />
+
+<Canvas of={Stories.CompactMinimal} />
+
+## Props
+
+<ArgTypes of={Stories} />

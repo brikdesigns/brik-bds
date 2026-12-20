@@ -152,6 +152,12 @@
       "secondary"
     ]
   },
+  "ColorSwatch": {
+    "size": [
+      "card",
+      "compact"
+    ]
+  },
   "ContactIcon": {
     "size": [
       "sm",
