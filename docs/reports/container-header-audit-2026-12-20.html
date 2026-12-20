@@ -49,7 +49,7 @@
 <li><strong><code>headerControl</code>: keep it, one control, never status, never a filter row.</strong> A period control such as the month picker belongs in the header of the container whose body it scopes, so a page-wide range needs a control slot on PageHeader instead of a button slot. → <a href="https://github.com/brikdesigns/brik-bds/issues/3629">#3629</a></li>
 <li><strong>CalendarToolbar and FilterBar: one toolbar pattern.</strong> FilterBar gets CalendarToolbar's view switch, and both bars' <code>actions</code> become typed. → <a href="https://github.com/brikdesigns/brik-bds/issues/3630">#3630</a></li>
 <li><strong>AppBar is not in the family.</strong> It is the app-shell bar, not the header of a data container. No change.</li>
-<li>Gap found on the way: Collapsible and CollapsibleCard <code>headerActions</code> are untyped although <code>actionSlots.tsx</code> lists them as section level. → <a href="https://github.com/brikdesigns/brik-bds/issues/3631">#3631</a></li>
+<li>Found on the way: the <code>SectionActions</code> JSDoc (<code>actionSlots.tsx:23-24</code>) names the Collapsible and CollapsibleCard headers as section level, but canon keeps them untyped on purpose (<code>button-group.mdx:85</code>: their actions render inside the toggle). The JSDoc is stale. → <a href="https://github.com/brikdesigns/brik-bds/issues/3631">#3631</a></li>
 <li>Portal sites that break the rule → <a href="https://github.com/brikdesigns/brik-client-portal/issues/8611">brik-client-portal#8611</a>, blocked by #3628.</li>
 </ul>
 </div>
@@ -72,7 +72,7 @@
 <tr><td colspan="6"><em>Edges of the rule, for reference:</em></td></tr>
 <tr><td>PageHeader</td><td>The page</td><td><code>title: string</code>, <code>h1</code></td><td><code>subtitle?: string</code> (<code>PageHeader.tsx:48</code>)</td><td>none — a dashboard range takes <code>actions.secondary</code> (<code>dashboard.mdx:26</code>)</td><td><code>actions?: PageActions</code> (<code>:68</code>): max 3, <code>md</code></td></tr>
 <tr><td>BoardHeader</td><td>A board column</td><td>—</td><td><code>subtitle?: string</code> (<code>Board/BoardHeader.tsx:27</code>)</td><td>—</td><td>—</td></tr>
-<tr><td>Collapsible / CollapsibleCard</td><td>A disclosure section</td><td>—</td><td>—</td><td>—</td><td><code>headerActions?: ReactNode</code> (<code>Collapsible.tsx:24</code>, <code>CollapsibleCard.tsx:31</code>), though <code>ButtonGroup/actionSlots.tsx:23-24</code> names them section level</td></tr>
+<tr><td>Collapsible / CollapsibleCard</td><td>A disclosure section</td><td>—</td><td>—</td><td>—</td><td><code>headerActions?: ReactNode</code> (<code>Collapsible.tsx:24</code>, <code>CollapsibleCard.tsx:31</code>), untyped by canon (<code>button-group.mdx:85</code>); the <code>SectionActions</code> JSDoc (<code>ButtonGroup/actionSlots.tsx:23-24</code>) still names them</td></tr>
 </table></div>
 
 <h2>3. The header rule</h2>
@@ -88,7 +88,7 @@
 <h2>4. Answers to the issue's questions</h2>
 <table>
 <tr><th>Question</th><th>Decision</th><th>Evidence</th><th>Change</th></tr>
-<tr><td>What slots does a container header have, and what may each hold?</td><td>Title, subtitle, control, actions — § 3</td><td>Canon already splits status from header (<code>data-section.mdx:132</code>) and display from record (<code>composition-layers.mdx:116-120</code>); the operator: a header is "a title, button-group" (<code>:249</code>)</td><td>The four sub-issues below write it into the types</td></tr>
+<tr><td>What slots does a container header have, and what may each hold?</td><td>Title, subtitle, control, actions — § 3</td><td>Canon already splits status from header (<code>data-section.mdx:132</code>) and display from record (<code>composition-layers.mdx:116-120</code>); the operator: a header is "a title, button-group" (<code>:249</code>)</td><td>#3628–#3630 write it into the types</td></tr>
 <tr><td>Is <code>subtitle</code> plain text only, so no badge fits?</td><td>Yes: <code>string</code></td><td>54 of 272 portal DataSections pass a <code>subtitle</code>; 4 pass JSX (§ 5). PageHeader and BoardHeader already take <code>string</code></td><td><a href="https://github.com/brikdesigns/brik-bds/issues/3628">#3628</a> (breaking), <a href="https://github.com/brikdesigns/brik-client-portal/issues/8611">portal#8611</a></td></tr>
 <tr><td>Where does a period control such as the month picker belong?</td><td>The header control slot of the container whose body it scopes. Page-wide → PageHeader, which gets <code>headerControl</code>; it never takes a button slot</td><td>One month picker on staging (<code>reporting-tab.tsx:142-155</code>, <code>reporting-month-picker.tsx</code>); the dashboard range canon (<code>dashboards.mdx:65</code>) already puts the page range in the header</td><td><a href="https://github.com/brikdesigns/brik-bds/issues/3629">#3629</a></td></tr>
 <tr><td>Does a non-button header control count toward the page max of 3? (comment on #3604)</td><td>No; it takes its own slot</td><td><code>dashboard.mdx:26</code> spends one of three button slots on a range control</td><td><a href="https://github.com/brikdesigns/brik-bds/issues/3629">#3629</a></td></tr>
@@ -120,7 +120,7 @@
 <tr><td><a href="https://github.com/brikdesigns/brik-bds/issues/3628">brik-bds#3628</a></td><td>DataSection <code>subtitle</code> takes <code>string</code></td><td>Yes</td></tr>
 <tr><td><a href="https://github.com/brikdesigns/brik-bds/issues/3629">brik-bds#3629</a></td><td>PageHeader <code>headerControl</code>; the dashboard range leaves <code>actions</code></td><td>No</td></tr>
 <tr><td><a href="https://github.com/brikdesigns/brik-bds/issues/3630">brik-bds#3630</a></td><td>FilterBar <code>views</code>; typed toolbar <code>actions</code> on both bars</td><td>Yes</td></tr>
-<tr><td><a href="https://github.com/brikdesigns/brik-bds/issues/3631">brik-bds#3631</a></td><td>Collapsible and CollapsibleCard <code>headerActions</code> take <code>SectionActions</code></td><td>Yes (0 portal uses)</td></tr>
+<tr><td><a href="https://github.com/brikdesigns/brik-bds/issues/3631">brik-bds#3631</a></td><td>Drop Collapsible and CollapsibleCard from the <code>SectionActions</code> JSDoc (corrected after merge: typing their <code>headerActions</code> would contradict <code>button-group.mdx:85</code>)</td><td>No</td></tr>
 <tr><td><a href="https://github.com/brikdesigns/brik-client-portal/issues/8611">brik-client-portal#8611</a></td><td>Move status and filters out of DataSection headers; blocked by #3628, after #8561</td><td>—</td></tr>
 </table>
 
