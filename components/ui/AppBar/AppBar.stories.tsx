@@ -6,7 +6,7 @@ import { AppShell } from '../AppShell';
 import { Avatar } from '../Avatar';
 import { Breadcrumb } from '../Breadcrumb';
 import { Button } from '../Button';
-import { Bell, Palette, Plus } from '../../icons';
+import { Bell, Palette } from '../../icons';
 
 /* ─── Shared fixtures ─────────────────────────────────────────── */
 
@@ -21,7 +21,7 @@ const breadcrumbs = (
 );
 
 const actions = (
-  <Button variant="primary" size="md" iconBefore={<Icon icon={Plus} />}>
+  <Button variant="primary" size="md" iconPurpose="add">
     New project
   </Button>
 );

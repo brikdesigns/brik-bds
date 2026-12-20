@@ -7,8 +7,14 @@ import {
   type ReactNode,
   type Ref,
 } from 'react';
-import { Icon } from '@iconify/react';
-import { bdsClass, resolveRetiredValue } from '../../utils';
+import { bdsClass, resolveRetiredProp, resolveRetiredValue } from '../../utils';
+import { Icon } from '../Icon';
+import {
+  BUTTON_ICON_PURPOSES,
+  warnDisallowedPurpose,
+  useButtonIconPurposes,
+  type ButtonIconPurpose,
+} from './icon-purposes';
 import './Button.css';
 
 /**
@@ -83,10 +89,15 @@ interface StyleProps {
 interface TextContentProps {
   /** Button label content (required for text buttons). */
   children: ReactNode;
-  /** Optional leading icon (decoration). */
-  iconBefore?: ReactNode;
-  /** Optional trailing icon (decoration). */
-  iconAfter?: ReactNode;
+  /**
+   * Why this button carries an icon — a fixed purpose (`edit`, `delete`, `add`,
+   * `upload`, `download`, `previous`, `next`, `menu`), each tied to one glyph and
+   * side. The theme decides which purposes it allows (ThemeProvider's
+   * `buttonIconPurposes`; Brik allows only external link). A purpose the theme
+   * does not allow renders the label only and warns in development. A link that
+   * leaves the app uses `external` instead.
+   */
+  iconPurpose?: Exclude<ButtonIconPurpose, 'external'>;
   icon?: never;
   /** Optional accessible label. Defaults to the button's text content. */
   label?: string;
@@ -98,8 +109,18 @@ interface IconOnlyContentProps {
   /** Required accessible label — announced by screen readers. */
   label: string;
   children?: never;
-  iconBefore?: never;
-  iconAfter?: never;
+  iconPurpose?: never;
+}
+
+/**
+ * Retired (#3602): `iconBefore` / `iconAfter` took any node. Removed from the
+ * public type so the compiler rejects them at once; still honoured at runtime
+ * for one minor (a value from a CMS field or an `as` cast is invisible to the
+ * compiler), with a once-only warning.
+ */
+interface RetiredIconProps {
+  iconBefore?: ReactNode;
+  iconAfter?: ReactNode;
 }
 
 type ContentProps = TextContentProps | IconOnlyContentProps;
@@ -124,8 +145,9 @@ type AnchorElementProps = {
   linkComponent?: JSXElementConstructor<AnchorLinkProps>;
   /**
    * Link leaves the app. Renders `ph:arrow-up-right` after the label (text
-   * buttons) and sets `target="_blank"` + `rel="noopener noreferrer"`. Same
-   * contract as `TextLink`'s `external`.
+   * buttons) when the theme allows the `external` icon purpose (Brik does), and
+   * sets `target="_blank"` + `rel="noopener noreferrer"`. Same contract as
+   * `TextLink`'s `external`.
    */
   external?: boolean;
 } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | StyleAndContentKeys>;
@@ -210,7 +232,8 @@ export function composeButtonClasses({
  * - `fullWidth` — stretches to container
  *
  * Icon-only mode REQUIRES `label` for screen readers — enforced by TS.
- * `iconBefore` / `iconAfter` are for text-button decoration; forbidden on icon-only.
+ * `iconPurpose` is for text buttons only and is gated by the theme's allow-list;
+ * icon-only mode is not gated. `iconBefore` / `iconAfter` are retired (#3602).
  *
  * @example
  * ```tsx
@@ -233,6 +256,7 @@ export const Button = forwardRef<ButtonRef, ButtonProps>(function Button(props, 
     ...rest
   } = props;
 
+  const allowedPurposes = useButtonIconPurposes();
   const iconOnly = isIconOnly(rest as ContentProps);
   const classes = composeButtonClasses({
     variant,
@@ -244,6 +268,35 @@ export const Button = forwardRef<ButtonRef, ButtonProps>(function Button(props, 
     className,
   });
 
+  // The purpose glyph, on its side — or nothing, with a dev warning, when the
+  // theme does not allow it. `external` is the anchor prop, not `iconPurpose`.
+  const purposes: ButtonIconPurpose[] = [];
+  if (!iconOnly) {
+    const { iconPurpose } = rest as TextContentProps;
+    if (iconPurpose) purposes.push(iconPurpose);
+    if ((rest as AnchorElementProps).external) purposes.push('external');
+  }
+  const purposeNodes = { before: [] as ReactNode[], after: [] as ReactNode[] };
+  for (const purpose of purposes) {
+    if (!allowedPurposes.includes(purpose)) {
+      warnDisallowedPurpose(purpose);
+      continue;
+    }
+    const { icon, side } = BUTTON_ICON_PURPOSES[purpose];
+    purposeNodes[side].push(
+      <Icon
+        key={purpose}
+        icon={icon}
+        // `external` keeps the unweighted glyph it has always rendered (TextLink's
+        // external is the same), so allowing it is not a visible change.
+        weight={purpose === 'external' ? 'outline' : undefined}
+        aria-hidden="true"
+      />,
+    );
+  }
+  const purposeBefore = purposeNodes.before;
+  const purposeAfter = purposeNodes.after;
+
   const contentNode = iconOnly ? (
     <span
       className={bdsClass('bds-icon-button__icon', loading && 'bds-button__content--hidden')}
@@ -253,11 +306,22 @@ export const Button = forwardRef<ButtonRef, ButtonProps>(function Button(props, 
     </span>
   ) : (
     <span className={bdsClass('bds-button__content', loading && 'bds-button__content--hidden')}>
-      {(rest as TextContentProps).iconBefore}
+      {resolveRetiredProp<ReactNode>(
+        'Button',
+        'iconBefore',
+        'iconPurpose',
+        (rest as RetiredIconProps).iconBefore,
+        undefined,
+      )}
+      {purposeBefore}
       {(rest as TextContentProps).children}
-      {(rest as TextContentProps).iconAfter}
-      {(rest as AnchorElementProps).external && (
-        <Icon icon="ph:arrow-up-right" aria-hidden="true" />
+      {purposeAfter}
+      {resolveRetiredProp<ReactNode>(
+        'Button',
+        'iconAfter',
+        'iconPurpose',
+        (rest as RetiredIconProps).iconAfter,
+        undefined,
       )}
     </span>
   );
@@ -276,10 +340,11 @@ export const Button = forwardRef<ButtonRef, ButtonProps>(function Button(props, 
       external,
       iconBefore: _ib,
       iconAfter: _ia,
+      iconPurpose: _ip,
       icon: _ic,
       children: _ch,
       ...anchorProps
-    } = rest as AnchorElementProps & TextContentProps & IconOnlyContentProps;
+    } = rest as AnchorElementProps & TextContentProps & IconOnlyContentProps & RetiredIconProps;
     return (
       <LinkComponent
         ref={ref as Ref<HTMLAnchorElement>}
@@ -301,10 +366,11 @@ export const Button = forwardRef<ButtonRef, ButtonProps>(function Button(props, 
     disabled,
     iconBefore: _ib,
     iconAfter: _ia,
+    iconPurpose: _ip,
     icon: _ic,
     children: _ch,
     ...buttonProps
-  } = rest as ButtonElementProps & TextContentProps & IconOnlyContentProps;
+  } = rest as ButtonElementProps & TextContentProps & IconOnlyContentProps & RetiredIconProps;
   const isDisabled = disabled || loading;
   return (
     <button

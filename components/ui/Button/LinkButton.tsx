@@ -1,5 +1,6 @@
 import { forwardRef, type AnchorHTMLAttributes, type ReactNode } from 'react';
 import { Button, type ButtonVariant, type ButtonSize } from './Button';
+import type { ButtonIconPurpose } from './icon-purposes';
 
 /**
  * LinkButton props — href is required.
@@ -19,10 +20,8 @@ export interface LinkButtonProps extends AnchorHTMLAttributes<HTMLAnchorElement>
   href: string;
   /** Button content */
   children: ReactNode;
-  /** Optional leading icon */
-  iconBefore?: ReactNode;
-  /** Optional trailing icon */
-  iconAfter?: ReactNode;
+  /** Why the link carries an icon — see `Button`'s `iconPurpose`. */
+  iconPurpose?: Exclude<ButtonIconPurpose, 'external'>;
   /** Selected state — modifier on top of variant */
   selected?: boolean;
 }
@@ -38,7 +37,7 @@ export interface LinkButtonProps extends AnchorHTMLAttributes<HTMLAnchorElement>
  * @summary Deprecated anchor-styled button wrapper — delegates to Button
  */
 export const LinkButton = forwardRef<HTMLAnchorElement, LinkButtonProps>(function LinkButton(
-  { href, children, variant, size, fullWidth, iconBefore, iconAfter, selected, ...rest },
+  { href, children, variant, size, fullWidth, iconPurpose, selected, ...rest },
   ref,
 ) {
   return (
@@ -48,8 +47,7 @@ export const LinkButton = forwardRef<HTMLAnchorElement, LinkButtonProps>(functio
       variant={variant}
       size={size}
       fullWidth={fullWidth}
-      iconBefore={iconBefore}
-      iconAfter={iconAfter}
+      iconPurpose={iconPurpose}
       selected={selected}
       {...rest}
     >

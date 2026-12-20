@@ -12,8 +12,8 @@ export interface DataViewEmptyConfig {
   buttonProps?: {
     children: ReactNode;
     onClick?: () => void;
-    iconBefore?: ReactNode;
-    iconAfter?: ReactNode;
+    /** Why the button carries an icon — see `Button`'s `iconPurpose`. */
+    iconPurpose?: 'edit' | 'delete' | 'add' | 'upload' | 'download' | 'previous' | 'next' | 'menu';
   };
 }
 

@@ -99,7 +99,7 @@ Inside a Card, Drawer or Table that already provides a surface, set `inline` to 
 |---|---|---|
 | `title` | `string` *(required)* | — |
 | `description` | `string` | — |
-| `buttonProps` | `{ children: ReactNode; onClick?: MouseEventHandler<HTMLButtonElement>; iconBefore?: ReactNode; iconAfter?: ReactNode; }` | — |
+| `buttonProps` | `{ children: ReactNode; onClick?: MouseEventHandler<HTMLButtonElement>; iconPurpose?: 'edit' \| 'delete' \| 'add' \| 'upload' \| 'download' \| 'previous' \| 'next' \| 'menu'; }` | — |
 | `children` | `ReactNode` (replaces button) | — |
 | `media` | `ReactNode` | — |
 | `inline` | `boolean` (strips background, border, min-height) | — |

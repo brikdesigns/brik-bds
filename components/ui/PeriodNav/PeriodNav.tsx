@@ -1,7 +1,5 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Button } from '../Button';
-import { Icon } from '../Icon';
-import { CaretLeft, CaretRight } from '../../icons';
 import { bdsClass } from '../../utils';
 import './PeriodNav.css';
 
@@ -87,11 +85,11 @@ export function PeriodNav({
       {/* A disabled control renders as a button (no href) so it stays focusable-off
           and non-navigable — a disabled anchor would still follow its href. */}
       {!prevOff && hrefPrev ? (
-        <Button variant="secondary" size="md" href={hrefPrev} iconBefore={<Icon icon={CaretLeft} />}>
+        <Button variant="secondary" size="md" href={hrefPrev} iconPurpose="previous">
           {prevLabel}
         </Button>
       ) : (
-        <Button variant="secondary" size="md" disabled={prevOff} onClick={onPrev} iconBefore={<Icon icon={CaretLeft} />}>
+        <Button variant="secondary" size="md" disabled={prevOff} onClick={onPrev} iconPurpose="previous">
           {prevLabel}
         </Button>
       )}
@@ -99,11 +97,11 @@ export function PeriodNav({
       <span className="bds-period-nav__label">{label}</span>
 
       {!nextOff && hrefNext ? (
-        <Button variant="secondary" size="md" href={hrefNext} iconAfter={<Icon icon={CaretRight} />}>
+        <Button variant="secondary" size="md" href={hrefNext} iconPurpose="next">
           {nextLabel}
         </Button>
       ) : (
-        <Button variant="secondary" size="md" disabled={nextOff} onClick={onNext} iconAfter={<Icon icon={CaretRight} />}>
+        <Button variant="secondary" size="md" disabled={nextOff} onClick={onNext} iconPurpose="next">
           {nextLabel}
         </Button>
       )}

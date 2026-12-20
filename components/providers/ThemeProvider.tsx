@@ -18,6 +18,11 @@ import {
   DEFAULT_ICON_WEIGHT,
   IconWeightContext,
 } from '../ui/Icon/icon-weight';
+import {
+  type ButtonIconPurpose,
+  DEFAULT_BUTTON_ICON_PURPOSES,
+  ButtonIconPurposesContext,
+} from '../ui/Button/icon-purposes';
 import { offlineGapWarning } from '../ui/Icon/offline-coverage';
 
 /**
@@ -96,6 +101,14 @@ export interface ThemeProviderProps {
    * persisted to localStorage.
    */
   defaultIconWeight?: IconWeight;
+  /**
+   * Icon purposes a descendant text `Button` may carry (`iconPurpose`, and the
+   * anchor `external` glyph). Defaults to `['external']` — the Brik decision.
+   * A purpose not listed renders the label only and warns in development. Like
+   * `defaultIconWeight` it is a build-time brand choice, so it is not persisted
+   * to localStorage.
+   */
+  buttonIconPurposes?: readonly ButtonIconPurpose[];
 }
 
 /**
@@ -132,6 +145,7 @@ export function ThemeProvider({
   persist = true,
   applyToBody = true,
   defaultIconWeight = DEFAULT_ICON_WEIGHT,
+  buttonIconPurposes = DEFAULT_BUTTON_ICON_PURPOSES,
 }: ThemeProviderProps) {
   // Load initial theme from storage or props
   const [theme, setTheme] = useState<BDSThemeConfig>(() => {
@@ -248,7 +262,9 @@ export function ThemeProvider({
   return (
     <ThemeContext.Provider value={value}>
       <IconWeightContext.Provider value={defaultIconWeight}>
-        {children}
+        <ButtonIconPurposesContext.Provider value={buttonIconPurposes}>
+          {children}
+        </ButtonIconPurposesContext.Provider>
       </IconWeightContext.Provider>
     </ThemeContext.Provider>
   );
