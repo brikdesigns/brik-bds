@@ -414,11 +414,7 @@ export const UnderPageHeader: Story = {
     <>
       <PageHeader
         title="Birdwell Mutlak Dentistry"
-        actions={
-          <ButtonGroup>
-            <Button variant="primary">Upload</Button>
-          </ButtonGroup>
-        }
+        actions={{ primary: <Button variant="primary">Upload</Button> }}
       />
       <FilterBar {...args} onClear={fn()} actions={<ButtonGroup><Button variant="outline">Export</Button></ButtonGroup>} />
     </>

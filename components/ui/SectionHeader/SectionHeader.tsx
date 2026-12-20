@@ -2,6 +2,7 @@ import { type HTMLAttributes, type ReactNode } from 'react';
 import { ContentBlock, type ContentBlockTitleAs, type ContentBlockSize } from '../ContentBlock';
 import { type Measure } from '../../../tokens';
 import { bdsClass } from '../../utils';
+import type { SectionActions } from '../ButtonGroup';
 import './SectionHeader.css';
 
 /** Text-column alignment within the band. */
@@ -14,8 +15,8 @@ export interface SectionHeaderProps extends Omit<HTMLAttributes<HTMLDivElement>,
   subtitle?: ReactNode;
   /** Explanatory prose under `title`/`subtitle`. */
   description?: ReactNode;
-  /** Action slot — typically a `<Button>` or `<ButtonGroup>`. */
-  actions?: ReactNode;
+  /** Section-level action slots — max 2, size `sm` (see {@link SectionActions}). */
+  actions?: SectionActions;
   /** Text-column alignment within the band. Default `'center'`. */
   align?: SectionHeaderAlign;
   /** Inline text-column cap (`--content-width-text-*`). Default `'md'`. */

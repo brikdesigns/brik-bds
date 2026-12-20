@@ -64,12 +64,12 @@ Stack buttons in a column. Pair with `fullWidth` on each button for stacked auth
 
 ## Button rules by container
 
-One set of rules for every container that holds buttons. A container adopts its row; the caller does not choose the count, hierarchy or size. This table is the canon — `component-build.md` and the container docs link here instead of restating it. Enforcement lands through the component API ([#3601](https://github.com/brikdesigns/brik-bds/issues/3601)); until then, treat each row as the rule a review checks.
+One set of rules for every container that holds buttons. A container adopts its row; the caller does not choose the count, hierarchy or size. This table is the canon — `component-build.md` and the container docs link here instead of restating it. Enforcement lands through the component API ([#3601](https://github.com/brikdesigns/brik-bds/issues/3601)). Enforced now: the PageHeader and section rows (DataSection, SectionHeader, ContentBlock) — `actions` / `headerActions` take typed slots (`PageActions`, `SectionActions`), so a third section action or a fourth page action fails typecheck, and `ButtonGroup level="page" | "section"` logs a development error for an over-max count or a `ghost` child. Pending: Card, Table row, Sheet / Modal footer, FilterBar, Banner / EmptyState — until each lands, treat its row as the rule a review checks.
 
 | Container | Max | Hierarchy | Size | Over the max |
 |---|---|---|---|---|
 | PageHeader | 3 | 1 primary + 2 secondary | `md` | type error |
-| DataSection, and SectionHeader, Accordion, Collapsible, ContentBlock headers | 2 | secondary; primary if needed | `sm` | type error |
+| DataSection, and SectionHeader and ContentBlock headers | 2 | secondary; primary if needed | `sm` | type error |
 | Card (and Board cards once they get actions) | 2 | primary + secondary | `sm` | type error |
 | Table row | 4, the 4th is the "⋯" overflow | icon buttons; text buttons where context needs it | `sm` | overflow |
 | Sheet / Modal footer | 2 | Cancel (secondary) + 1 primary | `md` | type error |
@@ -82,6 +82,7 @@ One set of rules for every container that holds buttons. A container adopts its 
 - **Icons** are a theme decision: a text `Button` takes an `iconPurpose` from a fixed list (`edit`, `delete`, `add`, `upload`, `download`, `previous`, `next`, `menu`; external link is the anchor `external` prop), and each theme declares which purposes it allows. The Brik theme allows only external link; any other purpose renders text-only and warns in development. Icon-only buttons are not gated. See [Button § Icons](/docs/components/button#icons).
 - **Labels** are at most 2 words and start with a verb ("View", "Edit", "Add Contact"). Not "View Custom Standard Web Development and Design".
 - **One size per group** and **one primary per group** hold in every row.
+- **Accordion, Collapsible and CollapsibleCard are not on this list.** Their actions render inside the toggle (a trigger `<button>` or a `role="button"` header); a button there would be nested interactive content, so they stay untyped until their header structure changes.
 
 ## When *not* to use
 
@@ -112,7 +113,8 @@ One set of rules for every container that holds buttons. A container adopts its 
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` |
 | `fullWidth` | `boolean` | `false` |
 | `align` | `ButtonGroupAlign` | `'start'` |
-| `size` | `ButtonSize` | — (children keep their own) |
+| `size` | `ButtonSize` | the `level` size, else — (children keep their own) |
+| `level` | `'page' \| 'section'` | — |
 | `maxVisible` | `number` | `3` |
 
 Plus all standard `<div>` HTML attributes.

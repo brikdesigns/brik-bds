@@ -83,7 +83,7 @@ The `actions` slot follows the description; in a centered header it centers unde
 <SectionHeader
   title="Ready to get started?"
   description="Book a 15-minute walkthrough — no commitment required."
-  actions={<Button variant="primary">Book a demo</Button>}
+  actions={{ primary: <Button variant="primary">Book a demo</Button> }}
 />
 ```
 
@@ -96,7 +96,7 @@ The `actions` slot follows the description; in a centered header it centers unde
   onColor
   title="Get in touch"
   description="Starting a new project or want to collaborate with us?"
-  actions={<Button variant="on-color">Let&apos;s Talk</Button>}
+  actions={{ primary: <Button variant="on-color">Let&apos;s Talk</Button> }}
 />
 ```
 
@@ -117,7 +117,7 @@ The `actions` slot follows the description; in a centered header it centers unde
 | `title` | `ReactNode` | — |
 | `subtitle` | `ReactNode` | — |
 | `description` | `ReactNode` | — |
-| `actions` | `ReactNode` | — |
+| `actions` | `SectionActions` | — |
 | `align` | `'center' \| 'start'` | `'center'` |
 | `measure` | `'sm' \| 'md' \| 'lg'` | `'md'` |
 | `titleAs` | `'h1' \| 'h2' \| 'h3' \| 'h4' \| 'div' \| 'p'` | `'h2'` |

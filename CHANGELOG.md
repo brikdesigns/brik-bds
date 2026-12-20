@@ -19,6 +19,29 @@ the publish, and consumers can run `class-hooks-gate consumer <dir>` in CI
 
 ## Unreleased
 
+**Breaking (consumer API + TS):** container action slots are typed and capped ([#3601](https://github.com/brikdesigns/brik-bds/issues/3601), part of #3599). Page and section containers take slot objects instead of any `ReactNode`, so a header over its max fails typecheck. The slots are `PageActions` (`primary`, `secondary` one or two, `destructive`; max 3 plus an uncounted destructive, size `md`) and `SectionActions` (two `secondary`, or `primary` + `secondary`; size `sm`; `destructive` goes in the "⋯" overflow Menu). `ButtonGroup` gains `level="page" | "section"` and `BUTTON_GROUP_LEVELS`; in development it logs a `console.error` for an over-max count or a `ghost` child. Card, Banner, EmptyState, Sheet, Modal, TableActionsCell and FilterBar follow in sibling issues before the release is tagged.
+
+| Component | Prop | Old type | New type |
+|---|---|---|---|
+| `PageHeader` | `actions` | `ReactNode` | `PageActions` |
+| `DataSection` | `actions` | `ReactNode` | `SectionActions` |
+| `SectionHeader` | `actions` | `ReactNode` | `SectionActions` |
+| `ContentBlock` | `actions` | `ReactNode` | `SectionActions` |
+
+`PageHeaderActions` stays exported as a thin wrapper over level `page`. `Accordion`, `Collapsible` and `CollapsibleCard` are unchanged: their actions render inside the toggle (a `<button>` or `role="button"`), and a button there would be nested interactive content.
+
+Ghost becomes secondary: `PageHeader`'s edit-mode Cancel and `ButtonGroup`'s own "View More" overflow trigger were `ghost`; both are now `secondary`. Section actions now default to size `sm` (explicit `size` still wins), so a `ContentBlock` / `SectionHeader` call-to-action that relied on the `md` default renders smaller; pass `size="md"` on the button to keep it.
+
+```tsx
+// Before
+<PageHeader actions={<><Button variant="primary">Save</Button><Button variant="ghost">Cancel</Button></>} />
+<DataSection actions={<ButtonGroup><Button>View</Button><Button>Edit</Button></ButtonGroup>} />
+
+// After
+<PageHeader actions={{ primary: <Button variant="primary">Save</Button>, secondary: <Button variant="secondary">Cancel</Button> }} />
+<DataSection actions={{ secondary: [<Button key="v">View</Button>, <Button key="e">Edit</Button>] }} />
+```
+
 **Changed (consumer CSS + TS):** the four typography weight role tokens are back, and label text is now semibold ([#3584](https://github.com/brikdesigns/brik-bds/issues/3584), ADR-029 § Amendment 2026-12-18). `--bds-font-weight-{display,heading,label,body}` and `weight.{display,heading,label,body}` resolve again. Every BDS component reads them, so labels on Button, Badge, Tag, fields and the rest render at 600 instead of 500. Nothing breaks: the scale steps still resolve. A consumer that copied `--bds-font-weight-medium` onto label text from the #3429 table can switch back to `--bds-font-weight-label` so it follows the theme. Line-height role aliases stay retired.
 
 **Fixed (consumer CSS):** the Hero's breadcrumb slot no longer scrolls the page sideways at 375px ([#3380](https://github.com/brikdesigns/brik-bds/issues/3380), WCAG 1.4.10). Since 0.251 the Breadcrumb never wraps ([#3344](https://github.com/brikdesigns/brik-bds/issues/3344)); inside the Hero's `align-items: flex-start` column the `.bds-hero__breadcrumb` wrapper shrink-wrapped to the full one-line trail and overran the gutter. The wrapper now carries `max-width: 100%`, and `.bds-hero__content` `min-width: 0` so its grid track can shrink, so a long trail folds into its `More breadcrumbs` menu or ellipsises. A consumer override that sets `max-width` on `.bds-hero__breadcrumb` needs no change.

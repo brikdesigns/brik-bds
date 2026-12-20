@@ -55,7 +55,7 @@ import { ContentBlock } from '@brikdesigns/bds';
   title="Membership Plans"
   subtitle="Choose the plan that fits your practice"
   description="Every plan includes unlimited support and quarterly reviews."
-  actions={<Button variant="primary">View Plans</Button>}
+  actions={{ primary: <Button variant="primary">View Plans</Button> }}
 />
 ```
 
@@ -95,7 +95,7 @@ Any slot can be dropped independently — the rhythm collapses to whatever slots
   onColor
   title="Get in touch"
   description="Starting a new project or want to collaborate with us?"
-  actions={<Button variant="on-color">Let&apos;s Talk</Button>}
+  actions={{ primary: <Button variant="on-color">Let&apos;s Talk</Button> }}
 />
 ```
 
@@ -114,7 +114,7 @@ For a *centered, measure-capped* section intro on a band, use [SectionHeader](/d
 | `title` | `ReactNode` | — |
 | `subtitle` | `ReactNode` | — |
 | `description` | `ReactNode` | — |
-| `actions` | `ReactNode` | — |
+| `actions` | `SectionActions` | — |
 | `titleAs` | `'h1' \| 'h2' \| 'h3' \| 'h4' \| 'div' \| 'p'` | `'h3'` |
 | `size` | `'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl' \| '3xl'` | `'sm'` |
 | `onColor` | `boolean` | `false` |

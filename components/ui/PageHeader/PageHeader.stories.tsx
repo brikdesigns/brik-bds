@@ -2,7 +2,6 @@ import type { CSSProperties, ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, waitFor, within } from 'storybook/test';
 import { PageHeader } from './PageHeader';
-import { PageHeaderActions } from './PageHeaderActions';
 import { Breadcrumb } from '../Breadcrumb';
 import { TabBar } from '../TabBar';
 import { Button } from '../Button';
@@ -40,7 +39,7 @@ const meta: Meta<typeof PageHeader> = {
     actions: {
       control: false,
       description:
-        'Right-aligned action element(s) (primary Button, dropdown menu, etc.). Overrides any mode-driven auto-actions when set.',
+        'Page-level action slots (`PageActions`): max 3 (1 primary + 2 secondary) plus an uncounted destructive far left. Overrides any mode-driven auto-actions when set.',
     },
     tabs: {
       control: false,
@@ -121,12 +120,10 @@ export const Default: Story = {
     subtitle: 'Manage your membership plan.',
     media: <ServiceTag category="brand" variant="icon" serviceName="Brand Identity Bundle" size="lg" />,
     breadcrumbs: <Breadcrumb items={sampleBreadcrumbs} />,
-    actions: (
-      <>
-        <Button variant="primary">Primary Button</Button>
-        <Button variant="secondary">Secondary Button</Button>
-      </>
-    ),
+    actions: {
+      primary: <Button variant="primary">Primary Button</Button>,
+      secondary: <Button variant="secondary">Secondary Button</Button>,
+    },
     metadata: [
       { label: 'Category', value: 'Brand' },
       { label: 'Billing', value: 'One-time' },
@@ -188,13 +185,14 @@ export const EditMode: Story = {
 };
 
 /**
- * `PageHeaderActions` replaces the hand-composed flex div consumers used to
- * pass into `actions`. It fixes the hierarchy — `destructive` (far left) ·
+ * The `actions` slots replace the hand-composed flex div consumers used to
+ * pass in. They fix the hierarchy — `destructive` (far left) ·
  * `secondary` · `primary` (far right) — and injects a single shared `size`
  * (default `md`) into every slotted button, so a group can't render
- * mismatched sizes side by side (BACKLOG-638).
+ * mismatched sizes side by side (BACKLOG-638). The story renders the page
+ * maximum: 1 primary + 2 secondary, plus a destructive that is not counted.
  *
- * @summary Structured destructive / secondary / primary actions
+ * @summary Page maximum — 1 primary + 2 secondary + destructive
  */
 export const StructuredActions: Story = {
   args: {
@@ -207,13 +205,14 @@ export const StructuredActions: Story = {
         { label: 'Acme Corp' },
       ]} />
     ),
-    actions: (
-      <PageHeaderActions
-        destructive={<Button variant="negative">Delete</Button>}
-        secondary={<Button variant="outline">Edit</Button>}
-        primary={<Button variant="primary">New Proposal</Button>}
-      />
-    ),
+    actions: {
+      destructive: <Button variant="negative">Delete</Button>,
+      secondary: [
+        <Button key="edit" variant="secondary">Edit</Button>,
+        <Button key="duplicate" variant="secondary">Duplicate</Button>,
+      ],
+      primary: <Button variant="primary">New Proposal</Button>,
+    },
     metadata: [
       { label: 'Status', value: 'Active' },
       { label: 'Plan', value: 'Enterprise' },
@@ -241,7 +240,7 @@ export const Sticky: Story = {
         title="Project detail"
         subtitle="Scroll this container — the header stays pinned to the top."
         sticky
-        actions={<Button variant="primary" size="sm">Action</Button>}
+        actions={{ primary: <Button variant="primary" size="sm">Action</Button> }}
       />
       <div style={{ padding: 'var(--bds-padding-lg)' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--bds-gap-md)' }}>
@@ -285,7 +284,7 @@ export const CondenseOnScroll: Story = {
           { label: 'Total', value: '42' },
           { label: 'Active', value: '31' },
         ]}
-        actions={<Button variant="primary" size="sm">New company</Button>}
+        actions={{ primary: <Button variant="primary" size="sm">New company</Button> }}
         tabs={sectionTabs}
         sticky
         condenseOnScroll
@@ -336,7 +335,7 @@ const variantArgs = {
   title: 'Companies',
   subtitle: 'Every lead, prospect and client.',
   breadcrumbs: <Breadcrumb items={sampleBreadcrumbs} />,
-  actions: <Button variant="primary" size="sm">New company</Button>,
+  actions: { primary: <Button variant="primary" size="sm">New company</Button> },
   metadata: [{ label: 'Total', value: '42' }],
   tabs: sectionTabs,
 };
@@ -474,7 +473,7 @@ export const TunableSpacing: Story = {
         { label: 'Settings', active: false, onClick: () => {} },
       ]} />
     ),
-    actions: <Button variant="primary" size="sm">Action</Button>,
+    actions: { primary: <Button variant="primary" size="sm">Action</Button> },
     style: {
       // bds-lint-ignore — component-scoped CSS variables, not design tokens
       ['--page-header-section-gap' as string]: 'var(--bds-gap-xl)',

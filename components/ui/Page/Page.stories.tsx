@@ -96,7 +96,7 @@ export const Default: Story = {
         <PageHeader
           title="Services"
           subtitle="The middle-tier service catalog — what we offer under each service line."
-          actions={<Button variant="primary" size="sm">Add Service</Button>}
+          actions={{ primary: <Button variant="primary" size="sm">Add Service</Button> }}
         />
         <PageContent>
           <StatRow />

@@ -47,7 +47,9 @@ Both paths render the same pixels, so `editHref` has no canvas of its own — th
 
 ### Structured actions
 
-`actions` accepts any `ReactNode`; `PageHeaderActions` opts a header into a consistent destructive/secondary/primary hierarchy and size instead of a bare flex row. See [design.brikdesigns.com/docs/components/page-header](https://design.brikdesigns.com/docs/components/page-header#structured-actions) for the full rationale and a usage example.
+The canvas renders the page maximum: 1 primary + 2 secondary, plus a destructive far left that is not counted.
+
+`actions` takes `PageActions` slots (`primary`, `secondary`, `destructive`; max 3 plus an uncounted destructive), rendered at size `md`. `PageHeaderActions` is the same slots as a standalone component, a thin wrapper over ButtonGroup level `page`. See [design.brikdesigns.com/docs/components/page-header](https://design.brikdesigns.com/docs/components/page-header#structured-actions) for the full rationale and a usage example.
 
 <Canvas of={Stories.StructuredActions} />
 

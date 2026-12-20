@@ -1,5 +1,7 @@
 import { type HTMLAttributes, type ReactNode } from 'react';
 import { bdsClass } from '../../utils';
+import type { SectionActions } from '../ButtonGroup';
+import { renderActionSlots } from '../ButtonGroup/actionSlots';
 import './ContentBlock.css';
 
 export type ContentBlockTitleAs = 'h1' | 'h2' | 'h3' | 'h4' | 'div' | 'p';
@@ -23,8 +25,8 @@ export interface ContentBlockProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   subtitle?: ReactNode;
   /** Explanatory prose under `title`/`subtitle` — longer and more neutral than `subtitle`. */
   description?: ReactNode;
-  /** Action slot — typically a `<Button>` or `<ButtonGroup>`. */
-  actions?: ReactNode;
+  /** Section-level action slots — max 2, size `sm` (see {@link SectionActions}). */
+  actions?: SectionActions;
   /**
    * HTML element for `title`. Pick by outline position, not by the BEM name:
    * an outline node (`ContentBlock` as a page-region title) renders `h2`/`h3`;
@@ -84,7 +86,9 @@ export function ContentBlock({
       {title && <TitleTag className="bds-content-block__title">{title}</TitleTag>}
       {subtitle && <p className="bds-content-block__subtitle">{subtitle}</p>}
       {description && <p className="bds-content-block__description">{description}</p>}
-      {actions && <div className="bds-content-block__actions">{actions}</div>}
+      {actions && (
+        <div className="bds-content-block__actions">{renderActionSlots(actions, 'section')}</div>
+      )}
     </div>
   );
 }

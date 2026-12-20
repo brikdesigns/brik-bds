@@ -1,5 +1,7 @@
 import { Children, isValidElement, type HTMLAttributes, type ReactNode } from 'react';
 import { bdsClass } from '../../utils';
+import type { SectionActions } from '../ButtonGroup';
+import { renderActionSlots } from '../ButtonGroup/actionSlots';
 import { FieldGrid, type FieldGridColumns } from '../FieldGrid';
 import { Skeleton } from '../Skeleton';
 import './DataSection.css';
@@ -33,10 +35,11 @@ export interface DataSectionProps extends Omit<HTMLAttributes<HTMLElement>, 'tit
   /** Optional secondary line below the title. */
   subtitle?: ReactNode;
   /**
-   * Action slot rendered flush-right of the title row.
-   * Typically a `<ButtonGroup>` with `[View]` / `[Edit]` toggle, or a single `<Button>`.
+   * Action slots rendered flush-right of the title row — max 2 (two
+   * `secondary`, or `primary` + `secondary`), size `sm`. A `destructive` action
+   * goes into the "⋯" overflow Menu and is not counted. See {@link SectionActions}.
    */
-  actions?: ReactNode;
+  actions?: SectionActions;
   /**
    * Centered control slot rendered between the title and `actions` in the
    * header — e.g. a month `<DatePicker>` for a section that browses a time
@@ -125,7 +128,9 @@ export function DataSection({
           {showControl && (
             <div className="bds-data-section__header-control">{headerControl}</div>
           )}
-          {actions && !loading && <div className="bds-data-section__actions">{actions}</div>}
+          {actions && !loading && (
+            <div className="bds-data-section__actions">{renderActionSlots(actions, 'section')}</div>
+          )}
         </header>
       )}
       {skeletonShape ? (

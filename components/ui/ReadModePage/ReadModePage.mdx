@@ -31,7 +31,7 @@ Before data resolves — first navigation to a detail page, SSR still in flight 
 <Canvas of={Stories.Loading} />
 
 ```tsx
-<DataSection title="Identity" actions={<ViewEditToggle />} loading={isLoading}>
+<DataSection title="Identity" actions={viewEditActions} loading={isLoading}>
   <FieldGrid columns={2}>
     <Field label="Business Name">{client.name}</Field>
     <Field label="Legal Name">{client.legalName}</Field>
@@ -96,16 +96,16 @@ Clicking an action opens a `Sheet` overlay; editing happens in the sheet. The pa
 ```tsx
 <DataSection
   title="Identity"
-  actions={
-    <ButtonGroup>
-      <Button size="sm" variant="secondary" onClick={() => openSheet('identity', { mode: 'view' })}>
+  actions={{
+    secondary: [
+      <Button key="view" size="sm" variant="secondary" onClick={() => openSheet('identity', { mode: 'view' })}>
         View
-      </Button>
-      <Button size="sm" variant="secondary" onClick={() => openSheet('identity', { mode: 'edit' })}>
+      </Button>,
+      <Button key="edit" size="sm" variant="secondary" onClick={() => openSheet('identity', { mode: 'edit' })}>
         Edit
-      </Button>
-    </ButtonGroup>
-  }
+      </Button>,
+    ],
+  }}
 >
   <FieldGrid columns={2}>
     <Field label="Business Name">{client.name}</Field>
@@ -152,17 +152,15 @@ const [mode, setMode] = useState<'view' | 'edit'>('view');
 <DataSection
   title="Identity"
   actions={
-    mode === 'view' ? (
-      <ButtonGroup>
-        <Button size="sm" variant="secondary">View</Button>
-        <Button size="sm" variant="secondary" onClick={() => setMode('edit')}>Edit</Button>
-      </ButtonGroup>
-    ) : (
-      <ButtonGroup>
-        <Button size="sm" variant="secondary" onClick={() => setMode('view')}>Cancel</Button>
-        <Button size="sm" variant="primary" onClick={handleSave}>Save</Button>
-      </ButtonGroup>
-    )
+    mode === 'view' ? {
+      secondary: [
+        <Button key="view" size="sm" variant="secondary">View</Button>,
+        <Button key="edit" size="sm" variant="secondary" onClick={() => setMode('edit')}>Edit</Button>,
+      ],
+    } : {
+      secondary: <Button size="sm" variant="secondary" onClick={() => setMode('view')}>Cancel</Button>,
+      primary: <Button size="sm" variant="primary" onClick={handleSave}>Save</Button>,
+    }
   }
 >
   {mode === 'view' ? (

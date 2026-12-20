@@ -4,7 +4,7 @@ import { Field } from '../Field';
 import { FieldGrid } from '../FieldGrid';
 import { BulletList } from '../BulletList';
 import { Button } from '../Button';
-import { ButtonGroup } from '../ButtonGroup';
+import type { SectionActions } from '../ButtonGroup';
 
 /**
  * The read-mode page archetype — several `DataSection`s stacked on a page,
@@ -30,12 +30,12 @@ const Frame = ({ children }: { children: React.ReactNode }) => (
   </div>
 );
 
-const ViewEditToggle = () => (
-  <ButtonGroup>
-    <Button size="sm" variant="secondary">View</Button>
-    <Button size="sm" variant="secondary">Edit</Button>
-  </ButtonGroup>
-);
+const viewEditActions: SectionActions = {
+  secondary: [
+    <Button key="view" size="sm" variant="secondary">View</Button>,
+    <Button key="edit" size="sm" variant="secondary">Edit</Button>,
+  ],
+};
 
 /* ═══════════════════════════════════════════════════════════════
    DEFAULT — the canonical read-mode page composition
@@ -55,7 +55,7 @@ export const Default: Story = {
   name: 'Default',
   render: () => (
     <Frame>
-      <DataSection title="Identity" actions={<ViewEditToggle />}>
+      <DataSection title="Identity" actions={viewEditActions}>
         <FieldGrid columns={2}>
           <Field label="Business Name">Vale Partners</Field>
           <Field label="Legal Name">Vale Partners, LLC</Field>
@@ -66,7 +66,7 @@ export const Default: Story = {
         </FieldGrid>
       </DataSection>
 
-      <DataSection title="Location" actions={<ViewEditToggle />}>
+      <DataSection title="Location" actions={viewEditActions}>
         <FieldGrid columns={2}>
           <Field label="Address">123 Main St, Suite 400</Field>
           <Field label="City">Denver</Field>
@@ -77,7 +77,7 @@ export const Default: Story = {
         </FieldGrid>
       </DataSection>
 
-      <DataSection title="Directory Listing" actions={<ViewEditToggle />}>
+      <DataSection title="Directory Listing" actions={viewEditActions}>
         <Field label="Care Philosophy">
           <p style={{ margin: 0, fontFamily: 'var(--bds-font-family-body)', fontSize: 'var(--bds-body-md)', color: 'var(--bds-text-primary)', lineHeight: 'var(--bds-font-line-height-normal)' }}>
             We believe in transparent, partner-led engagement. Every client works directly with a senior strategist from discovery through delivery — no handoffs, no junior pass-throughs.
@@ -118,7 +118,7 @@ export const Loading: Story = {
   name: 'Loading',
   render: () => (
     <Frame>
-      <DataSection title="Identity" actions={<ViewEditToggle />} loading>
+      <DataSection title="Identity" actions={viewEditActions} loading>
         <FieldGrid columns={2}>
           <Field label="Business Name">Vale Partners</Field>
           <Field label="Legal Name">Vale Partners, LLC</Field>
@@ -127,7 +127,7 @@ export const Loading: Story = {
         </FieldGrid>
       </DataSection>
 
-      <DataSection title="Location" actions={<ViewEditToggle />} loading>
+      <DataSection title="Location" actions={viewEditActions} loading>
         <FieldGrid columns={3}>
           <Field label="Address">123 Main St</Field>
           <Field label="City">Denver</Field>

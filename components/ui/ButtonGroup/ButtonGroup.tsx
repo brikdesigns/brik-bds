@@ -16,7 +16,10 @@ import { Ellipsis } from '../../icons';
 import { Icon } from '../Icon';
 import { Button, type ButtonSize } from '../Button';
 import { Menu, type MenuItemData } from '../Menu';
+import { BUTTON_GROUP_LEVELS, type ButtonGroupLevel } from './levels';
 import './ButtonGroup.css';
+
+export { BUTTON_GROUP_LEVELS, type ButtonGroupLevel };
 
 /** Most buttons a horizontal group shows before the rest roll into an overflow Menu. */
 export const BUTTON_GROUP_MAX_VISIBLE = 3;
@@ -40,6 +43,40 @@ function flattenChildren(children: ReactNode): ReactNode[] {
       ? flattenChildren((child.props as { children?: ReactNode }).children)
       : [child],
   );
+}
+
+/** Like `flattenChildren`, but also looks inside nested ButtonGroups (dev-only level checks). */
+function flattenDeep(children: ReactNode): ReactNode[] {
+  return flattenChildren(children).flatMap((child) =>
+    isValidElement(child) && child.type === ButtonGroup
+      ? flattenDeep((child.props as { children?: ReactNode }).children)
+      : [child],
+  );
+}
+
+/**
+ * Development-only level checks: messages for a non-destructive count over the
+ * level's max and for any `ghost` child. Looks through fragments and nested
+ * ButtonGroups. Internal — exported for tests, not from the package index.
+ */
+export function levelViolations(children: ReactNode, level: ButtonGroupLevel): string[] {
+  const all = flattenDeep(children);
+  const count = all.filter((c) => !isDestructive(c)).length;
+  const max = BUTTON_GROUP_LEVELS[level].max;
+  const messages: string[] = [];
+  if (count > max) {
+    messages.push(`ButtonGroup: ${count} buttons in a "${level}" group; the max is ${max} (destructive not counted).`);
+  }
+  if (all.some((c) => isValidElement(c) && (c.props as GroupChildProps).variant === 'ghost')) {
+    messages.push(`ButtonGroup: "${level}" group has a ghost button; ghost is not allowed in a button group — use secondary.`);
+  }
+  return messages;
+}
+
+function isDestructive(child: ReactNode): boolean {
+  if (!isValidElement(child)) return false;
+  const variant = (child.props as GroupChildProps).variant;
+  return typeof variant === 'string' && variant.startsWith('negative');
 }
 
 function textOf(node: ReactNode): string {
@@ -98,6 +135,14 @@ export interface ButtonGroupProps extends HTMLAttributes<HTMLDivElement> {
    */
   size?: ButtonSize;
   /**
+   * Container level this group sits in (`page`, `section`) — see
+   * {@link BUTTON_GROUP_LEVELS}. Sets the default `size` (an explicit `size`
+   * still wins). In development, logs a `console.error` when the non-destructive
+   * button count exceeds the level's max or any child is `variant="ghost"`.
+   * Nested ButtonGroups are counted.
+   */
+  level?: ButtonGroupLevel;
+  /**
    * Most buttons a horizontal group shows before the rest roll into an
    * overflow Menu. Default 3 (the primary included). Not applied to vertical
    * groups. Pass `Infinity` to disable.
@@ -120,20 +165,20 @@ export interface ButtonGroupProps extends HTMLAttributes<HTMLDivElement> {
  * <ButtonGroup>
  *   <Button variant="primary">Save</Button>
  *   <Button variant="outline">Preview</Button>
- *   <Button variant="ghost">Cancel</Button>
+ *   <Button variant="secondary">Cancel</Button>
  * </ButtonGroup>
  *
  * // Modal / sheet action row — primary far right, secondary to its left
  * <ButtonGroup align="end">
- *   <Button variant="ghost">Cancel</Button>
+ *   <Button variant="secondary">Cancel</Button>
  *   <Button variant="primary">Save</Button>
  * </ButtonGroup>
  *
  * // Icon toolbar — a 4th and later button rolls into a [⋯] Menu
  * <ButtonGroup size="sm">
- *   <Button icon={<Edit />} label="Edit" variant="ghost" />
- *   <Button icon={<Copy />} label="Copy" variant="ghost" />
- *   <Button icon={<Share />} label="Share" variant="ghost" />
+ *   <Button icon={<Edit />} label="Edit" variant="secondary" />
+ *   <Button icon={<Copy />} label="Copy" variant="secondary" />
+ *   <Button icon={<Share />} label="Share" variant="secondary" />
  *   <Button icon={<Trash />} label="Delete" tone="negative" />
  * </ButtonGroup>
  * ```
@@ -145,12 +190,14 @@ export function ButtonGroup({
   orientation = 'horizontal',
   align = 'start',
   fullWidth = false,
-  size,
+  size: sizeProp,
+  level,
   maxVisible = BUTTON_GROUP_MAX_VISIBLE,
   className,
   ...props
 }: ButtonGroupProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const size = sizeProp ?? (level ? BUTTON_GROUP_LEVELS[level].size : undefined);
   const all = flattenChildren(children);
   const canOverflow = orientation === 'horizontal' && all.length > maxVisible;
   const visible = canOverflow ? all.slice(0, maxVisible) : all;
@@ -164,6 +211,12 @@ export function ButtonGroup({
       console.warn(`ButtonGroup: ${primaryCount} primary buttons in one group; use one primary per group.`);
     }
   }, [primaryCount]);
+
+  const violations = level && process.env.NODE_ENV !== 'production' ? levelViolations(children, level) : [];
+  const violationKey = violations.join('\n');
+  useEffect(() => {
+    if (violationKey) violationKey.split('\n').forEach((m) => console.error(m));
+  }, [violationKey]);
 
   const withSize = (node: ReactNode): ReactNode => {
     if (size === undefined || !isValidElement(node)) return node;
@@ -181,7 +234,9 @@ export function ButtonGroup({
         item.onClick?.();
       },
     }));
-  const iconGroup = visible.length > 0 && visible.every(isIconOnly);
+  const iconGroup =
+    (level !== undefined && BUTTON_GROUP_LEVELS[level].destructive === 'overflow') ||
+    (visible.length > 0 && visible.every(isIconOnly));
   const triggerSize =
     size ??
     ((visible.find((c) => isValidElement(c) && (c.props as GroupChildProps).size) as ReactElement<GroupChildProps> | undefined)
@@ -213,7 +268,7 @@ export function ButtonGroup({
             />
           ) : (
             <Button
-              variant="ghost"
+              variant="secondary"
               size={triggerSize}
               aria-haspopup="menu"
               aria-expanded={menuOpen}
