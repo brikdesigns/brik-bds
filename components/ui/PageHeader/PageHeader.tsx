@@ -1,6 +1,4 @@
 import { type HTMLAttributes, type ReactNode, useEffect, useRef, useState } from 'react';
-import { Icon } from '../Icon';
-import { Pen } from '../../icons';
 import { Button } from '../Button';
 import { ButtonGroup } from '../ButtonGroup';
 import { bdsClass } from '../../utils';
@@ -230,11 +228,11 @@ export function PageHeader({
       // anchor/button prop union, so the element choice has to be static.
       // `editHref` wins when both are passed — see the `editHref` JSDoc.
       return editHref ? (
-        <Button variant="primary" href={editHref} iconBefore={<Icon icon={Pen} />}>
+        <Button variant="primary" href={editHref} iconPurpose="edit">
           {editLabel}
         </Button>
       ) : (
-        <Button variant="primary" onClick={onEdit} iconBefore={<Icon icon={Pen} />}>
+        <Button variant="primary" onClick={onEdit} iconPurpose="edit">
           {editLabel}
         </Button>
       );

@@ -4,7 +4,7 @@ import { Button } from '../Button';
 import { ButtonGroup } from '../ButtonGroup';
 import { Image } from '../Image';
 import { Frame, type FrameRatio } from '../Frame';
-import { ArrowSquareOut, CloudArrowUp, File as FileIcon, Trash } from '../../icons';
+import { ArrowSquareOut, File as FileIcon } from '../../icons';
 import { bdsClass } from '../../utils';
 import './FileCard.css';
 
@@ -180,7 +180,7 @@ export function FileCard({
             <Button
               variant="secondary"
               size="sm"
-              iconBefore={<Icon icon={CloudArrowUp} />}
+              iconPurpose="upload"
               onClick={onReplace}
               disabled={disabled}
             >
@@ -191,7 +191,7 @@ export function FileCard({
             <Button
               variant="negative"
               size="sm"
-              iconBefore={<Icon icon={Trash} />}
+              iconPurpose="delete"
               onClick={onDelete}
               disabled={disabled}
             >

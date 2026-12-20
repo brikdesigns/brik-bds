@@ -1,8 +1,8 @@
 import { type ReactNode, type CSSProperties, useState, useEffect, useId, useRef } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Icon } from '../Icon';
-import { ArrowLeftBold, Pen } from '../../icons';
-import { Button } from '../Button';
+import { ArrowLeftBold } from '../../icons';
+import { Button, type ButtonIconPurpose } from '../Button';
 import { CloseButton } from '../CloseButton';
 import { Skeleton } from '../Skeleton';
 import { SheetSection } from '../SheetSection';
@@ -83,7 +83,12 @@ export type SheetEditTarget = 'inline' | 'page';
 export interface SheetSecondaryAction {
   label: string;
   onClick: () => void;
-  icon?: ReactNode;
+  /**
+   * Why the action carries an icon — a `Button` icon purpose, gated by the
+   * theme's allow-list (#3602). Replaces the retired `icon` node: still honoured
+   * at runtime for one minor (with a warning), rejected by the type at once.
+   */
+  iconPurpose?: Exclude<ButtonIconPurpose, 'external'>;
   loading?: boolean;
   disabled?: boolean;
 }
@@ -335,7 +340,10 @@ export function Sheet({
       onClick={secondaryAction.onClick}
       disabled={secondaryAction.disabled}
       loading={secondaryAction.loading}
-      iconBefore={secondaryAction.icon}
+      iconPurpose={secondaryAction.iconPurpose}
+      {...(secondaryAction as { icon?: ReactNode }).icon !== undefined
+        ? { iconBefore: (secondaryAction as { icon?: ReactNode }).icon }
+        : {}}
     >
       {secondaryAction.label}
     </Button>
@@ -387,7 +395,7 @@ export function Sheet({
           </Button>
           {viewDetailsNode}
           {onEdit && (
-            <Button variant="primary" onClick={onEdit} iconBefore={<Icon icon={Pen} />}>
+            <Button variant="primary" onClick={onEdit} iconPurpose="edit">
               {editLabel}
             </Button>
           )}
