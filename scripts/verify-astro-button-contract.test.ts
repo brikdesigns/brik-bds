@@ -47,7 +47,9 @@ const VARIANTS: ButtonVariant[] = [
 ];
 const SIZES: ButtonSize[] = ['tiny', 'sm', 'md', 'lg', 'xl'];
 
-const BUTTON_TOKEN = /bds-(?:icon-)?button[\w-]*/g;
+// The lookbehind skips custom properties (`--bds-button-inverse-color`): a
+// blueprint setting a Button hook (ADR-014) is not hand-rolling a class (#3607).
+const BUTTON_TOKEN = /(?<!--)bds-(?:icon-)?button[\w-]*/g;
 
 /** Every `bds-button*` token the real Button can emit. */
 function contractTokens(): Set<string> {
