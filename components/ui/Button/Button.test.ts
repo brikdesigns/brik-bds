@@ -9,8 +9,10 @@ import { describe, it, expect, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Button } from './Button';
+import { ButtonIconPurposesContext, type ButtonIconPurpose } from './icon-purposes';
 
-vi.mock('@iconify/react', () => ({
+vi.mock('@iconify/react', async (importActual) => ({
+  ...(await importActual<typeof import('@iconify/react')>()),
   Icon: ({ icon }: { icon: string }) => createElement('i', { 'data-icon': icon }),
 }));
 
@@ -105,5 +107,82 @@ describe('Button external (#3430)', () => {
     const markup = html({ href: '/x' });
     expect(markup).not.toContain('target=');
     expect(markup).not.toContain('arrow-up-right');
+  });
+});
+
+/**
+ * #3602 — icon purposes. Each warning test uses its own purpose: the warning
+ * dedupes once per purpose for the life of the module.
+ */
+describe('Button iconPurpose (#3602)', () => {
+  let warn: ReturnType<typeof vi.spyOn>;
+  beforeEach(() => {
+    warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+  afterEach(() => warn.mockRestore());
+
+  const withPurposes = (purposes: readonly ButtonIconPurpose[], props: Record<string, unknown>) =>
+    renderToStaticMarkup(
+      createElement(
+        ButtonIconPurposesContext.Provider,
+        { value: purposes },
+        createElement(Button as never, props, 'Label'),
+      ),
+    );
+
+  it('renders text only and warns once when no provider allows the purpose', () => {
+    const markup = html({ iconPurpose: 'edit' });
+    expect(markup).not.toContain('<svg');
+    expect(markup).not.toContain('data-icon');
+    expect(markup).toContain('Label');
+    html({ iconPurpose: 'edit' });
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain('"edit"');
+  });
+
+  it('renders the weighted glyph, on its side, with no warning when a provider allows the purpose', () => {
+    const markup = withPurposes(['external', 'delete'], { iconPurpose: 'delete' });
+    expect(markup).toContain('data-icon="ph:trash-bold"');
+    expect(markup.indexOf('data-icon')).toBeLessThan(markup.indexOf('Label'));
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('places an after-side purpose after the label', () => {
+    const markup = withPurposes(['next'], { iconPurpose: 'next' });
+    expect(markup.indexOf('data-icon="ph:caret-right-bold"')).toBeGreaterThan(markup.indexOf('Label'));
+  });
+
+  it('shows the external glyph with no provider (Brik default) and no warning', () => {
+    const markup = html({ href: 'https://example.com', external: true });
+    expect(markup).toContain('data-icon="ph:arrow-up-right"');
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('drops the external glyph when a provider disallows it, keeping target and rel', () => {
+    const markup = withPurposes(['edit'], { href: 'https://example.com', external: true });
+    expect(markup).not.toContain('arrow-up-right');
+    expect(markup).toContain('target="_blank"');
+    expect(markup).toContain('rel="noopener noreferrer"');
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  it('still renders a retired iconBefore, with a retired-prop warning', () => {
+    const markup = renderToStaticMarkup(
+      // @ts-expect-error iconBefore is retired from the public type (#3602)
+      createElement(Button, { iconBefore: createElement('b', { id: 'legacy' }) }, 'Label'),
+    );
+    expect(markup).toContain('id="legacy"');
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain('iconBefore');
+    expect(warn.mock.calls[0][0]).toContain('iconPurpose');
+  });
+
+  it('leaves icon-only mode unchanged and ungated with no provider', () => {
+    const markup = renderToStaticMarkup(
+      createElement(Button as never, { icon: createElement('b', { id: 'ico' }), label: 'Close' }),
+    );
+    expect(markup).toContain('id="ico"');
+    expect(markup).toContain('aria-label="Close"');
+    expect(warn).not.toHaveBeenCalled();
   });
 });

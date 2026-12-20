@@ -2,6 +2,7 @@ import React, { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within, fn } from 'storybook/test';
 import { Button } from './Button';
+import { ButtonIconPurposesContext } from './icon-purposes';
 import { TextInput } from '../TextInput/TextInput';
 // Same helper the contrast gate uses (scripts/validate-themes.js), so a story
 // assertion and the token-level gate can never disagree on the arithmetic.
@@ -53,18 +54,18 @@ const meta: Meta<typeof Button> = {
       description:
         'Selected state modifier — layered on top of `variant`. Undefined by default; when defined (true or false) the button is a toggle and sets `aria-pressed`.',
     },
-    iconBefore: {
-      control: false,
-      description: 'Optional leading icon (text-button mode only).',
-    },
-    iconAfter: {
-      control: false,
-      description: 'Optional trailing icon (text-button mode only).',
+    iconPurpose: {
+      control: 'select',
+      options: [undefined, 'edit', 'delete', 'add', 'upload', 'download', 'previous', 'next', 'menu'],
+      description:
+        'Why the button carries an icon (text-button mode only) — a fixed purpose tied to one glyph and side. ' +
+        'The theme decides which purposes it allows; Brik allows only external link, so any other purpose ' +
+        'renders the label only and warns in development. A link that leaves the app uses `external`.',
     },
     icon: {
       control: false,
       description:
-        'Icon-only mode marker — when set, `children` / `iconBefore` / `iconAfter` are forbidden and `label` becomes required.',
+        'Icon-only mode marker — when set, `children` / `iconPurpose` are forbidden and `label` becomes required.',
     },
     label: {
       control: 'text',
@@ -141,6 +142,53 @@ export const External: Story = {
     const link = within(canvasElement).getByRole('link', { name: 'Read docs' });
     await expect(link).toHaveAttribute('target', '_blank');
     await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  },
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   ICON PURPOSES — Q4 irreducible. The allow-list rides React context, so the
+   two states that matter (a theme that disallows a purpose, a theme that allows
+   it) can't be reached from Controls on `Default`; each needs a provider.
+   ═══════════════════════════════════════════════════════════════ */
+
+/**
+ * No provider is mounted, so the Brik default applies — external link only.
+ * `iconPurpose="edit"` is not allowed, so the button renders its label with no
+ * icon (and warns once in the console in development).
+ *
+ * @summary Disallowed purpose renders text-only — the Brik default
+ */
+export const DisallowedPurpose: Story = {
+  args: { variant: 'primary', size: 'md', iconPurpose: 'edit', children: 'Edit' },
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole('button', { name: 'Edit' });
+    await expect(button.querySelector('svg')).toBeNull();
+  },
+};
+
+/**
+ * A second theme allows more purposes — `['external', 'edit', 'delete']` here —
+ * and the same `<Button iconPurpose>` calls now show their icons. Nothing in
+ * `Button` changes; the allow-list is the only input (ThemeProvider's
+ * `buttonIconPurposes` sets it for a whole app).
+ *
+ * @summary A theme allowing edit + delete shows their icons
+ */
+export const SecondTheme: Story = {
+  render: () => (
+    <ButtonIconPurposesContext.Provider value={['external', 'edit', 'delete']}>
+      <Row>
+        <Button variant="primary" iconPurpose="edit">Edit</Button>
+        <Button variant="negative" iconPurpose="delete">Delete</Button>
+        <Button variant="secondary" iconPurpose="add">Add (not allowed)</Button>
+      </Row>
+    </ButtonIconPurposesContext.Provider>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('button', { name: 'Edit' }).querySelector('svg')).not.toBeNull();
+    await expect(canvas.getByRole('button', { name: 'Delete' }).querySelector('svg')).not.toBeNull();
+    await expect(canvas.getByRole('button', { name: 'Add (not allowed)' }).querySelector('svg')).toBeNull();
   },
 };
 

@@ -79,7 +79,7 @@ One set of rules for every container that holds buttons. A container adopts its 
 - **Over the max.** Fixed headers and footers fail the typecheck; table rows and filter bars fold the extras into a "⋯" `Menu`.
 - **Destructive actions** sit far left and do not count toward the max. In DataSection, Card and table rows they go in the "⋯" menu.
 - **No `ghost`** in any button group, Cancel included. Usage rules for `ghost` and `outline` come later.
-- **Icons** are a theme decision: a fixed list of icon purposes, each theme declares which it allows. The Brik theme allows only external link; everything else is text-only.
+- **Icons** are a theme decision: a text `Button` takes an `iconPurpose` from a fixed list (`edit`, `delete`, `add`, `upload`, `download`, `previous`, `next`, `menu`; external link is the anchor `external` prop), and each theme declares which purposes it allows. The Brik theme allows only external link; any other purpose renders text-only and warns in development. Icon-only buttons are not gated. See [Button § Icons](/docs/components/button#icons).
 - **Labels** are at most 2 words and start with a verb ("View", "Edit", "Add Contact"). Not "View Custom Standard Web Development and Design".
 - **One size per group** and **one primary per group** hold in every row.
 - **Accordion, Collapsible and CollapsibleCard are not on this list.** Their actions render inside the toggle (a trigger `<button>` or a `role="button"` header); a button there would be nested interactive content, so they stay untyped until their header structure changes.

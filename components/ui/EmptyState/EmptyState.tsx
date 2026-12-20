@@ -23,8 +23,8 @@ export interface EmptyStateProps extends Omit<HTMLAttributes<HTMLDivElement>, 't
   buttonProps?: {
     children: ReactNode;
     onClick?: MouseEventHandler<HTMLButtonElement>;
-    iconBefore?: ReactNode;
-    iconAfter?: ReactNode;
+    /** Why the button carries an icon — see `Button`'s `iconPurpose`. */
+    iconPurpose?: 'edit' | 'delete' | 'add' | 'upload' | 'download' | 'previous' | 'next' | 'menu';
   };
   /** Optional custom content below the text (replaces button) */
   children?: ReactNode;

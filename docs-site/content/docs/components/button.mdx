@@ -139,15 +139,40 @@ Five sizes. `md` is the default. Use `sm` only inside dense surfaces (table rows
 
 ## Icons
 
-Use `iconBefore` and `iconAfter` props. Icons should use `1em` sizing to scale with the button's font size.
+A text button never takes an arbitrary icon. It names an icon **purpose** with `iconPurpose`: a fixed list, each purpose tied to one glyph and one side of the label.
+
+| `iconPurpose` | Glyph | Side |
+|---|---|---|
+| `edit` | `ph:pencil` | before |
+| `delete` | `ph:trash` | before |
+| `add` | `ph:plus` | before |
+| `upload` | `ph:cloud-arrow-up` | before |
+| `download` | `ph:download-simple` | before |
+| `previous` | `ph:caret-left` | before |
+| `next` | `ph:caret-right` | after |
+| `menu` | `ph:caret-down` | after |
+| external link | `ph:arrow-up-right` | after |
+
+External link is the anchor `external` prop (`<Button href="…" external>`), so the glyph and `target="_blank"` never disagree.
 
 ```tsx
-<Button iconBefore={<PlusIcon />}>Add item</Button>
-<Button iconAfter={<ArrowRightIcon />}>Continue</Button>
-<Button iconBefore={<DownloadIcon />} variant="outline">
-  Export CSV
-</Button>
+<Button iconPurpose="edit">Edit</Button>
+<Button href="https://example.com" external>Read docs</Button>
 ```
+
+**Icons are a theme decision.** Each theme declares which purposes it allows, as a brand choice held with the other button-style attributes such as border radius. The Brik theme allows only external link. A purpose the theme does not allow renders the label only, with no icon, and warns once in development.
+
+A theme sets its list on `ThemeProvider`; with no provider, the Brik default applies.
+
+```tsx
+<ThemeProvider buttonIconPurposes={['external', 'edit', 'delete']}>
+  <Button iconPurpose="edit">Edit</Button>
+</ThemeProvider>
+```
+
+Icon-only buttons (`icon` + `label`) are not gated by this list.
+
+`iconBefore` and `iconAfter` are retired: the type rejects them at once, and they still render for one minor with a console warning.
 
 ## Loading
 
@@ -229,8 +254,7 @@ The full prop reference (with auto-extracted TypeScript types and live controls)
 |---|---|---|
 | `variant` | `ButtonVariant` | `'primary'` |
 | `size` | `ButtonSize` | `'md'` |
-| `iconBefore` | `ReactNode` | — |
-| `iconAfter` | `ReactNode` | — |
+| `iconPurpose` | `'edit' \| 'delete' \| 'add' \| 'upload' \| 'download' \| 'previous' \| 'next' \| 'menu'` | — |
 | `loading` | `boolean` | `false` |
 | `selected` | `boolean` | `false` |
 | `fullWidth` | `boolean` | `false` |
@@ -244,8 +268,7 @@ The full prop reference (with auto-extracted TypeScript types and live controls)
 | `href` | `string` *(required)* | — |
 | `variant` | `ButtonVariant` | `'primary'` |
 | `size` | `ButtonSize` | `'md'` |
-| `iconBefore` | `ReactNode` | — |
-| `iconAfter` | `ReactNode` | — |
+| `iconPurpose` | `'edit' \| 'delete' \| 'add' \| 'upload' \| 'download' \| 'previous' \| 'next' \| 'menu'` | — |
 | `fullWidth` | `boolean` | `false` |
 | `children` | `ReactNode` | — |
 | `selected` | `boolean` | — |

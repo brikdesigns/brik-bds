@@ -1,0 +1,65 @@
+---
+title: ColorSwatch
+description: One palette colour with its name, tier, hex and Pantone — hex always printed as text.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+ColorSwatch shows one palette colour: a fill, an optional thin ramp strip, the name, an optional tier [Badge](/docs/components/badge), the hex and an optional Pantone reference.
+
+## Use it for
+
+- A client's palette on a profile or brand page (`size="card"`)
+- A colour row in a sheet or table (`size="compact"`)
+
+## Import
+
+```tsx
+import { ColorSwatch } from '@brikdesigns/bds';
+```
+
+## Usage
+
+```tsx
+<ColorSwatch
+  name="Poppy"
+  hex="#E35335"
+  tier="Primary"
+  pantone="PMS 7625 C"
+  ramp={['#FDECE8', '#F8C5B9', '#F09A86', '#E35335', '#B83D24', '#7F2917']}
+/>
+
+<ColorSwatch size="compact" name="Slate" hex="#475569" />
+```
+
+The fill and ramp colours come from the `hex` and `ramp` props. They are the one place a raw colour value belongs in BDS.
+
+## When *not* to use
+
+<Callout type="warn">
+  **ColorSwatch is not a colour picker.** It is display only. The `ramp` strip shows in the `card` size only; step labels and hex values per step belong in a sheet or brand guide.
+</Callout>
+
+## Accessibility
+
+- The hex is always text, in both sizes, so colour is never the only carrier of the value.
+- The fill and ramp are `aria-hidden`.
+
+## API
+
+{/* props-check: ColorSwatchProps @ components/ui/ColorSwatch/ColorSwatch.tsx */}
+| Prop | Type | Default |
+|---|---|---|
+| `hex` | `string` | required |
+| `name` | `string` | required |
+| `tier` | `string` | |
+| `pantone` | `string` | |
+| `ramp` | `string[]` | |
+| `size` | `'card' \| 'compact'` | `'card'` |
+
+Plus all standard HTML attributes for the root `div`.
+
+## Related
+
+- [Badge](/docs/components/badge) — renders the tier
+- **[Storybook playground](https://storybook.brikdesigns.com/?path=/docs/content-color-swatch--default)**
