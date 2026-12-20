@@ -1,41 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { JSX } from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { HeroSplitImageCardOverlay } from './HeroSplitImageCardOverlay';
 import type { BlueprintProps } from '../astro/types';
 import { baseTheme, baseClientFacts, placeholderImage } from './_fixtures';
-
-/* ─── Demo data-service-line cascade ────────────────────────────────────
- *
- * BDS ships the scope-binding pattern; consumer sites declare the
- * audience-specific values. This <style> block mirrors what
- * brikdesigns.com declares for its five service-line audiences so
- * the canonical "Information" hero renders against the same blue
- * tint as the live site.
- */
-const serviceLineCascadeStyles = `
-[data-service-line='brand'] {
-  --bds-page-brand-primary: var(--bds-color-yellow-500);
-  --bds-text-brand-primary: var(--bds-color-yellow-700);
-}
-[data-service-line='marketing'] {
-  --bds-page-brand-primary: var(--bds-color-green-500);
-  --bds-text-brand-primary: var(--bds-color-green-700);
-}
-[data-service-line='information'] {
-  --bds-page-brand-primary: var(--bds-color-blue-500);
-  --bds-text-brand-primary: var(--bds-color-blue-700);
-}
-[data-service-line='product'] {
-  --bds-page-brand-primary: var(--bds-color-purple-500);
-  --bds-text-brand-primary: var(--bds-color-purple-700);
-}
-[data-service-line='service'] {
-  --bds-page-brand-primary: var(--bds-color-orange-500);
-  --bds-text-brand-primary: var(--bds-color-orange-700);
-}
-`;
 
 /* ─── Fixtures ─────────────────────────────────────────────────── */
 
@@ -81,22 +49,12 @@ const baseProps: BlueprintProps = {
   theme: baseTheme,
 };
 
-/* ─── Decorator — injects the demo audience cascade ─────────────── */
-
-const withAudienceCascade = (Story: () => JSX.Element) => (
-  <>
-    <style dangerouslySetInnerHTML={{ __html: serviceLineCascadeStyles }} />
-    <Story />
-  </>
-);
-
 /* ─── Meta ─────────────────────────────────────────────────────── */
 
 const meta: Meta<typeof HeroSplitImageCardOverlay> = {
   title: 'Blueprints/hero-split-image-card-overlay',
   component: HeroSplitImageCardOverlay,
   tags: ['surface-web'],
-  decorators: [withAudienceCascade],
   argTypes: {
     section: { control: false, description: 'Section content shape — sectionKey, heading, subheading, body, cta, breadcrumb, priceCard, serviceLine. Set in code.' },
     clientFacts: { control: false, description: 'Site-wide client facts (brand, contact, services). Set in code.' },
@@ -111,7 +69,7 @@ const meta: Meta<typeof HeroSplitImageCardOverlay> = {
     docs: {
       description: {
         component:
-          'Interior-page hero blueprint. 58/42 split: left column carries the page trail (breadcrumb, eyebrow, h1, optional body, single dark CTA) on a soft audience-tinted background; right column shows a white image card with optional price overlay. Drives `/services/{cat}/{slug}` style pages — the failure zone where agents previously improvised layouts because no canonical block covered the shape. Service-line tinting is a `data-service-line` cascade: BDS ships the pattern, consumer sites declare the per-audience color values. The Default fixture mirrors `brikdesigns.com/service/layout-design`.',
+          'Interior-page hero blueprint. 58/42 split: left column carries the page trail (breadcrumb, eyebrow, h1, optional body, single dark CTA) on a soft audience-tinted background; right column shows a white image card with optional price overlay. Drives `/services/{cat}/{slug}` style pages — the failure zone where agents previously improvised layouts because no canonical block covered the shape. Service-line tinting is a `data-service-line` cascade that `Hero.css` owns: it sets the hero, breadcrumb and inverse-button Tier 4 hooks from the canonical `--*-service-{line}` tokens, so a consumer site sets only the attribute. The Default fixture mirrors `brikdesigns.com/service/layout-design`.',
       },
     },
   },

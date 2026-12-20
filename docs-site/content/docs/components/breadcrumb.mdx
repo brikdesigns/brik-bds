@@ -164,7 +164,13 @@ Options can carry a `hint` — secondary text under the label — which is displ
 
 ## Service-line cascade
 
-When a breadcrumb sits inside a `[data-service-line='X']` subtree, the current-page label and separators rebind canonical `--text-secondary` and `--text-muted` to the matching `--text-service-{name}` value (`brand`, `marketing`, `information`, `product`, and `service` → back-office).
+When a breadcrumb sits inside a `[data-service-line='X']` subtree, the current-page label and separators take the matching `--text-service-{name}-on-light` value (`brand`, `marketing`, `information`, `product`, and `service` → back-office). The cascade sets the breadcrumb's own Tier 4 hooks, never a Semantic token, so nothing else in the subtree changes colour:
+
+| Variable | Default | Controls |
+|---|---|---|
+| `--bds-breadcrumb-link-color` | `var(--bds-text-brand-primary)` | Ancestor crumb links. A service-line Hero sets it to the line's tint |
+| `--bds-breadcrumb-current-color` | `var(--bds-text-secondary)` | The current-page label |
+| `--bds-breadcrumb-separator-color` | `var(--bds-text-muted)` | The separators |
 
 The component itself stays scope-blind — only the cascade block in `Breadcrumb.css` knows about service lines. Consumers set `data-service-line` on any ancestor (page wrapper, hero card, sidebar column) and the breadcrumb inside picks up the hue. The legacy `data-audience` attribute still resolves during the deprecation window ([#788](https://github.com/brikdesigns/brik-bds/issues/788)).
 
