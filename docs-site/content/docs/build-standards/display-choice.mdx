@@ -42,6 +42,7 @@ When two rows above both look defensible, these resolve it.
 - **Many items or tall content breaks the tie toward accordion.** Tabs need every label on one rail and every panel roughly the same height; past about five items, or when a panel is tall enough that mobile must stack it, the accordion is the one that still works. Tab count and panel height are the only two places on this page where the amount of content is a legitimate selector — because they are constraints on the *control*, not on the data.
 - **The display never demotes its content.** A display that pushes the item's most substantive content down the type scale is the wrong display. A card's supporting text sits below body; a table's body data is **body text in every column**, with de-emphasis carried by `--text-muted` alone. If the pick costs the content two type steps, re-pick.
 - **One active instance of a thing is a `DataSection`, not a table row.** A support plan, a recurring engagement or a subscription the company has right now is a record in its own right: its attributes are a `FieldGrid` inside a `DataSection`. A table needs two or more peers to scan. When a company has several active instances, render one `DataSection` per instance.
+- **A `"Label: value"` string in a list is a `Field`, not a bullet.** When one record's scalar has a label and a value, render it as a `Field`; a `BulletList` of `"Label: value"` strings is the sign the record's attributes were flattened into prose.
 - **A read-only status list is `InteractiveListItem` rows with a trailing `Badge`.** Each row names the item and the badge carries its state. When each item has its **own action** (sync, connect, configure), the list is one [`Card layout="control"`](/docs/components/card) per item instead, because a list row has nowhere correct to put the control.
 - **If two still hold, the decision is underspecified.** That is a gap in this page, not a judgment call to make locally. File it.
 
@@ -100,6 +101,38 @@ An "Industries" section — Healthcare, Legal, Retail, each with its own panel �
 **Why it's wrong:** the three are peers the reader picks *between*, not steps they walk *through*. Nothing orders them, so the accordion's kept-visible label stack buys nothing, and stacking three collapsed rows reads as a sequence the reader is meant to follow in order.
 
 **Correct:** [`TabBar`](/docs/components/tab-bar) driving the panel — or [`MediaTabs`](/docs/components/media-tabs) if each category shows synced media. The inverse case is a "How we work" section: Scope → Design → Build *is* ordered, so it stays an accordion, and [`SyncedMediaSteps`](/docs/components/synced-media-steps) is the composite when each step drives a media panel.
+
+### Colour tokens drawn as a card grid
+
+A set of colour tokens — each with a name, a tier, a hex value and a Pantone code — drawn as a 3-up card grid.
+
+**Why it's wrong:** every token has the same four attributes and none carries its own action. That is the table row of the decision table, and the cards push the hex and Pantone into small text under the swatch.
+
+**Correct:** a Token / Tier / Hex / Pantone table.
+
+### Type roles drawn as a bullet list
+
+Each type role written as a `"Label: value"` string in a `BulletList` — `"Heading 1: 48px, bold, tight leading"`.
+
+**Why it's wrong:** the attributes are peers (size, weight, leading), so a reader compares them down a column, which a string inside a bullet cannot do.
+
+**Correct:** a Role / Size / Weight / Leading table.
+
+### Rule plus context drawn as a table
+
+Each rule paired with a sentence of context — "Long values take `span="full"`" with a paragraph on why — drawn as a two-column table.
+
+**Why it's wrong:** the rule names the item and the context qualifies it, so the attributes are hierarchical, not peers. The context sentence squeezes into a table cell and reads as a cell, not as the rule's gloss.
+
+**Correct:** [`InteractiveListItem`](/docs/components/interactive-list-item) rows in a `Stack`, the rule as the item's name and the context as its subtitle. A [`BulletList`](/docs/components/bullet-list) is for plain strings only.
+
+### Link plus note drawn as a table
+
+Each reference site shown as its hostname, with a note on its provenance, drawn as a table with the hostname in one column.
+
+**Why it's wrong:** each item is named by its hostname and qualified by its note, so the attributes are hierarchical, not peers. The note squeezes into a table cell and reads as a cell, not as the site's gloss.
+
+**Correct:** [`InteractiveListItem`](/docs/components/interactive-list-item) rows in a `Stack`, the hostname as the item's name and the note as its subtitle.
 
 ## Enforcement
 
