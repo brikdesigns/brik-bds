@@ -110,9 +110,13 @@
   color: var(--bds-text-primary);
 }
 
+/* Rest-state override hooks (ADR-014), set as a pair so the label always
+ * matches its fill: a tinted section (Hero's service-line cascade) repaints
+ * the inverse CTA here instead of redefining --bds-background-inverse (#3607).
+ * Hover and pressed keep the neutral inverse ladder and its own label. */
 .bds-button--variant-inverse {
-  background-color: var(--bds-background-inverse);
-  color: var(--bds-text-inverse);
+  background-color: var(--bds-button-inverse-background, var(--bds-background-inverse));
+  color: var(--bds-button-inverse-color, var(--bds-text-inverse));
 }
 
 .bds-button--variant-on-color {

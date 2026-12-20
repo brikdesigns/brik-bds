@@ -502,8 +502,8 @@ export const InteractionTestInverseScopeCard: Story = {
 };
 
 /**
- * The pricing-card band flips the breadcrumb's `--bds-text-secondary` to the
- * line's `-on-dark` step in dark mode (Breadcrumb.css). A hero flagged
+ * The pricing-card band flips the breadcrumb's `--bds-breadcrumb-current-color`
+ * hook to the line's `-on-dark` step in dark mode (Breadcrumb.css). A hero flagged
  * `data-inverse-scope="card"` is a light band, so it is exempt and keeps
  * `-on-light` (brik-bds#1028) — the current crumb would otherwise be dark-hue
  * on light.

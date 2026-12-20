@@ -144,7 +144,7 @@
 }
 
 .bds-hero--layout-statement .bds-hero__decoration {
-  color: var(--bds-text-brand-primary);
+  color: var(--bds-hero-decoration-color, var(--bds-text-brand-primary));
   justify-self: center;
   width: 100%;
   max-width: var(--bds-content-width-text-xs);
@@ -267,11 +267,12 @@
  * a soft audience-tinted surface. Right column: an `aside` white card with the
  * page image (Frame) + optional price overlay + price CTA.
  *
- * The service-line cascade below is ported verbatim from bp-hero-img-card
- * (brik-bds#1017, AA-verified via contrast-gate): only the block selector and
- * the local --bds-hero-*-color hook names changed; every --text-service-* /
- * --surface-service-* / --bds-background-inverse / --bds-text-inverse token reference
- * is byte-identical, so the audited contrast pairings are preserved. */
+ * The service-line cascade below was ported from bp-hero-img-card
+ * (brik-bds#1017, AA-verified via contrast-gate). Since #3607 it sets only
+ * Tier 4 hooks (ADR-014) — this block's own --bds-hero-*, plus the
+ * --bds-breadcrumb-link-color and --bds-button-inverse-* hooks of the
+ * Breadcrumb and inverse Button it composes — and never redefines a Semantic
+ * token, so anything else nested in a tinted hero keeps the canon's pairing. */
 
 .bds-hero--layout-with-pricing-card {
   background: var(--bds-hero-background, var(--bds-hero-bg, var(--bds-page-secondary)));
@@ -300,13 +301,14 @@
  * carries the line's deep {hue}-darkest tint in dark mode. The companion text
  * flip lives in the dark-mode block below (brik-bds#1017).
  *
- * `--bds-background-inverse` stays on the `background` family: it's the
- * mode-aware companion fill consumed by the inverse `<Button>` variant
- * inside the hero, which IS a small bounded component.
+ * The inverse `<Button>` fill (`--bds-button-inverse-background`) is
+ * `surface-service-{line}-dark`, which is a dark hue in both modes, so its
+ * label (`--bds-button-inverse-color`) is the mode-invariant white
+ * --bds-text-on-color-dark in both modes (measured 2026-12-20, Brik kit).
  *
  * Every rule targets `data-service-line`, which a Hero carries on any layout
- * (#2652). The text-colour hooks (headline / eyebrow / lead / brand-primary)
- * ride `.bds-hero[data-service-line]`. Only the tinted surface and the inverse
+ * (#2652). The text-colour hooks (headline / eyebrow / lead / breadcrumb link /
+ * decoration) ride `.bds-hero[data-service-line]`. Only the tinted surface and the inverse
  * Button hooks stay on `.bds-hero--layout-with-pricing-card`: that layout alone has the
  * tinted surface and the inverse CTA. The value `back-office` is
  * canonical; `service` is a @deprecated alias. Both bind the orange
@@ -316,52 +318,56 @@
   --bds-hero-headline-color: var(--bds-text-service-brand-on-light);
   --bds-hero-eyebrow-color: var(--bds-text-service-brand-on-light);
   --bds-hero-lead-color: var(--bds-text-service-brand-on-light);
-  --bds-text-brand-primary: var(--bds-text-service-brand-on-light);
+  --bds-breadcrumb-link-color: var(--bds-text-service-brand-on-light);
+  --bds-hero-decoration-color: var(--bds-text-service-brand-on-light);
 }
 
 .bds-hero--layout-with-pricing-card[data-service-line='brand'] {
   background: var(--bds-surface-service-brand-inverse);
-  --bds-background-inverse: var(--bds-surface-service-brand-dark);
-  --bds-text-on-color-light: var(--bds-color-grayscale-white);
+  --bds-button-inverse-background: var(--bds-surface-service-brand-dark);
+  --bds-button-inverse-color: var(--bds-text-on-color-dark);
 }
 
 .bds-hero[data-service-line='marketing'] {
   --bds-hero-headline-color: var(--bds-text-service-marketing-on-light);
   --bds-hero-eyebrow-color: var(--bds-text-service-marketing-on-light);
   --bds-hero-lead-color: var(--bds-text-service-marketing-on-light);
-  --bds-text-brand-primary: var(--bds-text-service-marketing-on-light);
+  --bds-breadcrumb-link-color: var(--bds-text-service-marketing-on-light);
+  --bds-hero-decoration-color: var(--bds-text-service-marketing-on-light);
 }
 
 .bds-hero--layout-with-pricing-card[data-service-line='marketing'] {
   background: var(--bds-surface-service-marketing-inverse);
-  --bds-background-inverse: var(--bds-surface-service-marketing-dark);
-  --bds-text-on-color-light: var(--bds-color-grayscale-white);
+  --bds-button-inverse-background: var(--bds-surface-service-marketing-dark);
+  --bds-button-inverse-color: var(--bds-text-on-color-dark);
 }
 
 .bds-hero[data-service-line='information'] {
   --bds-hero-headline-color: var(--bds-text-service-information-on-light);
   --bds-hero-eyebrow-color: var(--bds-text-service-information-on-light);
   --bds-hero-lead-color: var(--bds-text-service-information-on-light);
-  --bds-text-brand-primary: var(--bds-text-service-information-on-light);
+  --bds-breadcrumb-link-color: var(--bds-text-service-information-on-light);
+  --bds-hero-decoration-color: var(--bds-text-service-information-on-light);
 }
 
 .bds-hero--layout-with-pricing-card[data-service-line='information'] {
   background: var(--bds-surface-service-information-inverse);
-  --bds-background-inverse: var(--bds-surface-service-information-dark);
-  --bds-text-on-color-light: var(--bds-color-grayscale-white);
+  --bds-button-inverse-background: var(--bds-surface-service-information-dark);
+  --bds-button-inverse-color: var(--bds-text-on-color-dark);
 }
 
 .bds-hero[data-service-line='product'] {
   --bds-hero-headline-color: var(--bds-text-service-product-on-light);
   --bds-hero-eyebrow-color: var(--bds-text-service-product-on-light);
   --bds-hero-lead-color: var(--bds-text-service-product-on-light);
-  --bds-text-brand-primary: var(--bds-text-service-product-on-light);
+  --bds-breadcrumb-link-color: var(--bds-text-service-product-on-light);
+  --bds-hero-decoration-color: var(--bds-text-service-product-on-light);
 }
 
 .bds-hero--layout-with-pricing-card[data-service-line='product'] {
   background: var(--bds-surface-service-product-inverse);
-  --bds-background-inverse: var(--bds-surface-service-product-dark);
-  --bds-text-on-color-light: var(--bds-color-grayscale-white);
+  --bds-button-inverse-background: var(--bds-surface-service-product-dark);
+  --bds-button-inverse-color: var(--bds-text-on-color-dark);
 }
 
 .bds-hero[data-service-line='back-office'],
@@ -369,74 +375,62 @@
   --bds-hero-headline-color: var(--bds-text-service-back-office-on-light);
   --bds-hero-eyebrow-color: var(--bds-text-service-back-office-on-light);
   --bds-hero-lead-color: var(--bds-text-service-back-office-on-light);
-  --bds-text-brand-primary: var(--bds-text-service-back-office-on-light);
+  --bds-breadcrumb-link-color: var(--bds-text-service-back-office-on-light);
+  --bds-hero-decoration-color: var(--bds-text-service-back-office-on-light);
 }
 
 .bds-hero--layout-with-pricing-card[data-service-line='back-office'],
 .bds-hero--layout-with-pricing-card[data-service-line='service'] {
   background: var(--bds-surface-service-back-office-inverse);
-  --bds-background-inverse: var(--bds-surface-service-back-office-dark);
-  --bds-text-on-color-light: var(--bds-color-grayscale-white);
-}
-
-/* ── Dark-mode: --bds-text-inverse must track the softened service-dark surface.
- * surface-service-{hue}-dark softens one tier in dark mode (darkest → darker,
- * per ADR-011). Lighter darker-step surfaces (brand yellow, marketing green)
- * can't sustain white text (2.87–4.36:1); darker ones can. Override
- * --bds-text-inverse per luminance group so all five lines pass AA in dark mode.
- * Uses mode-invariant --bds-text-on-color-light (black) / --bds-text-on-color-dark (white). */
-:root[data-theme="dark"] .bds-hero--layout-with-pricing-card[data-service-line='brand'],
-:root[data-theme="dark"] .bds-hero--layout-with-pricing-card[data-service-line='marketing'] {
-  --bds-text-inverse: var(--bds-text-on-color-light); /* black on yellow/green-darker: 4.82–7.33:1 */
-}
-:root[data-theme="dark"] .bds-hero--layout-with-pricing-card[data-service-line='information'],
-:root[data-theme="dark"] .bds-hero--layout-with-pricing-card[data-service-line='product'],
-:root[data-theme="dark"] .bds-hero--layout-with-pricing-card[data-service-line='back-office'],
-:root[data-theme="dark"] .bds-hero--layout-with-pricing-card[data-service-line='service'] {
-  --bds-text-inverse: var(--bds-text-on-color-dark);  /* white on blue/purple/orange-darker: 5.48–9.48:1 */
+  --bds-button-inverse-background: var(--bds-surface-service-back-office-dark);
+  --bds-button-inverse-color: var(--bds-text-on-color-dark);
 }
 
 /* ── Dark-mode: the inverse surface flips white → {hue}-darkest, so the card's
- * own headline/eyebrow/lead (and the breadcrumb/link --bds-text-brand-primary that
- * cascade on the same surface) must flip from --text-service-{line}-on-light
+ * own headline/eyebrow/lead (and the breadcrumb link and decoration hooks that
+ * paint on the same surface) must flip from --text-service-{line}-on-light
  * ({hue}-darkest — invisible on the dark surface) to the light-on-dark
  * companion --text-service-{line}-on-dark ({hue}-lighter). AA-verified per line
  * (6.89–9.06:1) via contrast-gate (brik-bds#1017). The inner inverse <Button>
- * is unaffected: its label/fill ride --bds-text-inverse / --bds-background-inverse
- * (surface-service-{line}-dark), handled above. */
+ * is unaffected: its fill and label hooks are set above and hold in both modes. */
 :root[data-theme="dark"] .bds-hero[data-service-line='brand']:not([data-inverse-scope="card"]) {
   --bds-hero-headline-color: var(--bds-text-service-brand-on-dark);
   --bds-hero-eyebrow-color: var(--bds-text-service-brand-on-dark);
   --bds-hero-lead-color: var(--bds-text-service-brand-on-dark);
-  --bds-text-brand-primary: var(--bds-text-service-brand-on-dark);
+  --bds-breadcrumb-link-color: var(--bds-text-service-brand-on-dark);
+  --bds-hero-decoration-color: var(--bds-text-service-brand-on-dark);
 }
 :root[data-theme="dark"] .bds-hero[data-service-line='marketing']:not([data-inverse-scope="card"]) {
   --bds-hero-headline-color: var(--bds-text-service-marketing-on-dark);
   --bds-hero-eyebrow-color: var(--bds-text-service-marketing-on-dark);
   --bds-hero-lead-color: var(--bds-text-service-marketing-on-dark);
-  --bds-text-brand-primary: var(--bds-text-service-marketing-on-dark);
+  --bds-breadcrumb-link-color: var(--bds-text-service-marketing-on-dark);
+  --bds-hero-decoration-color: var(--bds-text-service-marketing-on-dark);
 }
 :root[data-theme="dark"] .bds-hero[data-service-line='information']:not([data-inverse-scope="card"]) {
   --bds-hero-headline-color: var(--bds-text-service-information-on-dark);
   --bds-hero-eyebrow-color: var(--bds-text-service-information-on-dark);
   --bds-hero-lead-color: var(--bds-text-service-information-on-dark);
-  --bds-text-brand-primary: var(--bds-text-service-information-on-dark);
+  --bds-breadcrumb-link-color: var(--bds-text-service-information-on-dark);
+  --bds-hero-decoration-color: var(--bds-text-service-information-on-dark);
 }
 :root[data-theme="dark"] .bds-hero[data-service-line='product']:not([data-inverse-scope="card"]) {
   --bds-hero-headline-color: var(--bds-text-service-product-on-dark);
   --bds-hero-eyebrow-color: var(--bds-text-service-product-on-dark);
   --bds-hero-lead-color: var(--bds-text-service-product-on-dark);
-  --bds-text-brand-primary: var(--bds-text-service-product-on-dark);
+  --bds-breadcrumb-link-color: var(--bds-text-service-product-on-dark);
+  --bds-hero-decoration-color: var(--bds-text-service-product-on-dark);
 }
 :root[data-theme="dark"] .bds-hero[data-service-line='back-office']:not([data-inverse-scope="card"]),
 :root[data-theme="dark"] .bds-hero[data-service-line='service']:not([data-inverse-scope="card"]) {
   --bds-hero-headline-color: var(--bds-text-service-back-office-on-dark);
   --bds-hero-eyebrow-color: var(--bds-text-service-back-office-on-dark);
   --bds-hero-lead-color: var(--bds-text-service-back-office-on-dark);
-  --bds-text-brand-primary: var(--bds-text-service-back-office-on-dark);
+  --bds-breadcrumb-link-color: var(--bds-text-service-back-office-on-dark);
+  --bds-hero-decoration-color: var(--bds-text-service-back-office-on-dark);
 }
 
-/* ── Dark-mode, opt-in `data-inverse-scope="card"` (brik-bds#1028): the section is a light band and only the media card paints `-inverse`. The content-text flips above skip a flagged hero (stay `-on-light`); the card's primary CTA is repainted with the `-on-dark` tint + grayscale-950 text (the `-on-light` fill is `{hue}-darkest`, invisible on the card). Rest-state only so BDS hover/press feedback still wins. Text is the grayscale-950 primitive: the hero rebinds --bds-text-on-color-light to white. */
+/* ── Dark-mode, opt-in `data-inverse-scope="card"` (brik-bds#1028): the section is a light band and only the media card paints `-inverse`. The content-text flips above skip a flagged hero (stay `-on-light`); the card's primary CTA is repainted with the `-on-dark` tint + grayscale-950 text (the `-on-light` fill is `{hue}-darkest`, invisible on the card). Rest-state only so BDS hover/press feedback still wins. Text is the grayscale-950 primitive, unchanged by #3607. */
 :root[data-theme="dark"] .bds-hero[data-inverse-scope="card"] .bds-hero__media-card .bds-button--variant-primary {
   color: var(--bds-color-grayscale-950);
 }
@@ -521,7 +515,9 @@ img.bds-hero__icon {
 }
 
 /* Pricing-card content column: bolder headline + service-token-driven color
-   hooks (default to --bds-text-primary when no audience cascade is active). */
+   hooks (eyebrow and headline default to --bds-text-primary when no audience
+   cascade is active; the lead keeps the shared --bds-text-secondary default,
+   one default across layouts, #3607). */
 .bds-hero--layout-with-pricing-card .bds-hero__subtitle {
   font-weight: var(--bds-font-weight-semibold);
   color: var(--bds-hero-eyebrow-color, var(--bds-text-primary));
@@ -536,7 +532,6 @@ img.bds-hero__icon {
 .bds-hero--layout-with-pricing-card .bds-hero__lead {
   margin: 0;
   font-size: var(--bds-body-xl);
-  color: var(--bds-hero-lead-color, var(--bds-text-primary));
 }
 
 .bds-hero__media-card {

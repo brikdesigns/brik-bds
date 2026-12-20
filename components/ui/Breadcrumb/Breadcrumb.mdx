@@ -163,7 +163,9 @@ The per-crumb `switcher` takes the same three props:
 ### Service-line cascade
 
 Inside a `[data-service-line='X']` subtree, the current-page label and
-separators rebind to the matching service color.
+separators take the matching service color through the
+`--bds-breadcrumb-current-color` and `--bds-breadcrumb-separator-color` hooks.
+`--bds-breadcrumb-link-color` tints the ancestor links.
 
 <Canvas>
   <ServiceLineCascade />
@@ -210,4 +212,4 @@ banner, so a Server Component can call them directly with the pathname.
 
 ## Notes
 
-> **Note** — For the service-line cascade token-rebinding rules, see [design.brikdesigns.com/docs/components/breadcrumb](https://design.brikdesigns.com/docs/components/breadcrumb#service-line-cascade).
+> **Note** — For the service-line cascade hooks, see [design.brikdesigns.com/docs/components/breadcrumb](https://design.brikdesigns.com/docs/components/breadcrumb#service-line-cascade).

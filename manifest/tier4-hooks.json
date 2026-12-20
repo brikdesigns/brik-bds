@@ -176,6 +176,72 @@
         "components/ui/Board/Board.css"
       ]
     },
+    "--bds-breadcrumb-current-color": {
+      "kind": "knob",
+      "readBy": [
+        "breadcrumb"
+      ],
+      "readIn": [
+        "components/ui/Breadcrumb/Breadcrumb.css"
+      ],
+      "setIn": [
+        "components/ui/Breadcrumb/Breadcrumb.css"
+      ]
+    },
+    "--bds-breadcrumb-link-color": {
+      "kind": "knob",
+      "readBy": [
+        "breadcrumb"
+      ],
+      "readIn": [
+        "components/ui/Breadcrumb/Breadcrumb.css"
+      ],
+      "setIn": [
+        "content-system/blueprints/astro/Hero.astro",
+        "content-system/blueprints/astro/__generated__/Hero.css",
+        "content-system/blueprints/react/Hero.css"
+      ]
+    },
+    "--bds-breadcrumb-separator-color": {
+      "kind": "knob",
+      "readBy": [
+        "breadcrumb"
+      ],
+      "readIn": [
+        "components/ui/Breadcrumb/Breadcrumb.css"
+      ],
+      "setIn": [
+        "components/ui/Breadcrumb/Breadcrumb.css"
+      ]
+    },
+    "--bds-button-inverse-background": {
+      "kind": "knob",
+      "readBy": [
+        "button"
+      ],
+      "readIn": [
+        "components/ui/Button/Button.css"
+      ],
+      "setIn": [
+        "content-system/blueprints/astro/Hero.astro",
+        "content-system/blueprints/astro/__generated__/Hero.css",
+        "content-system/blueprints/react/Hero.css"
+      ]
+    },
+    "--bds-button-inverse-color": {
+      "kind": "knob",
+      "readBy": [
+        "button"
+      ],
+      "readIn": [
+        "components/ui/Button/Button.css"
+      ],
+      "setIn": [
+        "content-system/blueprints/astro/Hero.astro",
+        "content-system/blueprints/astro/__generated__/Hero.css",
+        "content-system/blueprints/react/Hero.css"
+      ]
+    },
     "--bds-button-primary-background": {
       "kind": "knob",
       "readBy": [
@@ -575,6 +641,22 @@
         "content-system/blueprints/react/Hero.css"
       ],
       "setIn": []
+    },
+    "--bds-hero-decoration-color": {
+      "kind": "knob",
+      "readBy": [
+        "hero"
+      ],
+      "readIn": [
+        "content-system/blueprints/astro/Hero.astro",
+        "content-system/blueprints/astro/__generated__/Hero.css",
+        "content-system/blueprints/react/Hero.css"
+      ],
+      "setIn": [
+        "content-system/blueprints/astro/Hero.astro",
+        "content-system/blueprints/astro/__generated__/Hero.css",
+        "content-system/blueprints/react/Hero.css"
+      ]
     },
     "--bds-hero-eyebrow-color": {
       "kind": "knob",
