@@ -1,0 +1,101 @@
+@layer bds-components {
+/* ─── ColorSwatch ──────────────────────────────────────────────── */
+/* The fill and ramp colours are user-supplied hex values set inline from
+   props; everything else is a token. */
+
+.bds-color-swatch {
+  display: flex;
+  box-sizing: border-box;
+  min-width: 0;
+  font-family: var(--bds-font-family-body);
+  color: var(--bds-text-primary);
+}
+
+.bds-color-swatch__fill,
+.bds-color-swatch__ramp-step {
+  border: var(--bds-border-width-md) solid var(--bds-border-muted);
+  box-sizing: border-box;
+}
+
+.bds-color-swatch__details {
+  display: flex;
+  min-width: 0;
+}
+
+.bds-color-swatch__name {
+  font-weight: var(--bds-font-weight-label);
+  line-height: var(--bds-font-line-height-snug);
+  overflow-wrap: anywhere;
+}
+
+.bds-color-swatch__hex,
+.bds-color-swatch__pantone {
+  font-size: var(--bds-body-sm);
+  line-height: var(--bds-font-line-height-snug);
+  color: var(--bds-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.bds-color-swatch__hex {
+  text-transform: uppercase;
+}
+
+/* ─── card ─────────────────────────────────────────────────────── */
+
+.bds-color-swatch--size-card {
+  flex-direction: column;
+  gap: var(--bds-gap-sm);
+}
+
+.bds-color-swatch--size-card .bds-color-swatch__fill {
+  height: var(--bds-space-2000);
+  border-radius: var(--bds-border-radius-md);
+}
+
+.bds-color-swatch--size-card .bds-color-swatch__ramp {
+  display: flex;
+  height: var(--bds-space-200);
+  border-radius: var(--bds-border-radius-sm);
+  overflow: hidden;
+}
+
+.bds-color-swatch--size-card .bds-color-swatch__ramp-step {
+  flex: 1 1 0;
+  border: none;
+}
+
+.bds-color-swatch--size-card .bds-color-swatch__details {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--bds-gap-xs);
+}
+
+.bds-color-swatch--size-card .bds-color-swatch__name {
+  font-size: var(--bds-body-md);
+}
+
+/* ─── compact ──────────────────────────────────────────────────── */
+
+.bds-color-swatch--size-compact {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--bds-gap-md);
+}
+
+.bds-color-swatch--size-compact .bds-color-swatch__fill {
+  flex: none;
+  width: var(--bds-space-800);
+  height: var(--bds-space-800);
+  border-radius: var(--bds-border-radius-sm);
+}
+
+.bds-color-swatch--size-compact .bds-color-swatch__details {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: var(--bds-gap-xs) var(--bds-gap-md);
+}
+
+.bds-color-swatch--size-compact .bds-color-swatch__name {
+  font-size: var(--bds-body-sm);
+}
+}
