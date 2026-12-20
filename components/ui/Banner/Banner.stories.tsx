@@ -40,13 +40,13 @@ const meta: Meta<typeof Banner> = {
       description:
         '`brand` = brand-primary surface, `role="banner"`. Default when neither `tone` nor `emphasis` is set.',
     },
-    action: {
+    action: { primary: {
       control: false,
       description:
         'Optional ReactNode aligned right (typically a Button). Use `emphasis="on-color"` on a brand banner; default variants for status tones.',
-    },
+    } },
     onDismiss: {
-      action: 'dismissed',
+      action: { primary: 'dismissed' },
       description:
         'Optional close handler. When provided, renders a CloseButton at the trailing edge, ' +
         'labelled `aria-label="Dismiss banner"`. Caller owns the visibility state.',
@@ -58,7 +58,7 @@ export default meta;
 type Story = StoryObj<typeof Banner>;
 
 const BannerAction = ({ children }: { children: string }) => (
-  <Button variant="on-color" size="md">{children}</Button>
+  <Button variant="on-color">{children}</Button>
 );
 
 /* ─── Default ────────────────────────────────────────────────── */
@@ -68,7 +68,7 @@ export const Default: Story = {
   args: {
     title: 'Title goes here',
     description: 'Description goes here',
-    action: <BannerAction>Learn more</BannerAction>,
+    action: { primary: <BannerAction>Learn more</BannerAction> },
   },
 };
 
@@ -82,7 +82,7 @@ export const Announcement: Story = {
   args: {
     title: 'Limited time offer',
     description: 'Save 20% on all plans this month',
-    action: <BannerAction>View plans</BannerAction>,
+    action: { primary: <BannerAction>View plans</BannerAction> },
   },
 };
 
@@ -95,7 +95,7 @@ export const Information: Story = {
     tone: 'info',
     title: 'Heads up',
     description: 'Your trial period ends in 7 days. Upgrade to keep access.',
-    action: <Button size="sm">Upgrade</Button>,
+    action: { primary: <Button size="sm">Upgrade</Button> },
   },
 };
 
@@ -120,7 +120,7 @@ export const Error: Story = {
     tone: 'negative',
     title: 'Sync failed',
     description: "We couldn't reach the server. Check your connection and try again.",
-    action: <Button size="sm" variant="secondary">Retry</Button>,
+    action: { primary: <Button size="sm" variant="secondary">Retry</Button> },
   },
 };
 
@@ -161,3 +161,18 @@ export const InteractionTestDismiss: Story = {
   },
 };
 
+
+/* ─── Actions — the maximum the slot holds ───────────────────── */
+
+/** @summary Banner with one primary and one secondary action */
+export const MaxActions: Story = {
+  args: {
+    tone: 'info',
+    title: 'Your plan renews soon',
+    description: 'Review billing before the renewal date.',
+    action: {
+      primary: <Button>Review billing</Button>,
+      secondary: <Button variant="secondary">Remind me later</Button>,
+    },
+  },
+};

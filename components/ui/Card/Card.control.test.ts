@@ -93,7 +93,7 @@ describe('Card control actions', () => {
     const html = render({
       connectionStatus: 'failed',
       onRetry: noop,
-      action: createElement('button', null, 'Configure'),
+      action: { primary: createElement('button', null, 'Configure') },
     });
     expect(buttonLabels(html)).toEqual(['Retry', 'Configure']);
   });
@@ -102,7 +102,7 @@ describe('Card control actions', () => {
     const html = render({
       connectionStatus: 'disabled',
       onEnable: noop,
-      action: createElement('button', null, 'Configure'),
+      action: { primary: createElement('button', null, 'Configure') },
     });
     expect(html).toContain('bds-card--layout-control-disabled');
     expect(buttonLabels(html)).toEqual(['Enable']);

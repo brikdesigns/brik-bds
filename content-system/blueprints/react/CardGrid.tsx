@@ -209,11 +209,13 @@ function CardGridFromSection({ section, layout = 'card-grid' }: CardGridSectionP
                     ) : undefined
                   }
                   action={
-                    item.href ? (
-                      <Button href={item.href} variant="primary" size="sm">
-                        Learn more
-                      </Button>
-                    ) : undefined
+                    item.href ? {
+                      primary: (
+                        <Button href={item.href} variant="primary" size="sm">
+                          Learn more
+                        </Button>
+                      ),
+                    } : undefined
                   }
                 >
                   {item.description ? (

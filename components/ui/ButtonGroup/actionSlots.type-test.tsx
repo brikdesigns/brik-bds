@@ -6,7 +6,10 @@
  * ever loosened the directive becomes "unused" and typecheck fails. The
  * positive lines prove each allowed shape still compiles.
  */
+import { Banner } from '../Banner';
 import { Button } from '../Button';
+import { Card } from '../Card';
+import { EmptyState } from '../EmptyState';
 import { DataSection } from '../DataSection';
 import { PageHeader } from '../PageHeader';
 
@@ -41,6 +44,25 @@ export function actionSlotsTypeTests() {
       <PageHeader title="bad" actions={{ primary, secondary: [a, b, c] }} />
       {/* @ts-expect-error — a second primary has no slot */}
       <PageHeader title="bad" actions={{ primary: [primary, d] }} />
+
+      {/* Card — max 2 non-destructive (#3618) */}
+      <Card layout="stack" title="ok" action={{ primary, secondary: a }} />
+      <Card layout="stack" title="ok" action={{ secondary: [a, b] }} />
+      <Card layout="stack" title="ok" action={{ primary, destructive }} />
+      {/* @ts-expect-error — a third action is over the card max of 2 */}
+      <Card layout="stack" title="bad" action={{ secondary: [a, b, c] }} />
+      {/* @ts-expect-error — primary + two secondary is over the card max of 2 */}
+      <Card layout="stack" title="bad" action={{ primary, secondary: [a, b] }} />
+      {/* @ts-expect-error — a bare element is not a slot object */}
+      <Card layout="stack" title="bad" action={a} />
+
+      {/* Banner and EmptyState — 1 primary + 1 secondary (#3618) */}
+      <Banner title="ok" action={{ primary, secondary: a }} />
+      <EmptyState title="ok" actions={{ primary, secondary: a }} />
+      {/* @ts-expect-error — a second secondary is over the prompt max of 2 */}
+      <Banner title="bad" action={{ primary, secondary: [a, b] }} />
+      {/* @ts-expect-error — prompts carry no destructive slot */}
+      <EmptyState title="bad" actions={{ primary, destructive }} />
     </>
   );
 }

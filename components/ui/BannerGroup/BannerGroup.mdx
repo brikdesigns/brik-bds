@@ -32,7 +32,7 @@ export const SeverityOrderDemo = () => (
       tone="negative"
       title="Card on file declined"
       description="Update the payment method to keep services active."
-      action={<Button variant="secondary" size="sm">Update</Button>}
+      action={{ primary: <Button variant="secondary" size="sm">Update</Button> }}
     />
     <Banner
       tone="warning"
@@ -47,7 +47,7 @@ export const SeverityOrderDemo = () => (
     <Banner
       title="Refer a client, get a credit"
       description="Both accounts receive one month of managed hosting."
-      action={<Button variant="on-color" size="sm">Learn more</Button>}
+      action={{ primary: <Button variant="on-color" size="sm">Learn more</Button> }}
     />
   </BannerGroup>
 );
@@ -58,19 +58,19 @@ export const RepeatedToneDemo = () => (
       tone="warning"
       title="Proposal in process — Northline Dental"
       description="This prospect has a proposal sent and awaiting signature."
-      action={<Button variant="secondary" size="sm">View</Button>}
+      action={{ primary: <Button variant="secondary" size="sm">View</Button> }}
     />
     <Banner
       tone="warning"
       title="Proposal in process — Harbor Wealth"
       description="This prospect has a draft proposal ready to send."
-      action={<Button variant="secondary" size="sm">View</Button>}
+      action={{ primary: <Button variant="secondary" size="sm">View</Button> }}
     />
     <Banner
       tone="warning"
       title="Proposal in process — Cedar Vet"
       description="This prospect has a proposal viewed and awaiting signature."
-      action={<Button variant="secondary" size="sm">View</Button>}
+      action={{ primary: <Button variant="secondary" size="sm">View</Button> }}
     />
   </BannerGroup>
 );

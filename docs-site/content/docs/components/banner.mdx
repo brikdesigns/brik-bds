@@ -58,7 +58,7 @@ Brand-primary surface with inverse text. The marketing-notice mode.
 <Banner
   title="New feature available"
   description="Check out our latest update — it's live now."
-  action={<Button variant="secondary" size="sm">Learn more</Button>}
+  action={{ primary: <Button variant="secondary" size="sm">Learn more</Button> }}
   onDismiss={() => setVisible(false)}
 />
 ```
@@ -72,7 +72,7 @@ Brand-primary surface with inverse text. The marketing-notice mode.
   tone="warning"
   title="Trial ends in 7 days"
   description="Upgrade to keep access to all features."
-  action={<Button size="sm">Upgrade</Button>}
+  action={{ primary: <Button size="sm">Upgrade</Button> }}
 />
 
 <Banner
@@ -130,7 +130,7 @@ Pass `onDismiss` to render a close button. Common with announcements.
 | `description` | `ReactNode` | — |
 | `tone` | `BannerTone` | — |
 | `emphasis` | `'brand'` | `'brand'` when no `tone` |
-| `action` | `ReactNode` | — |
+| `action` | `PromptActions` (`{ primary?; secondary? }` — max 1 each, size `sm`) | — |
 | `onDismiss` | `() => void` | — |
 
 Plus all standard `<div>` HTML attributes (excluding `title`).

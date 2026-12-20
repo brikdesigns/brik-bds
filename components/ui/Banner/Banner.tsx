@@ -4,6 +4,7 @@ import { STATUS_MAP, type StatusName } from '../../status';
 import { Badge } from '../Badge';
 import { bdsClass, resolveRetiredValue } from '../../utils';
 import { CloseButton } from '../CloseButton';
+import { renderActionSlots, type PromptActions } from '../ButtonGroup/actionSlots';
 import './Banner.css';
 
 export type BannerTone = 'warning' | 'negative' | 'info' | 'positive';
@@ -39,8 +40,8 @@ export interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title
    * renders `role="banner"`. Default when neither `tone` nor `emphasis` is set.
    */
   emphasis?: BannerEmphasis;
-  /** Action element (e.g. Button) aligned to the right */
-  action?: ReactNode;
+  /** Actions aligned to the right as slots — max 1 `primary` + 1 `secondary`, size `sm`. A third action is a type error. */
+  action?: PromptActions;
   /** Dismissible — shows close button and calls onDismiss */
   onDismiss?: () => void;
 }
@@ -97,6 +98,8 @@ export function Banner({
     />
   ) : null;
 
+  const actions = renderActionSlots(action, 'prompt');
+
   return (
     <div
       role={role}
@@ -116,9 +119,9 @@ export function Banner({
           {description && <span className="bds-banner__description">{description}</span>}
         </div>
       </div>
-      {(action || onDismiss) && (
+      {(actions || onDismiss) && (
         <div className="bds-banner__actions">
-          {action}
+          {actions}
           {onDismiss && (
             <CloseButton label="Dismiss banner" onClick={onDismiss} />
           )}

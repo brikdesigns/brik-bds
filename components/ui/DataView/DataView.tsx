@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react';
 import { Banner } from '../Banner';
+import { Button } from '../Button';
 import { EmptyState } from '../EmptyState';
 import { Skeleton } from '../Skeleton';
 import { Stack } from '../Stack';
@@ -79,7 +80,11 @@ export function DataViewShell({
       <EmptyState
         title={emptyState.title}
         description={emptyState.description}
-        buttonProps={emptyState.buttonProps}
+        actions={
+          emptyState.buttonProps
+            ? { primary: <Button variant="primary" {...emptyState.buttonProps} /> }
+            : undefined
+        }
       />
     ) : (
       <>{emptyState}</>

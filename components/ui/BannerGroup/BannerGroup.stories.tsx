@@ -37,18 +37,18 @@ export const Default: Story = {
         tone="warning"
         title="Proposal in process — Northline Dental"
         description="This prospect has a proposal sent and awaiting signature."
-        action={<Button variant="secondary" size="sm">View</Button>}
+        action={{ primary: <Button variant="secondary" size="sm">View</Button> }}
       />
       <Banner
         tone="info"
         title="Two invoices are past due"
         description="Payment reminders were sent on the 14th."
-        action={<Button variant="secondary" size="sm">Review</Button>}
+        action={{ primary: <Button variant="secondary" size="sm">Review</Button> }}
       />
       <Banner
         title="Want to set up a new client?"
         description="Click to begin the setup workflow for new clients."
-        action={<Button variant="on-color" size="sm">Get started</Button>}
+        action={{ primary: <Button variant="on-color" size="sm">Get started</Button> }}
       />
     </BannerGroup>
   ),

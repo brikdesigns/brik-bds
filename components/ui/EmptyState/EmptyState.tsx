@@ -1,10 +1,6 @@
-import {
-  type HTMLAttributes,
-  type MouseEventHandler,
-  type ReactNode,
-} from 'react';
+import { type HTMLAttributes, type ReactNode } from 'react';
 import { bdsClass } from '../../utils';
-import { Button } from '../Button';
+import { renderActionSlots, type PromptActions } from '../ButtonGroup/actionSlots';
 import './EmptyState.css';
 
 export interface EmptyStateProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
@@ -19,14 +15,9 @@ export interface EmptyStateProps extends Omit<HTMLAttributes<HTMLDivElement>, 't
    * hide; presence is the show/hide control.
    */
   media?: ReactNode;
-  /** Optional button props — renders a primary `md` Button when provided */
-  buttonProps?: {
-    children: ReactNode;
-    onClick?: MouseEventHandler<HTMLButtonElement>;
-    /** Why the button carries an icon — see `Button`'s `iconPurpose`. */
-    iconPurpose?: 'edit' | 'delete' | 'add' | 'upload' | 'download' | 'previous' | 'next' | 'menu';
-  };
-  /** Optional custom content below the text (replaces button) */
+  /** Actions as slots — max 1 `primary` + 1 `secondary`, size `sm`. A third action is a type error. */
+  actions?: PromptActions;
+  /** Optional custom content below the text and actions */
   children?: ReactNode;
   /**
    * Strip the surface chrome (background, border, min-height) so the empty
@@ -39,7 +30,7 @@ export interface EmptyStateProps extends Omit<HTMLAttributes<HTMLDivElement>, 't
  * EmptyState — feedback component for empty content areas
  *
  * Displays an optional centered illustration/media, a title, an optional
- * description, and an optional `md` action button within a bordered surface
+ * description, and an optional `sm` action slots (one primary, one secondary) within a bordered surface
  * container. The `media` slot is composed (canonically an `<Image>`); its
  * presence is the show/hide control.
  *
@@ -49,7 +40,7 @@ export function EmptyState({
   title,
   description,
   media,
-  buttonProps,
+  actions,
   children,
   inline,
   className,
@@ -68,9 +59,7 @@ export function EmptyState({
         <h2 className="bds-empty-state__title">{title}</h2>
         {description && <p className="bds-empty-state__description">{description}</p>}
       </div>
-      {buttonProps && !children && (
-        <Button variant="primary" size="md" {...buttonProps} />
-      )}
+      {renderActionSlots(actions, 'prompt')}
       {children}
     </div>
   );
