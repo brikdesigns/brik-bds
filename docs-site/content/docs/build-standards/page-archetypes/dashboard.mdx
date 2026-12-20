@@ -23,7 +23,7 @@ Five slots, top to bottom.
 
 ```tsx
 <Page padding="md" gap="xl">
-  <PageHeader title="Billing" actions={rangeControl} /> {/* the app's own range control */}
+  <PageHeader title="Billing" actions={{ secondary: rangeControl }} /> {/* the app's own range control */}
   <PageContent>
     <Grid columns="auto-fit" minColumnWidth="260px" gap="lg">{/* 2–4 <Card layout="metric" trend={…} supplementary={<Sparkline … />} /> */}</Grid>
     <ChartFrame bordered title="Monthly recurring revenue">{/* primary chart */}</ChartFrame>

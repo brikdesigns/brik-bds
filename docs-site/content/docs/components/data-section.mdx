@@ -54,12 +54,12 @@ The canonical Read-Mode Page composition — each section has a `[View] [Edit]` 
 ```tsx
 <DataSection
   title="Identity"
-  actions={
-    <ButtonGroup>
-      <Button size="sm" variant="secondary" onClick={openInViewMode}>View</Button>
-      <Button size="sm" variant="secondary" onClick={openInEditMode}>Edit</Button>
-    </ButtonGroup>
-  }
+  actions={{
+    secondary: [
+      <Button key="view" size="sm" variant="secondary" onClick={openInViewMode}>View</Button>,
+      <Button key="edit" size="sm" variant="secondary" onClick={openInEditMode}>Edit</Button>,
+    ],
+  }}
 >
   <FieldGrid columns={2}>
     <Field label="Business Name">{client.name}</Field>
@@ -81,7 +81,7 @@ Max 2 buttons, `sm`, secondary (primary only if needed) — see [Button rules by
 ```tsx
 <DataSection
   title="Linked Accounts"
-  actions={<Button size="sm" variant="secondary">Connect</Button>}
+  actions={{ secondary: <Button size="sm" variant="secondary">Connect</Button> }}
 >
   ...
 </DataSection>
@@ -102,20 +102,20 @@ Default `title` renders as `<h2>` — the common case is one DataSection sibling
 Consecutive DataSections show a divider automatically — the sibling combinator handles it. Don't place a `<Divider />` between DataSections manually.
 
 ```tsx
-<DataSection title="Identity" actions={<ViewEditToggle ... />}>
+<DataSection title="Identity" actions={viewEditActions}>
   <FieldGrid columns={2}>
     <Field label="Business Name">{client.name}</Field>
     <Field label="Industry">{client.industry}</Field>
   </FieldGrid>
 </DataSection>
 
-<DataSection title="Locations" actions={<ViewEditToggle ... />}>
+<DataSection title="Locations" actions={viewEditActions}>
   <FieldGrid columns={3}>
     {locations.map((l) => <Field key={l.id} label={l.name}>{l.address}</Field>)}
   </FieldGrid>
 </DataSection>
 
-<DataSection title="Services" actions={<ViewEditToggle ... />}>
+<DataSection title="Services" actions={viewEditActions}>
   <FieldGrid columns={2}>
     <Field label="Care Philosophy">
       <p>{client.carePhilosophy}</p>
@@ -134,7 +134,7 @@ What each slot holds, and what never goes in it. A fact about the record — a s
 | Slot | Holds | Never |
 |---|---|---|
 | `title` / `subtitle` | Heading text; a one-line description | Status |
-| `actions` | A `ButtonGroup` of at most 2 `sm` secondary text buttons (View · Edit) — [rules](/docs/components/button-group#button-rules-by-container). | [Tag](/docs/components/tag), [Badge](/docs/components/badge), [Dot](/docs/components/dot), raw links, icon-only buttons |
+| `actions` | `SectionActions`: at most 2 `sm` secondary text buttons (View · Edit) — [rules](/docs/components/button-group#button-rules-by-container). | [Tag](/docs/components/tag), [Badge](/docs/components/badge), [Dot](/docs/components/dot), raw links, icon-only buttons |
 | `headerControl` | A control that changes the body (toggle, select) | Status |
 | Body `Field` | Every fact about the record | — |
 
@@ -172,7 +172,7 @@ Button ladder on a record page: one primary in the page header (if any), seconda
 |---|---|---|
 | `title` | `string` | — |
 | `subtitle` | `ReactNode` | — |
-| `actions` | `ReactNode` | — |
+| `actions` | `SectionActions` | — |
 | `children` | `ReactNode` | — |
 | `spacing` | `'md' \| 'lg'` | `'lg'` |
 | `titleAs` | `'h2' \| 'h3'` | `'h2'` |

@@ -138,7 +138,7 @@ A control bar and a section header both render a title at `--heading-sm`, so the
 <FieldGrid>...</FieldGrid>
 
 // ❌ Don't hand-roll a control bar out of a section header
-<DataSection title="Service plans" actions={<Button>Clear filters</Button>}>
+<DataSection title="Service plans" actions={{ secondary: <Button variant="secondary" size="sm">Clear filters</Button> }}>
   <Badge>12 of 42</Badge>
   <Table ... />
 </DataSection>

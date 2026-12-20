@@ -59,7 +59,7 @@ PageHeader has six optional regions plus a required title. From top to bottom:
       { label: 'Birdwell & Mutlak' },
     ]} />
   }
-  actions={<Button variant="primary">Edit</Button>}
+  actions={{ primary: <Button variant="primary">Edit</Button> }}
 />
 ```
 
@@ -72,7 +72,7 @@ PageHeader has six optional regions plus a required title. From top to bottom:
   title="Website Design"
   subtitle="Custom web development and design."
   media={<ServiceTag category="marketing" variant="icon" serviceName="Custom Web Development" size="lg" />}
-  actions={<Button variant="primary">Edit Service</Button>}
+  actions={{ primary: <Button variant="primary">Edit Service</Button> }}
 />
 ```
 
@@ -136,7 +136,7 @@ The step names are offset from the tokens they render. `lg` is the page-title de
 | `tabs-only` | Tabs only. The title stays as a visually hidden `<h1>`, so the page keeps its heading. |
 
 ```tsx
-<PageHeader title="Companies" variant="compact" actions={<Button>New company</Button>} tabs={<TabBar items={tabs} />} />
+<PageHeader title="Companies" variant="compact" actions={{ primary: <Button>New company</Button> }} tabs={<TabBar items={tabs} />} />
 <PageHeader title="Companies" variant="tabs-only" tabs={<TabBar items={tabs} />} />
 ```
 
@@ -207,24 +207,22 @@ The example above is a client component — `onEdit` is a function, so it cannot
 
 ### Structured actions
 
-`actions` accepts any `ReactNode`, but a bare flex row lets each surface pick its own ordering and mix button sizes. `PageHeaderActions` fixes the hierarchy once:
+`actions` takes `PageActions` slots — `primary`, `secondary` (one element or two), `destructive` — so a surface can't pick its own ordering, mix button sizes, or exceed 3 buttons. `PageHeaderActions` is the same slots as a standalone component:
 
 - **Ordering** — `destructive` (far left) · `secondary` · `primary` (far right). The primary lands at the reading-end; the destructive is held away from it.
 - **Spacing + alignment** — composed on `ButtonGroup` (`align="end"`), the canonical action-row treatment.
 - **Size** — a single `size` (default `md`) is injected into every slotted button that doesn't set its own, so a group can't render a `sm` next to an `lg`.
 
-Slots accept rendered elements — a raw `Button` or a consumer wrapper (`DeleteCompanyButton`) — so it fits both catalog buttons and app-specific action components. Non-breaking: pass a `PageHeaderActions` into `actions` only when you want the enforced hierarchy; existing raw-`ReactNode` usage is unchanged.
+Slots accept rendered elements — a raw `Button` or a consumer wrapper (`DeleteCompanyButton`) — so it fits both catalog buttons and app-specific action components. `PageHeader`'s `actions` prop takes the same slots directly (a fourth non-destructive button is a type error); `PageHeaderActions` remains for use outside a header.
 
 ```tsx
 <PageHeader
   title="Acme Corp"
-  actions={
-    <PageHeaderActions
-      destructive={<Button variant="negative">Delete</Button>}
-      secondary={<Button variant="outline">Edit</Button>}
-      primary={<Button variant="primary">New Proposal</Button>}
-    />
-  }
+  actions={{
+    destructive: <Button variant="negative">Delete</Button>,
+    secondary: <Button variant="secondary">Edit</Button>,
+    primary: <Button variant="primary">New Proposal</Button>,
+  }}
 />
 ```
 
@@ -243,10 +241,10 @@ The canonical layout — breadcrumb + identity mark + title + actions + metadata
     ]} />
   }
   media={<ServiceTag category="dental" variant="icon" size="lg" />}
-  actions={<ButtonGroup>
-    <Button variant="ghost">Archive</Button>
-    <Button variant="primary">Edit</Button>
-  </ButtonGroup>}
+  actions={{
+    secondary: <Button variant="secondary">Archive</Button>,
+    primary: <Button variant="primary">Edit</Button>,
+  }}
   metadata={[
     { label: 'Owner', value: 'Nick Stanerson' },
     { label: 'Industry', value: 'Dental' },
@@ -286,7 +284,7 @@ The canonical layout — breadcrumb + identity mark + title + actions + metadata
 | `media` | `ReactNode` | — |
 | `badge` | `ReactNode` | *deprecated* — alias for `media` (#1705) |
 | `breadcrumbs` | `ReactNode` | — |
-| `actions` | `ReactNode` | — |
+| `actions` | `PageActions` | — |
 | `tabs` | `ReactNode` | — |
 | `metadata` | `MetadataItem[]` | — |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'lg'` |

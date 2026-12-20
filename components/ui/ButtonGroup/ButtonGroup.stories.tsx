@@ -81,7 +81,7 @@ type Story = StoryObj<typeof ButtonGroup>;
    fullWidth.
    ═══════════════════════════════════════════════════════════════ */
 
-/** @summary Default — primary + outline + ghost action set */
+/** @summary Default — primary + outline + secondary action set */
 export const Default: Story = {
   args: {
     orientation: 'horizontal',
@@ -92,7 +92,7 @@ export const Default: Story = {
     <ButtonGroup {...args}>
       <Button variant="primary">Save</Button>
       <Button variant="outline">Preview</Button>
-      <Button variant="ghost">Cancel</Button>
+      <Button variant="secondary">Cancel</Button>
     </ButtonGroup>
   ),
 };
@@ -136,7 +136,7 @@ export const ActionBar: Story = {
   },
   render: (args) => (
     <ButtonGroup {...args}>
-      <Button variant="ghost">Cancel</Button>
+      <Button variant="secondary">Cancel</Button>
       <Button variant="primary">Save</Button>
     </ButtonGroup>
   ),
@@ -172,9 +172,9 @@ export const TextOverflow: Story = {
     <ButtonGroup {...args}>
       <Button variant="primary">Save</Button>
       <Button variant="outline">Preview</Button>
-      <Button variant="ghost">Cancel</Button>
-      <Button variant="ghost">Duplicate</Button>
-      <Button variant="ghost">Archive</Button>
+      <Button variant="secondary">Cancel</Button>
+      <Button variant="secondary">Duplicate</Button>
+      <Button variant="secondary">Archive</Button>
     </ButtonGroup>
   ),
 };

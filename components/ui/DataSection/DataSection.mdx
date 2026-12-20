@@ -22,6 +22,10 @@ Header composition is Controls-driven: edit `title` / `subtitle`, toggle `spacin
 
 <Canvas of={Stories.Loading} />
 
+`actions` takes `SectionActions`: at most 2 non-destructive actions (two `secondary`, or `primary` + `secondary`) at size `sm`. A `destructive` action is not counted and goes into the overflow Menu. A third action is a type error.
+
+<Canvas of={Stories.MaxActions} />
+
 ## Props
 
 <ArgTypes of={Stories} />

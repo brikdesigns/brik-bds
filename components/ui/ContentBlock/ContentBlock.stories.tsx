@@ -54,7 +54,7 @@ export const Default: Story = {
     subtitle: 'Choose the plan that fits your practice',
     description:
       'Every plan includes unlimited support, quarterly reviews, and access to the client portal.',
-    actions: <Button variant="primary">View Plans</Button>,
+    actions: { primary: <Button variant="primary">View Plans</Button> },
   },
   render: (args) => (
     <Frame>
@@ -95,7 +95,7 @@ export const OnColor: Story = {
   args: {
     title: 'Get in touch',
     description: 'Starting a new project or want to collaborate with us?',
-    actions: <Button variant="on-color">Let&apos;s Talk</Button>,
+    actions: { primary: <Button variant="on-color">Let&apos;s Talk</Button> },
     onColor: true,
   },
   render: (args) => (
@@ -183,7 +183,7 @@ export const SpacingModes: Story = {
               title="Membership Plans"
               subtitle="Choose the plan that fits your practice"
               description="Every plan includes unlimited support and quarterly reviews."
-              actions={<Button variant="primary">View Plans</Button>}
+              actions={{ primary: <Button variant="primary">View Plans</Button> }}
             />
           </Frame>
         </div>

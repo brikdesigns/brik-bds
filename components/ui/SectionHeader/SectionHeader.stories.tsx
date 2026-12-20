@@ -86,7 +86,7 @@ export const OnColor: Story = {
   args: {
     title: 'Get in touch',
     description: 'Starting a new project or want to collaborate with us?',
-    actions: <Button variant="on-color">Let&apos;s Talk</Button>,
+    actions: { primary: <Button variant="on-color">Let&apos;s Talk</Button> },
     onColor: true,
   },
   render: (args) => (
@@ -162,7 +162,7 @@ export const WithActions: Story = {
   args: {
     title: 'Ready to get started?',
     description: 'Book a 15-minute walkthrough — no commitment required.',
-    actions: <Button variant="primary">Book a demo</Button>,
+    actions: { primary: <Button variant="primary">Book a demo</Button> },
   },
   render: (args) => (
     <Band>

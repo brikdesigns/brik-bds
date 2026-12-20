@@ -46,7 +46,7 @@ export const Default: Story = {
         size="lg"
         title="Care that starts with listening"
         description="Every first visit is a conversation about what you want from your care, before anyone picks up an instrument."
-        actions={<Button variant="primary">Book a visit</Button>}
+        actions={{ primary: <Button variant="primary">Book a visit</Button> }}
       />
       <Image src={photo} alt="Placeholder photo" ratio="4-3" />
     </Split>

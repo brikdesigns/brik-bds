@@ -2,10 +2,12 @@ import { type HTMLAttributes, type ReactNode, useEffect, useRef, useState } from
 import { Icon } from '../Icon';
 import { Pen } from '../../icons';
 import { Button } from '../Button';
-import { ButtonGroup } from '../ButtonGroup';
+import type { PageActions } from '../ButtonGroup';
+import { renderActionSlots } from '../ButtonGroup/actionSlots';
 import { bdsClass } from '../../utils';
 import { observeCondense } from './condenseOnScroll';
 import './PageHeader.css';
+import './PageHeaderActions.css';
 
 export interface MetadataItem {
   label: string;
@@ -61,10 +63,11 @@ export interface PageHeaderProps extends HTMLAttributes<HTMLDivElement> {
   /** Breadcrumb element (typically a `Breadcrumb` component) rendered above the title row. */
   breadcrumbs?: ReactNode;
   /**
-   * Right-aligned action element(s) (primary `Button`, dropdown menu, etc.).
-   * When set, overrides any mode-driven auto-actions.
+   * Page-level action slots — max 3 (1 `primary` + 2 `secondary`), plus an
+   * optional `destructive` that sits far left and is not counted. Rendered at
+   * size `md`. When set, overrides any mode-driven auto-actions.
    */
-  actions?: ReactNode;
+  actions?: PageActions;
   /** Optional `TabBar` (or equivalent) rendered at the bottom of the header — status on lists, topics on records. */
   tabs?: ReactNode;
   /** Key/value pairs rendered below the title row (e.g. Owner, Status, Updated). */
@@ -224,12 +227,14 @@ export function PageHeader({
   // `mode='read'` + (editHref || onEdit) → `[Edit]` (primary, pen icon).
   // `mode='edit'` + (onSave || onCancel) → `[Cancel] [Save]` ButtonGroup.
   const resolvedActions: ReactNode = (() => {
-    if (actions !== undefined) return actions;
+    if (actions !== undefined) {
+      return renderActionSlots(actions, 'page', { className: 'bds-page-header-actions' });
+    }
     if (mode === 'read' && (editHref || onEdit)) {
       // Two `Button` calls rather than a spread: `href` discriminates Button's
       // anchor/button prop union, so the element choice has to be static.
       // `editHref` wins when both are passed — see the `editHref` JSDoc.
-      return editHref ? (
+      const edit = editHref ? (
         <Button variant="primary" href={editHref} iconBefore={<Icon icon={Pen} />}>
           {editLabel}
         </Button>
@@ -238,16 +243,17 @@ export function PageHeader({
           {editLabel}
         </Button>
       );
+      return renderActionSlots({ primary: edit }, 'page');
     }
     if (mode === 'edit' && (onSave || onCancel)) {
-      return (
-        <ButtonGroup align="end">
-          {onCancel && (
-            <Button variant="ghost" onClick={onCancel}>
+      return renderActionSlots(
+        {
+          secondary: onCancel ? (
+            <Button variant="secondary" onClick={onCancel}>
               {cancelLabel}
             </Button>
-          )}
-          {onSave && (
+          ) : undefined,
+          primary: onSave ? (
             <Button
               variant="primary"
               onClick={onSave}
@@ -256,11 +262,11 @@ export function PageHeader({
             >
               {saveLabel}
             </Button>
-          )}
-        </ButtonGroup>
+          ) : undefined,
+        },
+        'page',
       );
     }
-    return null;
   })();
 
   const isFull = variant === 'full';

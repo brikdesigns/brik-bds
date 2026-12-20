@@ -104,7 +104,7 @@ describe('PageHeader condenseOnScroll', () => {
   });
 
   it('hides breadcrumbs, subtitle and metadata; keeps title, tabs and actions', async () => {
-    const h = await mount({ condenseOnScroll: true, actions: React.createElement('button', null, 'Go') });
+    const h = await mount({ condenseOnScroll: true, actions: { primary: React.createElement('button', null, 'Go') } });
     await scrollTo(h, SPACER + headerOf(h).getBoundingClientRect().height + 30);
     expect(headerOf(h).getAttribute('data-condensed')).toBe('true');
     const shown = (sel: string) => getComputedStyle(h.querySelector(sel) as HTMLElement).display !== 'none';

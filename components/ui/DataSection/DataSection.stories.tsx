@@ -4,7 +4,7 @@ import { DataSection } from './DataSection';
 import { Field } from '../Field';
 import { FieldGrid } from '../FieldGrid';
 import { Button } from '../Button';
-import { ButtonGroup } from '../ButtonGroup';
+import type { SectionActions } from '../ButtonGroup';
 import { DatePicker } from '../DatePicker';
 
 const meta: Meta<typeof DataSection> = {
@@ -17,7 +17,7 @@ const meta: Meta<typeof DataSection> = {
     subtitle: { control: 'text', description: 'Optional secondary line below the title.' },
     actions: {
       control: false,
-      description: 'Action slot rendered flush-right of the title row. Typically a `<ButtonGroup>` with `[View]` / `[Edit]` toggle, or a single `<Button>`.',
+      description: 'Action slots (`SectionActions`) rendered flush-right of the title row: max 2 (two secondary, or primary + secondary), size sm. A destructive action goes in the ⋯ overflow Menu and is not counted.',
     },
     headerControl: {
       control: false,
@@ -56,12 +56,12 @@ const Frame = ({ children }: { children: React.ReactNode }) => (
   </div>
 );
 
-const ViewEditToggle = () => (
-  <ButtonGroup>
-    <Button size="sm" variant="secondary">View</Button>
-    <Button size="sm" variant="secondary">Edit</Button>
-  </ButtonGroup>
-);
+const viewEditActions: SectionActions = {
+  secondary: [
+    <Button key="view" size="sm" variant="secondary">View</Button>,
+    <Button key="edit" size="sm" variant="secondary">Edit</Button>,
+  ],
+};
 
 /* ═══════════════════════════════════════════════════════════════
    DEFAULT — args-driven sandbox
@@ -83,12 +83,42 @@ export const Default: Story = {
   },
   render: (args) => (
     <Frame>
-      <DataSection {...args} actions={<ViewEditToggle />}>
+      <DataSection {...args} actions={viewEditActions}>
         <FieldGrid columns={2}>
           <Field label="Business Name">Vale Partners</Field>
           <Field label="Legal Name">Vale Partners, LLC</Field>
           <Field label="DBA">Vale</Field>
           <Field label="Year Founded">2019</Field>
+        </FieldGrid>
+      </DataSection>
+    </Frame>
+  ),
+};
+
+/**
+ * The section maximum: two `secondary` actions at size `sm`, plus a
+ * `destructive` action that is not counted and goes into the overflow Menu.
+ * A third non-destructive action is a type error.
+ *
+ * @summary Section maximum — 2 actions + destructive in the ⋯ Menu
+ */
+export const MaxActions: Story = {
+  args: {
+    title: 'Identity',
+    actions: {
+      secondary: [
+        <Button key="edit" variant="secondary">Edit</Button>,
+        <Button key="share" variant="secondary">Share</Button>,
+      ],
+      destructive: <Button variant="negative">Delete</Button>,
+    },
+  },
+  render: (args) => (
+    <Frame>
+      <DataSection {...args}>
+        <FieldGrid columns={2}>
+          <Field label="Business Name">Vale Partners</Field>
+          <Field label="Legal Name">Vale Partners, LLC</Field>
         </FieldGrid>
       </DataSection>
     </Frame>
@@ -105,7 +135,7 @@ export const Default: Story = {
 export const Nested: Story = {
   render: () => (
     <Frame>
-      <DataSection title="Brand" actions={<Button size="sm" variant="secondary">Edit</Button>}>
+      <DataSection title="Brand" actions={{ secondary: <Button size="sm" variant="secondary">Edit</Button> }}>
         <DataSection title="Logo" titleAs="h3">
           <FieldGrid columns={4}>
             <Field label="Primary">Wordmark</Field>
@@ -155,11 +185,13 @@ export const WithHeaderControl: Story = {
               onChange={setMonth}
             />
           }
-          actions={
-            <Button size="sm" variant="secondary">
-              Open Report
-            </Button>
-          }
+          actions={{
+            secondary: (
+              <Button size="sm" variant="secondary">
+                Open Report
+              </Button>
+            ),
+          }}
         >
           <FieldGrid columns={3}>
             <Field label="Sessions">12,481</Field>
@@ -190,7 +222,7 @@ export const WithHeaderControl: Story = {
 export const Loading: Story = {
   render: () => (
     <Frame>
-      <DataSection title="Identity" actions={<ViewEditToggle />} loading>
+      <DataSection title="Identity" actions={viewEditActions} loading>
         <FieldGrid columns={2}>
           <Field label="Business Name">Vale Partners</Field>
           <Field label="Legal Name">Vale Partners, LLC</Field>
@@ -199,7 +231,7 @@ export const Loading: Story = {
         </FieldGrid>
       </DataSection>
 
-      <DataSection title="Location" actions={<ViewEditToggle />} loading>
+      <DataSection title="Location" actions={viewEditActions} loading>
         <FieldGrid columns={3}>
           <Field label="Address">123 Main St</Field>
           <Field label="City">Denver</Field>

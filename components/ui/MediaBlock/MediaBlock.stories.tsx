@@ -46,11 +46,13 @@ export const Default: Story = {
     title: 'Team member name',
     subtitle: 'Role',
     description: 'A short bio — one or two sentences about focus and experience.',
-    actions: (
-      <Button variant="secondary" size="sm">
-        Read bio
-      </Button>
-    ),
+    actions: {
+      secondary: (
+        <Button variant="secondary" size="sm">
+          Read bio
+        </Button>
+      ),
+    },
   },
   render: (args) => (
     <div style={{ width: 280 }}>

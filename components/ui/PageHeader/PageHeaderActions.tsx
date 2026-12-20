@@ -1,28 +1,10 @@
-import { Children, cloneElement, isValidElement, type ReactNode } from 'react';
-import { ButtonGroup } from '../ButtonGroup';
+import { renderActionSlots } from '../ButtonGroup/actionSlots';
+import type { PageActions } from '../ButtonGroup';
 import { type ButtonSize } from '../Button';
 import { bdsClass } from '../../utils';
 import './PageHeaderActions.css';
 
-export interface PageHeaderActionsProps {
-  /**
-   * The main call-to-action — the single highest-emphasis action
-   * (`Button variant="primary"` or an equivalent wrapper). Rendered
-   * far right, closest to the reading-end / thumb.
-   */
-  primary?: ReactNode;
-  /**
-   * Lower-emphasis actions (`outline` / `secondary` / `ghost`). Rendered
-   * between the destructive and primary slots. Accepts one element or a
-   * Fragment of several.
-   */
-  secondary?: ReactNode;
-  /**
-   * Destructive action (`Button tone="negative"` or an equivalent
-   * wrapper). Rendered far left, visually separated from the affirmative
-   * actions so it is never adjacent to the primary.
-   */
-  destructive?: ReactNode;
+export interface PageHeaderActionsProps extends PageActions {
   /**
    * Shared button size applied to every slotted element that does not set
    * its own `size`. Default `md` — the canonical page-header action size
@@ -52,22 +34,16 @@ export interface PageHeaderActionsProps {
  *   next to an `lg`.
  *
  * Slots accept rendered elements (a raw `<Button>` or a consumer wrapper like
- * `<DeleteCompanyButton>`), so it fits both catalog buttons and app-specific
- * action components. Non-breaking: `PageHeader`'s `actions` prop still accepts
- * any `ReactNode` — pass a `PageHeaderActions` when you want the enforced
- * hierarchy.
+ * `<DeleteCompanyButton>`). A thin wrapper over the shared action-slot renderer
+ * at ButtonGroup level `page` (max 3, `md`). `PageHeader`'s own `actions` prop
+ * now takes the same slots directly — see {@link PageActions}.
  *
  * @example
  * ```tsx
- * <PageHeader
- *   title="Acme Corp"
- *   actions={
- *     <PageHeaderActions
- *       destructive={<Button variant="negative">Delete</Button>}
- *       secondary={<Button variant="outline">Edit</Button>}
- *       primary={<Button variant="primary">New Proposal</Button>}
- *     />
- *   }
+ * <PageHeaderActions
+ *   destructive={<Button variant="negative">Delete</Button>}
+ *   secondary={<Button variant="secondary">Edit</Button>}
+ *   primary={<Button variant="primary">New Proposal</Button>}
  * />
  * ```
  *
@@ -77,30 +53,13 @@ export function PageHeaderActions({
   primary,
   secondary,
   destructive,
-  size = 'md',
+  size,
   className,
 }: PageHeaderActionsProps) {
-  // Inject the shared `size` into any slotted element that hasn't set its
-  // own — the child's explicit `size` always wins. Custom wrapper components
-  // that don't consume `size` simply ignore the extra prop.
-  const withSize = (node: ReactNode): ReactNode =>
-    Children.map(node, (child) => {
-      if (!isValidElement(child)) return child;
-      const props = child.props as { size?: ButtonSize };
-      if (props.size !== undefined) return child;
-      return cloneElement(child, { size } as Partial<typeof props>);
-    });
-
-  const hasAny = primary != null || secondary != null || destructive != null;
-  if (!hasAny) return null;
-
-  return (
-    <ButtonGroup align="end" className={bdsClass('bds-page-header-actions', className)}>
-      {destructive != null && withSize(destructive)}
-      {secondary != null && withSize(secondary)}
-      {primary != null && withSize(primary)}
-    </ButtonGroup>
-  );
+  return renderActionSlots({ primary, secondary, destructive }, 'page', {
+    size,
+    className: bdsClass('bds-page-header-actions', className),
+  });
 }
 
 export default PageHeaderActions;

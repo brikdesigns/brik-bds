@@ -28,7 +28,7 @@ import { Page, PageHeader, PageContent } from '@brikdesigns/bds';
 ```tsx
 // The parent must be a flex column — the app shell provides this.
 <Page padding="md" gap="xl">
-  <PageHeader title="Services" subtitle="…" actions={<Button>Add</Button>} />
+  <PageHeader title="Services" subtitle="…" actions={{ primary: <Button>Add</Button> }} />
   <PageContent>
     <FilterBar total={49} filtered={49} label="services" />
     <Table>…</Table>
