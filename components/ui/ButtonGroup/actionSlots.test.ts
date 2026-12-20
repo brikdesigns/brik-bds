@@ -103,4 +103,25 @@ describe('renderActionSlots', () => {
     expect(renderActionSlots({}, 'page')).toBeNull();
     expect(renderActionSlots(undefined, 'section')).toBeNull();
   });
+
+  it('card: sm buttons, destructive behind the overflow trigger', () => {
+    const out = html(
+      renderActionSlots(
+        { primary: btn('Open'), secondary: btn('Share'), destructive: btn('Delete', { variant: 'negative' }) },
+        'card',
+      ),
+    );
+    expect(out).toContain('bds-button--size-sm');
+    expect(out).toContain('>Open<');
+    expect(out).toContain('>Share<');
+    expect(out).toMatch(/aria-label="More actions"/);
+  });
+
+  it('prompt: one primary and one secondary, both sm, no overflow', () => {
+    const out = html(renderActionSlots({ primary: btn('Create'), secondary: btn('Import') }, 'prompt'));
+    expect(out).toContain('>Create<');
+    expect(out).toContain('>Import<');
+    expect(out).toContain('bds-button--size-sm');
+    expect(out).not.toContain('More actions');
+  });
 });

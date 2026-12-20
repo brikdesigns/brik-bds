@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { EmptyState } from './EmptyState';
+import { Button } from '../Button';
 import { Image } from '../Image';
 import { FileUploader } from '../FileUploader';
 
@@ -16,7 +17,7 @@ const meta: Meta<typeof EmptyState> = {
     title: { control: 'text', description: 'Heading text.' },
     description: { control: 'text', description: 'Optional supporting text below the title.' },
     media: { control: false, description: 'Optional illustration node above the text (compose a BDS `<Image>`); presence is the show/hide control.' },
-    buttonProps: { control: false, description: 'Optional primary-action button — renders an `md` Button when provided.' },
+    actions: { control: false, description: 'Action slots — one `primary` and one `secondary`, rendered `sm`. A third action is a type error.' },
     children: { control: false, description: 'Optional custom content below the text (replaces the button).' },
   },
 };
@@ -31,7 +32,7 @@ export const Default: Story = {
   args: {
     title: 'No projects yet',
     description: 'Create your first project to get started.',
-    buttonProps: { children: 'Create Project' },
+    actions: { primary: <Button>Create Project</Button> },
   },
 };
 
@@ -50,7 +51,7 @@ export const WithMedia: Story = {
     ),
     title: 'No projects yet',
     description: 'Create your first project to get started.',
-    buttonProps: { children: 'Create Project' },
+    actions: { primary: <Button>Create Project</Button> },
   },
 };
 
@@ -69,5 +70,17 @@ export const WithCustomContent: Story = {
     title: 'Upload your files',
     description: 'Drag and drop or click to browse.',
     children: <FileUploader aria-label="Upload your files" accept=".pdf,.png,.jpg" />,
+  },
+};
+
+/** @summary EmptyState with one primary and one secondary action */
+export const MaxActions: Story = {
+  args: {
+    title: 'No projects yet',
+    description: 'Create your first project or import an existing one.',
+    actions: {
+      primary: <Button>Create project</Button>,
+      secondary: <Button variant="secondary">Import</Button>,
+    },
   },
 };

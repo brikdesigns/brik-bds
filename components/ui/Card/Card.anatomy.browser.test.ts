@@ -102,7 +102,7 @@ describe('Card anatomy API (ADR-038)', () => {
             overline: 'Collected This Month',
             title: '$12,400',
             detail: 'Across 14 invoices',
-            action: h(TextLink as never, { href: '#', size: 'sm' }, 'View billing'),
+            action: { primary: h(TextLink as never, { href: '#', size: 'sm' }, 'View billing') },
             style: { minHeight: 240 },
           }),
           h(Card as never, { layout: 'metric', overline: 'Open', title: '3' }),

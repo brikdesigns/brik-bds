@@ -30,6 +30,26 @@ the publish, and consumers can run `class-hooks-gate consumer <dir>` in CI
 
 `PageHeaderActions` stays exported as a thin wrapper over level `page`. `Accordion`, `Collapsible` and `CollapsibleCard` are unchanged: their actions render inside the toggle (a `<button>` or `role="button"`), and a button there would be nested interactive content.
 
+**Breaking (consumer API + TS):** `Card`, `Banner` and `EmptyState` actions are typed slots too ([#3618](https://github.com/brikdesigns/brik-bds/issues/3618), part of #3599). A third action fails typecheck. `Card` and `Banner` take the same prop name with a slot object; `EmptyState` replaces `buttonProps` with `actions`. Card takes `SectionActions` (the section rule: two `secondary`, or `primary` + `secondary`; size `sm`; `destructive` in the "⋯" menu, uncounted). Banner and EmptyState take `PromptActions` (`primary` + `secondary`, size `sm`, no destructive). `BUTTON_GROUP_LEVELS` gains `card` and `prompt`. On `Card layout="control"` the status-owned Retry still renders before the slots.
+
+| Component | Prop | Old type | New type |
+|---|---|---|---|
+| `Card` | `action` | `ReactNode` | `SectionActions` |
+| `Banner` | `action` | `ReactNode` | `PromptActions` |
+| `EmptyState` | `buttonProps` → `actions` | `{ children; onClick?; iconPurpose? }` | `PromptActions` |
+
+`EmptyState` no longer hides its action when `children` is set: `actions` and `children` both render. Its button is `sm`, not `md`. `DataView`'s `emptyState.buttonProps` is unchanged and maps to `actions.primary`.
+
+```tsx
+// Before
+<Card layout="stack" title="Brand" action={<Button variant="secondary">Open</Button>} />
+<EmptyState title="No projects" buttonProps={{ children: 'Create project' }} />
+
+// After
+<Card layout="stack" title="Brand" action={{ primary: <Button variant="secondary">Open</Button> }} />
+<EmptyState title="No projects" actions={{ primary: <Button>Create project</Button> }} />
+```
+
 Ghost becomes secondary: `PageHeader`'s edit-mode Cancel and `ButtonGroup`'s own "View More" overflow trigger were `ghost`; both are now `secondary`. Section actions now default to size `sm` (explicit `size` still wins), so a `ContentBlock` / `SectionHeader` call-to-action that relied on the `md` default renders smaller; pass `size="md"` on the button to keep it.
 
 ```tsx

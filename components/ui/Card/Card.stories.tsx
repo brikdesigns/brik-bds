@@ -152,11 +152,11 @@ export const Pricing: Story = {
       <CardDescription>For growing businesses that need more room to run.</CardDescription>
     ),
     features: ['Unlimited projects', 'Priority support', 'Custom domain'],
-    action: (
+    action: { primary: (
       <Button variant="primary" size="sm">
         Get started
       </Button>
-    ),
+    ) },
   },
   argTypes: {
     padding: { table: { disable: true } },
@@ -225,11 +225,11 @@ export const Control: Story = {
     description: 'Discovery-call meeting notes for proposal generation.',
     connectionStatus: 'synced',
     stamp: { kind: 'synced', at: '2026-11-06T20:30:00.000Z' },
-    action: (
+    action: { primary: (
       <Button variant="outline" size="sm">
         Configure
       </Button>
-    ),
+    ) },
     actionAlign: 'top',
   },
   argTypes: {
@@ -311,7 +311,7 @@ export const ControlConnected: Story = {
     ...controlBase,
     connectionStatus: 'connected',
     stamp: { kind: 'connected', at: '2026-11-06T20:30:00.000Z', actor: 'Nick' },
-    action: configureAction,
+    action: { primary: configureAction },
   },
   argTypes: controlArgTypes,
   decorators: [controlDecorator],
@@ -328,7 +328,7 @@ export const ControlError: Story = {
     connectionStatus: 'failed',
     stamp: { kind: 'failed', at: '2026-11-06T20:30:00.000Z' },
     onRetry: () => {},
-    action: configureAction,
+    action: { primary: configureAction },
   },
   argTypes: controlArgTypes,
   decorators: [controlDecorator],
@@ -351,7 +351,7 @@ export const ControlDisabled: Story = {
     connectionStatus: 'disabled',
     stamp: { kind: 'disabled', at: '2026-11-06T20:30:00.000Z', actor: 'Brik' },
     onEnable: () => {},
-    action: configureAction,
+    action: { primary: configureAction },
   },
   argTypes: controlArgTypes,
   decorators: [controlDecorator],
@@ -399,11 +399,11 @@ export const Metric: Story = {
     layout: 'metric',
     overline: 'Q1 revenue',
     title: '$48,250.75',
-    action: (
+    action: { primary: (
       <Button variant="outline" size="sm">
         Details
       </Button>
-    ),
+    ) },
   },
   argTypes: {
     variant: { table: { disable: true } },
@@ -488,17 +488,33 @@ export const MetricUnevenRow: Story = {
         overline="Collected this month"
         title="$12,400"
         detail="Across 14 invoices"
-        action={
-          <TextLink href="#" size="sm">
+        action={{ primary: <TextLink href="#" size="sm">
             View billing
-          </TextLink>
-        }
+          </TextLink> }}
       />
       <Card layout="metric" overline="Open projects" title="3" />
       <Card layout="metric" overline="Active clients" title="27" />
     </div>
   ),
   parameters: { controls: { disable: true } },
+};
+
+/**
+ * One primary, one secondary and a destructive action — the most a Card holds.
+ * The destructive action sits in the "⋯" menu and does not count.
+ * @summary Card with the maximum action slots
+ */
+export const MaxActions: Story = {
+  args: {
+    layout: 'stack',
+    title: 'Brand refresh',
+    children: <CardDescription>Logo, palette and type scale.</CardDescription>,
+    action: {
+      primary: <Button variant="primary">Open</Button>,
+      secondary: <Button variant="secondary">Share</Button>,
+      destructive: <Button variant="negative">Delete</Button>,
+    },
+  },
 };
 
 /**
@@ -523,11 +539,11 @@ export const Stack: Story = {
       </CardDescription>
     ),
     badge: <Badge status="positive">Has Options</Badge>,
-    action: (
+    action: { primary: (
       <Button variant="primary" size="sm">
         Learn more
       </Button>
-    ),
+    ) },
   },
   argTypes: {
     variant: {
@@ -613,11 +629,11 @@ export const Row: Story = {
         </div>
       </>
     ),
-    action: (
+    action: { primary: (
       <Button variant="primary" size="sm">
         Learn more
       </Button>
-    ),
+    ) },
     imageWidth: 'md',
   },
   argTypes: {
@@ -674,11 +690,11 @@ export const RowStatusMeta: Story = {
     children: <CardDescription>Ongoing design partnership for marketing pages.</CardDescription>,
     status: <Badge status="positive">Active</Badge>,
     meta: <DateTime mode="relative" value="2026-11-01T12:00:00Z" />,
-    action: (
+    action: { primary: (
       <Button variant="secondary" size="sm">
         View
       </Button>
-    ),
+    ) },
   },
   decorators: [
     (Story) => (
@@ -703,11 +719,11 @@ export const StackStatusMeta: Story = {
     children: <CardDescription>Ongoing design partnership for marketing pages.</CardDescription>,
     status: <Badge status="positive">Active</Badge>,
     meta: <DateTime mode="relative" value="2026-11-01T12:00:00Z" />,
-    action: (
+    action: { primary: (
       <Button variant="secondary" size="sm">
         View
       </Button>
-    ),
+    ) },
   },
   decorators: [
     (Story) => (

@@ -28,7 +28,7 @@ describe.each(['row', 'stack'] as const)('Card layout="%s" status + meta', (layo
   });
 
   it('puts meta after the body children and before the action', () => {
-    const html = render({ layout, meta: 'M', action: 'A', children: 'BODY' });
+    const html = render({ layout, meta: 'M', action: { primary: createElement('button', null, 'A') }, children: 'BODY' });
     const at = (s: string) => html.indexOf(s);
     expect(at('BODY')).toBeLessThan(at(`bds-card__${layout}-meta`));
     expect(at(`bds-card__${layout}-meta`)).toBeLessThan(at(`bds-card__${layout}-action`));

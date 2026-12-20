@@ -7,6 +7,7 @@ import { Stat, type StatProps } from '../Stat';
 import { Dot, type DotTone } from '../Dot';
 import { Button } from '../Button';
 import { ButtonGroup } from '../ButtonGroup';
+import { renderActionSlots, type SectionActions } from '../ButtonGroup/actionSlots';
 import { DateTime } from '../DateTime';
 import { Icon } from '../Icon';
 import type { ServiceLine } from '../ServiceTag/service-config';
@@ -278,8 +279,13 @@ interface CardAnatomyProps extends CardBaseProps {
   titleAs?: CardHeadingLevel;
   /** Body content under the title (`stack`/`row`). Arbitrary ReactNode; the card owns only the column rhythm. */
   children?: ReactNode;
-  /** Trailing action — bottom-anchored in `stack`/`row`, inline-right in `metric`/`control`. */
-  action?: ReactNode;
+  /**
+   * Trailing actions as slots — bottom-anchored in `stack`/`row`, inline-right in
+   * `metric`/`control`. Max 1 `primary` + 1 `secondary` (or two `secondary`), size
+   * `sm`; `destructive` goes in the "⋯" menu and is not counted. A third action is
+   * a type error. In `control`, the status-owned Retry sits before these.
+   */
+  action?: SectionActions;
   /** Overlay badge anchored to the media corner (`stack`); the leading badge in `control`. */
   badge?: ReactNode;
   /** Trailing indicator (`stack`/`row`) — a `Badge` / `Tag` / `Dot`. An indicator goes here, never in `action`. Renders nothing when omitted. */
@@ -518,8 +524,8 @@ function controlActions(
   status: CardControlConnectionStatus | undefined,
   { action, readOnly, manageHref, onSetup, onRetry, onEnable }: Pick<
     CardAnatomyProps,
-    'action' | 'readOnly' | 'manageHref' | 'onSetup' | 'onRetry' | 'onEnable'
-  >,
+    'readOnly' | 'manageHref' | 'onSetup' | 'onRetry' | 'onEnable'
+  > & { action?: ReactNode },
 ): ReactNode {
   if (readOnly) {
     return (
@@ -568,7 +574,7 @@ function renderAnatomy({
   title,
   titleAs: Heading = 'h3',
   children,
-  action,
+  action: actionSlots,
   badge,
   status,
   meta,
@@ -598,6 +604,7 @@ function renderAnatomy({
   style,
   ...rest
 }: CardAnatomyProps) {
+  const action = renderActionSlots(actionSlots, 'card');
   if (layout === 'control') {
     const resolvedConnectionStatus = resolveRetiredValue(
       'Card',

@@ -42,6 +42,17 @@ export type SectionActions =
       destructive?: ActionElement;
     };
 
+/**
+ * Banner and EmptyState action slots. Max 2: one `primary` + one `secondary`,
+ * size `sm`. No destructive slot — a prompt never carries a destructive action.
+ */
+export type PromptActions = {
+  /** Max 1 — the single highest-emphasis action. */
+  primary?: ActionElement;
+  /** Max 1. */
+  secondary?: ActionElement;
+};
+
 interface Slots {
   primary?: ActionElement;
   secondary?: ActionPair;

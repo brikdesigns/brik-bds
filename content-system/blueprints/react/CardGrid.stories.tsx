@@ -64,7 +64,7 @@ export const Default: Story = {
               }
               overline={<ServiceTag category={item.category} variant="icon-text" size="sm" serviceName={item.title} />}
               badge={item.hasOptions ? <Badge status="positive" size="sm" appearance="solid">Has Options</Badge> : undefined}
-              action={<Button variant="primary" size="sm">Learn more</Button>}
+              action={{ primary: <Button variant="primary" size="sm">Learn more</Button> }}
             >
               <CardDescription>{item.description}</CardDescription>
             </Card>

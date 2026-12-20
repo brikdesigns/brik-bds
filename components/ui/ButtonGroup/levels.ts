@@ -11,11 +11,13 @@ import type { ButtonSize } from '../Button';
  * - `destructive` — where the destructive action goes: `inline` (far left of
  *   the group) or `overflow` (inside the "⋯" Menu).
  *
- * Later levels (card, footer, prompt, table-row, filter-bar) add a row here.
+ * Later levels (footer, table-row, filter-bar) add a row here.
  */
 export const BUTTON_GROUP_LEVELS = {
   page: { max: 3, size: 'md', destructive: 'inline' },
   section: { max: 2, size: 'sm', destructive: 'overflow' },
+  card: { max: 2, size: 'sm', destructive: 'overflow' },
+  prompt: { max: 2, size: 'sm', destructive: 'inline' },
 } as const satisfies Record<string, { max: number; size: ButtonSize; destructive: 'inline' | 'overflow' }>;
 
 /** A container level a `ButtonGroup` can enforce. */

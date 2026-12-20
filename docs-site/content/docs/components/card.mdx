@@ -108,7 +108,7 @@ Under a `layout`, `media` is a plain `ReactNode` instead — pass the `<Frame>`,
   media={<Frame ratio="16-9"><img src="/service.jpg" alt="" /></Frame>}
   badge={<Tag>Featured</Tag>}
   title="Brand identity"
-  action={<Button href="/services/branding" variant="outline" size="sm">Learn more</Button>}
+  action={{ primary: <Button href="/services/branding" variant="outline" size="sm">Learn more</Button> }}
 >
   Logo, type, and color systems built to scale.
 </Card>
@@ -129,7 +129,7 @@ Under a `layout`, `media` is a plain `ReactNode` instead — pass the `<Frame>`,
   media={<Frame ratio="4-3"><img src="/story.jpg" alt="" /></Frame>}
   imageWidth="md"
   title="How Northwind tripled conversions"
-  action={<Button href="/stories/northwind" variant="outline" size="sm">Read the story</Button>}
+  action={{ primary: <Button href="/stories/northwind" variant="outline" size="sm">Read the story</Button> }}
 >
   A ground-up rebrand and site rebuild.
 </Card>
@@ -146,7 +146,7 @@ Under a `layout`, `media` is a plain `ReactNode` instead — pass the `<Frame>`,
   layout="metric"
   overline="Q1 revenue"
   title="$48,250.75"
-  action={<TextLink href="/revenue">Details</TextLink>}
+  action={{ primary: <TextLink href="/revenue">Details</TextLink> }}
 />
 ```
 
@@ -208,7 +208,7 @@ Metric cards in one row use the same slots: all bare (`overline` and `title`), a
   overline="Paid"
   title="3 ($1,200)"
   detail={<><Badge status="positive">Good</Badge><span>Checked today</span><span>Host: Netlify</span></>}
-  action={<Button onClick={refresh}>Refresh</Button>}
+  action={{ primary: <Button onClick={refresh}>Refresh</Button> }}
 />
 
 {/* ✓ one figure, one detail line, one visual, one link */}
@@ -219,7 +219,7 @@ Metric cards in one row use the same slots: all bare (`overline` and `title`), a
   detail="3 invoices"
   trend={{ direction: 'up', delta: '+8% vs last month' }}
   supplementary={<Sparkline label="Paid per month, last 6 months" data={paid} />}
-  action={<TextLink href="/invoices" size="sm">View invoices</TextLink>}
+  action={{ primary: <TextLink href="/invoices" size="sm">View invoices</TextLink> }}
 />
 ```
 
@@ -233,7 +233,7 @@ Metric cards in one row use the same slots: all bare (`overline` and `title`), a
   media={<Logo set="integration" name="notion" />}
   title="Email notifications"
   description="Send a weekly digest to your inbox."
-  action={<Button variant="outline" size="sm">Configure</Button>}
+  action={{ primary: <Button variant="outline" size="sm">Configure</Button> }}
 />
 ```
 
@@ -255,7 +255,7 @@ Metric cards in one row use the same slots: all bare (`overline` and `title`), a
   period="/month"
   badge={<Tag>Most popular</Tag>}
   features={['Unlimited projects', 'Priority support', 'Custom domain']}
-  action={<Button variant="primary" size="sm">Get started</Button>}
+  action={{ primary: <Button variant="primary" size="sm">Get started</Button> }}
 >
   <CardDescription>For growing businesses.</CardDescription>
 </Card>
@@ -326,7 +326,7 @@ One flat slot set serves all four arrangements. A slot that a layout does not re
 | `title` | `ReactNode` | — |
 | `titleAs` | `'h2' \| 'h3' \| 'h4'` | `'h3'` |
 | `children` | `ReactNode` | — |
-| `action` | `ReactNode` | — |
+| `action` | `SectionActions` | — |
 | `badge` | `ReactNode` | — |
 | `variant` | `'borderless' \| 'elevated' \| 'raised'` | — |
 | `serviceLine` | `CardServiceLine` (service line) | — |

@@ -32,7 +32,7 @@ The most common form — a primary action button to seed the empty state.
 <EmptyState
   title="No projects yet"
   description="Create your first project to get started."
-  buttonProps={{ children: 'Create project', onClick: handleCreate }}
+  actions={{ primary: <Button onClick={handleCreate}>Create project</Button> }}
 />
 ```
 
@@ -49,7 +49,7 @@ When there's no action to recommend (e.g. waiting for someone else, or search-no
 
 ### Custom content
 
-Replace the default button slot with `children` for non-Button actions (links, multiple buttons, illustrations).
+Use `children` for content below the actions that is not a Button (links, illustrations). Actions stay in the `actions` slot.
 
 ```tsx
 <EmptyState title="Connect an integration">
@@ -90,7 +90,7 @@ Inside a Card, Drawer or Table that already provides a surface, set `inline` to 
 ## Accessibility
 
 - Renders a `<div>` with the title as a heading. Use sensible heading hierarchy in the surrounding page.
-- The optional action button gets full Button accessibility (keyboard, focus, aria).
+- The action buttons get full Button accessibility (keyboard, focus, aria).
 
 ## API
 
@@ -99,8 +99,8 @@ Inside a Card, Drawer or Table that already provides a surface, set `inline` to 
 |---|---|---|
 | `title` | `string` *(required)* | — |
 | `description` | `string` | — |
-| `buttonProps` | `{ children: ReactNode; onClick?: MouseEventHandler<HTMLButtonElement>; iconPurpose?: 'edit' \| 'delete' \| 'add' \| 'upload' \| 'download' \| 'previous' \| 'next' \| 'menu'; }` | — |
-| `children` | `ReactNode` (replaces button) | — |
+| `actions` | `PromptActions` (`{ primary?; secondary? }` — max 1 each, size `sm`) | — |
+| `children` | `ReactNode` (below the text and actions) | — |
 | `media` | `ReactNode` | — |
 | `inline` | `boolean` (strips background, border, min-height) | — |
 
