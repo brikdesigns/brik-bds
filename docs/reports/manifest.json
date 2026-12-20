@@ -2,7 +2,7 @@
   "schema": 1,
   "generated_by": "brikdesigns/brik-llm:scripts/reports/report-meta.py",
   "contract": "docs/reports/README.md#metadata-contract",
-  "count": 24,
+  "count": 25,
   "reports": [
     {
       "path": "docs/reports/2026-09-26-foundations-disconnect-assessment.html",
@@ -195,6 +195,28 @@
         "brik-client-portal#6896",
         "brik-client-portal#6897",
         "brik-client-portal#6898"
+      ]
+    },
+    {
+      "path": "docs/reports/container-header-audit-2026-12-20.html",
+      "title": "Container Header Audit",
+      "status": "active",
+      "type": "audit",
+      "themes": [
+        "design-system"
+      ],
+      "subject": "bds",
+      "owner": "nstaner",
+      "generated": "2026-12-20",
+      "supersedes": "none",
+      "cadence": "once",
+      "source": "manual",
+      "followups": [
+        "brikdesigns/brik-bds#3628",
+        "brikdesigns/brik-bds#3629",
+        "brikdesigns/brik-bds#3630",
+        "brikdesigns/brik-bds#3631",
+        "brikdesigns/brik-client-portal#8611"
       ]
     },
     {

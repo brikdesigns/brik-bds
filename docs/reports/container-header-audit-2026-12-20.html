@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- report-meta: contract in docs/reports/README.md (ADR-046) -->
+<meta name="report-status" content="active">
+<meta name="report-type" content="audit">
+<meta name="report-themes" content="design-system">
+<meta name="report-subject" content="bds">
+<meta name="report-owner" content="nstaner">
+<meta name="report-generated" content="2026-12-20">
+<meta name="report-supersedes" content="none">
+<meta name="report-cadence" content="once">
+<meta name="report-source" content="manual">
+<meta name="report-follow-up" content="brikdesigns/brik-bds#3628">
+<meta name="report-follow-up" content="brikdesigns/brik-bds#3629">
+<meta name="report-follow-up" content="brikdesigns/brik-bds#3630">
+<meta name="report-follow-up" content="brikdesigns/brik-bds#3631">
+<meta name="report-follow-up" content="brikdesigns/brik-client-portal#8611">
+<!-- /report-meta -->
+<title>Container Header Audit</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font: 15px/1.55 -apple-system, "Segoe UI", sans-serif; max-width: 72rem; margin: 2rem auto; padding: 0 1rem; color: #222; background: #fff; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.2rem; margin-top: 2.25rem; border-bottom: 1px solid #ddd; padding-bottom: .25rem; }
+  table { border-collapse: collapse; width: 100%; margin: .75rem 0; font-size: 14px; }
+  th, td { border: 1px solid #ccc; padding: .35rem .5rem; text-align: left; vertical-align: top; }
+  th { background: #f4f4f4; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: .92em; background: #f3f3f3; padding: 0 .2em; overflow-wrap: anywhere; }
+  .answer { background: #eef6ff; border-left: 4px solid #2b6cb0; padding: .75rem 1rem; margin: 1rem 0; }
+  .quote { background: #fff4e5; border-left: 4px solid #dd6b20; padding: .5rem 1rem; margin: .75rem 0; }
+  .wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+
+<h1>Container Header Audit — 2026-12-20</h1>
+<p>For <a href="https://github.com/brikdesigns/brik-bds/issues/3604">brikdesigns/brik-bds#3604</a>, part of <a href="https://github.com/brikdesigns/brik-bds/issues/3599">#3599</a>. BDS read at <code>main</code> @ <code>57f70c8a</code>; portal read at <code>origin/staging</code> @ <code>51f27b78d</code>.</p>
+
+<div class="quote">
+<p>OPERATOR SAID 2026-12-18 (chat, <code>8eede0f8-3bc8-42e3-bd9f-513caef96ee4.jsonl:249</code>): "DataSection should have an header element that includes a title, button-group. […] 4 - let's surface a warning alert banner instead - good callout. This is a more elegant way to surface a temporary message vs wedging elements into our components to support edge cases."</p>
+<p>OPERATOR SAID 2026-12-18 (chat, <code>8eede0f8-3bc8-42e3-bd9f-513caef96ee4.jsonl:308</code>): "2 - For instances with a month-picker, let's identify where these exist. We also have filter-bars (note: our calendar toolbar and filter bars are in a simliar family or function since they provide a header element to a larger component. We can perform a seperate audit on this topic."</p>
+</div>
+
+<div class="answer">
+<p><strong>Rule: a container header has four slots in this order — title, subtitle, control, actions. The title and subtitle are text. The control is at most one non-button control that changes what the body shows, and it never counts toward the button max. The actions are the typed button slots for the container's level.</strong> Confidence: high. It extends canon that already exists (<code>data-section.mdx:130-141</code>, <code>composition-layers.mdx:112-120</code>); what is missing is enforcement in the types, a control slot on PageHeader, and a shared toolbar pattern.</p>
+<ul>
+<li><strong><code>subtitle</code>: plain text only.</strong> DataSection's becomes <code>string</code>, like PageHeader's and BoardHeader's. No badge fits in a header; status is a body <code>Field</code> or, for a section-wide alert, a <code>Banner</code> (brik-client-portal#8559). → <a href="https://github.com/brikdesigns/brik-bds/issues/3628">#3628</a></li>
+<li><strong><code>headerControl</code>: keep it, one control, never status, never a filter row.</strong> A period control such as the month picker belongs in the header of the container whose body it scopes, so a page-wide range needs a control slot on PageHeader instead of a button slot. → <a href="https://github.com/brikdesigns/brik-bds/issues/3629">#3629</a></li>
+<li><strong>CalendarToolbar and FilterBar: one toolbar pattern.</strong> FilterBar gets CalendarToolbar's view switch, and both bars' <code>actions</code> become typed. → <a href="https://github.com/brikdesigns/brik-bds/issues/3630">#3630</a></li>
+<li><strong>AppBar is not in the family.</strong> It is the app-shell bar, not the header of a data container. No change.</li>
+<li>Gap found on the way: Collapsible and CollapsibleCard <code>headerActions</code> are untyped although <code>actionSlots.tsx</code> lists them as section level. → <a href="https://github.com/brikdesigns/brik-bds/issues/3631">#3631</a></li>
+<li>Portal sites that break the rule → <a href="https://github.com/brikdesigns/brik-client-portal/issues/8611">brik-client-portal#8611</a>, blocked by #3628.</li>
+</ul>
+</div>
+
+<h2>1. Method</h2>
+<table>
+<tr><th>Step</th><th>What it read</th><th>Positive control</th></tr>
+<tr><td>BDS slots</td><td>The props and render of <code>DataSection.tsx</code>, <code>CalendarToolbar.tsx</code>, <code>AppBar.tsx</code>, <code>FilterBar.tsx</code>, plus <code>PageHeader.tsx</code> and <code>SectionHeader.tsx</code> for the rule's edges, read whole</td><td>A <code>git grep</code> for header slot props across <code>components/ui/*.tsx</code> found the same slots plus Collapsible's <code>headerActions</code></td></tr>
+<tr><td>Existing canon</td><td><code>brik-rag query "DataSection header subtitle headerControl badge status in section header"</code> → <code>data-section.mdx</code> § Slot contents and <code>composition-layers.mdx</code> § Control bar or section header</td><td>The query also returned the PageHeader props chunk, which matches <code>PageHeader.tsx:48</code></td></tr>
+<tr><td>Portal population</td><td>Every <code>.tsx</code> under <code>src/</code> at <code>origin/staging</code>, by JSX tag with a brace-balanced scan of each opening tag: 272 <code>&lt;DataSection</code> in 87 files, 59 <code>&lt;FilterBar</code> in 55 files, 0 files naming <code>CalendarToolbar</code>, 0 naming <code>AppBar</code></td><td>The first <code>git grep -E</code> pass returned 0 PageHeader files, a broken instrument (ERE has no <code>\b</code>); redone with <code>-P</code>: 10 PageHeader files. <code>incompleteBadge</code> returned 10 references, matching brik-client-portal#8559's sites</td></tr>
+</table>
+
+<h2>2. Header slots by component</h2>
+<div class="wrap"><table>
+<tr><th>Component</th><th>Heads</th><th>Title</th><th>Subtitle</th><th>Control</th><th>Actions</th></tr>
+<tr><td>DataSection</td><td>A record's fields</td><td><code>title?: string</code>, <code>h2</code>/<code>h3</code> (<code>DataSection.tsx:34</code>, <code>:62</code>)</td><td><code>subtitle?: ReactNode</code> (<code>:36</code>), rendered in a <code>&lt;p&gt;</code> (<code>:125</code>)</td><td><code>headerControl?: ReactNode</code> (<code>:50</code>), centred in a <code>1fr auto 1fr</code> grid (<code>:128-130</code>, <code>DataSection.css:72-88</code>)</td><td><code>actions?: SectionActions</code> (<code>:42</code>): max 2, <code>sm</code>, destructive in "⋯" (<code>:132</code>)</td></tr>
+<tr><td>CalendarToolbar</td><td>A calendar display</td><td><code>title: ReactNode</code>, <code>h2</code>/<code>h3</code>, <code>aria-live</code> (<code>CalendarToolbar.tsx:24</code>, <code>:162-164</code>)</td><td>none</td><td>Fixed prev / Today / next nav (<code>:142-160</code>); filters as <code>children</code>, folding into a popover below 600px (<code>:55</code>, <code>:166-179</code>); view switch <code>views</code> (<code>:43-49</code>, <code>:181-191</code>)</td><td><code>actions?: ReactNode</code> (<code>:59</code>), "never primary" in JSDoc only; stays visible when collapsed (<code>:193-195</code>)</td></tr>
+<tr><td>FilterBar</td><td>A table, list, board or card grid</td><td><code>title?: ReactNode</code>, <code>h2</code>/<code>h3</code> (<code>FilterBar.tsx:30</code>, <code>:218</code>) + result <code>Counter</code> (<code>:219-224</code>)</td><td>none</td><td>Filters as <code>children</code> + Clear, folding into a popover below 600px (<code>:49</code>, <code>:233-248</code>); <code>search</code> (<code>:89</code>, <code>:250-254</code>); no view switch</td><td><code>actions?: ReactNode</code> (<code>:65</code>), "never primary" in JSDoc only (<code>:62</code>); size injected (<code>:256-264</code>)</td></tr>
+<tr><td>AppBar</td><td>The app shell, not a container</td><td>none — <code>breadcrumbs</code> (<code>AppBar.tsx:11</code>)</td><td>none</td><td>none</td><td><code>actions?: ReactNode</code> (<code>:16</code>) + <code>utilities</code> (<code>:21</code>)</td></tr>
+<tr><td colspan="6"><em>Edges of the rule, for reference:</em></td></tr>
+<tr><td>PageHeader</td><td>The page</td><td><code>title: string</code>, <code>h1</code></td><td><code>subtitle?: string</code> (<code>PageHeader.tsx:48</code>)</td><td>none — a dashboard range takes <code>actions.secondary</code> (<code>dashboard.mdx:26</code>)</td><td><code>actions?: PageActions</code> (<code>:68</code>): max 3, <code>md</code></td></tr>
+<tr><td>BoardHeader</td><td>A board column</td><td>—</td><td><code>subtitle?: string</code> (<code>Board/BoardHeader.tsx:27</code>)</td><td>—</td><td>—</td></tr>
+<tr><td>Collapsible / CollapsibleCard</td><td>A disclosure section</td><td>—</td><td>—</td><td>—</td><td><code>headerActions?: ReactNode</code> (<code>Collapsible.tsx:24</code>, <code>CollapsibleCard.tsx:31</code>), though <code>ButtonGroup/actionSlots.tsx:23-24</code> names them section level</td></tr>
+</table></div>
+
+<h2>3. The header rule</h2>
+<table>
+<tr><th>Slot</th><th>Holds</th><th>Never</th><th>Counts toward the button max</th></tr>
+<tr><td>Title</td><td>Heading text, <code>h2</code>/<code>h3</code> by outline position (<code>h1</code> in PageHeader)</td><td>Components</td><td>—</td></tr>
+<tr><td>Subtitle</td><td>One line of plain text (<code>string</code>)</td><td>Badge, Tag, Dot, links, formatted components</td><td>—</td></tr>
+<tr><td>Control</td><td>At most one non-button control that changes what the body shows: a period picker, a view switch, a show-archived toggle</td><td>Status; more than one filter (that is a display, so a FilterBar heads it)</td><td>No</td></tr>
+<tr><td>Actions</td><td>The container level's typed slots (<code>button-group.mdx</code> § Button rules by container)</td><td><code>ghost</code>; over the max</td><td>Yes</td></tr>
+</table>
+<p>A toolbar (FilterBar, CalendarToolbar) is the same four slots for a display, with the control slot widened to a filter row, a search field and a view switch, in the order <code>[nav?] [title] [counter?] — [filters] [search?] [views?] [actions]</code>. Its filters fold into a popover below 600px of own width; its actions never fold and are never primary.</p>
+
+<h2>4. Answers to the issue's questions</h2>
+<table>
+<tr><th>Question</th><th>Decision</th><th>Evidence</th><th>Change</th></tr>
+<tr><td>What slots does a container header have, and what may each hold?</td><td>Title, subtitle, control, actions — § 3</td><td>Canon already splits status from header (<code>data-section.mdx:132</code>) and display from record (<code>composition-layers.mdx:116-120</code>); the operator: a header is "a title, button-group" (<code>:249</code>)</td><td>The four sub-issues below write it into the types</td></tr>
+<tr><td>Is <code>subtitle</code> plain text only, so no badge fits?</td><td>Yes: <code>string</code></td><td>54 of 272 portal DataSections pass a <code>subtitle</code>; 4 pass JSX (§ 5). PageHeader and BoardHeader already take <code>string</code></td><td><a href="https://github.com/brikdesigns/brik-bds/issues/3628">#3628</a> (breaking), <a href="https://github.com/brikdesigns/brik-client-portal/issues/8611">portal#8611</a></td></tr>
+<tr><td>Where does a period control such as the month picker belong?</td><td>The header control slot of the container whose body it scopes. Page-wide → PageHeader, which gets <code>headerControl</code>; it never takes a button slot</td><td>One month picker on staging (<code>reporting-tab.tsx:142-155</code>, <code>reporting-month-picker.tsx</code>); the dashboard range canon (<code>dashboards.mdx:65</code>) already puts the page range in the header</td><td><a href="https://github.com/brikdesigns/brik-bds/issues/3629">#3629</a></td></tr>
+<tr><td>Does a non-button header control count toward the page max of 3? (comment on #3604)</td><td>No; it takes its own slot</td><td><code>dashboard.mdx:26</code> spends one of three button slots on a range control</td><td><a href="https://github.com/brikdesigns/brik-bds/issues/3629">#3629</a></td></tr>
+<tr><td>Do CalendarToolbar and FilterBar share one toolbar pattern?</td><td>Yes</td><td>Same <code>sm</code> default (<code>FilterBar.tsx:153</code>, <code>CalendarToolbar.tsx:116</code>), same 600px collapse (<code>:18</code>, <code>:17</code>), same <code>withBarSize</code>. Gaps: FilterBar has no view switch, so the portal puts a <code>SegmentedControl</code> in <code>actions</code> (<code>ops-artifacts-rollup.tsx:47</code>); neither types <code>actions</code></td><td><a href="https://github.com/brikdesigns/brik-bds/issues/3630">#3630</a>; overflow past 4 filters stays with <a href="https://github.com/brikdesigns/brik-bds/issues/3617">#3617</a></td></tr>
+<tr><td>AppBar</td><td>Out of the family; no change</td><td>It fills <code>AppShell</code>'s <code>topBar</code> and holds breadcrumbs and utilities (<code>AppBar.tsx:24-32</code>); 0 portal consumers</td><td>—</td></tr>
+</table>
+
+<h2>5. Portal sites (origin/staging @ 51f27b78d)</h2>
+<p>The issue body counted 1 <code>headerControl</code>. Staging has 7, in 6 files; the body's <code>website-summary-section.tsx</code> subtitle badge is gone (its status is now a body <code>Field</code>, <code>:62-64</code>).</p>
+<div class="wrap"><table>
+<tr><th>Site</th><th>Slot</th><th>Holds</th><th>Verdict</th><th>Owner</th></tr>
+<tr><td><code>company-profile/reporting-tab.tsx:155</code></td><td>headerControl</td><td>Month picker</td><td>Fits</td><td>—</td></tr>
+<tr><td><code>report-history/report-history.tsx:66</code></td><td>headerControl</td><td>"Show Archived (N)" toggle link</td><td>Fits</td><td>—</td></tr>
+<tr><td><code>company-profile/details-tab.tsx:196</code>, <code>:212</code>; <code>sources-tab.tsx:880</code></td><td>headerControl</td><td>"Incomplete" badge</td><td>Status</td><td>brik-client-portal#8559</td></tr>
+<tr><td><code>company-profile/listings-rollup-section.tsx:83</code></td><td>headerControl</td><td>Worst listing status badge</td><td>Status</td><td>portal#8611</td></tr>
+<tr><td><code>company-profile/integrations-section.tsx:53</code></td><td>headerControl</td><td>Two <code>FilterButton</code>s over a card grid</td><td>A display: FilterBar</td><td>portal#8611</td></tr>
+<tr><td><code>customer-story-draft-panel.tsx:116</code></td><td>subtitle</td><td>Status Badge</td><td>Status</td><td>portal#8611</td></tr>
+<tr><td><code>report-history/report-history.tsx:135</code></td><td>subtitle</td><td>Archived badge</td><td>Status</td><td>portal#8611</td></tr>
+<tr><td><code>company-profile/activity-tab.tsx:90</code></td><td>subtitle</td><td>Muted "No URL set" span</td><td>Text in a component</td><td>portal#8611</td></tr>
+<tr><td><code>company-profile/website-health-section.tsx:101</code></td><td>subtitle</td><td>"Last run" + <code>DateTime</code></td><td>Text in a component</td><td>portal#8611</td></tr>
+<tr><td><code>company-profile/campaigns-section.tsx:22</code>, <code>report-history/report-history.tsx:21</code></td><td>subtitle prop</td><td>Forwards <code>ReactNode</code></td><td>Type only</td><td>portal#8611</td></tr>
+<tr><td><code>ops-artifacts-rollup.tsx:47</code></td><td>FilterBar actions</td><td><code>SegmentedControl</code> "Group by"</td><td>A view switch in a button slot</td><td>#3630</td></tr>
+</table></div>
+<p>Unchecked: 50 of the 54 subtitles are strings or template literals and fit; subtitles reached through a variable were followed for the two forwarding props only.</p>
+
+<h2>6. Follow-ups filed (all under #3599)</h2>
+<table>
+<tr><th>Issue</th><th>Change</th><th>Breaking</th></tr>
+<tr><td><a href="https://github.com/brikdesigns/brik-bds/issues/3628">brik-bds#3628</a></td><td>DataSection <code>subtitle</code> takes <code>string</code></td><td>Yes</td></tr>
+<tr><td><a href="https://github.com/brikdesigns/brik-bds/issues/3629">brik-bds#3629</a></td><td>PageHeader <code>headerControl</code>; the dashboard range leaves <code>actions</code></td><td>No</td></tr>
+<tr><td><a href="https://github.com/brikdesigns/brik-bds/issues/3630">brik-bds#3630</a></td><td>FilterBar <code>views</code>; typed toolbar <code>actions</code> on both bars</td><td>Yes</td></tr>
+<tr><td><a href="https://github.com/brikdesigns/brik-bds/issues/3631">brik-bds#3631</a></td><td>Collapsible and CollapsibleCard <code>headerActions</code> take <code>SectionActions</code></td><td>Yes (0 portal uses)</td></tr>
+<tr><td><a href="https://github.com/brikdesigns/brik-client-portal/issues/8611">brik-client-portal#8611</a></td><td>Move status and filters out of DataSection headers; blocked by #3628, after #8561</td><td>—</td></tr>
+</table>
+
+</body>
+</html>
