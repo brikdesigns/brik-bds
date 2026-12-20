@@ -71,7 +71,7 @@ const meta: Meta<typeof Sheet> = {
     },
     footer: {
       control: false,
-      description: 'Custom footer. When provided, overrides mode-driven auto-footer.',
+      description: 'Custom footer slots — `primary`, `secondary`, `destructive` (max 2 non-destructive). When provided, overrides mode-driven auto-footer.',
     },
   },
 };
@@ -448,7 +448,7 @@ export const ReadEditToggle: Story = {
 /**
  * Sheet+page hybrid tables (services, offerings, service_lines,
  * industry_pages) surface three actions in the read-mode footer:
- * `[Close]` (ghost) · `[View details]` (secondary, navigates to the
+ * `[Close]` (secondary) · `[View details]` (secondary, navigates to the
  * full read page) · `[Edit]` (primary, navigates to the edit page).
  *
  * `editTarget="page"` is the semantic hint that `onEdit` navigates
@@ -586,13 +586,11 @@ export const CustomFooter: Story = {
           isOpen={open}
           onClose={close}
           title="Company details"
-          footer={(
-            <>
-              <Button variant="ghost" onClick={close}>Archive</Button>
-              <Button variant="ghost" onClick={close}>Cancel</Button>
-              <Button variant="primary" onClick={close}>Save</Button>
-            </>
-          )}
+          footer={{
+            destructive: <Button variant="negative" onClick={close}>Archive</Button>,
+            secondary: <Button variant="secondary" onClick={close}>Cancel</Button>,
+            primary: <Button variant="primary" onClick={close}>Save</Button>,
+          }}
         >
           <SampleContent />
         </Sheet>

@@ -124,4 +124,17 @@ describe('renderActionSlots', () => {
     expect(out).toContain('bds-button--size-sm');
     expect(out).not.toContain('More actions');
   });
+
+  it('footer: destructive far left, secondary then primary, all md, no overflow', () => {
+    const out = html(
+      renderActionSlots(
+        { primary: btn('Save'), secondary: btn('Cancel'), destructive: btn('Delete', { variant: 'negative' }) },
+        'footer',
+      ),
+    );
+    expect(out).not.toContain('bds-button--size-sm');
+    expect(out).not.toContain('More actions');
+    expect(out.indexOf('>Delete<')).toBeLessThan(out.indexOf('>Cancel<'));
+    expect(out.indexOf('>Cancel<')).toBeLessThan(out.indexOf('>Save<'));
+  });
 });

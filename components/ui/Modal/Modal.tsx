@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useId, useRef } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Button } from '../Button';
 import { CloseButton } from '../CloseButton';
+import { renderActionSlots, type FooterActions } from '../ButtonGroup/actionSlots';
 import { bdsClass, resolveRetiredValue, type ModalAccessibleNameProps } from '../../utils';
 import './Modal.css';
 
@@ -35,8 +36,10 @@ interface ModalDefaultBaseProps extends ModalBaseProps {
   preset?: undefined;
   /** Body content */
   children: ReactNode;
-  /** Optional footer ReactNode (typically Button(s)) */
-  footer?: ReactNode;
+  /** Optional footer action slots — `primary`, `secondary` (Cancel) and `destructive`; max 2 non-destructive. */
+  footer?: FooterActions;
+  /** Non-action footer content (e.g. keyboard hints). Never buttons — those go in `footer`. Ignored when `footer` is set. */
+  footerContent?: ReactNode;
   /** Show the X close button in the header (default true) */
   showCloseButton?: boolean;
 }
@@ -60,8 +63,8 @@ interface ModalConfirmPresetBaseProps extends ModalBaseProps {
   preset: 'confirm';
   /** Description text rendered under the title */
   description?: ReactNode;
-  /** Optional override for the auto-rendered footer */
-  footer?: ReactNode;
+  /** Optional override for the auto-rendered footer — `primary`, `secondary` and `destructive` action slots. */
+  footer?: FooterActions;
   /** Confirm button label (default "Confirm") */
   confirmLabel?: string;
   /** Cancel button label (default "Cancel") */
@@ -99,8 +102,10 @@ export type ModalProps = ModalDefaultProps | ModalConfirmPresetProps;
  * @example Default
  * ```tsx
  * <Modal isOpen={open} onClose={close} title="Edit profile" size="md"
- *   footer={<><Button variant="ghost" onClick={close}>Cancel</Button>
- *            <Button variant="primary" onClick={save}>Save</Button></>}>
+ *   footer={{
+ *     secondary: <Button variant="secondary" onClick={close}>Cancel</Button>,
+ *     primary: <Button variant="primary" onClick={save}>Save</Button>,
+ *   }}>
  *   <ProfileForm />
  * </Modal>
  * ```
@@ -174,7 +179,7 @@ export function Modal(props: ModalProps) {
 }
 
 function renderDefault(
-  { title, children, footer, showCloseButton = true, 'aria-label': ariaLabel }: ModalDefaultProps,
+  { title, children, footer, footerContent, showCloseButton = true, 'aria-label': ariaLabel }: ModalDefaultProps,
   onClose: () => void,
   size: ModalSize,
   titleId: string,
@@ -198,7 +203,11 @@ function renderDefault(
         </div>
       )}
       <div className="bds-modal__body">{children}</div>
-      {footer && <div className="bds-modal__footer">{footer}</div>}
+      {(footer || footerContent) && (
+        <div className="bds-modal__footer">
+          {footer ? renderActionSlots(footer, 'footer') : footerContent}
+        </div>
+      )}
     </Dialog.Content>
   );
 }
@@ -259,7 +268,7 @@ function renderConfirmPreset(
       )}
       {children}
       <div className="bds-modal__confirm-actions">
-        {footer ?? autoFooter}
+        {footer ? renderActionSlots(footer, 'footer') : autoFooter}
       </div>
     </Dialog.Content>
   );

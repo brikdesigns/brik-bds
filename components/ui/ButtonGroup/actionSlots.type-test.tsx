@@ -9,6 +9,8 @@
 import { Banner } from '../Banner';
 import { Button } from '../Button';
 import { Card } from '../Card';
+import { Modal } from '../Modal';
+import { Sheet } from '../Sheet';
 import { EmptyState } from '../EmptyState';
 import { DataSection } from '../DataSection';
 import { PageHeader } from '../PageHeader';
@@ -63,6 +65,17 @@ export function actionSlotsTypeTests() {
       <Banner title="bad" action={{ primary, secondary: [a, b] }} />
       {/* @ts-expect-error — prompts carry no destructive slot */}
       <EmptyState title="bad" actions={{ primary, destructive }} />
+
+      {/* Sheet and Modal footers — Cancel + 1 primary, destructive uncounted (#3619) */}
+      <Sheet isOpen onClose={() => {}} footer={{ primary, secondary: a }} />
+      <Sheet isOpen onClose={() => {}} footer={{ primary, secondary: a, destructive }} />
+      <Modal isOpen onClose={() => {}} aria-label="x" footer={{ primary, secondary: a, destructive }}>x</Modal>
+      {/* @ts-expect-error — a second secondary is a third non-destructive footer action */}
+      <Sheet isOpen onClose={() => {}} footer={{ primary, secondary: [a, b] }} />
+      {/* @ts-expect-error — a second secondary is a third non-destructive footer action */}
+      <Modal isOpen onClose={() => {}} aria-label="x" footer={{ primary, secondary: [a, b] }}>x</Modal>
+      {/* @ts-expect-error — a bare element is not a slot object */}
+      <Sheet isOpen onClose={() => {}} footer={a} />
     </>
   );
 }

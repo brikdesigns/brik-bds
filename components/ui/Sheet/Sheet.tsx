@@ -3,6 +3,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { Icon } from '../Icon';
 import { ArrowLeftBold } from '../../icons';
 import { Button, type ButtonIconPurpose } from '../Button';
+import { renderActionSlots, type FooterActions } from '../ButtonGroup/actionSlots';
 import { CloseButton } from '../CloseButton';
 import { Skeleton } from '../Skeleton';
 import { SheetSection } from '../SheetSection';
@@ -196,7 +197,7 @@ export interface SheetProps {
    * Custom footer. When provided, overrides mode-driven auto-footer.
    * Use this for non-standard action sets.
    */
-  footer?: ReactNode;
+  footer?: FooterActions;
   /**
    * Optional left-aligned ancillary action rendered in the auto-footer
    * alongside the mode-driven primary actions. Suppressed in edit mode.
@@ -373,7 +374,7 @@ export function Sheet({
     if (mode === 'edit' && onSave) {
       return (
         <>
-          <Button variant="ghost" onClick={onCancel ?? onClose}>
+          <Button variant="secondary" onClick={onCancel ?? onClose}>
             {cancelLabel}
           </Button>
           <Button
@@ -390,7 +391,7 @@ export function Sheet({
     if (mode === 'read' && (onEdit || viewDetailsNode)) {
       return (
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="secondary" onClick={onClose}>
             {closeLabel}
           </Button>
           {viewDetailsNode}
@@ -406,7 +407,7 @@ export function Sheet({
   })();
 
   const resolvedFooter = (() => {
-    if (footer !== undefined) return footer;
+    if (footer !== undefined) return renderActionSlots(footer, 'footer');
     if (!secondaryActionNode && !primaryActionsNode) return null;
     return (
       <>
