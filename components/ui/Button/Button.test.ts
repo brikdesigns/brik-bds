@@ -238,3 +238,52 @@ describe('Button icon-only iconPurpose (#3623)', () => {
     expect(warn.mock.calls[0][0]).toContain('iconPurpose');
   });
 });
+
+/**
+ * #3603 — a string label over two words warns once in development; production
+ * renders unchanged. Each warning test uses its own label: the warning dedupes
+ * per label for the life of the module.
+ */
+describe('Button long label warning (#3603)', () => {
+  let warn: ReturnType<typeof vi.spyOn>;
+  beforeEach(() => {
+    warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+  afterEach(() => {
+    warn.mockRestore();
+    vi.unstubAllEnvs();
+  });
+
+  const labelled = (label: string | ReturnType<typeof createElement>, props: Record<string, unknown> = {}) =>
+    renderToStaticMarkup(createElement(Button as never, props, label));
+
+  it('warns once for a 3-word label, however often it renders', () => {
+    labelled('View Custom Standard');
+    labelled('View Custom Standard');
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain('View Custom Standard');
+  });
+
+  it('warns nothing for a 2-word verb-first label', () => {
+    labelled('Add Contact');
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('warns nothing for a 1-word label or a non-string child', () => {
+    labelled('View');
+    labelled(createElement('b', null, 'Too many words in a node'));
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('warns for an anchor button too', () => {
+    labelled('Read the docs', { href: '/docs' });
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  it('warns nothing in production and still renders the full label', () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    const markup = labelled('Production long label here');
+    expect(markup).toContain('Production long label here');
+    expect(warn).not.toHaveBeenCalled();
+  });
+});

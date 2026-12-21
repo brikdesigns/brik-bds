@@ -21,6 +21,8 @@ the publish, and consumers can run `class-hooks-gate consumer <dir>` in CI
 
 **Breaking (consumer API + TS):** `DataSection` `subtitle` is `string`, not `ReactNode` ([#3628](https://github.com/brikdesigns/brik-bds/issues/3628), part of #3599). A one-line description is plain text and never a status, so a Badge, Tag or styled span in `subtitle` now fails typecheck. `PageHeader` and `BoardHeader` already took `string`. Move a status into a `Field` in the body.
 
+**Added:** `Button` logs a development warning, once per label, when a string label is over 2 words ([#3603](https://github.com/brikdesigns/brik-bds/issues/3603), part of #3599). Production renders unchanged. The rule (at most 2 words, verb first) is the Labels row in `button-group.mdx` § Button rules by container.
+
 **Breaking (consumer API + TS):** container action slots are typed and capped ([#3601](https://github.com/brikdesigns/brik-bds/issues/3601), part of #3599). Page and section containers take slot objects instead of any `ReactNode`, so a header over its max fails typecheck. The slots are `PageActions` (`primary`, `secondary` one or two, `destructive`; max 3 plus an uncounted destructive, size `md`) and `SectionActions` (two `secondary`, or `primary` + `secondary`; size `sm`; `destructive` goes in the "⋯" overflow Menu). `ButtonGroup` gains `level="page" | "section"` and `BUTTON_GROUP_LEVELS`; in development it logs a `console.error` for an over-max count or a `ghost` child. Card, Banner, EmptyState, Sheet, Modal, TableActionsCell and FilterBar follow in sibling issues before the release is tagged.
 
 | Component | Prop | Old type | New type |
