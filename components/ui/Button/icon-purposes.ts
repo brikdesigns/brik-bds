@@ -108,7 +108,10 @@ export type ButtonIconOnlyPurpose =
   | 'collapse'
   | 'sidebar'
   | 'dark-mode'
-  | 'light-mode';
+  | 'light-mode'
+  | 'activity'
+  | 'operations'
+  | 'fleet';
 
 /** Icon-only purpose → its one glyph. Single source of truth. */
 export const BUTTON_ICON_ONLY_PURPOSES = {
@@ -172,6 +175,12 @@ export const BUTTON_ICON_ONLY_PURPOSES = {
   'dark-mode': 'ph:moon',
   /** Switch to the light theme. */
   'light-mode': 'ph:sun',
+  /** Open the activity feed (top-bar chrome). */
+  activity: 'ph:lightning',
+  /** Open the operations view (top-bar chrome). */
+  operations: 'ph:gauge',
+  /** Open the agent fleet view (top-bar chrome). */
+  fleet: 'ph:robot',
 } as const satisfies Record<ButtonIconOnlyPurpose, string>;
 
 /**
