@@ -41,7 +41,7 @@ const meta: Meta<typeof Avatar> = {
     appearance: {
       control: 'select',
       options: ['solid', 'subtle'],
-      description: 'Fill for the initials fallback — `solid` (saturated accent, default) or `subtle` (accent tint, dark-ink initials). No effect when an image loads.',
+      description: 'Fill for the initials fallback — `solid` (base accent, default) or `subtle` (accent tint, dark-ink initials). No effect when an image loads.',
     },
   },
 };

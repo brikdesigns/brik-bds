@@ -30,7 +30,7 @@ const meta: Meta<typeof Tag> = {
     appearance: {
       control: 'select',
       options: ['solid', 'subtle', 'outline'],
-      description: 'Fill: `solid` (saturated fill, default), `subtle` (tint fill, dark-ink label), or `outline` (transparent + border). Same three words as Badge.',
+      description: 'Fill: `solid` (base fill, default), `subtle` (tint fill, dark-ink label), or `outline` (transparent + border). Same three words as Badge.',
     },
     color: {
       control: 'select',

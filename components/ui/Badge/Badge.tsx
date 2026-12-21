@@ -36,7 +36,7 @@ export type BadgeDensity = 'comfortable' | 'compact';
 /**
  * Badge fill appearance — the indicator axis shared with Tag (`solid | subtle
  * | outline`) and Avatar (`solid | subtle`).
- * - `solid`   — saturated status-color background, high emphasis.
+ * - `solid`   — base status-color background, high emphasis.
  * - `subtle`  — tint status-color background, dark-ink label, lower emphasis.
  * - `outline` — transparent background, `--bds-text-primary` label, tone-colored border only.
  */
@@ -56,7 +56,7 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   status?: BadgeTone;
   /** Size variant — xs is icon-only (no text) */
   size?: BadgeSize;
-  /** Fill appearance — `solid` (saturated bg), `subtle` (pale bg) or `outline` (border only). */
+  /** Fill appearance — `solid` (base bg), `subtle` (tint bg) or `outline` (border only). */
   appearance?: BadgeAppearance;
   /** Density — `compact` tightens horizontal padding for dense rows. Default `comfortable`. */
   density?: BadgeDensity;

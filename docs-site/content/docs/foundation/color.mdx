@@ -104,7 +104,7 @@ Hover, press, and disabled. These replace `filter: brightness()` and `opacity` h
 
 ## Status
 
-Canonical Figma tokens for positive, negative, and warning states. Background variants are saturated; surface variants are subtle tints.
+Canonical Figma tokens for positive, negative, and warning states. Background variants use the base step; surface variants use the tint.
 
 <ColorGrid
   colors={[
@@ -202,12 +202,12 @@ The set is mirrored 1:1 from the **❖ Brik Brand Kit** Figma library, which is 
 
 | Purpose | Fills from | Use for |
 |---|---|---|
-| `--text-accent-{hue}` | `--color-system-{hue}` — the vivid step | Colored label or icon on a neutral surface |
-| `--background-accent-{hue}` | `--color-system-{hue}` — the vivid step | A saturated fill: a dot, a solid chip, a chart mark |
-| `--border-accent-{hue}` | `--color-system-{hue}` — the vivid step | A hairline or left-rule keyed to the category |
-| `--surface-accent-{hue}` | `--color-system-{hue}-light` — the pale tint | A wash behind content: a callout, a row highlight |
-| `--background-accent-{hue}-tint` | The same pale tint as `--surface-accent-{hue}` | The tint fill of a component: a `subtle` Tag or Avatar |
-| `--page-accent-{hue}` | `--color-system-{hue}-light` — the pale tint | A full-page or section-wide wash |
+| `--text-accent-{hue}` | `--color-system-{hue}` — the base step | Colored label or icon on a neutral surface |
+| `--background-accent-{hue}` | `--color-system-{hue}` — the base step | A base fill: a dot, a solid chip, a chart mark |
+| `--border-accent-{hue}` | `--color-system-{hue}` — the base step | A hairline or left-rule keyed to the category |
+| `--surface-accent-{hue}` | `--color-system-{hue}-light` — the tint | A wash behind content: a callout, a row highlight |
+| `--background-accent-{hue}-tint` | The same tint as `--surface-accent-{hue}` | The tint fill of a component: a `subtle` Tag or Avatar |
+| `--page-accent-{hue}` | `--color-system-{hue}-light` — the tint | A full-page or section-wide wash |
 
 <ColorGrid
   colors={[
@@ -223,12 +223,12 @@ The set is mirrored 1:1 from the **❖ Brik Brand Kit** Figma library, which is 
 **The grid is deliberately not square, because canon isn't.** Two gaps are mirrored from Figma rather than filled in:
 
 - `--page-accent-{hue}` exists for `yellow`, `blue`, `orange` and `red` only — there is no page-level green or purple wash.
-- **`red` is the exception to the system-palette rule.** All five of its purposes alias the **brand poppy** (`#e35335`), not `--color-system-red`. So `--surface-accent-red` is a saturated *fill*, not a pale tint like the other five — it is gated AA rather than AAA in [the matrix](/docs/foundation/color-pairings#the-matrix), and small body copy does not belong on it. `Avatar`'s red initials fill is the shipped consumer.
+- **`red` is the exception to the system-palette rule.** All five of its purposes alias the **brand poppy** (`#e35335`), not `--color-system-red`. So `--surface-accent-red` is a base *fill*, not a tint like the other five — it is gated AA rather than AAA in [the matrix](/docs/foundation/color-pairings#the-matrix), and small body copy does not belong on it. `Avatar`'s red initials fill is the shipped consumer.
 
 Two consequences worth knowing before you reach for one:
 
-- **Put dark ink on a `surface-accent-{hue}`, not `--text-primary`.** The tints hold the same pale value in both themes while `--text-primary` flips to near-white in dark, which lands at 1.2:1. `--text-on-color-light` is the theme-stable pairing and clears AAA on all five tints (AA on the red fill) — the six `accent` rows in [the matrix](/docs/foundation/color-pairings#the-matrix) gate it.
-- **`--text-accent-{hue}` is not a foreground for `--surface-accent-{hue}`.** Same-hue vivid-on-pale only clears AA for `blue`; the other four fall below the 3:1 floor ([#2080](https://github.com/brikdesigns/brik-bds/issues/2080)).
+- **Put dark ink on a `surface-accent-{hue}`, not `--text-primary`.** The tints hold the same value in both themes while `--text-primary` flips to near-white in dark, which lands at 1.2:1. `--text-on-color-light` is the theme-stable pairing and clears AAA on all five tints (AA on the red fill) — the six `accent` rows in [the matrix](/docs/foundation/color-pairings#the-matrix) gate it.
+- **`--text-accent-{hue}` is not a foreground for `--surface-accent-{hue}`.** Same-hue base-on-tint only clears AA for `blue`; the other four fall below the 3:1 floor ([#2080](https://github.com/brikdesigns/brik-bds/issues/2080)).
 
 {/* lint-mdx-tokens-ignore-start — the deprecated alias is the subject of this note */}
 

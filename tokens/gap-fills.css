@@ -118,10 +118,10 @@
      scripts/lint-token-shadowing.mjs rejects.
 
      One value moved in the handover, deliberately. Figma emits
-     --bds-background-neutral as --bds-color-system-neutral (saturated, #363636);
+     --bds-background-neutral as --bds-color-system-neutral (base step, #363636);
      the gap-fill declared --bds-color-system-neutral-light (#d4d4d4). Figma is
      formula-correct per docs/primitives/color — background variants are
-     saturated, surface variants are subtle tints — so the generated value
+     base, surface variants are subtle tints — so the generated value
      stands and the five consumers that wanted the subtle tint moved to
      --bds-surface-neutral, which is the same #d4d4d4 they already rendered.
 

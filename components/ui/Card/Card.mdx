@@ -30,7 +30,7 @@ Cycle `variant` in the Controls panel on the story above — it is a fill/border
 - `filled` (class `bds-card--variant-filled`) — neutral recessed panel: `--bds-surface-secondary` fill with a `--bds-border-muted` border. Use for a grouping container that should read as part of the page rather than a raised object. Not a service-line wash — for that use `serviceLine`.
 - `borderless` — transparent fill, no border, no shadow. Use for cards placed on a colored surface (service-tier or brand-image background) where the `outlined` border ring reads as visual noise. The card inherits the parent surface rather than forcing its own.
 
-The default shape takes `serviceLine` / `serviceLineInverse` too, exactly as the `stack`, `row`, and `pricing` layouts do: `serviceLine` sets the pale `--bds-surface-service-{line}-light` wash, and `serviceLineInverse` swaps it for the theme-flipping `-inverse` surface. Both set only the fill, so the `variant` border stays — never hand-set `backgroundColor` for either.
+The default shape takes `serviceLine` / `serviceLineInverse` too, exactly as the `stack`, `row`, and `pricing` layouts do: `serviceLine` sets the `--bds-surface-service-{line}-light` tint wash, and `serviceLineInverse` swaps it for the theme-flipping `-inverse` surface. Both set only the fill, so the `variant` border stays — never hand-set `backgroundColor` for either.
 
 ### Leading media (avatar / image / logo)
 
@@ -40,7 +40,7 @@ Which of the three renders is content, not a semantic axis — set `media` in th
 
 ### Stack layout
 
-`layout="stack"` — vertical content card and the malleable `CardGrid` cell. Optional top `media`, an `overline` eyebrow, `title`, a `children` body, and a bottom-anchored `action`. All slots are optional so one arrangement serves any content type — service, blog post, customer story, property listing, team bio. `variant` / `serviceLine` set the surface for a cell on a colored grid; `serviceLineInverse` swaps the pale `-light` wash for the theme-flipping `--bds-surface-service-{line}-inverse` surface (white in light, deep hue in dark) — never hand-set `backgroundColor` for it.
+`layout="stack"` — vertical content card and the malleable `CardGrid` cell. Optional top `media`, an `overline` eyebrow, `title`, a `children` body, and a bottom-anchored `action`. All slots are optional so one arrangement serves any content type — service, blog post, customer story, property listing, team bio. `variant` / `serviceLine` set the surface for a cell on a colored grid; `serviceLineInverse` swaps the tint `-light` wash for the theme-flipping `--bds-surface-service-{line}-inverse` surface (white in light, deep hue in dark) — never hand-set `backgroundColor` for it.
 
 <Canvas of={Stories.Stack} />
 

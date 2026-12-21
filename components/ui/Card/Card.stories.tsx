@@ -61,12 +61,12 @@ const meta: Meta<typeof Card> = {
       options: ['none', 'brand', 'marketing', 'information', 'product', 'back-office'],
       mapping: { none: undefined },
       description:
-        'Service-line surface tint (Default shape, `stack`, `row`, `pricing`) — a pale wash keyed to a service line. Sets only the surface; the variant border stays. Default = no tint.',
+        'Service-line surface tint (Default shape, `stack`, `row`, `pricing`) — a tint wash keyed to a service line. Sets only the surface; the variant border stays. Default = no tint.',
     },
     serviceLineInverse: {
       control: 'boolean',
       description:
-        'Resolve `serviceLine` to the theme-flipping `-inverse` service surface (white in light, deep hue in dark) instead of the pale `-light` wash. Needs `serviceLine`. Default = false.',
+        'Resolve `serviceLine` to the theme-flipping `-inverse` service surface (white in light, deep hue in dark) instead of the tint `-light` wash. Needs `serviceLine`. Default = false.',
     },
   },
 };
@@ -563,12 +563,12 @@ export const Stack: Story = {
       options: ['none', 'brand', 'marketing', 'information', 'product', 'back-office'],
       mapping: { none: undefined },
       description:
-        'Service-line surface tint — a pale wash keyed to a service line. Sets only the surface; border/size unchanged. Default = no tint.',
+        'Service-line surface tint — a tint wash keyed to a service line. Sets only the surface; border/size unchanged. Default = no tint.',
     },
     serviceLineInverse: {
       control: 'boolean',
       description:
-        'Resolve `serviceLine` to the theme-flipping `-inverse` service surface (white in light, deep hue in dark) instead of the pale `-light` wash. Needs `serviceLine`. Default = false.',
+        'Resolve `serviceLine` to the theme-flipping `-inverse` service surface (white in light, deep hue in dark) instead of the tint `-light` wash. Needs `serviceLine`. Default = false.',
     },
     titleAs: {
       control: 'inline-radio',
@@ -651,12 +651,12 @@ export const Row: Story = {
       options: ['none', 'brand', 'marketing', 'information', 'product', 'back-office'],
       mapping: { none: undefined },
       description:
-        'Service-line surface tint — a pale wash keyed to a service line. Sets only the surface. Default = no tint.',
+        'Service-line surface tint — a tint wash keyed to a service line. Sets only the surface. Default = no tint.',
     },
     serviceLineInverse: {
       control: 'boolean',
       description:
-        'Resolve `serviceLine` to the theme-flipping `-inverse` service surface (white in light, deep hue in dark) instead of the pale `-light` wash. Needs `serviceLine`. Default = false.',
+        'Resolve `serviceLine` to the theme-flipping `-inverse` service surface (white in light, deep hue in dark) instead of the tint `-light` wash. Needs `serviceLine`. Default = false.',
     },
     titleAs: {
       control: 'inline-radio',
@@ -762,7 +762,7 @@ const TINT_SURFACES = {
 /**
  * Both `serviceLineInverse` values for every service line. Switch the toolbar theme to
  * dark to see `inverse` flip from white to the deep hue while `light` stays a
- * pale wash.
+ * tint wash.
  *
  * @summary serviceLineInverse — light wash vs theme-flipping inverse
  */
