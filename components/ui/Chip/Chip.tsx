@@ -22,7 +22,7 @@ export interface ChipProps extends Omit<HTMLAttributes<HTMLDivElement>, 'childre
   avatar?: ReactNode;
   /** Show dropdown caret */
   showDropdown?: boolean;
-  /** Removable chip — shows X button */
+  /** Removable chip — shows an X button named "Remove {label}" */
   onRemove?: () => void;
   /** Click handler for the chip body */
   onChipClick?: () => void;
@@ -36,20 +36,20 @@ export interface ChipProps extends Omit<HTMLAttributes<HTMLDivElement>, 'childre
  * Pill-shaped with a single hierarchy axis (`primary` / `secondary`).
  *
  * **Action, not indicator.** Chip always represents user-initiated
- * state: filter toggles, selection chips, removable tokens, dropdown
- * triggers. Render a Chip only when `onChipClick`, `onRemove`, or
- * `showDropdown` is wired up. For static status / metadata labels use
- * `Badge` (semantic status) or `Tag` (categorization). See
- * build-standards/indicators for the full decision tree.
+ * state: removable tokens, dropdown triggers, active-filter pills.
+ * Render a Chip only when `onChipClick`, `onRemove`, or `showDropdown`
+ * is wired up. For static status / metadata labels use `Badge`
+ * (semantic status) or `Tag` (categorization). A pill that toggles on
+ * and off is a `FilterToggle` (`aria-pressed`, ADR-045), never a Chip.
+ * See build-standards/indicators for the full decision tree.
  *
  * @example
  * ```tsx
  * <Chip label="All statuses" showDropdown onChipClick={openMenu} />
  * <Chip label="Status: Active" onRemove={() => removeFilter('status')} />
- * <Chip label="Selected" variant="primary" onChipClick={toggle} />
  * ```
  *
- * @summary Compact interactive pill for filtering or selection
+ * @summary Compact interactive pill for removable tokens and filter triggers
  */
 export function Chip({
   label,
@@ -90,6 +90,10 @@ export function Chip({
       tabIndex={onChipClick && !disabled ? 0 : undefined}
       onClick={handleClick}
       onKeyDown={(e) => {
+        // Only keys pressed on the chip body itself. A key bubbling up from the
+        // remove button must keep its default, or preventDefault cancels the
+        // button's own click and Enter/Space never fire onRemove (#3652).
+        if (e.target !== e.currentTarget) return;
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           handleClick();
@@ -105,7 +109,7 @@ export function Chip({
           type="button"
           onClick={handleRemove}
           className="bds-chip__remove bds-chip__icon"
-          aria-label="Remove"
+          aria-label={`Remove ${label}`}
         >
           <Icon icon={X} />
         </button>
