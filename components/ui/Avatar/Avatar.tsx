@@ -32,8 +32,8 @@ export interface AvatarProps extends HTMLAttributes<HTMLDivElement> {
   color?: AvatarColor;
   /**
    * Fill appearance for the initials fallback (no effect when an image loads).
-   * `subtle` swaps the solid accent fill for its tint (`--surface-accent-{color}`
-   * until #3651); with no `color` it is the brand secondary fill. Default `solid`.
+   * `subtle` swaps the solid accent fill for its tint
+   * (`--background-accent-{color}-tint`); with no `color` it is the brand secondary fill. Default `solid`.
    */
   appearance?: AvatarAppearance;
 }

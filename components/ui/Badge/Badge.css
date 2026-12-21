@@ -122,8 +122,8 @@
 
 /* ─── Tone × Solid (default, saturated bg) ───────────────────── */
 /* Badge is a component, so every fill is a `--background-*` token
-   (token-anatomy.mdx § Color anatomy). One known gap until #3651: `subtle`
-   reads `--bds-surface-{tone}` because Figma has no `background/{tone}-tint`. */
+   (token-anatomy.mdx § Color anatomy); `subtle` reads the
+   `--bds-background-{tone}-tint` fill. */
 
 /* Dark label: white on --bds-background-positive (#27ae60) is 2.87:1 (fails AA);
    --bds-text-on-color-light is 6.00:1 in both themes (#995). */
@@ -168,27 +168,27 @@
    tokens/contrast-pairings.json. */
 
 .bds-badge--appearance-subtle.bds-badge--tone-positive {
-  background-color: var(--bds-surface-positive);
+  background-color: var(--bds-background-positive-tint);
   color: var(--bds-text-on-color-light);
 }
 
 .bds-badge--appearance-subtle.bds-badge--tone-warning {
-  background-color: var(--bds-surface-warning);
+  background-color: var(--bds-background-warning-tint);
   color: var(--bds-text-on-color-light);
 }
 
 .bds-badge--appearance-subtle.bds-badge--tone-negative {
-  background-color: var(--bds-surface-negative);
+  background-color: var(--bds-background-negative-tint);
   color: var(--bds-text-on-color-light);
 }
 
 .bds-badge--appearance-subtle.bds-badge--tone-info {
-  background-color: var(--bds-surface-info);
+  background-color: var(--bds-background-info-tint);
   color: var(--bds-text-on-color-light);
 }
 
 .bds-badge--appearance-subtle.bds-badge--tone-neutral {
-  background-color: var(--bds-surface-neutral);
+  background-color: var(--bds-background-neutral);
   color: var(--bds-text-on-color-light);
 }
 

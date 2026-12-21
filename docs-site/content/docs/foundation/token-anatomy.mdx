@@ -238,10 +238,6 @@ Each segment is fixed vocabulary:
 
 A component never reads `--surface-*`. Strength comes from the Foundations steps — tint (`200`), base (`500`), shade (`800`): `--background-{intent}` is the component's solid fill, and a component that wants the tint reads `--background-{intent}-tint`. The text token follows the fill; [Color Pairings](/docs/foundation/color-pairings#the-matrix) names it for each pair. Pick by purpose, never by which value looks right: two tokens that hold the same value today can split in the next theme.
 
-<Callout type="warn">
-  **One known gap, until [#3651](https://github.com/brikdesigns/brik-bds/issues/3651) ships.** Figma has no `background/{intent}-tint` variable yet, so the `subtle` Tag, Badge and Avatar read `--surface-{intent}`. It is the only place a component reads `--surface-*`; do not copy it.
-</Callout>
-
 `color` is **not** a purpose. It is the reserved word that opens a color Primitive (`--color-{family}-{step}`), so a Semantic name never begins with it.
 
 Status and service-line semantic tokens use the **scoped-intent** form — the scope (`service-marketing`) already names the hue, so they never also take a `-brand`/`-primary` role segment. Everything else uses the plain **intent** form.
