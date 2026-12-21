@@ -52,15 +52,22 @@
   --bds-border-chart-info: var(--bds-color-system-blue-500); /** Chart stroke — line, outline, axis series mark. Same value as background/chart/info; this one styles a border/stroke. */
   --bds-border-info: var(--bds-color-system-blue-500);
   --bds-background-negative: var(--bds-color-system-red-500);
+  --bds-background-negative-tint: var(--bds-color-system-red-200);
   --bds-background-positive: var(--bds-color-system-green-500);
+  --bds-background-positive-tint: var(--bds-color-system-green-200);
   --bds-background-warning: var(--bds-color-system-yellow-500);
+  --bds-background-warning-tint: var(--bds-color-system-yellow-200);
   --bds-background-primary-hover: var(--bds-color-grayscale-950);
   --bds-background-secondary-hover: var(--bds-color-grayscale-800);
   --bds-background-secondary-pressed: var(--bds-color-grayscale-950);
   --bds-background-accent-red: var(--bds-color-system-red-500);
+  --bds-background-accent-red-tint: var(--bds-color-system-red-200);
   --bds-background-accent-purple: var(--bds-color-system-purple-500);
+  --bds-background-accent-purple-tint: var(--bds-color-system-purple-200);
   --bds-background-accent-blue: var(--bds-color-system-blue-500);
+  --bds-background-accent-blue-tint: var(--bds-color-system-blue-200);
   --bds-background-accent-green: var(--bds-color-system-green-500);
+  --bds-background-accent-green-tint: var(--bds-color-system-green-200);
   --bds-background-primary: var(--bds-color-grayscale-950);
   --bds-background-primary-pressed: var(--bds-color-grayscale-800);
   --bds-background-secondary: var(--bds-color-grayscale-black);
@@ -70,15 +77,18 @@
   --bds-background-on-color-dark: var(--bds-color-grayscale-white);
   --bds-background-on-color-light: var(--bds-color-grayscale-950);
   --bds-background-accent-yellow: var(--bds-color-system-yellow-500);
+  --bds-background-accent-yellow-tint: var(--bds-color-system-yellow-200);
   --bds-background-neutral: var(--bds-color-grayscale-800);
   --bds-background-disabled: var(--bds-color-grayscale-800); /** Disabled button background (all variants) */
   --bds-background-accent-orange: var(--bds-color-system-orange-500);
+  --bds-background-accent-orange-tint: var(--bds-color-system-orange-200);
   --bds-background-chart-neutral: var(--bds-color-grayscale-800);
   --bds-background-chart-positive: var(--bds-color-system-green-500);
   --bds-background-chart-warning: var(--bds-color-system-yellow-500);
   --bds-background-chart-negative: var(--bds-color-system-red-500);
   --bds-background-chart-info: var(--bds-color-system-blue-500);
   --bds-background-info: var(--bds-color-system-blue-500);
+  --bds-background-info-tint: var(--bds-color-system-blue-200);
   --bds-background-tertiary: var(--bds-color-grayscale-900);
   --bds-background-tertiary-hover: var(--bds-color-grayscale-800);
   --bds-background-tertiary-pressed: var(--bds-color-grayscale-700);

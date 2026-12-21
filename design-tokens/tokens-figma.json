@@ -1548,12 +1548,24 @@
       "$value": "{color.system.red.500}",
       "$type": "color"
     },
+    "negative-tint": {
+      "$value": "{color.system.red.200}",
+      "$type": "color"
+    },
     "positive": {
       "$value": "{color.system.green.500}",
       "$type": "color"
     },
+    "positive-tint": {
+      "$value": "{color.system.green.200}",
+      "$type": "color"
+    },
     "warning": {
       "$value": "{color.system.yellow.500}",
+      "$type": "color"
+    },
+    "warning-tint": {
+      "$value": "{color.system.yellow.200}",
       "$type": "color"
     },
     "primary-hover": {
@@ -1572,16 +1584,32 @@
       "$value": "{color.system.red.500}",
       "$type": "color"
     },
+    "accent-red-tint": {
+      "$value": "{color.system.red.200}",
+      "$type": "color"
+    },
     "accent-purple": {
       "$value": "{color.system.purple.500}",
+      "$type": "color"
+    },
+    "accent-purple-tint": {
+      "$value": "{color.system.purple.200}",
       "$type": "color"
     },
     "accent-blue": {
       "$value": "{color.system.blue.500}",
       "$type": "color"
     },
+    "accent-blue-tint": {
+      "$value": "{color.system.blue.200}",
+      "$type": "color"
+    },
     "accent-green": {
       "$value": "{color.system.green.500}",
+      "$type": "color"
+    },
+    "accent-green-tint": {
+      "$value": "{color.system.green.200}",
       "$type": "color"
     },
     "primary": {
@@ -1620,6 +1648,10 @@
       "$value": "{color.system.yellow.500}",
       "$type": "color"
     },
+    "accent-yellow-tint": {
+      "$value": "{color.system.yellow.200}",
+      "$type": "color"
+    },
     "neutral": {
       "$value": "{color.grayscale.200}",
       "$type": "color"
@@ -1631,6 +1663,10 @@
     },
     "accent-orange": {
       "$value": "{color.system.orange.500}",
+      "$type": "color"
+    },
+    "accent-orange-tint": {
+      "$value": "{color.system.orange.200}",
       "$type": "color"
     },
     "chart": {
@@ -1657,6 +1693,10 @@
     },
     "info": {
       "$value": "{color.system.blue.500}",
+      "$type": "color"
+    },
+    "info-tint": {
+      "$value": "{color.system.blue.200}",
       "$type": "color"
     },
     "overlay": {

@@ -206,7 +206,7 @@ The set is mirrored 1:1 from the **❖ Brik Brand Kit** Figma library, which is 
 | `--background-accent-{hue}` | `--color-system-{hue}` — the vivid step | A saturated fill: a dot, a solid chip, a chart mark |
 | `--border-accent-{hue}` | `--color-system-{hue}` — the vivid step | A hairline or left-rule keyed to the category |
 | `--surface-accent-{hue}` | `--color-system-{hue}-light` — the pale tint | A wash behind content: a callout, a row highlight |
-| `--background-accent-{hue}-tint` | Not in Figma yet ([#3651](https://github.com/brikdesigns/brik-bds/issues/3651)); until then a `subtle` Tag or Avatar reads `--surface-accent-{hue}` | The tint fill of a component: a `subtle` Tag or Avatar |
+| `--background-accent-{hue}-tint` | The same pale tint as `--surface-accent-{hue}` | The tint fill of a component: a `subtle` Tag or Avatar |
 | `--page-accent-{hue}` | `--color-system-{hue}-light` — the pale tint | A full-page or section-wide wash |
 
 <ColorGrid
@@ -287,7 +287,7 @@ The hard reverse across light/dark mode (lightest ↔ darkest), mirroring the re
 
 ### -light and -dark
 
-The tint or shade of a service-line surface: `--surface-service-{line}-light` and `--surface-service-{line}-dark`. Only those ten tokens carry it — no `--background-*-light` exists ([#3252](https://github.com/brikdesigns/brik-bds/pull/3252) retired them; a component's tint is `--background-{intent}-tint`, [#3651](https://github.com/brikdesigns/brik-bds/issues/3651)). Tone shifts the shade; context targets the backdrop. Tone is why scoped context had to be spelled `-on-light`/`-on-dark` — `-light`/`-dark` was already taken.
+The tint or shade of a service-line surface: `--surface-service-{line}-light` and `--surface-service-{line}-dark`. Only those ten tokens carry it — no `--background-*-light` exists ([#3252](https://github.com/brikdesigns/brik-bds/pull/3252) retired them; a component's tint is `--background-{intent}-tint`). Tone shifts the shade; context targets the backdrop. Tone is why scoped context had to be spelled `-on-light`/`-on-dark` — `-light`/`-dark` was already taken.
 
 | You want… | Token |
 |---|---|
@@ -295,7 +295,7 @@ The tint or shade of a service-line surface: `--surface-service-{line}-light` an
 | A service hue tuned for a known backdrop | `--{purpose}-service-{line}-on-{light\|dark}` |
 | An element that hard-flips with the theme | `--{purpose}-inverse` |
 | A tint or shade of a service surface | `--surface-service-{line}-{light\|dark}` |
-| The tint fill of a component (a `subtle` Badge, Tag, Avatar) | `--background-{intent}-tint` ([#3651](https://github.com/brikdesigns/brik-bds/issues/3651)) |
+| The tint fill of a component (a `subtle` Badge, Tag, Avatar) | `--background-{intent}-tint` |
 | A service card surface: neutral white in light, deep tint in dark | `--surface-service-{line}-inverse` |
 
 ## The 11-step scale

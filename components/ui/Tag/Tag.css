@@ -31,8 +31,8 @@
 
 /* ─── Appearance × color (one anatomy with Badge and Avatar) ──── */
 /* A Tag is a component, so every fill is a `--bds-background-*` token
-   (token-anatomy.mdx § Color anatomy). One known gap until #3651: `subtle`
-   reads `--bds-surface-*` because Figma has no `background/{intent}-tint` yet.
+   (token-anatomy.mdx § Color anatomy); `subtle` reads the
+   `--bds-background-{intent}-tint` fill.
    `appearance` picks the treatment, `color` picks the
    family; each pairing below is one rule so the cascade never has to guess.
 
@@ -52,7 +52,7 @@
 }
 
 .bds-tag--appearance-subtle.bds-tag--color-neutral {
-  background-color: var(--bds-surface-neutral);
+  background-color: var(--bds-background-neutral);
   color: var(--bds-text-on-color-light);
 }
 
@@ -72,7 +72,7 @@
 }
 
 .bds-tag--appearance-subtle.bds-tag--color-blue {
-  background-color: var(--bds-surface-accent-blue);
+  background-color: var(--bds-background-accent-blue-tint);
   color: var(--bds-text-on-color-light);
 }
 
@@ -88,7 +88,7 @@
 }
 
 .bds-tag--appearance-subtle.bds-tag--color-green {
-  background-color: var(--bds-surface-accent-green);
+  background-color: var(--bds-background-accent-green-tint);
   color: var(--bds-text-on-color-light);
 }
 
@@ -104,7 +104,7 @@
 }
 
 .bds-tag--appearance-subtle.bds-tag--color-orange {
-  background-color: var(--bds-surface-accent-orange);
+  background-color: var(--bds-background-accent-orange-tint);
   color: var(--bds-text-on-color-light);
 }
 
@@ -120,7 +120,7 @@
 }
 
 .bds-tag--appearance-subtle.bds-tag--color-purple {
-  background-color: var(--bds-surface-accent-purple);
+  background-color: var(--bds-background-accent-purple-tint);
   color: var(--bds-text-on-color-light);
 }
 
@@ -136,7 +136,7 @@
 }
 
 .bds-tag--appearance-subtle.bds-tag--color-yellow {
-  background-color: var(--bds-surface-accent-yellow);
+  background-color: var(--bds-background-accent-yellow-tint);
   color: var(--bds-text-on-color-light);
 }
 
@@ -152,7 +152,7 @@
 }
 
 .bds-tag--appearance-subtle.bds-tag--color-red {
-  background-color: var(--bds-surface-accent-red);
+  background-color: var(--bds-background-accent-red-tint);
   color: var(--bds-text-on-color-light);
 }
 

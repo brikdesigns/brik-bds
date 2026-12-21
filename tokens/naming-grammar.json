@@ -82,7 +82,11 @@
         "gap", "padding", "section", "heading", "display", "body", "label", "subtitle", "icon",
         "shadow", "ease", "content-width", "measure", "z", "shell"
       ],
-      "states": ["hover", "pressed", "disabled"]
+      "states": ["hover", "pressed", "disabled"],
+      "colorModifiers": {
+        "$comment": "#3651. A word that closes the {role} of a colour Semantic to pick a Foundations step other than the one its purpose defaults to. `tint` is the 200 step (#3247 tint / base / shade): --background-{intent}-tint is a component's pale fill, aliasing the same step --surface-{intent} uses, so a component never reads --surface-* (token-anatomy.mdx § Color anatomy).",
+        "values": ["tint"]
+      }
     },
     "component": {
       "body": "{component}[-{part}]-{property}",

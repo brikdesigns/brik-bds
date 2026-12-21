@@ -758,7 +758,7 @@
       "group": "indicator",
       "label": "Subtle indicator label on the neutral pale fill",
       "fg": "--bds-text-on-color-light",
-      "bg": "--bds-surface-neutral",
+      "bg": "--bds-background-neutral",
       "thresholdType": "AA",
       "note": "The `subtle` appearance of Badge, Tag and Avatar (brik-bds#2943). Each --bds-background-{role}-light holds a pale value in BOTH themes, so the label is the theme-stable dark ink --bds-text-on-color-light, never a theme-flipping --bds-text-{role} (OPERATOR CHOSE 2026-11-03). Gated AA, the indicator-label floor; these eleven rows are what stop a future re-point of a -light fill onto a mid-tone step."
     },
@@ -766,70 +766,70 @@
       "group": "indicator",
       "label": "Subtle indicator label on the positive pale fill",
       "fg": "--bds-text-on-color-light",
-      "bg": "--bds-surface-positive",
+      "bg": "--bds-background-positive-tint",
       "thresholdType": "AA"
     },
     {
       "group": "indicator",
       "label": "Subtle indicator label on the warning pale fill",
       "fg": "--bds-text-on-color-light",
-      "bg": "--bds-surface-warning",
+      "bg": "--bds-background-warning-tint",
       "thresholdType": "AA"
     },
     {
       "group": "indicator",
       "label": "Subtle indicator label on the negative pale fill",
       "fg": "--bds-text-on-color-light",
-      "bg": "--bds-surface-negative",
+      "bg": "--bds-background-negative-tint",
       "thresholdType": "AA"
     },
     {
       "group": "indicator",
       "label": "Subtle indicator label on the info pale fill",
       "fg": "--bds-text-on-color-light",
-      "bg": "--bds-surface-info",
+      "bg": "--bds-background-info-tint",
       "thresholdType": "AA"
     },
     {
       "group": "indicator",
       "label": "Subtle indicator label on the accent-blue pale fill",
       "fg": "--bds-text-on-color-light",
-      "bg": "--bds-surface-accent-blue",
+      "bg": "--bds-background-accent-blue-tint",
       "thresholdType": "AA"
     },
     {
       "group": "indicator",
       "label": "Subtle indicator label on the accent-green pale fill",
       "fg": "--bds-text-on-color-light",
-      "bg": "--bds-surface-accent-green",
+      "bg": "--bds-background-accent-green-tint",
       "thresholdType": "AA"
     },
     {
       "group": "indicator",
       "label": "Subtle indicator label on the accent-orange pale fill",
       "fg": "--bds-text-on-color-light",
-      "bg": "--bds-surface-accent-orange",
+      "bg": "--bds-background-accent-orange-tint",
       "thresholdType": "AA"
     },
     {
       "group": "indicator",
       "label": "Subtle indicator label on the accent-purple pale fill",
       "fg": "--bds-text-on-color-light",
-      "bg": "--bds-surface-accent-purple",
+      "bg": "--bds-background-accent-purple-tint",
       "thresholdType": "AA"
     },
     {
       "group": "indicator",
       "label": "Subtle indicator label on the accent-yellow pale fill",
       "fg": "--bds-text-on-color-light",
-      "bg": "--bds-surface-accent-yellow",
+      "bg": "--bds-background-accent-yellow-tint",
       "thresholdType": "AA"
     },
     {
       "group": "indicator",
       "label": "Subtle indicator label on the accent-red pale fill",
       "fg": "--bds-text-on-color-light",
-      "bg": "--bds-surface-accent-red",
+      "bg": "--bds-background-accent-red-tint",
       "thresholdType": "AA"
     },
     {

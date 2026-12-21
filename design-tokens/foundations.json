@@ -5798,6 +5798,15 @@
           ]
         }
       },
+      "negative-tint": {
+        "$type": "color",
+        "$value": "{color.system.red.200}",
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        }
+      },
       "positive": {
         "$type": "color",
         "$value": "{color.system.green.500}",
@@ -5807,9 +5816,27 @@
           ]
         }
       },
+      "positive-tint": {
+        "$type": "color",
+        "$value": "{color.system.green.200}",
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        }
+      },
       "warning": {
         "$type": "color",
         "$value": "{color.system.yellow.500}",
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        }
+      },
+      "warning-tint": {
+        "$type": "color",
+        "$value": "{color.system.yellow.200}",
         "$extensions": {
           "com.figma.scopes": [
             "ALL_SCOPES"
@@ -5852,6 +5879,15 @@
         "$type": "color",
         "$value": "{color.system.red.500}"
       },
+      "accent-red-tint": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "color",
+        "$value": "{color.system.red.200}"
+      },
       "accent-purple": {
         "$extensions": {
           "com.figma.scopes": [
@@ -5860,6 +5896,15 @@
         },
         "$type": "color",
         "$value": "{color.system.purple.500}"
+      },
+      "accent-purple-tint": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "color",
+        "$value": "{color.system.purple.200}"
       },
       "accent-blue": {
         "$extensions": {
@@ -5870,6 +5915,15 @@
         "$type": "color",
         "$value": "{color.system.blue.500}"
       },
+      "accent-blue-tint": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "color",
+        "$value": "{color.system.blue.200}"
+      },
       "accent-green": {
         "$extensions": {
           "com.figma.scopes": [
@@ -5878,6 +5932,15 @@
         },
         "$type": "color",
         "$value": "{color.system.green.500}"
+      },
+      "accent-green-tint": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "color",
+        "$value": "{color.system.green.200}"
       },
       "primary": {
         "$extensions": {
@@ -5960,6 +6023,15 @@
         "$type": "color",
         "$value": "{color.system.yellow.500}"
       },
+      "accent-yellow-tint": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "color",
+        "$value": "{color.system.yellow.200}"
+      },
       "neutral": {
         "$extensions": {
           "com.figma.scopes": [
@@ -5987,6 +6059,15 @@
         },
         "$type": "color",
         "$value": "{color.system.orange.500}"
+      },
+      "accent-orange-tint": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "color",
+        "$value": "{color.system.orange.200}"
       },
       "chart": {
         "neutral": {
@@ -6048,6 +6129,15 @@
         },
         "$type": "color",
         "$value": "{color.system.blue.500}"
+      },
+      "info-tint": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "color",
+        "$value": "{color.system.blue.200}"
       },
       "overlay": {
         "$extensions": {
@@ -6810,6 +6900,15 @@
           ]
         }
       },
+      "negative-tint": {
+        "$type": "color",
+        "$value": "{color.system.red.200}",
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        }
+      },
       "positive": {
         "$type": "color",
         "$value": "{color.system.green.500}",
@@ -6819,9 +6918,27 @@
           ]
         }
       },
+      "positive-tint": {
+        "$type": "color",
+        "$value": "{color.system.green.200}",
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        }
+      },
       "warning": {
         "$type": "color",
         "$value": "{color.system.yellow.500}",
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        }
+      },
+      "warning-tint": {
+        "$type": "color",
+        "$value": "{color.system.yellow.200}",
         "$extensions": {
           "com.figma.scopes": [
             "ALL_SCOPES"
@@ -6864,6 +6981,15 @@
         "$type": "color",
         "$value": "{color.system.red.500}"
       },
+      "accent-red-tint": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "color",
+        "$value": "{color.system.red.200}"
+      },
       "accent-purple": {
         "$extensions": {
           "com.figma.scopes": [
@@ -6872,6 +6998,15 @@
         },
         "$type": "color",
         "$value": "{color.system.purple.500}"
+      },
+      "accent-purple-tint": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "color",
+        "$value": "{color.system.purple.200}"
       },
       "accent-blue": {
         "$extensions": {
@@ -6882,6 +7017,15 @@
         "$type": "color",
         "$value": "{color.system.blue.500}"
       },
+      "accent-blue-tint": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "color",
+        "$value": "{color.system.blue.200}"
+      },
       "accent-green": {
         "$extensions": {
           "com.figma.scopes": [
@@ -6890,6 +7034,15 @@
         },
         "$type": "color",
         "$value": "{color.system.green.500}"
+      },
+      "accent-green-tint": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "color",
+        "$value": "{color.system.green.200}"
       },
       "primary": {
         "$extensions": {
@@ -6972,6 +7125,15 @@
         "$type": "color",
         "$value": "{color.system.yellow.500}"
       },
+      "accent-yellow-tint": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "color",
+        "$value": "{color.system.yellow.200}"
+      },
       "neutral": {
         "$extensions": {
           "com.figma.scopes": [
@@ -6999,6 +7161,15 @@
         },
         "$type": "color",
         "$value": "{color.system.orange.500}"
+      },
+      "accent-orange-tint": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "color",
+        "$value": "{color.system.orange.200}"
       },
       "chart": {
         "neutral": {
@@ -7060,6 +7231,15 @@
         },
         "$type": "color",
         "$value": "{color.system.blue.500}"
+      },
+      "info-tint": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "color",
+        "$value": "{color.system.blue.200}"
       },
       "overlay": {
         "$extensions": {

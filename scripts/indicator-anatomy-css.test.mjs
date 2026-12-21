@@ -2,11 +2,10 @@
  * One indicator anatomy across Badge, Tag and Avatar — the CSS half (brik-bds#2943).
  *
  * Every `appearance × color` / `appearance × tone` combination has a rule, each
- * fill is a `--bds-surface-{tone}` / `--bds-surface-accent-{hue}` token (red and info keep
- * their own `-light` background variables), and Badge,
- * Tag and Avatar CSS read no `--bds-color-*` primitive. (#3246: the `-light`
- * background names were value-neutral aliases of these Figma-backed surface
- * names and are retired.) The
+ * fill is a `--bds-background-{tone}-tint` / `--bds-background-accent-{hue}-tint`
+ * token (neutral reads `--bds-background-neutral`), and Badge, Tag and Avatar
+ * CSS read no `--bds-color-*` primitive and no `--bds-surface-*` (#3651: a
+ * component fill is a background, never a surface). The
  * markup half lives in components/ui/Tag/Tag.appearance.test.ts; this half sits
  * under scripts/ because the `components` project stubs CSS (`?raw` reads '')
  * and carries no node types.
@@ -22,10 +21,12 @@ const css = (name) => readFileSync(join(UI, name, `${name}.css`), 'utf8');
 const HUES = ['blue', 'green', 'orange', 'purple', 'yellow', 'red'];
 const TONES = ['positive', 'warning', 'negative', 'info', 'neutral'];
 
-// The subtle-fill token per hue / tone, all Figma-backed `--bds-surface-*`
-// names (#3246, #3250, #3247).
-const accentFill = (hue) => `--bds-surface-accent-${hue}`;
-const toneFill = (tone) => `--bds-surface-${tone}`;
+// The subtle-fill token per hue / tone, all Figma-backed
+// `--bds-background-*-tint` names (#3651). Neutral has no tint: its
+// background already equals its surface in both modes.
+const accentFill = (hue) => `--bds-background-accent-${hue}-tint`;
+const toneFill = (tone) =>
+  tone === 'neutral' ? '--bds-background-neutral' : `--bds-background-${tone}-tint`;
 
 describe('Tag CSS — appearance × color', () => {
   const tagCss = css('Tag');
@@ -44,7 +45,7 @@ describe('Tag CSS — appearance × color', () => {
     expect(tagCss).toContain(`--bds-border-accent-${hue}`);
   });
 
-  it.each(HUES)('subtle %s fills with its accent surface', (hue) => {
+  it.each(HUES)('subtle %s fills with its accent tint', (hue) => {
     expect(tagCss).toContain(accentFill(hue));
   });
 });
@@ -57,7 +58,7 @@ describe('Badge CSS — subtle and outline', () => {
   });
 
   it.each(['positive', 'warning', 'negative', 'info', 'neutral'])(
-    'subtle %s fills with its tone surface',
+    'subtle %s fills with its tone tint',
     (tone) => {
       expect(badgeCss).toContain(toneFill(tone));
     },
@@ -69,7 +70,7 @@ describe('Badge CSS — subtle and outline', () => {
 });
 
 describe('Avatar CSS — subtle', () => {
-  it.each(HUES)('subtle %s fills with its accent surface', (hue) => {
+  it.each(HUES)('subtle %s fills with its accent tint', (hue) => {
     expect(css('Avatar')).toContain(`.bds-avatar--appearance-subtle.bds-avatar--color-${hue}`);
     expect(css('Avatar')).toContain(accentFill(hue));
   });
@@ -78,5 +79,11 @@ describe('Avatar CSS — subtle', () => {
 describe('indicator CSS reads no color primitive', () => {
   it.each(['Badge', 'Tag', 'Avatar'])('%s.css', (name) => {
     expect(css(name)).not.toMatch(/var\(--bds-color-/);
+  });
+});
+
+describe('indicator CSS reads no surface token (#3651)', () => {
+  it.each(['Badge', 'Tag', 'Avatar'])('%s.css', (name) => {
+    expect(css(name)).not.toMatch(/var\(--bds-surface-/);
   });
 });
