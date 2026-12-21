@@ -121,10 +121,9 @@
 }
 
 /* ─── Tone × Solid (default, saturated bg) ───────────────────── */
-/* Badge is an indicator — a small element placed ON a surface — so every
-   fill is a `--background-*` token. `--surface-*` belongs to the card or menu
-   underneath it and is never read here; the pastel tint of `subtle` is
-   `--bds-background-{tone}-light` (#2943). */
+/* Badge is a component, so every fill is a `--background-*` token
+   (token-anatomy.mdx § Color anatomy). One known gap until #3651: `subtle`
+   reads `--bds-surface-{tone}` because Figma has no `background/{tone}-tint`. */
 
 /* Dark label: white on --bds-background-positive (#27ae60) is 2.87:1 (fails AA);
    --bds-text-on-color-light is 6.00:1 in both themes (#995). */
@@ -161,8 +160,8 @@
   color: var(--bds-text-primary);
 }
 
-/* ─── Tone × Subtle (pale -light fill, dark-ink label) ───────── */
-/* Each `--bds-background-{tone}-light` holds a pale value in BOTH themes, so the
+/* ─── Tone × Subtle (tint fill, dark-ink label) ─────────────── */
+/* Each tint fill holds one value in BOTH themes, so the
    label is the theme-stable dark ink --bds-text-on-color-light, never a
    theme-flipping --bds-text-{tone} (which sank to 2.33:1 on the old fixed-light
    surface tints in dark mode, #2402). Every pair is gated in

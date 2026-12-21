@@ -17,8 +17,8 @@ export type TagDensity = 'comfortable' | 'compact';
  * Tag fill appearance — the indicator axis shared with Badge (`solid | subtle
  * | outline`) and Avatar (`solid | subtle`). Chip is an action, not an
  * indicator, and keeps its own `variant`.
- * - `solid`   — saturated `--bds-background-*` fill with an on-color label.
- * - `subtle`  — pale `--bds-background-*-light` fill with a dark-ink label.
+ * - `solid`   — solid `--bds-background-*` fill with an on-color label.
+ * - `subtle`  — tint fill (`--bds-surface-*` until #3651) with a dark-ink label.
  * - `outline` — transparent fill, `--bds-text-primary` label, border only.
  *
  * Renamed in 0.222: the old `subtle` (transparent + border) is now `outline`,

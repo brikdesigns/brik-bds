@@ -30,13 +30,14 @@
 }
 
 /* ─── Appearance × color (one anatomy with Badge and Avatar) ──── */
-/* A Tag is a small element placed ON a surface, so every fill is a
-   `--bds-background-*` token, never a `--bds-surface-*` one (token-anatomy.mdx,
-   small-element rule). `appearance` picks the treatment, `color` picks the
+/* A Tag is a component, so every fill is a `--bds-background-*` token
+   (token-anatomy.mdx § Color anatomy). One known gap until #3651: `subtle`
+   reads `--bds-surface-*` because Figma has no `background/{intent}-tint` yet.
+   `appearance` picks the treatment, `color` picks the
    family; each pairing below is one rule so the cascade never has to guess.
 
-   solid   — saturated fill + on-color label.
-   subtle  — pale `-light` fill + the dark-ink label `--bds-text-on-color-light`
+   solid   — solid fill + on-color label.
+   subtle  — tint fill + the dark-ink label `--bds-text-on-color-light`
              (theme-stable, never a theme-flipping `--bds-text-{role}`).
    outline — transparent fill + `--bds-text-primary` label + a border only. */
 

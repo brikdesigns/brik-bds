@@ -37,7 +37,7 @@ export type BadgeDensity = 'comfortable' | 'compact';
  * Badge fill appearance — the indicator axis shared with Tag (`solid | subtle
  * | outline`) and Avatar (`solid | subtle`).
  * - `solid`   — saturated status-color background, high emphasis.
- * - `subtle`  — pale `-light` status-color background, dark-ink label, lower emphasis.
+ * - `subtle`  — tint status-color background, dark-ink label, lower emphasis.
  * - `outline` — transparent background, `--bds-text-primary` label, tone-colored border only.
  */
 export type BadgeAppearance = 'solid' | 'subtle' | 'outline';
