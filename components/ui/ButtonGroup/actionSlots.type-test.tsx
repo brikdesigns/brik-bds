@@ -14,6 +14,7 @@ import { Sheet } from '../Sheet';
 import { EmptyState } from '../EmptyState';
 import { DataSection } from '../DataSection';
 import { PageHeader } from '../PageHeader';
+import { Badge } from '../Badge';
 
 const a = <Button variant="secondary">A</Button>;
 const b = <Button variant="secondary">B</Button>;
@@ -38,6 +39,11 @@ export function actionSlotsTypeTests() {
       <DataSection title="bad" actions={{ primary, secondary: [a, b] }} />
       {/* @ts-expect-error — a bare element is not a slot object */}
       <DataSection title="bad" actions={a} />
+
+      {/* DataSection subtitle — plain text only (#3628) */}
+      <DataSection title="ok" subtitle="A one-line description" />
+      {/* @ts-expect-error — a status element is not a string subtitle */}
+      <DataSection title="bad" subtitle={<Badge>Active</Badge>} />
 
       {/* PageHeader — max 3 non-destructive (1 primary + 2 secondary) */}
       <PageHeader title="ok" actions={{ primary, secondary: [a, b] }} />

@@ -33,7 +33,7 @@ export interface DataSectionProps extends Omit<HTMLAttributes<HTMLElement>, 'tit
   /** Section title — renders as a heading element (default `<h2>`). */
   title?: string;
   /** Optional secondary line below the title. */
-  subtitle?: ReactNode;
+  subtitle?: string;
   /**
    * Action slots rendered flush-right of the title row — max 2 (two
    * `secondary`, or `primary` + `secondary`), size `sm`. A `destructive` action
