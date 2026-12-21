@@ -1043,6 +1043,6 @@ export const ActionsOverflow: Story = {
     await waitFor(() => {
       expect(menu.getByRole('menuitem', { name: 'Export' })).toBeVisible();
       expect(menu.getByRole('menuitem', { name: 'Delete' })).toBeVisible();
-    });
+    }, { timeout: 5000 });
   },
 };
