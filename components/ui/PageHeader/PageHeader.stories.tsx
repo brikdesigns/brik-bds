@@ -5,6 +5,7 @@ import { PageHeader } from './PageHeader';
 import { Breadcrumb } from '../Breadcrumb';
 import { TabBar } from '../TabBar';
 import { Button } from '../Button';
+import { Select } from '../Select';
 import { ServiceTag } from '../ServiceTag';
 
 const sampleBreadcrumbs = [
@@ -217,6 +218,38 @@ export const StructuredActions: Story = {
       { label: 'Status', value: 'Active' },
       { label: 'Plan', value: 'Enterprise' },
     ],
+  },
+};
+
+/**
+ * `headerControl` takes a control that changes what the whole page shows — a
+ * dashboard's time range. It is not a button, so it sits before the buttons in
+ * its own slot and does not count toward the page max of 3.
+ * @summary Range control beside 1 primary + 2 secondary buttons
+ */
+export const HeaderControl: Story = {
+  args: {
+    title: 'Overview',
+    subtitle: 'Leads, bookings and revenue.',
+    headerControl: (
+      <Select
+        aria-label="Date range"
+        size="md"
+        defaultValue="30d"
+        options={[
+          { label: 'Last 7 days', value: '7d' },
+          { label: 'Last 30 days', value: '30d' },
+          { label: 'Last 90 days', value: '90d' },
+        ]}
+      />
+    ),
+    actions: {
+      secondary: [
+        <Button key="export" variant="secondary">Export</Button>,
+        <Button key="share" variant="secondary">Share</Button>,
+      ],
+      primary: <Button variant="primary">New Report</Button>,
+    },
   },
 };
 

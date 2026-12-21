@@ -66,6 +66,14 @@ export interface PageHeaderProps extends HTMLAttributes<HTMLDivElement> {
    * size `md`. When set, overrides any mode-driven auto-actions.
    */
   actions?: PageActions;
+  /**
+   * One control that changes what the whole page shows — a time range on a
+   * dashboard. Not a button, so it takes its own slot and is not counted toward
+   * the `actions` max of 3. Renders in the actions column, before the buttons,
+   * and stays in the `compact` variant and when condensed. Same name as
+   * `DataSection`'s `headerControl`.
+   */
+  headerControl?: ReactNode;
   /** Optional `TabBar` (or equivalent) rendered at the bottom of the header — status on lists, topics on records. */
   tabs?: ReactNode;
   /** Key/value pairs rendered below the title row (e.g. Owner, Status, Updated). */
@@ -187,6 +195,7 @@ export function PageHeader({
   badge,
   breadcrumbs,
   actions,
+  headerControl,
   tabs,
   metadata,
   size = 'lg',
@@ -315,7 +324,12 @@ export function PageHeader({
           </div>
           {isFull && subtitle && <p className="bds-page-header__subtitle">{subtitle}</p>}
         </div>
-        {resolvedActions && <div className="bds-page-header__actions">{resolvedActions}</div>}
+        {(headerControl || resolvedActions) && (
+          <div className="bds-page-header__actions">
+            {headerControl}
+            {resolvedActions}
+          </div>
+        )}
       </div>
 
       {isFull && metadata && metadata.length > 0 && (
