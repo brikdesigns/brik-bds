@@ -276,7 +276,7 @@
   --bds-border-service-product: var(--bds-color-purple-500);
   --bds-border-service-marketing: var(--bds-color-green-500);
   --bds-border-accent: var(--bds-color-tan-700);
-  --bds-background-secondary-hover: var(--bds-color-grayscale-800);
+  --bds-background-secondary-hover: var(--bds-color-grayscale-900);
   --bds-background-secondary-pressed: var(--bds-color-grayscale-950);
   --bds-background-accent-red: var(--bds-color-poppy-500);
   --bds-background-accent-red-tint: var(--bds-color-poppy-500);
