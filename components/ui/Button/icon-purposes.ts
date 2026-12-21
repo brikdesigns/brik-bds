@@ -103,7 +103,12 @@ export type ButtonIconOnlyPurpose =
   | 'start'
   | 'complete'
   | 'help'
-  | 'notifications';
+  | 'notifications'
+  | 'expand'
+  | 'collapse'
+  | 'sidebar'
+  | 'dark-mode'
+  | 'light-mode';
 
 /** Icon-only purpose → its one glyph. Single source of truth. */
 export const BUTTON_ICON_ONLY_PURPOSES = {
@@ -157,6 +162,16 @@ export const BUTTON_ICON_ONLY_PURPOSES = {
   help: 'ph:question',
   /** Open notifications. */
   notifications: Bell,
+  /** Reveal a collapsed row or group. */
+  expand: CaretRight,
+  /** Hide an expanded row or group. */
+  collapse: CaretDown,
+  /** Collapse or expand a side panel. */
+  sidebar: 'ph:sidebar-simple',
+  /** Switch to the dark theme. */
+  'dark-mode': 'ph:moon',
+  /** Switch to the light theme. */
+  'light-mode': 'ph:sun',
 } as const satisfies Record<ButtonIconOnlyPurpose, string>;
 
 /**

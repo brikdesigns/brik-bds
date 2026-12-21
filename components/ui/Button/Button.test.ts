@@ -214,6 +214,16 @@ describe('Button icon-only iconPurpose (#3623)', () => {
     },
   );
 
+  it.each([
+    ['expand', 'ph:caret-right'],
+    ['collapse', 'ph:caret-down'],
+    ['sidebar', 'ph:sidebar-simple'],
+    ['dark-mode', 'ph:moon'],
+    ['light-mode', 'ph:sun'],
+  ])('has the %s toggle purpose on %s', (purpose, glyph) => {
+    expect((BUTTON_ICON_ONLY_PURPOSES as Record<string, string>)[purpose]).toBe(glyph);
+  });
+
   it('ignores the text allow-list: a provider that allows nothing still shows the glyph', () => {
     const markup = renderToStaticMarkup(
       createElement(
