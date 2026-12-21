@@ -20,10 +20,10 @@ export type PageActions = {
 };
 
 /**
- * Section-level action slots (DataSection, SectionHeader, ContentBlock,
- * Collapsible, CollapsibleCard headers). Max 2 non-destructive: two
- * `secondary`, or one `primary` + one `secondary`. `destructive` goes into the
- * "⋯" overflow Menu and is not counted.
+ * Section-level action slots (DataSection, SectionHeader, ContentBlock
+ * headers). Max 2 non-destructive: two `secondary`, or one `primary` + one
+ * `secondary`. `destructive` goes into the "⋯" overflow Menu and is not
+ * counted.
  */
 export type SectionActions =
   | {
