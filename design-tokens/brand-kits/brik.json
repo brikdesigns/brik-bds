@@ -1020,7 +1020,7 @@
           ]
         },
         "$type": "color",
-        "$value": "{color.grayscale.100}"
+        "$value": "{color.grayscale.200}"
       },
       "brand-primary": {
         "$extensions": {
@@ -2281,7 +2281,7 @@
           ]
         },
         "$type": "color",
-        "$value": "{color.grayscale.500}"
+        "$value": "{color.grayscale.800}"
       },
       "brand-primary": {
         "$extensions": {
