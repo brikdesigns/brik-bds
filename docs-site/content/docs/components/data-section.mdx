@@ -133,7 +133,7 @@ What each slot holds, and what never goes in it. A fact about the record — a s
 
 | Slot | Holds | Never |
 |---|---|---|
-| `title` / `subtitle` | Heading text; a one-line description | Status |
+| `title` / `subtitle` | Plain text: a heading and a one-line description (`subtitle` is typed `string`) | Status, or any element — a [Badge](/docs/components/badge) in `subtitle` fails typecheck |
 | `actions` | `SectionActions`: at most 2 `sm` secondary text buttons (View · Edit) — [rules](/docs/components/button-group#button-rules-by-container). | [Tag](/docs/components/tag), [Badge](/docs/components/badge), [Dot](/docs/components/dot), raw links, icon-only buttons |
 | `headerControl` | A control that changes the body (toggle, select) | Status |
 | Body `Field` | Every fact about the record | — |
@@ -171,7 +171,7 @@ Button ladder on a record page: one primary in the page header (if any), seconda
 | Prop | Type | Default |
 |---|---|---|
 | `title` | `string` | — |
-| `subtitle` | `ReactNode` | — |
+| `subtitle` | `string` | — |
 | `actions` | `SectionActions` | — |
 | `children` | `ReactNode` | — |
 | `spacing` | `'md' \| 'lg'` | `'lg'` |
