@@ -1883,6 +1883,15 @@
         },
         "$type": "color",
         "$value": "{color.grayscale.white}"
+      },
+      "link": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "color",
+        "$value": "{color.poppy.500}"
       }
     },
     "border": {
@@ -3135,6 +3144,15 @@
         },
         "$type": "color",
         "$value": "{color.grayscale.950}"
+      },
+      "link": {
+        "$extensions": {
+          "com.figma.scopes": [
+            "ALL_SCOPES"
+          ]
+        },
+        "$type": "color",
+        "$value": "{color.poppy.500}"
       }
     },
     "border": {
