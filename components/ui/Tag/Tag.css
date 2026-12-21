@@ -63,7 +63,7 @@
 }
 
 /* accent hues — Avatar.css reads the same six solid pairings. The label on a
-   saturated accent fill is --bds-text-on-color-light: black holds AA across all
+   base accent fill is --bds-text-on-color-light: black holds AA across all
    six, where white would fail on yellow and orange. */
 
 .bds-tag--appearance-solid.bds-tag--color-blue {

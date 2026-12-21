@@ -7,7 +7,7 @@ import { Callout } from 'fumadocs-ui/components/callout';
 
 Badges are an indicator to express statuses (verbs). See [Badge vs Tag](/docs/build-standards/indicators#badge-vs-tag).
 
-Badge displays contextual status. It uses semantic system colors to communicate state at a glance, with `solid` (saturated), `subtle` (pale) and `outline` (border only) appearances for different surface contexts.
+Badge displays contextual status. It uses semantic system colors to communicate state at a glance, with `solid` (base), `subtle` (tint) and `outline` (border only) appearances for different surface contexts.
 
 <ComparisonGrid
   items={[
@@ -69,7 +69,7 @@ Six status colors across four sizes, each available in `solid`, `subtle` and `ou
 
 ### Subtle appearance
 
-Lower-emphasis pale fill (`--bds-background-{tone}-light`) with a dark-ink label (`--bds-text-on-color-light`) in every tone. Use inline with content, in table cells, on cards — anywhere `solid` would over-emphasize.
+Lower-emphasis tint fill (`--bds-background-{tone}-tint`) with a dark-ink label (`--bds-text-on-color-light`) in every tone. Use inline with content, in table cells, on cards — anywhere `solid` would over-emphasize.
 
 <ComponentPreview code={`<BDS.Badge tone="positive" appearance="subtle">Done</BDS.Badge>
 <BDS.Badge tone="info" appearance="subtle">In progress</BDS.Badge>`}>
@@ -140,7 +140,7 @@ Pass `icon` for a leading visual. Required when `size="xs"` (icon-only).
 Per `tone` (`positive`, `warning`, `negative`, `info`, `neutral`):
 
 - `--bds-background-{tone}` — `solid` fill
-- `--bds-background-{tone}-light` — `subtle` fill
+- `--bds-background-{tone}-tint` — `subtle` fill
 - `--bds-border-{tone}` — `outline` edge
 
 ## Related

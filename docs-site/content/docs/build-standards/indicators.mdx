@@ -59,8 +59,8 @@ Badge, Tag and Avatar share one fill vocabulary, so the same word means the same
 
 `appearance` is the fill, and it reads the same everywhere:
 
-- **`solid`** — saturated `--bds-background-*` fill with an on-color label.
-- **`subtle`** — pale `--bds-background-*-light` fill with the dark-ink label `--bds-text-on-color-light`. Brand has no `-light` token; its pale fill is `--bds-background-brand-secondary`.
+- **`solid`** — base `--bds-background-*` fill with an on-color label.
+- **`subtle`** — tint `--bds-background-*-tint` fill with the dark-ink label `--bds-text-on-color-light`. Brand has no `-tint` token; its tint is `--bds-background-brand-secondary`.
 - **`outline`** — transparent fill, `--bds-text-primary` label, border only. Badge and Tag take it; Avatar has no outline.
 
 Chip keeps `variant`: it is an action with hierarchy, not an indicator with a fill form.

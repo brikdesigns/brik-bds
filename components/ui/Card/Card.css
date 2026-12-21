@@ -384,12 +384,12 @@
  *   overline/badge — own their own typography (component-internal)
  */
 
-/* Service-line surface tint — a pale wash keyed to a service line, shared by
+/* Service-line surface tint — a tint wash keyed to a service line, shared by
  * the default card and the stack / row / pricing layouts (the render paths
  * that emit `bds-card--service-line-*`). Sets only the surface (border / shadow
  * unchanged), so it composes with the variant shape. Two-class selectors
  * clear the single-class variant / layout fill regardless of source order.
- * Uses the canonical `--surface-service-{line}-light` pastel step; dark mode
+ * Uses the canonical `--surface-service-{line}-light` tint step; dark mode
  * is handled by the token cascade. Not for combining with `borderless`
  * (transparent by design).
  */
@@ -411,7 +411,7 @@
 
 /* `serviceLineInverse` — the theme-flipping service surface (ADR-012): white
  * in light, the deep hue in dark. Three-class selectors beat the `-light`
- * rules above, so the pale wash only applies when no tone is set.
+ * rules above, so the tint wash only applies when no tone is set.
  */
 .bds-card.bds-card--emphasis-inverse.bds-card--service-line-brand {
   background-color: var(--bds-surface-service-brand-inverse);

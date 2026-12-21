@@ -1,6 +1,6 @@
 {
   "_comment": "Canonical accessible foreground/background token pairings for BDS. SINGLE SOURCE OF TRUTH consumed by: scripts/validate-themes.js (the contrast report — not a gate, ADR-057), stories/ContrastCompliance.stories.tsx (the Storybook dashboard), and the published foundation doc primitives/color-pairings.mdx (its matrix is generated via `node scripts/validate-themes.js --emit-matrix`). Each pairing is evaluated in BOTH the Brik light and dark default themes. thresholdType assignment follows the locked policy below. A sub-threshold ratio is reported, never failed (ADR-057). Add a pairing here; never hardcode a pair list in a consumer.",
-  "policy": "AAA (7:1) for primary body/small text where the surface affords it; AA (4.5:1) for colored brand/service text and on-color neutrals; AA-large (3:1) for large/heading and intentionally-muted/decorative text. Brand-primary fills (CTA buttons/surfaces) and brand accent text hold the vibrant poppy-light brand color (brand-kit canon) and are gated AA-large (3:1) \u2014 UI-component fills + large/bold CTA labels and heading/accent text. Text ON the brand fill is ALWAYS white (--bds-text-on-color-dark) at normal weight, ALL sizes incl. body copy (owner-accepted debt at 3.78:1, ADR-015 + its 2026-09-12 amendment); darkening on-color text to --bds-text-primary or bolding body copy to reach large-text are BOTH DISALLOWED on the brand fill. (Distinct rule: --bds-text-brand-primary \u2014 Poppy-COLORED text on a neutral surface \u2014 still never sizes to small body copy, use --bds-text-primary there; enforced by lint-brand-text, #1064.) Service text-bearing regions use the pale `-lightest` surface step (AAA in light); the mid-tone base step is decorative and gated at AA only.",
+  "policy": "AAA (7:1) for primary body/small text where the surface affords it; AA (4.5:1) for colored brand/service text and on-color neutrals; AA-large (3:1) for large/heading and intentionally-muted/decorative text. Brand-primary fills (CTA buttons/surfaces) and brand accent text hold the vibrant poppy-light brand color (brand-kit canon) and are gated AA-large (3:1) \u2014 UI-component fills + large/bold CTA labels and heading/accent text. Text ON the brand fill is ALWAYS white (--bds-text-on-color-dark) at normal weight, ALL sizes incl. body copy (owner-accepted debt at 3.78:1, ADR-015 + its 2026-09-12 amendment); darkening on-color text to --bds-text-primary or bolding body copy to reach large-text are BOTH DISALLOWED on the brand fill. (Distinct rule: --bds-text-brand-primary \u2014 Poppy-COLORED text on a neutral surface \u2014 still never sizes to small body copy, use --bds-text-primary there; enforced by lint-brand-text, #1064.) Service text-bearing regions use the tint `-lightest` surface step (AAA in light); the mid-tone base step is decorative and gated at AA only.",
   "thresholds": {
     "AAA": 7,
     "AA": 4.5,
@@ -244,7 +244,7 @@
     },
     {
       "group": "service",
-      "label": "Service brand \u2014 text on pale surface",
+      "label": "Service brand \u2014 text on tint surface",
       "fg": "--bds-text-service-brand-on-light",
       "bg": "--bds-surface-service-brand-light",
       "thresholdType": "AAA"
@@ -258,7 +258,7 @@
     },
     {
       "group": "service",
-      "label": "Service marketing \u2014 text on pale surface",
+      "label": "Service marketing \u2014 text on tint surface",
       "fg": "--bds-text-service-marketing-on-light",
       "bg": "--bds-surface-service-marketing-light",
       "thresholdType": "AAA"
@@ -272,7 +272,7 @@
     },
     {
       "group": "service",
-      "label": "Service information \u2014 text on pale surface",
+      "label": "Service information \u2014 text on tint surface",
       "fg": "--bds-text-service-information-on-light",
       "bg": "--bds-surface-service-information-light",
       "thresholdType": "AAA"
@@ -286,7 +286,7 @@
     },
     {
       "group": "service",
-      "label": "Service product \u2014 text on pale surface",
+      "label": "Service product \u2014 text on tint surface",
       "fg": "--bds-text-service-product-on-light",
       "bg": "--bds-surface-service-product-light",
       "thresholdType": "AAA"
@@ -300,7 +300,7 @@
     },
     {
       "group": "service",
-      "label": "Service back-office \u2014 text on pale surface",
+      "label": "Service back-office \u2014 text on tint surface",
       "fg": "--bds-text-service-back-office-on-light",
       "bg": "--bds-surface-service-back-office-light",
       "thresholdType": "AAA"
@@ -652,7 +652,7 @@
       "fg": "--bds-text-on-color-light",
       "bg": "--bds-background-positive",
       "thresholdType": "AA",
-      "note": "Dark badge label on the saturated success fill (6.00:1 both modes). White label was 2.87:1 and failed AA (#995); the fill is light enough that dark text is the accessible pairing."
+      "note": "Dark badge label on the base success fill (6.00:1 both modes). White label was 2.87:1 and failed AA (#995); the fill is light enough that dark text is the accessible pairing."
     },
     {
       "group": "warning",
@@ -676,7 +676,7 @@
       "fg": "--bds-text-on-color-light",
       "bg": "--bds-surface-accent-yellow",
       "thresholdType": "AAA",
-      "note": "The five accent-{hue} tints are the pale system steps (--color-system-{hue}-light), so a dark label is the accessible pairing in BOTH themes. fg MUST be --bds-text-on-color-light, not --bds-text-primary: --bds-text-primary flips to near-white in dark and measures 1.1\u20131.2:1 on these tints \u2014 the same swap-by-theme trap #1017 records for the inverse hero. Added with #2066, which re-pointed --surface-accent-{hue} off the Brand Kit mid-tone ramp (--color-{hue}-light, itself the deprecated -500 alias from #1739) onto the system tints that surface-positive/negative/warning already use; that lifted purple 5.68 -> 12.87 and orange 5.05 -> 12.80 against dark ink. These five rows are what stop a future re-point back onto a mid-tone ramp."
+      "note": "The five accent-{hue} tints are the system tint steps (--color-system-{hue}-light), so a dark label is the accessible pairing in BOTH themes. fg MUST be --bds-text-on-color-light, not --bds-text-primary: --bds-text-primary flips to near-white in dark and measures 1.1\u20131.2:1 on these tints \u2014 the same swap-by-theme trap #1017 records for the inverse hero. Added with #2066, which re-pointed --surface-accent-{hue} off the Brand Kit mid-tone ramp (--color-{hue}-light, itself the deprecated -500 alias from #1739) onto the system tints that surface-positive/negative/warning already use; that lifted purple 5.68 -> 12.87 and orange 5.05 -> 12.80 against dark ink. These five rows are what stop a future re-point back onto a mid-tone ramp."
     },
     {
       "group": "accent",
@@ -712,7 +712,7 @@
       "fg": "--bds-text-on-color-light",
       "bg": "--bds-surface-accent-red",
       "thresholdType": "AA",
-      "note": "The odd one out, and gated AA rather than AAA for that reason. The other five accent surfaces are pale system tints; red has no system tint in canon \u2014 the Figma Brand Kit aliases every accent-red purpose to the brand poppy (color/poppy/light [base], #e35335), so --bds-surface-accent-red is a saturated FILL, not a wash (#2066). Dark ink clears 4.56:1 on it, which is AA for a label but short of the AAA body aim the tints hold. Do not put small body copy on this one; Avatar's red initials fill is the shipped consumer (Avatar.css:30) and it pairs --bds-text-on-color-light."
+      "note": "The odd one out, and gated AA rather than AAA for that reason. The other five accent surfaces are system tints; red has no system tint in canon \u2014 the Figma Brand Kit aliases every accent-red purpose to the brand poppy (color/poppy/light [base], #e35335), so --bds-surface-accent-red is a base FILL, not a wash (#2066). Dark ink clears 4.56:1 on it, which is AA for a label but short of the AAA body aim the tints hold. Do not put small body copy on this one; Avatar's red initials fill is the shipped consumer (Avatar.css:30) and it pairs --bds-text-on-color-light."
     },
     {
       "group": "accent",
@@ -728,7 +728,7 @@
       "fg": "--bds-text-on-color-light-muted",
       "bg": "--bds-surface-accent-purple",
       "thresholdType": "AA",
-      "note": "ADR-046 (#2970): the dark-ink muted step on a pale fill. The purple tint is the darkest of the five accent tints, so it bounds the other four."
+      "note": "ADR-046 (#2970): the dark-ink muted step on a tint fill. The purple tint is the darkest of the five accent tints, so it bounds the other four."
     },
     {
       "group": "neutral",
@@ -756,78 +756,78 @@
     },
     {
       "group": "indicator",
-      "label": "Subtle indicator label on the neutral pale fill",
+      "label": "Subtle indicator label on the neutral tint fill",
       "fg": "--bds-text-on-color-light",
       "bg": "--bds-background-neutral",
       "thresholdType": "AA",
-      "note": "The `subtle` appearance of Badge, Tag and Avatar (brik-bds#2943). Each --bds-background-{role}-light holds a pale value in BOTH themes, so the label is the theme-stable dark ink --bds-text-on-color-light, never a theme-flipping --bds-text-{role} (OPERATOR CHOSE 2026-11-03). Gated AA, the indicator-label floor; these eleven rows are what stop a future re-point of a -light fill onto a mid-tone step."
+      "note": "The `subtle` appearance of Badge, Tag and Avatar (brik-bds#2943). Each --bds-background-{role}-tint holds the same tint step in BOTH themes, so the label is the theme-stable dark ink --bds-text-on-color-light, never a theme-flipping --bds-text-{role} (OPERATOR CHOSE 2026-11-03). Gated AA, the indicator-label floor; these eleven rows are what stop a future re-point of a -light fill onto a mid-tone step."
     },
     {
       "group": "indicator",
-      "label": "Subtle indicator label on the positive pale fill",
+      "label": "Subtle indicator label on the positive tint fill",
       "fg": "--bds-text-on-color-light",
       "bg": "--bds-background-positive-tint",
       "thresholdType": "AA"
     },
     {
       "group": "indicator",
-      "label": "Subtle indicator label on the warning pale fill",
+      "label": "Subtle indicator label on the warning tint fill",
       "fg": "--bds-text-on-color-light",
       "bg": "--bds-background-warning-tint",
       "thresholdType": "AA"
     },
     {
       "group": "indicator",
-      "label": "Subtle indicator label on the negative pale fill",
+      "label": "Subtle indicator label on the negative tint fill",
       "fg": "--bds-text-on-color-light",
       "bg": "--bds-background-negative-tint",
       "thresholdType": "AA"
     },
     {
       "group": "indicator",
-      "label": "Subtle indicator label on the info pale fill",
+      "label": "Subtle indicator label on the info tint fill",
       "fg": "--bds-text-on-color-light",
       "bg": "--bds-background-info-tint",
       "thresholdType": "AA"
     },
     {
       "group": "indicator",
-      "label": "Subtle indicator label on the accent-blue pale fill",
+      "label": "Subtle indicator label on the accent-blue tint fill",
       "fg": "--bds-text-on-color-light",
       "bg": "--bds-background-accent-blue-tint",
       "thresholdType": "AA"
     },
     {
       "group": "indicator",
-      "label": "Subtle indicator label on the accent-green pale fill",
+      "label": "Subtle indicator label on the accent-green tint fill",
       "fg": "--bds-text-on-color-light",
       "bg": "--bds-background-accent-green-tint",
       "thresholdType": "AA"
     },
     {
       "group": "indicator",
-      "label": "Subtle indicator label on the accent-orange pale fill",
+      "label": "Subtle indicator label on the accent-orange tint fill",
       "fg": "--bds-text-on-color-light",
       "bg": "--bds-background-accent-orange-tint",
       "thresholdType": "AA"
     },
     {
       "group": "indicator",
-      "label": "Subtle indicator label on the accent-purple pale fill",
+      "label": "Subtle indicator label on the accent-purple tint fill",
       "fg": "--bds-text-on-color-light",
       "bg": "--bds-background-accent-purple-tint",
       "thresholdType": "AA"
     },
     {
       "group": "indicator",
-      "label": "Subtle indicator label on the accent-yellow pale fill",
+      "label": "Subtle indicator label on the accent-yellow tint fill",
       "fg": "--bds-text-on-color-light",
       "bg": "--bds-background-accent-yellow-tint",
       "thresholdType": "AA"
     },
     {
       "group": "indicator",
-      "label": "Subtle indicator label on the accent-red pale fill",
+      "label": "Subtle indicator label on the accent-red tint fill",
       "fg": "--bds-text-on-color-light",
       "bg": "--bds-background-accent-red-tint",
       "thresholdType": "AA"
@@ -877,11 +877,11 @@
     },
     {
       "group": "indicator",
-      "label": "Subtle Avatar label on the brand pale fill",
+      "label": "Subtle Avatar label on the brand tint fill",
       "fg": "--bds-text-brand-primary",
       "bg": "--bds-background-brand-secondary",
       "thresholdType": "AA-large",
-      "note": "The `subtle` appearance of an Avatar with no `color` (brik-bds#2943). Brand has no `-light` token: its pale fill is --bds-background-brand-secondary, which resolves per theme (tan-100 light, near-black dark). The label is --bds-text-brand-primary, the brand colour's standing accessibility exception (ADR-015), gated AA-large (3:1)."
+      "note": "The `subtle` appearance of an Avatar with no `color` (brik-bds#2943). Brand has no `-tint` token: its tint is --bds-background-brand-secondary, which resolves per theme (tan-100 light, near-black dark). The label is --bds-text-brand-primary, the brand colour's standing accessibility exception (ADR-015), gated AA-large (3:1)."
     },
     {
       "group": "chart",

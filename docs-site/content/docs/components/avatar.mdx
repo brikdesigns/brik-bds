@@ -46,7 +46,7 @@ When `src` is omitted (or fails to load), Avatar generates initials from `name`.
 <Avatar name="Alice Chen" color="purple" />
 ```
 
-`appearance` picks the treatment, the same axis Badge and Tag use. `solid` (default) is the saturated accent fill. `subtle` is its pale `--bds-background-accent-{color}-light` step with a dark-ink label. With no `color`, `subtle` is the pale brand fill.
+`appearance` picks the treatment, the same axis Badge and Tag use. `solid` (default) is the base accent fill. `subtle` is its tint `--bds-background-accent-{color}-tint` step with a dark-ink label. With no `color`, `subtle` is the brand tint fill.
 
 ```tsx
 <Avatar name="Alice Chen" color="purple" appearance="subtle" />

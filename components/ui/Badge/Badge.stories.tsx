@@ -30,7 +30,7 @@ const meta: Meta<typeof Badge> = {
     appearance: {
       control: 'select',
       options: ['solid', 'subtle', 'outline'],
-      description: 'Fill appearance — `solid` (saturated bg), `subtle` (tint bg, dark-ink label) or `outline` (transparent, tone-colored border, `--bds-text-primary` label).',
+      description: 'Fill appearance — `solid` (base bg), `subtle` (tint bg, dark-ink label) or `outline` (transparent, tone-colored border, `--bds-text-primary` label).',
     },
     density: {
       control: 'select',

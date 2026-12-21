@@ -47,7 +47,7 @@ export type CardHeadingLevel = 'h2' | 'h3' | 'h4';
 /**
  * Service-line surface tint for the default card and the `stack`/`row`/`pricing`
  * layouts. Maps to the
- * canonical `--surface-service-{line}-light` pastel surface token — never an
+ * canonical `--surface-service-{line}-light` tint surface token — never an
  * invented name. Excludes the deprecated `service` alias of `ServiceLine`;
  * pass `back-office`.
  */
@@ -240,9 +240,9 @@ interface CardDefaultProps extends CardBaseProps {
    * usual; they render in the content column. Omit for a plain vertical card.
    */
   media?: CardMedia;
-  /** Service-line surface tint — pale wash keyed to a service line. Sets only the surface; the `variant` border stays. */
+  /** Service-line surface tint — a tint wash keyed to a service line. Sets only the surface; the `variant` border stays. */
   serviceLine?: CardServiceLine;
-  /** Resolve `serviceLine` to the theme-flipping `-inverse` service surface (white in light, deep hue in dark) instead of the pale `-light` wash. Needs `serviceLine`. */
+  /** Resolve `serviceLine` to the theme-flipping `-inverse` service surface (white in light, deep hue in dark) instead of the tint `-light` wash. Needs `serviceLine`. */
   serviceLineInverse?: boolean;
   /** Card content — composes `<CardTitle>`, `<CardDescription>`, `<CardFooter>`, etc. */
   children: ReactNode;
@@ -292,9 +292,9 @@ interface CardAnatomyProps extends CardBaseProps {
   status?: ReactNode;
   /** Short fact line under the body (`stack`/`row`) — a `DateTime` or one fact. Renders nothing when omitted. */
   meta?: ReactNode;
-  /** Service-line surface tint (`stack`/`row`/`pricing`) — pale wash keyed to a service line. Border/size unchanged. */
+  /** Service-line surface tint (`stack`/`row`/`pricing`) — a tint wash keyed to a service line. Border/size unchanged. */
   serviceLine?: CardServiceLine;
-  /** Resolve `serviceLine` to the theme-flipping `-inverse` service surface (white in light, deep hue in dark) instead of the pale `-light` wash. Needs `serviceLine`. */
+  /** Resolve `serviceLine` to the theme-flipping `-inverse` service surface (white in light, deep hue in dark) instead of the tint `-light` wash. Needs `serviceLine`. */
   serviceLineInverse?: boolean;
   /** Surface treatment for a cell on a colored grid — `borderless` / `elevated` / `raised` (`stack`). */
   variant?: 'borderless' | 'elevated' | 'raised';

@@ -40,7 +40,7 @@ export interface TagProps extends HTMLAttributes<HTMLSpanElement> {
   /** Size variant — xs is icon-only (no text) */
   size?: TagSize;
   /**
-   * Fill appearance — `solid` (saturated fill), `subtle` (pale fill), or
+   * Fill appearance — `solid` (base fill), `subtle` (tint fill), or
    * `outline` (transparent + border). Default `solid`.
    */
   appearance?: TagAppearance;

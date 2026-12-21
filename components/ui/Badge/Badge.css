@@ -120,7 +120,7 @@
   font-size: var(--bds-label-xl);
 }
 
-/* ─── Tone × Solid (default, saturated bg) ───────────────────── */
+/* ─── Tone × Solid (default, base bg) ───────────────────── */
 /* Badge is a component, so every fill is a `--background-*` token
    (token-anatomy.mdx § Color anatomy); `subtle` reads the
    `--bds-background-{tone}-tint` fill. */

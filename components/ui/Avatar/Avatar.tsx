@@ -7,7 +7,7 @@ export type AvatarStatus = 'online' | 'offline' | 'busy' | 'away';
 export type AvatarColor = 'green' | 'purple' | 'blue' | 'orange' | 'yellow' | 'red';
 /**
  * Fill appearance — the indicator axis shared with Badge and Tag.
- * - `solid`  — saturated fill + on-color initials (default).
+ * - `solid`  — base fill + on-color initials (default).
  * - `subtle` — tint fill + dark-ink initials.
  */
 export type AvatarAppearance = 'solid' | 'subtle';

@@ -19,7 +19,7 @@
 /* Categorical fills for initials avatars — consumers hash a stable key to
    one of six accent hues. Foreground is `--bds-text-on-color-light` (black),
    the documented AA-safe pairing on colored fills (same as Tag's solid
-   appearance); black holds AA across all six mid-saturated system hues,
+   appearance); black holds AA across all six base-step system hues,
    where `--bds-text-inverse` (white) would fail on yellow/orange. */
 
 .bds-avatar--color-green  { background-color: var(--bds-background-accent-green);  color: var(--bds-text-on-color-light); }
