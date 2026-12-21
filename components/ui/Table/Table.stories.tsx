@@ -1040,9 +1040,8 @@ export const ActionsOverflow: Story = {
     await expect(canvas.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole('button', { name: 'More actions' }));
     const menu = within(await within(canvasElement.ownerDocument.body).findByRole('menu'));
-    await waitFor(() => {
-      expect(menu.getByRole('menuitem', { name: 'Export' })).toBeVisible();
-      expect(menu.getByRole('menuitem', { name: 'Delete' })).toBeVisible();
-    }, { timeout: 5000 });
+    // Presence, not visibility: the visual gate pauses the menu's enter animation at opacity 0.
+    await expect(menu.getByRole('menuitem', { name: 'Export' })).toBeInTheDocument();
+    await expect(menu.getByRole('menuitem', { name: 'Delete' })).toBeInTheDocument();
   },
 };
