@@ -67,6 +67,16 @@ export type FooterActions = {
   destructive?: ActionElement;
 };
 
+/**
+ * FilterBar and CalendarToolbar `actions` slot. Max 2, `secondary` only — the
+ * page header owns the page's one primary — size from the bar's `size`. No
+ * destructive slot: a toolbar never carries a destructive action.
+ */
+export type ToolbarActions = {
+  /** Max 2 — one element or a tuple of two. */
+  secondary?: ActionPair;
+};
+
 interface Slots {
   primary?: ActionElement;
   secondary?: ActionPair;

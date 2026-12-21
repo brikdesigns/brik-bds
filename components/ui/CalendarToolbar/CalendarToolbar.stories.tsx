@@ -103,7 +103,7 @@ export const NoFilters: Story = {
 /** @summary With a trailing secondary action after the view switch */
 export const WithActions: Story = {
   render: (args) => (
-    <CalendarToolbar {...args} views={views} view="week" actions={<Button variant="secondary">Export</Button>}>
+    <CalendarToolbar {...args} views={views} view="week" actions={{ secondary: <Button variant="secondary">Export</Button> }}>
       <Select aria-label="Filter by channel" options={channelOptions} />
     </CalendarToolbar>
   ),

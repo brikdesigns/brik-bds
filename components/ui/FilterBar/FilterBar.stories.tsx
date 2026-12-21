@@ -5,7 +5,6 @@ import { FilterBar, type FilterBarProps } from './FilterBar';
 import { FilterButton } from '../FilterButton';
 import { FilterToggle } from '../FilterToggle';
 import { Button } from '../Button';
-import { ButtonGroup } from '../ButtonGroup';
 import { DataSection } from '../DataSection';
 import { PageHeader } from '../PageHeader';
 import type { CounterEmphasis, CounterTone } from '../Counter';
@@ -112,12 +111,16 @@ const meta: Meta<typeof FilterBar> = {
       control: 'inline-radio',
       options: ['xs', 'sm', 'md', 'lg', 'xl'],
       description:
-        'Size of the bar\'s own buttons, forwarded to `actions` children with no `size`. Default `sm` — one step below `md` page-header buttons. Filter-bar buttons are never primary.',
+        'Size of the bar\'s own buttons, forwarded to every `actions` button and the view switch. Default `sm` — one step below `md` page-header buttons. Filter-bar buttons are never primary.',
     },
     actions: {
       control: false,
       description:
-        'Action buttons (typically a `ButtonGroup`) rendered flush-right, after the filter controls. Unlike `children`, `actions` does NOT fold into the `Filters` popover on collapse — it stays reachable at any width.',
+        'Typed toolbar slot, `{ secondary }` only, max 2 — a `primary` or a third `secondary` fails typecheck. Rendered flush-right, after the filter controls, search and view switch. Unlike `children`, `actions` does NOT fold into the `Filters` popover on collapse — it stays reachable at any width.',
+    },
+    views: {
+      control: false,
+      description: 'View-switch segments, same shape as `CalendarToolbar`. Rendered after search, before `actions`. Pair with `view` and `onViewChange`.',
     },
     search: {
       control: false,
@@ -210,13 +213,7 @@ export const NoFilters: Story = {
   render: (args) => (
     <FilterBar
       {...args}
-      actions={
-        <ButtonGroup align="end">
-          <Button variant="primary" size="md">
-            Upload
-          </Button>
-        </ButtonGroup>
-      }
+      actions={{ secondary: <Button variant="secondary">Upload</Button> }}
     />
   ),
 };
@@ -325,15 +322,15 @@ export const Collapsed: Story = {
 };
 
 /* ═══════════════════════════════════════════════════════════════
-   WITH ACTIONS — a primary/secondary ButtonGroup flush-right of the
+   WITH ACTIONS — up to two secondary buttons flush-right of the
    filter controls. Unlike `children`, `actions` is exempt from the
    narrow-own-width collapse (ADR-019): shrink the canvas below ~600px
    and the filter controls fold into the `Filters (N)` popover while
-   the ButtonGroup stays put, so a primary action (e.g. "Assign
-   service") is never hidden behind a popover trigger.
+   the buttons stay put, so an action (e.g. "Assign service") is never
+   hidden behind a popover trigger.
    ═══════════════════════════════════════════════════════════════ */
 
-/** @summary ButtonGroup flush-right, exempt from collapse */
+/** @summary Secondary actions flush-right, exempt from collapse */
 export const WithActions: Story = {
   args: {
     title: 'Engagements',
@@ -378,12 +375,12 @@ export const WithActions: Story = {
         filtered={filteredRows.length}
         activeFilterCount={activeFilterCount}
         onClear={handleClear}
-        actions={
-          <ButtonGroup align="end">
-            <Button variant="outline">Export</Button>
-            <Button variant="secondary">Assign service</Button>
-          </ButtonGroup>
-        }
+        actions={{
+          secondary: [
+            <Button key="export" variant="secondary">Export</Button>,
+            <Button key="assign" variant="secondary">Assign service</Button>,
+          ],
+        }}
       >
         <FilterButton
           label="Industry"
@@ -402,6 +399,42 @@ export const WithActions: Story = {
 };
 
 /* ═══════════════════════════════════════════════════════════════
+   WITH VIEW SWITCH — `views` / `view` / `onViewChange` render a
+   SegmentedControl after search and before `actions`, the same shape
+   as CalendarToolbar. The switch is its own slot, never an `actions`
+   child.
+   ═══════════════════════════════════════════════════════════════ */
+
+/** @summary View switch after search, before actions */
+export const WithViewSwitch: Story = {
+  args: { total: 24, filtered: 24, label: 'documents', title: 'Documents' },
+  render: function Render(args) {
+    const [view, setView] = useState('table');
+    return (
+      <FilterBar
+        {...args}
+        search={{ 'aria-label': 'Search documents' }}
+        views={[
+          { label: 'Table', value: 'table' },
+          { label: 'Board', value: 'board' },
+        ]}
+        view={view}
+        onViewChange={setView}
+        actions={{ secondary: <Button variant="secondary">Export</Button> }}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const group = canvas.getByRole('radiogroup', { name: 'View' });
+    await expect(group).toBeInTheDocument();
+    await expect(within(group).getByRole('radio', { name: 'Table' })).toBeChecked();
+    const actions = canvasElement.querySelector('.bds-filter-bar__actions');
+    await expect(actions?.contains(group)).toBe(false);
+  },
+};
+
+/* ═══════════════════════════════════════════════════════════════
    UNDER PAGE HEADER — hierarchy composition (a layout question, so a
    story rather than a control). The header's `md` buttons sit above
    the bar's `sm` ones; the bar's actions are never primary.
@@ -416,7 +449,7 @@ export const UnderPageHeader: Story = {
         title="Birdwell Mutlak Dentistry"
         actions={{ primary: <Button variant="primary">Upload</Button> }}
       />
-      <FilterBar {...args} onClear={fn()} actions={<ButtonGroup><Button variant="outline">Export</Button></ButtonGroup>} />
+      <FilterBar {...args} onClear={fn()} actions={{ secondary: <Button variant="secondary">Export</Button> }} />
     </>
   ),
 };
@@ -429,7 +462,7 @@ export const InteractionTestSize: Story = {
     <FilterBar
       {...args}
       onClear={fn()}
-      actions={<ButtonGroup><Button variant="outline">Export</Button></ButtonGroup>}
+      actions={{ secondary: <Button variant="secondary">Export</Button> }}
     />
   ),
   play: async ({ canvasElement }) => {

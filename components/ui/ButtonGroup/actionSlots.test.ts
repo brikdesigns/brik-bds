@@ -68,6 +68,13 @@ describe('renderActionSlots', () => {
     expect(out).not.toContain('bds-button--size-sm');
   });
 
+  it('renders toolbar secondaries at the bar size, not the level size', () => {
+    const out = html(renderActionSlots({ secondary: [btn('Export'), btn('Assign')] }, 'toolbar', { size: 'md' }));
+    expect(out).toContain('bds-button--size-md');
+    expect(out).not.toContain('bds-button--size-sm');
+    expect(levelViolations([btn('A'), btn('B'), btn('C')], 'toolbar')).toHaveLength(1);
+  });
+
   it('keeps an explicit child size', () => {
     const out = html(renderActionSlots({ primary: btn('Go', { size: 'lg' }) }, 'page'));
     expect(out).toContain('bds-button--size-lg');

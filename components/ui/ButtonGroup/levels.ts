@@ -21,6 +21,7 @@ export const BUTTON_GROUP_LEVELS = {
   card: { max: 2, size: 'sm', destructive: 'overflow' },
   prompt: { max: 2, size: 'sm', destructive: 'inline' },
   footer: { max: 2, size: 'md', destructive: 'inline' },
+  toolbar: { max: 2, size: 'sm', destructive: 'inline' },
   'table-row': { max: 3, size: 'sm', destructive: 'overflow', folds: true },
 } as const satisfies Record<
   string,

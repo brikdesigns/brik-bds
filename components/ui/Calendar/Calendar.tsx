@@ -13,6 +13,7 @@ import type {
   EventDropArg,
   EventInput,
 } from '@fullcalendar/core';
+import type { ToolbarActions } from '../ButtonGroup/actionSlots';
 import { CalendarToolbar, type CalendarToolbarSize, type CalendarToolbarTitleAs } from '../CalendarToolbar';
 import { bdsClass } from '../../utils';
 import './Calendar.css';
@@ -61,8 +62,8 @@ export interface CalendarProps<TData = unknown>
   filters?: ReactNode;
   /** Number of active filters, shown as `Filters (N)` when the toolbar collapses. */
   activeFilterCount?: number;
-  /** Trailing toolbar actions (never `primary`). */
-  actions?: ReactNode;
+  /** Trailing toolbar actions: `secondary` only, max 2 — see `CalendarToolbar`. */
+  actions?: ToolbarActions;
   /** Toolbar title element. Default `h2`. */
   titleAs?: CalendarToolbarTitleAs;
   /** Toolbar control size. Default `sm`. */

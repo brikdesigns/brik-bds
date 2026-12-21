@@ -93,7 +93,7 @@ export const WithFilters: Story = {
         <Select aria-label="Filter by channel" options={channelOptions} defaultValue="email" />
       </>
     ),
-    actions: <Button variant="secondary">Export</Button>,
+    actions: { secondary: <Button variant="secondary">Export</Button> },
   },
 };
 
