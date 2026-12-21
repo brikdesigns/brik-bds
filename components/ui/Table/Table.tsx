@@ -459,7 +459,7 @@ export function TableSkeletonRow({
 export type TableActionsCellAlign = 'right' | 'center';
 
 export interface TableActionsCellProps extends TdHTMLAttributes<HTMLTableCellElement> {
-  /** Action buttons — icon-only `Button icon={...}` with `variant="secondary"` (sized by the cell's `size`, default `sm`) (`IconButton` is `@deprecated`). */
+  /** Action buttons — icon-only `Button iconPurpose="…"` with `variant="secondary"` (sized by the cell's `size`, default `sm`) (`IconButton` is `@deprecated`). */
   children: ReactNode;
   /**
    * Horizontal alignment of the action cluster. Default `right` (canonical
@@ -507,8 +507,8 @@ export interface TableActionsCellProps extends TdHTMLAttributes<HTMLTableCellEle
  *   <TableCell><TextLink size="sm" onClick={openFkSheet}>{service.serviceLine}</TextLink></TableCell>
  *   <TableCell><Badge status="positive" size="sm">Active</Badge></TableCell>
  *   <TableActionsCell>
- *     <Button variant="secondary" icon={<Eye />} label="View" onClick={openSheet} />
- *     <Button variant="secondary" icon={<Pen />} label="Edit" onClick={navigateEdit} />
+ *     <Button variant="secondary" iconPurpose="view" label="View" onClick={openSheet} />
+ *     <Button variant="secondary" iconPurpose="edit" label="Edit" onClick={navigateEdit} />
  *   </TableActionsCell>
  * </TableRow>
  * ```

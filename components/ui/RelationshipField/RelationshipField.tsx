@@ -1,14 +1,12 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Icon } from '../Icon';
 import { Button, type ButtonSize } from '../Button';
 import { Select, type SelectOption, type SelectSize } from '../Select';
 import { ServiceTag } from '../ServiceTag';
 import type { ServiceLine, ServiceTagSize } from '../ServiceTag/service-config';
 import { Tag, type TagSize } from '../Tag';
 import { TagGroup } from '../TagGroup';
-import { ArrowDown, ArrowUp, XBold } from '../../icons';
 import { bdsClass } from '../../utils';
 import './RelationshipField.css';
 
@@ -215,7 +213,7 @@ export function RelationshipField({
               <Button
                 size={BUTTON_SIZE[size]}
                 variant="ghost"
-                icon={<Icon icon={ArrowUp} />}
+                iconPurpose="move-up"
                 label={moveUpLabel(item)}
                 disabled={index === 0}
                 onClick={() => move(index, -1)}
@@ -223,7 +221,7 @@ export function RelationshipField({
               <Button
                 size={BUTTON_SIZE[size]}
                 variant="ghost"
-                icon={<Icon icon={ArrowDown} />}
+                iconPurpose="move-down"
                 label={moveDownLabel(item)}
                 disabled={index === value.length - 1}
                 onClick={() => move(index, 1)}
@@ -231,7 +229,7 @@ export function RelationshipField({
               <Button
                 size={BUTTON_SIZE[size]}
                 variant="ghost"
-                icon={<Icon icon={XBold} />}
+                iconPurpose="remove"
                 label={removeLabel(item)}
                 onClick={() => remove(item.id)}
               />

@@ -96,10 +96,11 @@ export const LinkBreak = 'ph:link-break';
 //
 // Consume as an icon-only Button inside a ButtonGroup — never the deprecated
 // IconButton:
-//   import { ACTION_ICONS, Icon, Button, ButtonGroup } from '@brikdesigns/bds';
+// the icon-only purposes (`BUTTON_ICON_ONLY_PURPOSES`, #3623) reuse these glyphs:
+//   import { Button, ButtonGroup } from '@brikdesigns/bds';
 //   <ButtonGroup>
-//     <Button icon={<Icon icon={ACTION_ICONS.sync} />} label="Sync" />
-//     <Button icon={<Icon icon={ACTION_ICONS.disconnect} />} label="Disconnect" tone="negative" />
+//     <Button iconPurpose="sync" label="Sync" />
+//     <Button iconPurpose="disconnect" label="Disconnect" variant="negative" />
 //   </ButtonGroup>
 export const ACTION_ICONS = {
   /** Read / inspect a record. */

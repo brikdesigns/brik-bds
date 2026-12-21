@@ -4,7 +4,7 @@ import { Button } from '../Button';
 import { ButtonGroup } from '../ButtonGroup';
 import { Image } from '../Image';
 import { Frame, type FrameRatio } from '../Frame';
-import { ArrowSquareOut, File as FileIcon } from '../../icons';
+import { File as FileIcon } from '../../icons';
 import { bdsClass } from '../../utils';
 import './FileCard.css';
 
@@ -165,7 +165,7 @@ export function FileCard({
               className="bds-file-card__open"
               variant="secondary"
               size="sm"
-              icon={<Icon icon={ArrowSquareOut} />}
+              iconPurpose="open-external"
               label={`Open ${name} in new tab`}
               href={href}
               target="_blank"

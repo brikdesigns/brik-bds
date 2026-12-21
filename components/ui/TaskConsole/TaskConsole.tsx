@@ -1,7 +1,6 @@
 import { type ReactNode, type HTMLAttributes, useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '../Icon';
-import { CaretDownBold, CaretUpBold, X } from '../../icons';
 import { STATUS_MAP, type StatusName } from '../../status';
 import { bdsClass, resolveRetiredValue } from '../../utils';
 import { Button } from '../Button';
@@ -149,7 +148,7 @@ export function TaskConsole({
           <Button
             variant="ghost"
             size="sm"
-            icon={<Icon icon={collapsed ? CaretUpBold : CaretDownBold} />}
+            iconPurpose={collapsed ? 'restore' : 'minimize'}
             label={collapsed ? 'Expand' : 'Collapse'}
             onClick={toggleCollapse}
           />
@@ -157,7 +156,7 @@ export function TaskConsole({
             <Button
               variant="ghost"
               size="sm"
-              icon={<Icon icon={X} />}
+              iconPurpose="close"
               label="Dismiss"
               onClick={onDismiss}
             />

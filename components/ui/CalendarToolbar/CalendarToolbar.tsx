@@ -1,11 +1,9 @@
 import { Children } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Button } from '../Button';
-import { Icon } from '../Icon';
 import { Popover } from '../Popover';
 import { SegmentedControl, type SegmentItem } from '../SegmentedControl';
 import { useElementWidth, withBarSize } from '../shared';
-import { CaretLeft, CaretRight } from '../../icons';
 import { bdsClass } from '../../utils';
 import './CalendarToolbar.css';
 
@@ -143,7 +141,7 @@ export function CalendarToolbar({
         <Button
           variant="secondary"
           size={size}
-          icon={<Icon icon={CaretLeft} />}
+          iconPurpose="previous"
           label={prevLabel}
           onClick={onPrev}
         />
@@ -153,7 +151,7 @@ export function CalendarToolbar({
         <Button
           variant="secondary"
           size={size}
-          icon={<Icon icon={CaretRight} />}
+          iconPurpose="next"
           label={nextLabel}
           onClick={onNext}
         />

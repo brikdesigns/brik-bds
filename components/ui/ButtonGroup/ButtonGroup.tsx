@@ -12,9 +12,15 @@ import {
   type ReactNode,
 } from 'react';
 import { bdsClass } from '../../utils';
-import { Ellipsis } from '../../icons';
-import { Icon } from '../Icon';
 import { Button, type ButtonSize } from '../Button';
+import {
+  BUTTON_ICON_ONLY_PURPOSES,
+  BUTTON_ICON_PURPOSES,
+  useButtonIconPurposes,
+  type ButtonIconOnlyPurpose,
+  type ButtonIconPurpose,
+} from '../Button/icon-purposes';
+import { Icon } from '../Icon';
 import { Menu, type MenuItemData } from '../Menu';
 import { BUTTON_GROUP_LEVELS, type ButtonGroupLevel } from './levels';
 import './ButtonGroup.css';
@@ -29,6 +35,7 @@ interface GroupChildProps {
   variant?: string;
   icon?: ReactNode;
   iconBefore?: ReactNode;
+  iconPurpose?: string;
   label?: string;
   children?: ReactNode;
   href?: string;
@@ -89,10 +96,31 @@ function textOf(node: ReactNode): string {
 function isIconOnly(child: ReactNode): boolean {
   if (!isValidElement(child)) return false;
   const props = child.props as GroupChildProps;
-  return props.icon != null && props.children == null;
+  return (props.icon != null || props.iconPurpose != null) && props.children == null;
 }
 
-function toMenuItem(child: ReactNode, index: number): MenuItemData | null {
+/**
+ * The glyph an overflow menu item shows for a child's `iconPurpose`: an
+ * icon-only purpose always (ungated), a text purpose only when the theme
+ * allows it — the same rule the Button itself follows (#3623).
+ */
+function purposeIcon(props: GroupChildProps, allowed: readonly ButtonIconPurpose[]): ReactNode {
+  const purpose = props.iconPurpose;
+  if (purpose == null) return undefined;
+  if (props.children == null) {
+    const glyph = BUTTON_ICON_ONLY_PURPOSES[purpose as ButtonIconOnlyPurpose];
+    return glyph ? <Icon icon={glyph} /> : undefined;
+  }
+  const entry = BUTTON_ICON_PURPOSES[purpose as ButtonIconPurpose];
+  return entry && allowed.includes(purpose as ButtonIconPurpose) ? <Icon icon={entry.icon} /> : undefined;
+}
+
+/** One overflowed child as a Menu item. Internal — exported for tests, not from the package index. */
+export function toMenuItem(
+  child: ReactNode,
+  index: number,
+  allowed: readonly ButtonIconPurpose[],
+): MenuItemData | null {
   if (!isValidElement(child)) return null;
   const props = child.props as GroupChildProps;
   const label = props.label ?? textOf(props.children);
@@ -101,7 +129,7 @@ function toMenuItem(child: ReactNode, index: number): MenuItemData | null {
   return {
     id: `overflow-${index}`,
     label,
-    icon: props.icon ?? props.iconBefore,
+    icon: purposeIcon(props, allowed) ?? props.icon ?? props.iconBefore,
     disabled: props.disabled,
     onClick: href && !onClick ? () => window.location.assign(href) : onClick,
   };
@@ -176,10 +204,10 @@ export interface ButtonGroupProps extends HTMLAttributes<HTMLDivElement> {
  *
  * // Icon toolbar — a 4th and later button rolls into a [⋯] Menu
  * <ButtonGroup size="sm">
- *   <Button icon={<Edit />} label="Edit" variant="secondary" />
- *   <Button icon={<Copy />} label="Copy" variant="secondary" />
- *   <Button icon={<Share />} label="Share" variant="secondary" />
- *   <Button icon={<Trash />} label="Delete" tone="negative" />
+ *   <Button iconPurpose="edit" label="Edit" variant="secondary" />
+ *   <Button iconPurpose="copy" label="Copy" variant="secondary" />
+ *   <Button iconPurpose="view" label="View" variant="secondary" />
+ *   <Button iconPurpose="delete" label="Delete" variant="negative" />
  * </ButtonGroup>
  * ```
  *
@@ -197,6 +225,7 @@ export function ButtonGroup({
   ...props
 }: ButtonGroupProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const allowedPurposes = useButtonIconPurposes();
   const size = sizeProp ?? (level ? BUTTON_GROUP_LEVELS[level].size : undefined);
   const all = flattenChildren(children);
   const canOverflow = orientation === 'horizontal' && all.length > maxVisible;
@@ -225,7 +254,7 @@ export function ButtonGroup({
   };
 
   const items = overflowing
-    .map((c, i) => toMenuItem(c, i))
+    .map((c, i) => toMenuItem(c, i, allowedPurposes))
     .filter((item): item is MenuItemData => item !== null)
     .map((item) => ({
       ...item,
@@ -260,7 +289,7 @@ export function ButtonGroup({
             <Button
               variant="secondary"
               size={triggerSize}
-              icon={<Icon icon={Ellipsis} />}
+              iconPurpose="more"
               label="More actions"
               aria-haspopup="menu"
               aria-expanded={menuOpen}

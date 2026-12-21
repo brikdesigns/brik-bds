@@ -167,10 +167,10 @@ between buttons. Carries `aria-label="Actions"` automatically.
 
 ```tsx
 <TableActionsCell>
-  <Button variant="primary" size="sm" icon={<EyeIcon />} label="View" onClick={openSheet} />
-  <Button variant="primary" size="sm" icon={<PenIcon />} label="Edit" onClick={navigateEdit} />
+  <Button variant="primary" size="sm" iconPurpose="view" label="View" onClick={openSheet} />
+  <Button variant="primary" size="sm" iconPurpose="edit" label="Edit" onClick={navigateEdit} />
   {/* Optional overflow for tertiary actions (Duplicate, Archive, Delete) */}
-  <Button variant="ghost" size="sm" icon={<EllipsisIcon />} label="More" onClick={openMenu} />
+  <Button variant="ghost" size="sm" iconPurpose="more" label="More" onClick={openMenu} />
 </TableActionsCell>
 ```
 
@@ -343,8 +343,8 @@ import { Badge, Button, TextLink } from '@brikdesigns/bds';
       </TableCell>
       <TableCell><Badge status="positive" size="sm">Active</Badge></TableCell>
       <TableActionsCell>
-        <Button variant="primary" size="sm" icon={<EyeIcon />} label="View" onClick={() => openSheet(service.id)} />
-        <Button variant="primary" size="sm" icon={<PenIcon />} label="Edit" onClick={() => navigateEdit(service.id)} />
+        <Button variant="primary" size="sm" iconPurpose="view" label="View" onClick={() => openSheet(service.id)} />
+        <Button variant="primary" size="sm" iconPurpose="edit" label="Edit" onClick={() => navigateEdit(service.id)} />
       </TableActionsCell>
     </TableRow>
   </TableBody>

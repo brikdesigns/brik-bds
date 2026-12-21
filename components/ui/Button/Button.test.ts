@@ -9,7 +9,11 @@ import { describe, it, expect, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Button } from './Button';
-import { ButtonIconPurposesContext, type ButtonIconPurpose } from './icon-purposes';
+import {
+  BUTTON_ICON_ONLY_PURPOSES,
+  ButtonIconPurposesContext,
+  type ButtonIconPurpose,
+} from './icon-purposes';
 
 vi.mock('@iconify/react', async (importActual) => ({
   ...(await importActual<typeof import('@iconify/react')>()),
@@ -177,12 +181,60 @@ describe('Button iconPurpose (#3602)', () => {
     expect(warn.mock.calls[0][0]).toContain('iconPurpose');
   });
 
-  it('leaves icon-only mode unchanged and ungated with no provider', () => {
+  it('keeps a text button when iconPurpose comes with children', () => {
+    const markup = withPurposes(['add'], { iconPurpose: 'add' });
+    expect(markup).toContain('Label');
+    expect(markup).not.toContain('aria-label');
+    expect(markup).not.toContain('bds-icon-button');
+  });
+});
+
+/**
+ * #3623 — icon-only Buttons take a purpose from a fixed list, ungated by the
+ * theme allow-list. The retired `icon` node still renders for one minor.
+ */
+describe('Button icon-only iconPurpose (#3623)', () => {
+  let warn: ReturnType<typeof vi.spyOn>;
+  beforeEach(() => {
+    warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+  afterEach(() => warn.mockRestore());
+
+  const iconOnly = (props: Record<string, unknown>) =>
+    renderToStaticMarkup(createElement(Button as never, props));
+
+  it.each(Object.entries(BUTTON_ICON_ONLY_PURPOSES))(
+    'renders the %s glyph with no provider and no warning',
+    (purpose, glyph) => {
+      const markup = iconOnly({ iconPurpose: purpose, label: 'Act' });
+      const weighted = glyph.endsWith('-bold') ? glyph : `${glyph}-bold`;
+      expect(markup).toContain(`data-icon="${weighted}"`);
+      expect(markup).toContain('aria-label="Act"');
+      expect(warn).not.toHaveBeenCalled();
+    },
+  );
+
+  it('ignores the text allow-list: a provider that allows nothing still shows the glyph', () => {
     const markup = renderToStaticMarkup(
-      createElement(Button as never, { icon: createElement('b', { id: 'ico' }), label: 'Close' }),
+      createElement(
+        ButtonIconPurposesContext.Provider,
+        { value: [] },
+        createElement(Button as never, { iconPurpose: 'delete', label: 'Delete' }),
+      ),
+    );
+    expect(markup).toContain('data-icon="ph:trash-bold"');
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('still renders a retired icon node, with a retired-prop warning', () => {
+    const markup = renderToStaticMarkup(
+      // @ts-expect-error icon is retired from the public type (#3623)
+      createElement(Button, { icon: createElement('b', { id: 'ico' }), label: 'Close' }),
     );
     expect(markup).toContain('id="ico"');
     expect(markup).toContain('aria-label="Close"');
-    expect(warn).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain('icon');
+    expect(warn.mock.calls[0][0]).toContain('iconPurpose');
   });
 });

@@ -36,7 +36,7 @@ import { AppShell } from '../AppShell';
 import { Page, PageContent } from '../Page';
 import { PageHeader } from '../PageHeader';
 import { SubNavigation } from '../SubNavigation/SubNavigation';
-import { Eye, Pen, Ellipsis, Copy, Trash, Warning } from '../../icons';
+import { Copy, Trash, Warning } from '../../icons';
 
 /* ─── Sample data ─────────────────────────────────────────────── */
 
@@ -444,13 +444,13 @@ export const WithActionsCell: Story = {
                 <TableCell>{user.email}</TableCell>
                 <TableCell><Badge tone={user.status} size="sm">{statusLabel(user.status)}</Badge></TableCell>
                 <TableActionsCell>
-                  <Button variant="secondary" size="md" icon={<Icon icon={Eye} />} label="View" />
-                  <Button variant="secondary" size="md" icon={<Icon icon={Pen} />} label="Edit" />
+                  <Button variant="secondary" size="md" iconPurpose="view" label="View" />
+                  <Button variant="secondary" size="md" iconPurpose="edit" label="Edit" />
                   <div style={{ position: 'relative', display: 'inline-block' }}>
                     <Button
                       variant="secondary"
                       size="md"
-                      icon={<Icon icon={Ellipsis} />}
+                      iconPurpose="more"
                       label="More actions"
                       aria-haspopup="menu"
                       aria-expanded={openRow === user.email}
@@ -520,8 +520,8 @@ export const CellLevelInteractivity: Story = {
               </TableCell>
               <TableCell><Badge tone={service.status} size="sm">{statusLabel(service.status)}</Badge></TableCell>
               <TableActionsCell>
-                <Button variant="primary" size="sm" icon={<Icon icon={Eye} />} label="View" />
-                <Button variant="primary" size="sm" icon={<Icon icon={Pen} />} label="Edit" />
+                <Button variant="primary" size="sm" iconPurpose="view" label="View" />
+                <Button variant="primary" size="sm" iconPurpose="edit" label="Edit" />
               </TableActionsCell>
             </TableRow>
           ))}
@@ -921,7 +921,7 @@ export const StickyEndColumn: Story = {
                 <TableCell key={column}>{`${column} ${row + 1}`}</TableCell>
               ))}
               <TableActionsCell stickyEnd>
-                <Button variant="secondary" icon={<Icon icon={Eye} />} label="View" />
+                <Button variant="secondary" iconPurpose="view" label="View" />
               </TableActionsCell>
             </TableRow>
           ))}
