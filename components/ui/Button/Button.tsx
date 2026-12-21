@@ -183,6 +183,25 @@ function isIconOnly(props: ContentProps): props is IconOnlyContentProps {
   return p.children === undefined && p.iconPurpose !== undefined;
 }
 
+/** The most words a Button label holds (#3603). The verb-first half of the rule is a review check. */
+const BUTTON_LABEL_MAX_WORDS = 2;
+const warnedLabels = new Set<string>();
+
+/**
+ * Development-only: a string label over {@link BUTTON_LABEL_MAX_WORDS} words
+ * logs one warning per distinct label. Production renders unchanged.
+ */
+export function warnLongLabel(label: unknown): void {
+  if (process.env.NODE_ENV === 'production') return;
+  if (typeof label !== 'string') return;
+  const text = label.trim();
+  if (text.split(/\s+/).length <= BUTTON_LABEL_MAX_WORDS || warnedLabels.has(text)) return;
+  warnedLabels.add(text);
+  console.warn(
+    `[BDS Button] label "${text}" is over ${BUTTON_LABEL_MAX_WORDS} words. Use at most 2 words, verb first ("View", "Edit", "Add Contact").`,
+  );
+}
+
 function isAnchor(props: ElementProps): props is AnchorElementProps {
   return typeof (props as AnchorElementProps).href === 'string';
 }
@@ -273,6 +292,7 @@ export const Button = forwardRef<ButtonRef, ButtonProps>(function Button(props, 
 
   const allowedPurposes = useButtonIconPurposes();
   const iconOnly = isIconOnly(rest as ContentProps);
+  if (!iconOnly) warnLongLabel((rest as TextContentProps).children);
   const classes = composeButtonClasses({
     variant,
     size,
