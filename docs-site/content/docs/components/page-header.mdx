@@ -28,6 +28,7 @@ PageHeader has six optional regions plus a required title. From top to bottom:
 2. **`media`** + **`title`** — identity mark (left) + page H1
 3. **`subtitle`** — supporting paragraph under the title
 4. **`actions`** — right-aligned action buttons (typically a [Button](/docs/components/button) or [ButtonGroup](/docs/components/button-group))
+   - **`headerControl`** — one control that changes what the whole page shows (a dashboard time range), before the buttons. Not a button, so it does not count toward the 3-button max.
 5. **`metadata`** — built-in key/value grid (Owner, Status, Updated)
 6. **`tabs`** — [TabBar](/docs/components/tab-bar) for in-page section nav
 
@@ -285,6 +286,7 @@ The canonical layout — breadcrumb + identity mark + title + actions + metadata
 | `badge` | `ReactNode` | *deprecated* — alias for `media` (#1705) |
 | `breadcrumbs` | `ReactNode` | — |
 | `actions` | `PageActions` | — |
+| `headerControl` | `ReactNode` | — |
 | `tabs` | `ReactNode` | — |
 | `metadata` | `MetadataItem[]` | — |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'lg'` |

@@ -15,7 +15,7 @@ Five slots, top to bottom.
 
 | Slot | Component | Carries |
 |---|---|---|
-| 1. Page header | `PageHeader` with the time-range control in `actions` | The one range every chart on the page reads |
+| 1. Page header | `PageHeader` with the time-range control in `headerControl` | The one range every chart on the page reads |
 | 2. KPI row | 2–4 `Card layout="metric"`, each with a `trend` delta and, on every card in the row or none, a `Sparkline` in `supplementary` | The headline figures; the most important one goes top-left |
 | 3. Primary chart | One chart in a `ChartFrame`, full width | The page's main question, at the largest size |
 | 4. Secondary charts | Charts in a `Grid` | Supporting measures — fewer charts, not smaller ones |
@@ -23,7 +23,7 @@ Five slots, top to bottom.
 
 ```tsx
 <Page padding="md" gap="xl">
-  <PageHeader title="Billing" actions={{ secondary: rangeControl }} /> {/* the app's own range control */}
+  <PageHeader title="Billing" headerControl={rangeControl} /> {/* the app's own range control */}
   <PageContent>
     <Grid columns="auto-fit" minColumnWidth="260px" gap="lg">{/* 2–4 <Card layout="metric" trend={…} supplementary={<Sparkline … />} /> */}</Grid>
     <ChartFrame bordered title="Monthly recurring revenue">{/* primary chart */}</ChartFrame>
@@ -40,7 +40,7 @@ Each chart's type follows the [chart-type rule](https://github.com/brikdesigns/b
 
 ## One range for the page
 
-BDS ships no range control, so the app supplies its own. It lives in the `PageHeader` actions and governs every chart and KPI below it. A chart never carries its own range control: two charts on two ranges cannot be read against each other.
+BDS ships no range control, so the app supplies its own. It lives in the `PageHeader` `headerControl` and governs every chart and KPI below it. A chart never carries its own range control: two charts on two ranges cannot be read against each other.
 
 Keep the range in the URL (`?range=`) so a dashboard view can be shared and reloaded. A page that no time range drives — a count of current state, not a trend — omits the control.
 

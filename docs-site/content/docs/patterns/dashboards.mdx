@@ -62,7 +62,7 @@ Spacing separates parts by how closely they relate.
 
 ## One range for the page
 
-A dashboard has one time range. It lives in the `PageHeader` `actions` and governs every KPI and chart below it. A chart never carries its own range control, because two charts on two ranges cannot be read against each other.
+A dashboard has one time range. It lives in the `PageHeader` `headerControl` and governs every KPI and chart below it. A chart never carries its own range control, because two charts on two ranges cannot be read against each other.
 
 BDS ships no range control, so the app supplies one and keeps the value in the URL (`?range=`) so a view can be shared and reloaded. A page that no range drives, such as a count of current state, omits the control.
 
