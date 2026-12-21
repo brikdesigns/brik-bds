@@ -2,6 +2,7 @@ import { Children, cloneElement, isValidElement, useRef } from 'react';
 import type { HTMLAttributes, ReactElement, ReactNode } from 'react';
 import { Button, type ButtonSize } from '../Button';
 import { Counter, type CounterEmphasis, type CounterTone } from '../Counter';
+import { flattenChildren } from '../ButtonGroup/ButtonGroup';
 import { Popover } from '../Popover';
 import { SearchInput, type SearchInputProps } from '../SearchInput';
 import { useElementWidth, withBarSize } from '../shared';
@@ -16,6 +17,9 @@ import './FilterBar.css';
  * bar collapses the same in a sidebar as full-bleed.
  */
 const COLLAPSE_BELOW_PX = 600;
+
+/** Filter controls shown inline before the rest fold into a "⋯" Popover. */
+const MAX_VISIBLE_FILTERS = 4;
 
 export type FilterBarTitleAs = 'h2' | 'h3';
 
@@ -190,9 +194,22 @@ export function FilterBar({
 
   // Rendered in exactly one place at a time (inline OR inside the popover), so
   // the interactive filter controls are never duplicated in the DOM.
+  const filters = flattenChildren(children);
+  const foldsFilters = !collapsed && filters.length > MAX_VISIBLE_FILTERS;
   const controls = (
     <>
-      {withBarSize(children, size)}
+      {withBarSize(foldsFilters ? filters.slice(0, MAX_VISIBLE_FILTERS) : children, size)}
+      {foldsFilters && (
+        <Popover
+          content={
+            <div className="bds-filter-bar__collapse-panel">
+              {withBarSize(filters.slice(MAX_VISIBLE_FILTERS), size)}
+            </div>
+          }
+        >
+          <Button variant="secondary" size={size} iconPurpose="more" label="More filters" />
+        </Popover>
+      )}
       {onClear && isFiltered && (
         <Button variant="ghost" size={size} onClick={handleClear}>
           {clearLabel}

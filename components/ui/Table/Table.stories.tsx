@@ -1001,3 +1001,47 @@ export const InteractionTestScrollableKeepsPageSticky: Story = {
     window.scrollTo(0, 0);
   },
 };
+
+/**
+ * Five actions in one row: the first 3 stay inline and the rest, plus the
+ * destructive Delete, fold into the trailing "⋯" Menu
+ * (`BUTTON_GROUP_LEVELS['table-row']`). The row never shows a 4th inline button.
+ *
+ * @summary Row actions fold into ⋯ at 5 actions
+ */
+export const ActionsOverflow: Story = {
+  render: () => (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Name</TableHead>
+          <TableHead style={{ textAlign: 'right' }}>Actions</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableCell>{users[0].name}</TableCell>
+          <TableActionsCell>
+            <Button variant="secondary" iconPurpose="view" label="View" />
+            <Button variant="secondary" iconPurpose="edit" label="Edit" />
+            <Button variant="secondary" iconPurpose="copy" label="Duplicate" />
+            <Button variant="secondary" iconPurpose="download" label="Export" />
+            <Button variant="negative" iconPurpose="delete" label="Delete" />
+          </TableActionsCell>
+        </TableRow>
+      </TableBody>
+    </Table>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('button', { name: 'View' })).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Duplicate' })).toBeVisible();
+    await expect(canvas.queryByRole('button', { name: 'Export' })).not.toBeInTheDocument();
+    await expect(canvas.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'More actions' }));
+    const menu = within(await within(canvasElement.ownerDocument.body).findByRole('menu'));
+    // Presence, not visibility: the visual gate pauses the menu's enter animation at opacity 0.
+    await expect(menu.getByRole('menuitem', { name: 'Export' })).toBeInTheDocument();
+    await expect(menu.getByRole('menuitem', { name: 'Delete' })).toBeInTheDocument();
+  },
+};

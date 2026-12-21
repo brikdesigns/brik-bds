@@ -44,7 +44,7 @@ interface GroupChildProps {
 }
 
 /** Flatten fragments one level so `<>…</>` children count as individual buttons. */
-function flattenChildren(children: ReactNode): ReactNode[] {
+export function flattenChildren(children: ReactNode): ReactNode[] {
   return Children.toArray(children).flatMap((child) =>
     isValidElement(child) && child.type === Fragment
       ? flattenChildren((child.props as { children?: ReactNode }).children)
@@ -69,9 +69,10 @@ function flattenDeep(children: ReactNode): ReactNode[] {
 export function levelViolations(children: ReactNode, level: ButtonGroupLevel): string[] {
   const all = flattenDeep(children);
   const count = all.filter((c) => !isDestructive(c)).length;
-  const max = BUTTON_GROUP_LEVELS[level].max;
+  const rule: { max: number; folds?: boolean } = BUTTON_GROUP_LEVELS[level];
+  const max = rule.max;
   const messages: string[] = [];
-  if (count > max) {
+  if (count > max && !rule.folds) {
     messages.push(`ButtonGroup: ${count} buttons in a "${level}" group; the max is ${max} (destructive not counted).`);
   }
   if (all.some((c) => isValidElement(c) && (c.props as GroupChildProps).variant === 'ghost')) {
@@ -80,7 +81,7 @@ export function levelViolations(children: ReactNode, level: ButtonGroupLevel): s
   return messages;
 }
 
-function isDestructive(child: ReactNode): boolean {
+export function isDestructive(child: ReactNode): boolean {
   if (!isValidElement(child)) return false;
   const variant = (child.props as GroupChildProps).variant;
   return typeof variant === 'string' && variant.startsWith('negative');

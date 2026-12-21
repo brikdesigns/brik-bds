@@ -64,14 +64,14 @@ Stack buttons in a column. Pair with `fullWidth` on each button for stacked auth
 
 ## Button rules by container
 
-One set of rules for every container that holds buttons. A container adopts its row; the caller does not choose the count, hierarchy or size. This table is the canon — `component-build.md` and the container docs link here instead of restating it. Enforcement lands through the component API ([#3601](https://github.com/brikdesigns/brik-bds/issues/3601)). Enforced now: PageHeader, the section rows (DataSection, SectionHeader, ContentBlock), Card, Banner, EmptyState, and the Sheet and Modal footers — `actions` / `headerActions` / `action` take typed slots (`PageActions`, `SectionActions`, `PromptActions`, `FooterActions`; Card takes `SectionActions`; Sheet and Modal `footer` take `FooterActions`), so an over-max action fails typecheck, and `ButtonGroup level="page" | "section" | "card" | "prompt" | "footer"` logs a development error for an over-max count or a `ghost` child. Pending: Table row, FilterBar — until each lands, treat its row as the rule a review checks.
+One set of rules for every container that holds buttons. A container adopts its row; the caller does not choose the count, hierarchy or size. This table is the canon — `component-build.md` and the container docs link here instead of restating it. Enforcement lands through the component API ([#3601](https://github.com/brikdesigns/brik-bds/issues/3601)). Enforced now: PageHeader, the section rows (DataSection, SectionHeader, ContentBlock), Card, Banner, EmptyState, and the Sheet and Modal footers — `actions` / `headerActions` / `action` take typed slots (`PageActions`, `SectionActions`, `PromptActions`, `FooterActions`; Card takes `SectionActions`; Sheet and Modal `footer` take `FooterActions`), so an over-max action fails typecheck, and `ButtonGroup level="page" | "section" | "card" | "prompt" | "footer"` logs a development error for an over-max count or a `ghost` child. `TableActionsCell` and `FilterBar` enforce their rows at runtime: 3 table-row actions and 4 filters show inline, the rest fold into "⋯" (`ButtonGroup level="table-row"` folds rather than logging an error).
 
 | Container | Max | Hierarchy | Size | Over the max |
 |---|---|---|---|---|
 | PageHeader | 3 | 1 primary + 2 secondary | `md` | type error |
 | DataSection, and SectionHeader and ContentBlock headers | 2 | secondary; primary if needed | `sm` | type error |
 | Card (and Board cards once they get actions) | 2 | primary + secondary | `sm` | type error |
-| Table row | 4, the 4th is the "⋯" overflow | icon buttons; text buttons where context needs it | `sm` | overflow |
+| Table row | 3 inline, the 4th slot is the "⋯" overflow | icon buttons; text buttons where context needs it | `sm` | overflow |
 | Sheet / Modal footer | 2 | Cancel (secondary) + 1 primary | `md` | type error |
 | FilterBar | 4 `FilterButton`s visible | filter buttons | `sm` | overflow |
 | Banner / EmptyState | 2 | 1 primary + 1 secondary | `sm` | type error |
@@ -93,7 +93,7 @@ One set of rules for every container that holds buttons. A container adopts its 
 - **Don't exceed the max for the container.** Each container's limit is in [Button rules by container](#button-rules-by-container). A "toolbar" of 5 unrelated actions is a different pattern — use spacing, not grouping.
 - **Don't use more than one primary per group.** ButtonGroup warns in development.
 - **Don't mix sizes inside a group.** All buttons should share the same `size`. Mixed sizes break the rhythm.
-- **Table rows follow the [container rules](#button-rules-by-container)** (4 max, the 4th is the "⋯" overflow) but keep their compact layout. In a width-constrained cell (a data-grid action column) don't use ButtonGroup: it `flex-wrap`s and forces `--gap-md`, so two icon buttons overflow a narrow (~120px) column and wrap onto a second line ([portal #2782](https://github.com/brikdesigns/brik-client-portal/issues/2782)). Use [`TableActionsCell`](/docs/components/table) there, which applies the same limits; reach for ButtonGroup only where the row has room (footers, bars).
+- **Table rows follow the [container rules](#button-rules-by-container)** (3 inline, the 4th slot is the "⋯" overflow) but keep their compact layout. In a width-constrained cell (a data-grid action column) don't use ButtonGroup: it `flex-wrap`s and forces `--gap-md`, so two icon buttons overflow a narrow (~120px) column and wrap onto a second line ([portal #2782](https://github.com/brikdesigns/brik-client-portal/issues/2782)). Use [`TableActionsCell`](/docs/components/table) there, which applies the same limits; reach for ButtonGroup only where the row has room (footers, bars).
 
 ## Accessibility
 
@@ -114,7 +114,7 @@ One set of rules for every container that holds buttons. A container adopts its 
 | `fullWidth` | `boolean` | `false` |
 | `align` | `ButtonGroupAlign` | `'start'` |
 | `size` | `ButtonSize` | the `level` size, else — (children keep their own) |
-| `level` | `'card' \| 'footer' \| 'page' \| 'prompt' \| 'section'` | — |
+| `level` | `'card' \| 'footer' \| 'page' \| 'prompt' \| 'section' \| 'table-row'` | — |
 | `maxVisible` | `number` | `3` |
 
 Plus all standard `<div>` HTML attributes.
