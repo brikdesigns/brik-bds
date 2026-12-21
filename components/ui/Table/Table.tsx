@@ -16,6 +16,7 @@ import {
 import { bdsClass, resolveRetiredProp, resolveRetiredValue } from '../../utils';
 import { Avatar, type AvatarStatus } from '../Avatar';
 import { Button } from '../Button';
+import { ButtonGroup, BUTTON_GROUP_LEVELS, flattenChildren, isDestructive } from '../ButtonGroup/ButtonGroup';
 import { Checkbox } from '../Checkbox';
 import type { ButtonSize } from '../Button';
 import { Image } from '../Image';
@@ -459,7 +460,10 @@ export function TableSkeletonRow({
 export type TableActionsCellAlign = 'right' | 'center';
 
 export interface TableActionsCellProps extends TdHTMLAttributes<HTMLTableCellElement> {
-  /** Action buttons — icon-only `Button iconPurpose="…"` with `variant="secondary"` (sized by the cell's `size`, default `sm`) (`IconButton` is `@deprecated`). */
+  /**
+   * Action buttons — icon-only `Button iconPurpose="…"` with `variant="secondary"` (sized by the cell's `size`, default `sm`) (`IconButton` is `@deprecated`).
+   * Up to 3 show inline. A 4th or later, and any destructive (`negative*`) action, fold into a "⋯" Menu at the end.
+   */
   children: ReactNode;
   /**
    * Horizontal alignment of the action cluster. Default `right` (canonical
@@ -525,12 +529,31 @@ export function TableActionsCell({
   'aria-label': ariaLabel,
   ...props
 }: TableActionsCellProps) {
-  const sized = Children.map(children, (child) => {
-    if (!isValidElement(child)) return child;
-    const childProps = child.props as { size?: ButtonSize };
-    if (childProps.size !== undefined) return child;
-    return cloneElement(child, { size } as Partial<typeof childProps>);
-  });
+  // Past the row's visible limit, or with a destructive action, the cell folds
+  // the extras into a "⋯" Menu (BUTTON_GROUP_LEVELS['table-row']). A destructive
+  // action always goes inside it, after the overflowing buttons.
+  const all = flattenChildren(children);
+  const destructive = all.filter(isDestructive);
+  const plain = all.filter((child) => !isDestructive(child));
+  const folds = plain.length > BUTTON_GROUP_LEVELS['table-row'].max || destructive.length > 0;
+  const sized = folds ? (
+    <ButtonGroup
+      level="table-row"
+      align={align === 'center' ? 'center' : 'end'}
+      size={size}
+      maxVisible={Math.min(plain.length, BUTTON_GROUP_LEVELS['table-row'].max)}
+    >
+      {plain}
+      {destructive}
+    </ButtonGroup>
+  ) : (
+    Children.map(children, (child) => {
+      if (!isValidElement(child)) return child;
+      const childProps = child.props as { size?: ButtonSize };
+      if (childProps.size !== undefined) return child;
+      return cloneElement(child, { size } as Partial<typeof childProps>);
+    })
+  );
   return (
     <td
       className={bdsClass(

@@ -11,7 +11,9 @@ import type { ButtonSize } from '../Button';
  * - `destructive` — where the destructive action goes: `inline` (far left of
  *   the group) or `overflow` (inside the "⋯" Menu).
  *
- * Later levels (table-row, filter-bar) add a row here.
+ * - `folds` — the container folds extra buttons into its "⋯" overflow rather
+ *   than reporting them: no development error for a count over `max`. `max` is
+ *   then the visible count before the fold.
  */
 export const BUTTON_GROUP_LEVELS = {
   page: { max: 3, size: 'md', destructive: 'inline' },
@@ -19,7 +21,11 @@ export const BUTTON_GROUP_LEVELS = {
   card: { max: 2, size: 'sm', destructive: 'overflow' },
   prompt: { max: 2, size: 'sm', destructive: 'inline' },
   footer: { max: 2, size: 'md', destructive: 'inline' },
-} as const satisfies Record<string, { max: number; size: ButtonSize; destructive: 'inline' | 'overflow' }>;
+  'table-row': { max: 3, size: 'sm', destructive: 'overflow', folds: true },
+} as const satisfies Record<
+  string,
+  { max: number; size: ButtonSize; destructive: 'inline' | 'overflow'; folds?: boolean }
+>;
 
 /** A container level a `ButtonGroup` can enforce. */
 export type ButtonGroupLevel = keyof typeof BUTTON_GROUP_LEVELS;

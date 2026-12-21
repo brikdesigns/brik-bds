@@ -686,3 +686,29 @@ export const InteractionTestSearchCollapsed: Story = {
     await expect(canvas.getByRole('search')).toContainElement(canvas.getByRole('searchbox'));
   },
 };
+
+/**
+ * Five filters: the first 4 stay inline and the fifth folds into a "⋯" popover
+ * (`More filters`) at the end of the controls. Fewer than five never shows it.
+ *
+ * @summary Fifth filter folds into a ⋯ popover
+ */
+export const FiltersOverflow: Story = {
+  args: { title: 'Engagements', label: 'engagements', total: rows.length, filtered: rows.length },
+  render: (args) => (
+    <div style={{ minWidth: 900, minHeight: 240 }}>
+      <FilterBar {...args}>
+        {['Industry', 'Status', 'Owner', 'Region', 'Tier'].map((label) => (
+          <FilterButton key={label} label={label} options={industryOptions} value={undefined} onChange={() => {}} />
+        ))}
+      </FilterBar>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('button', { name: /^Region/ })).toBeVisible();
+    await expect(canvas.queryByRole('button', { name: /^Tier/ })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'More filters' }));
+    await expect(await within(canvasElement.ownerDocument.body).findByRole('button', { name: /^Tier/ })).toBeVisible();
+  },
+};
