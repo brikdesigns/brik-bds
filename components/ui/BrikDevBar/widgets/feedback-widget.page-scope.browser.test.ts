@@ -150,3 +150,31 @@ describe('feedback widget page scoping', () => {
     expect(fetches).toBe(1);
   });
 });
+
+describe('feedback widget comment status', () => {
+  const openList = async () => {
+    const btn = Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.includes('Comments'));
+    btn?.click();
+    await settle();
+  };
+  const statuses = () =>
+    Array.from(document.querySelectorAll('.bfb-list__item')).map(
+      (li) => li.querySelector('.bfb-list__status')?.textContent ?? null,
+    );
+
+  it('shows the plain-word status of a closed comment, and none for an open one', async () => {
+    await load(PAGE_X, [
+      row('a', PAGE_X, { client_status: 'open', client_status_label: 'Open' }),
+      row('b', PAGE_X, { client_status: 'wont_do', client_status_label: "Won't Do" }),
+      row('c', PAGE_X, { client_status: 'done', client_status_label: 'Done' }),
+    ]);
+    await openList();
+    expect(statuses()).toEqual([null, "Won't Do", 'Done']);
+  });
+
+  it('shows no status when the API omits it (older portal deploys)', async () => {
+    await load(PAGE_X, [row('a', PAGE_X)]);
+    await openList();
+    expect(statuses()).toEqual([null]);
+  });
+});
