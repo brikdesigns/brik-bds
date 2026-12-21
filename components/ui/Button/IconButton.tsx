@@ -1,10 +1,16 @@
-import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import {
+  forwardRef,
+  type ButtonHTMLAttributes,
+  type ForwardRefExoticComponent,
+  type ReactNode,
+  type RefAttributes,
+} from 'react';
 import { Button, type ButtonVariant, type ButtonSize } from './Button';
 
 /**
  * IconButton props — label is required for accessibility.
  *
- * @deprecated Prefer `<Button icon={...} label="..." />` directly. IconButton
+ * @deprecated Prefer `<Button iconPurpose="..." label="..." />` directly. IconButton
  * is retained as a thin wrapper around the unified Button API for backward
  * compatibility and will be removed in a future major version.
  */
@@ -26,19 +32,28 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
 /**
  * IconButton — icon-only button with required accessible label.
  *
- * @deprecated Use `<Button icon={...} label="..." />` directly. The unified
+ * @deprecated Use `<Button iconPurpose="..." label="..." />` directly. The unified
  * Button API enforces the same `label`-required constraint via a discriminated
  * union and supports all the same variants/sizes. IconButton currently
  * delegates to `<Button>` and will be removed in a future major version.
  *
  * @summary Deprecated icon-only button wrapper — delegates to Button
  */
+/**
+ * `Button`'s public type no longer takes an icon node (#3623). IconButton is
+ * itself deprecated, so rather than grow a purpose it forwards its node through
+ * Button's runtime-only retired `icon` path, which renders it and warns once.
+ */
+const ButtonWithRetiredIcon = Button as unknown as ForwardRefExoticComponent<
+  IconButtonProps & RefAttributes<HTMLButtonElement>
+>;
+
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
   { icon, label, variant, size, loading, selected, ...rest },
   ref,
 ) {
   return (
-    <Button
+    <ButtonWithRetiredIcon
       ref={ref}
       icon={icon}
       label={label}

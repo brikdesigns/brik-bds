@@ -1,12 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
-import { Icon } from '@iconify/react';
 import { AppBar } from './AppBar';
 import { AppShell } from '../AppShell';
 import { Avatar } from '../Avatar';
 import { Breadcrumb } from '../Breadcrumb';
 import { Button } from '../Button';
-import { Bell, Palette } from '../../icons';
 
 /* ─── Shared fixtures ─────────────────────────────────────────── */
 
@@ -28,8 +26,8 @@ const actions = (
 
 const utilities = (
   <>
-    <Button variant="secondary" size="md" icon={<Icon icon={Bell} />} label="Notifications" title="Notifications" />
-    <Button variant="secondary" size="md" icon={<Icon icon={Palette} />} label="Toggle theme" title="Toggle theme" />
+    <Button variant="secondary" size="md" iconPurpose="notifications" label="Notifications" title="Notifications" />
+    <Button variant="secondary" size="md" iconPurpose="help" label="Help" title="Help" />
     <Avatar name="Nick Stanerson" size="md" />
   </>
 );

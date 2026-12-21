@@ -78,6 +78,26 @@ Ghost becomes secondary: `PageHeader`'s edit-mode Cancel and `ButtonGroup`'s own
 <Modal footer={{ secondary: <Button variant="secondary">Cancel</Button>, primary: <Button>Save</Button> }} />
 ```
 
+**Breaking (consumer API + TS):** an icon-only `Button` takes an icon purpose, not an arbitrary icon ([#3623](https://github.com/brikdesigns/brik-bds/issues/3623), part of #3599). It names one from `BUTTON_ICON_ONLY_PURPOSES` with `iconPurpose` (no children, `label` required). The purposes are `view`, `edit`, `delete`, `add`, `remove`, `close`, `more`, `menu`, `previous`, `next`, `move-up`, `move-down`, `minimize`, `restore`, `open-external`, `sync`, `connect`, `disconnect`, `download`, `upload`, `copy`, `start`, `complete`, `help` and `notifications`. They are not gated by the theme's `buttonIconPurposes` list. `icon` is retired the way #3602 retired `iconBefore` / `iconAfter`: the type rejects it at once, and it still renders for one minor with a console warning. `IconButton` (deprecated) keeps its `icon` prop. A `ButtonGroup` overflow menu item now shows its button's purpose glyph. `ButtonIconOnlyPurpose` and `BUTTON_ICON_ONLY_PURPOSES` are exported.
+
+| Component | Prop | Old type | New type |
+|---|---|---|---|
+| `Button` (icon-only) | `icon` → `iconPurpose` | `ReactNode` | `ButtonIconOnlyPurpose` |
+
+```tsx
+// Before
+<Button icon={<Icon icon="ph:x" />} label="Close" />
+
+// After
+<Button iconPurpose="close" label="Close" />
+```
+
+**Breaking (consumer CSS):** Breadcrumb's switch caret is the trigger's `menu` purpose glyph, so its own class is gone ([#3623](https://github.com/brikdesigns/brik-bds/issues/3623)).
+
+| Removed | Use instead |
+|---|---|
+| `bds-breadcrumb__switch-caret` | `bds-breadcrumb__switch-trigger .bds-icon-button__icon` |
+
 **Changed (consumer CSS + TS):** the four typography weight role tokens are back, and label text is now semibold ([#3584](https://github.com/brikdesigns/brik-bds/issues/3584), ADR-029 § Amendment 2026-12-18). `--bds-font-weight-{display,heading,label,body}` and `weight.{display,heading,label,body}` resolve again. Every BDS component reads them, so labels on Button, Badge, Tag, fields and the rest render at 600 instead of 500. Nothing breaks: the scale steps still resolve. A consumer that copied `--bds-font-weight-medium` onto label text from the #3429 table can switch back to `--bds-font-weight-label` so it follows the theme. Line-height role aliases stay retired.
 
 **Fixed (consumer CSS):** the Hero's breadcrumb slot no longer scrolls the page sideways at 375px ([#3380](https://github.com/brikdesigns/brik-bds/issues/3380), WCAG 1.4.10). Since 0.251 the Breadcrumb never wraps ([#3344](https://github.com/brikdesigns/brik-bds/issues/3344)); inside the Hero's `align-items: flex-start` column the `.bds-hero__breadcrumb` wrapper shrink-wrapped to the full one-line trail and overran the gutter. The wrapper now carries `max-width: 100%`, and `.bds-hero__content` `min-width: 0` so its grid track can shrink, so a long trail folds into its `More breadcrumbs` menu or ellipsises. A consumer override that sets `max-width` on `.bds-hero__breadcrumb` needs no change.

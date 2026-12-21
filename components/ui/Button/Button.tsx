@@ -10,9 +10,11 @@ import {
 import { bdsClass, resolveRetiredProp, resolveRetiredValue } from '../../utils';
 import { Icon } from '../Icon';
 import {
+  BUTTON_ICON_ONLY_PURPOSES,
   BUTTON_ICON_PURPOSES,
   warnDisallowedPurpose,
   useButtonIconPurposes,
+  type ButtonIconOnlyPurpose,
   type ButtonIconPurpose,
 } from './icon-purposes';
 import './Button.css';
@@ -104,23 +106,29 @@ interface TextContentProps {
 }
 
 interface IconOnlyContentProps {
-  /** Icon to render (e.g. `<Icon icon="ph:plus" />` from `@brikdesigns/bds`). */
-  icon: ReactNode;
+  /**
+   * Why this icon-only button exists — a fixed purpose (`view`, `edit`,
+   * `delete`, `close`, `more`, `previous`, `next`, `move-up`, …), each tied to
+   * one glyph (#3623). Not gated by the theme's allow-list: the glyph is the
+   * button's only visible content.
+   */
+  iconPurpose: ButtonIconOnlyPurpose;
   /** Required accessible label — announced by screen readers. */
   label: string;
   children?: never;
-  iconPurpose?: never;
+  icon?: never;
 }
 
 /**
- * Retired (#3602): `iconBefore` / `iconAfter` took any node. Removed from the
- * public type so the compiler rejects them at once; still honoured at runtime
- * for one minor (a value from a CMS field or an `as` cast is invisible to the
- * compiler), with a once-only warning.
+ * Retired: `iconBefore` / `iconAfter` (#3602) and icon-only `icon` (#3623) took
+ * any node. Removed from the public type so the compiler rejects them at once;
+ * still honoured at runtime for one minor (a value from a CMS field or an `as`
+ * cast is invisible to the compiler), with a once-only warning.
  */
 interface RetiredIconProps {
   iconBefore?: ReactNode;
   iconAfter?: ReactNode;
+  icon?: ReactNode;
 }
 
 type ContentProps = TextContentProps | IconOnlyContentProps;
@@ -165,8 +173,14 @@ export type ButtonProps = StyleProps & ContentProps & ElementProps;
 
 type ButtonRef = HTMLButtonElement | HTMLAnchorElement;
 
+/**
+ * Icon-only = no children, and either an icon-only purpose or the retired
+ * `icon` node. A text purpose with children stays a text button.
+ */
 function isIconOnly(props: ContentProps): props is IconOnlyContentProps {
-  return (props as IconOnlyContentProps).icon !== undefined;
+  const p = props as ContentProps & RetiredIconProps;
+  if (p.icon !== undefined) return true;
+  return p.children === undefined && p.iconPurpose !== undefined;
 }
 
 function isAnchor(props: ElementProps): props is AnchorElementProps {
@@ -218,8 +232,8 @@ export function composeButtonClasses({
  * Modes (enforced at compile time via discriminated unions):
  * - **Text button**:   `<Button variant="primary">Save</Button>`
  * - **Text link**:     `<Button variant="outline" href="/docs">Read docs</Button>`
- * - **Icon-only**:     `<Button variant="ghost" icon={<X/>} label="Close" />`
- * - **Icon link**:     `<Button variant="ghost" icon={<X/>} label="Open" href="/x" />`
+ * - **Icon-only**:     `<Button variant="secondary" iconPurpose="close" label="Close" />`
+ * - **Icon link**:     `<Button variant="secondary" iconPurpose="view" label="Open" href="/x" />`
  * - **Router link**:   `<Button href="/x" linkComponent={Link}>Open</Button>` (e.g. `next/link`)
  *
  * Style: one `variant` from a curated list — e.g.
@@ -232,13 +246,14 @@ export function composeButtonClasses({
  * - `fullWidth` — stretches to container
  *
  * Icon-only mode REQUIRES `label` for screen readers — enforced by TS.
- * `iconPurpose` is for text buttons only and is gated by the theme's allow-list;
- * icon-only mode is not gated. `iconBefore` / `iconAfter` are retired (#3602).
+ * `iconPurpose` takes a text purpose on a text button (gated by the theme's
+ * allow-list) or an icon-only purpose on an icon-only button (not gated).
+ * `iconBefore` / `iconAfter` (#3602) and icon-only `icon` (#3623) are retired.
  *
  * @example
  * ```tsx
  * <Button variant="primary" size="lg">Get started</Button>
- * <Button variant="ghost" icon={<X/>} label="Close" />
+ * <Button variant="secondary" iconPurpose="close" label="Close" />
  * <Button variant="outline" href="/docs">Read docs</Button>
  * <Button variant="outline" selected>Active filter</Button>
  * ```
@@ -297,12 +312,21 @@ export const Button = forwardRef<ButtonRef, ButtonProps>(function Button(props, 
   const purposeBefore = purposeNodes.before;
   const purposeAfter = purposeNodes.after;
 
+  // Icon-only: the purpose glyph, ungated. A retired `icon` node still renders
+  // for one minor, with a warning; a purpose wins when both are set.
+  const iconOnlyPurpose = iconOnly ? (rest as IconOnlyContentProps).iconPurpose : undefined;
   const contentNode = iconOnly ? (
     <span
       className={bdsClass('bds-icon-button__icon', loading && 'bds-button__content--hidden')}
       aria-hidden="true"
     >
-      {(rest as IconOnlyContentProps).icon}
+      {resolveRetiredProp<ReactNode>(
+        'Button',
+        'icon',
+        'iconPurpose',
+        (rest as RetiredIconProps).icon,
+        iconOnlyPurpose ? <Icon icon={BUTTON_ICON_ONLY_PURPOSES[iconOnlyPurpose]} /> : undefined,
+      )}
     </span>
   ) : (
     <span className={bdsClass('bds-button__content', loading && 'bds-button__content--hidden')}>

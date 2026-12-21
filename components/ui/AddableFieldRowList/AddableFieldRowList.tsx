@@ -1,5 +1,4 @@
 import { type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
-import { Icon } from '../Icon';
 import { bdsClass } from '../../utils';
 import { Button, type ButtonSize } from '../Button';
 import './AddableFieldRowList.css';
@@ -184,7 +183,7 @@ export function AddableFieldRowList<T>({
     <Button
       size={BUTTON_SIZE[size]}
       variant="ghost"
-      icon={<Icon icon="ph:minus-circle" />}
+      iconPurpose="remove"
       label={removeLabel}
       onClick={() => remove(index)}
     />
@@ -224,7 +223,7 @@ export function AddableFieldRowList<T>({
                   <Button
                     size={BUTTON_SIZE[size]}
                     variant="ghost"
-                    icon={<Icon icon="ph:arrow-up" />}
+                    iconPurpose="move-up"
                     label={moveUpLabel}
                     disabled={index === 0}
                     onClick={() => move(index, index - 1)}
@@ -232,7 +231,7 @@ export function AddableFieldRowList<T>({
                   <Button
                     size={BUTTON_SIZE[size]}
                     variant="ghost"
-                    icon={<Icon icon="ph:arrow-down" />}
+                    iconPurpose="move-down"
                     label={moveDownLabel}
                     disabled={index === values.length - 1}
                     onClick={() => move(index, index + 1)}

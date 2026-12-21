@@ -1,5 +1,24 @@
 import { createContext, useContext } from 'react';
-import { CaretDown, CaretLeft, CaretRight, CloudArrowUp, Download, Pen, Plus, Trash } from '../../icons';
+import {
+  ACTION_ICONS,
+  ArrowDown,
+  ArrowUp,
+  Bell,
+  CaretDown,
+  CaretDownBold,
+  CaretLeft,
+  CaretRight,
+  CaretUpBold,
+  CheckCircle,
+  CloudArrowUp,
+  Copy,
+  Download,
+  Ellipsis,
+  Pen,
+  Plus,
+  Trash,
+  X,
+} from '../../icons';
 
 /**
  * Button icon purposes (#3602) — the fixed list of reasons a text `Button` may
@@ -46,6 +65,99 @@ export const BUTTON_ICON_PURPOSES = {
   next: { icon: CaretRight, side: 'after' },
   menu: { icon: CaretDown, side: 'after' },
 } as const satisfies Record<ButtonIconPurpose, { icon: string; side: ButtonIconSide }>;
+
+/**
+ * Icon-only button purposes (#3623) — the fixed list of reasons an icon-only
+ * `Button` (`iconPurpose` + `label`, no children) may exist. The glyph is the
+ * button's only visible content, so these are **not** gated by the theme's
+ * allow-list: there is no text-only fallback to degrade to.
+ *
+ * Drawn from BDS call sites plus portal usage at two or more sites. A purpose
+ * that shares a name with a text purpose, or with `ACTION_ICONS` (#1127),
+ * reuses that glyph, so one purpose never shows two glyphs. Needs a purpose
+ * that is not here? Add it, with its reason, rather than reaching for a raw
+ * icon.
+ */
+export type ButtonIconOnlyPurpose =
+  | 'view'
+  | 'edit'
+  | 'delete'
+  | 'add'
+  | 'remove'
+  | 'close'
+  | 'more'
+  | 'menu'
+  | 'previous'
+  | 'next'
+  | 'move-up'
+  | 'move-down'
+  | 'minimize'
+  | 'restore'
+  | 'open-external'
+  | 'sync'
+  | 'connect'
+  | 'disconnect'
+  | 'download'
+  | 'upload'
+  | 'copy'
+  | 'start'
+  | 'complete'
+  | 'help'
+  | 'notifications';
+
+/** Icon-only purpose → its one glyph. Single source of truth. */
+export const BUTTON_ICON_ONLY_PURPOSES = {
+  /** Read / inspect a record. */
+  view: ACTION_ICONS.view,
+  /** Edit a record. */
+  edit: BUTTON_ICON_PURPOSES.edit.icon,
+  /** Delete a record (destructive). */
+  delete: BUTTON_ICON_PURPOSES.delete.icon,
+  /** Add / create a record. */
+  add: BUTTON_ICON_PURPOSES.add.icon,
+  /** Take an entry out of a list without deleting the record behind it. */
+  remove: 'ph:minus-circle',
+  /** Close or dismiss a panel, toast or notice. */
+  close: X,
+  /** Open a menu of further actions. */
+  more: Ellipsis,
+  /** Open a menu of choices (a switcher). */
+  menu: BUTTON_ICON_PURPOSES.menu.icon,
+  /** Step to the previous page, period or item. */
+  previous: BUTTON_ICON_PURPOSES.previous.icon,
+  /** Step to the next page, period or item. */
+  next: BUTTON_ICON_PURPOSES.next.icon,
+  /** Move a list entry up one place. */
+  'move-up': ArrowUp,
+  /** Move a list entry down one place. */
+  'move-down': ArrowDown,
+  /** Shrink a floating panel to its header. */
+  minimize: CaretDownBold,
+  /** Bring a minimized floating panel back to full size. */
+  restore: CaretUpBold,
+  /** Open in an external system, in a new tab. */
+  'open-external': ACTION_ICONS.openExternal,
+  /** Sync or refresh from a source. */
+  sync: ACTION_ICONS.sync,
+  /** Set up, connect or test an integration. */
+  connect: ACTION_ICONS.connect,
+  /** Disconnect / unlink an integration. */
+  disconnect: ACTION_ICONS.disconnect,
+  /** Download a file. */
+  download: BUTTON_ICON_PURPOSES.download.icon,
+  /** Upload a file. */
+  upload: BUTTON_ICON_PURPOSES.upload.icon,
+  /** Copy to the clipboard. */
+  copy: Copy,
+  /** Start a task or run. */
+  start: 'ph:play',
+  /** Mark a task complete. */
+  complete: CheckCircle,
+  /** Open help or support. */
+  help: 'ph:question',
+  /** Open notifications. */
+  notifications: Bell,
+} as const satisfies Record<ButtonIconOnlyPurpose, string>;
 
 /**
  * The Brik decision: external link only. Used when no provider is mounted.

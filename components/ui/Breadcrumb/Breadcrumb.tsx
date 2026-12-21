@@ -13,7 +13,6 @@ import { type BdsLinkComponent } from '../NavItem';
 import { Menu } from '../Menu/Menu';
 import { Button } from '../Button/Button';
 import { FilterToggle } from '../FilterToggle/FilterToggle';
-import { Icon } from '../Icon/Icon';
 import { bdsClass } from '../../utils';
 import { useElementWidth } from '../shared/useElementWidth';
 import { chooseTrailLevel, foldedCrumbs, labelCap, type TrailMeasure } from './trailOverflow';
@@ -396,7 +395,7 @@ export function Breadcrumb({
           </span>
         ))}
         <span data-measure="overflow" className="bds-breadcrumb__switch">
-          <MeasureButton icon="ph:dots-three" />
+          <MeasureButton iconPurpose="more" />
         </span>
         {hasSwitcher && (
           <span data-measure="trailing" className="bds-breadcrumb__switch">
@@ -409,7 +408,7 @@ export function Breadcrumb({
 }
 
 /** A disabled stand-in for a switch/overflow trigger, used only to measure its width. */
-function MeasureButton({ icon = 'ph:caret-down' }: { icon?: string }) {
+function MeasureButton({ iconPurpose = 'menu' }: { iconPurpose?: 'menu' | 'more' }) {
   return (
     <Button
       variant="ghost"
@@ -417,7 +416,7 @@ function MeasureButton({ icon = 'ph:caret-down' }: { icon?: string }) {
       label="Measure"
       disabled
       tabIndex={-1}
-      icon={<Icon icon={icon} />}
+      iconPurpose={iconPurpose}
     />
   );
 }
@@ -460,7 +459,7 @@ function BreadcrumbOverflow({
         // so toggling closed on the trigger doesn't immediately reopen.
         onMouseDown={(e) => e.stopPropagation()}
         onClick={() => setIsOpen((open) => !open)}
-        icon={<Icon icon="ph:dots-three" />}
+        iconPurpose="more"
       />
       <Menu
         isOpen={isOpen}
@@ -544,6 +543,7 @@ function BreadcrumbSwitch({
     <span className="bds-breadcrumb__switch">
       <Button
         ref={triggerRef}
+        className="bds-breadcrumb__switch-trigger"
         variant="ghost"
         size="xs"
         // `switchLabel` is the accessible name; fall back to a generic label so
@@ -557,7 +557,7 @@ function BreadcrumbSwitch({
         // reopen.
         onMouseDown={(e) => e.stopPropagation()}
         onClick={() => setIsOpen((open) => !open)}
-        icon={<Icon icon="ph:caret-down" className="bds-breadcrumb__switch-caret" />}
+        iconPurpose="menu"
       />
 
       {/* Menu positions itself off this relatively positioned trigger span. */}
