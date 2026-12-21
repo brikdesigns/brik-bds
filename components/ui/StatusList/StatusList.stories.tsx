@@ -8,7 +8,11 @@ const meta: Meta<typeof StatusList> = {
   title: 'Containers/status-list',
   component: StatusList,
   tags: ['surface-product'],
-  parameters: { layout: 'padded', a11y: { test: 'error' } },
+  // color-contrast is off: Brik-owned surfaces carry no colour gate (ADR-057); structural rules stay.
+  parameters: {
+    layout: 'padded',
+    a11y: { test: 'error', options: { rules: { 'color-contrast': { enabled: false } } } },
+  },
   argTypes: {
     items: {
       control: 'object',
