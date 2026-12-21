@@ -326,6 +326,7 @@
     .bfb-list__item--done .bfb-list__num { background: #9aa0a6; }
     .bfb-list__body { min-width: 0; }
     .bfb-list__meta { font-size: 11px; color: #666; margin-bottom: 2px; }
+    .bfb-list__status { font-weight: 700; color: #1b1b1b; }
     .bfb-list__comment { font-size: 13px; color: #333; line-height: 1.35; overflow-wrap: anywhere; }
     .bfb-list__empty { padding: 24px 12px; text-align: center; color: #666; font-size: 13px; }
 
@@ -570,6 +571,9 @@
           number: 0,
           pagePath: pagePathOf(f.page_url),
           clientCompleted: f.client_completed_at != null,
+          // The portal's plain-word status (Done / Won't Do / Duplicate),
+          // read from the linked backlog item. Open pins carry no label.
+          clientStatusLabel: f.client_status && f.client_status !== 'open' ? f.client_status_label || null : null,
           section: f.section || f.section_context?.section_label || f.section_context?.section_type || null,
         });
       });
@@ -835,7 +839,7 @@
           <li class="bfb-list__item${p.clientCompleted ? ' bfb-list__item--done' : ''}" data-pin="${p.number}">
             <span class="bfb-list__num">${p.number}</span>
             <div class="bfb-list__body">
-              <div class="bfb-list__meta">${esc(p.author || 'Anonymous')}${p.section ? ` · ${esc(p.section)}` : ''}</div>
+              <div class="bfb-list__meta">${esc(p.author || 'Anonymous')}${p.section ? ` · ${esc(p.section)}` : ''}${p.clientStatusLabel ? ` · <span class="bfb-list__status">${esc(p.clientStatusLabel)}</span>` : ''}</div>
               <div class="bfb-list__comment">${esc(p.comment || '')}</div>
             </div>
           </li>`).join('')
