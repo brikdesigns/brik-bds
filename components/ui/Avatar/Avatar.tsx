@@ -8,7 +8,7 @@ export type AvatarColor = 'green' | 'purple' | 'blue' | 'orange' | 'yellow' | 'r
 /**
  * Fill appearance — the indicator axis shared with Badge and Tag.
  * - `solid`  — saturated fill + on-color initials (default).
- * - `subtle` — pale `-light` fill + dark-ink initials.
+ * - `subtle` — tint fill + dark-ink initials.
  */
 export type AvatarAppearance = 'solid' | 'subtle';
 
@@ -32,9 +32,8 @@ export interface AvatarProps extends HTMLAttributes<HTMLDivElement> {
   color?: AvatarColor;
   /**
    * Fill appearance for the initials fallback (no effect when an image loads).
-   * `subtle` swaps the saturated accent fill for its pale
-   * `--background-accent-{color}-light` step; with no `color` it is the pale
-   * brand fill. Default `solid`.
+   * `subtle` swaps the solid accent fill for its tint (`--surface-accent-{color}`
+   * until #3651); with no `color` it is the brand secondary fill. Default `solid`.
    */
   appearance?: AvatarAppearance;
 }
