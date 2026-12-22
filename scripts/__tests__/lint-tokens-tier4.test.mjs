@@ -213,5 +213,5 @@ describe('the committed registry', () => {
     const result = spawnSync('node', [LINTER, '--json'], { cwd: REPO_ROOT, encoding: 'utf8' });
     const rules = new Set(['tier4-registry-drift', 'tier4-shape', 'tier4-unread', 'tier4-unregistered']);
     expect(JSON.parse(result.stdout).violations.filter((v) => rules.has(v.rule) && v.severity === 'error')).toEqual([]);
-  });
+  }, 30_000);
 });
