@@ -737,7 +737,12 @@ propagate_npm() {
   # Only a consumer that declares a `gen:icons` script is touched.
   if grep -q '"gen:icons"' package.json; then
     if npm run gen:icons --silent >/dev/null 2>&1; then
-      git add src/lib/portal-icons-data.json
+      # The output path is the consumer's own: read it from its `--out` flag
+      # (brikdesigns writes src/lib/icons.generated.json, the portal
+      # src/lib/portal-icons-data.json).
+      local icons_out
+      icons_out=$(node -e 'const s=require("./package.json").scripts["gen:icons"]||"";const m=s.match(/--out\s+(\S+)/);if(m)console.log(m[1])')
+      git add "${icons_out:-src/lib/portal-icons-data.json}"
       info "Rebuilt the icon subset (npm run gen:icons)"
     else
       warn "$name: npm run gen:icons failed — the PR's icon drift check will fail until it is rebuilt by hand"
