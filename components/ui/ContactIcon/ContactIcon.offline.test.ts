@@ -19,14 +19,16 @@
  *   5. `ContactIconEmphasis` has no `'brand'` member — contact marks have no
  *      brand identity, unlike `SocialIcon`. This is a type-level guarantee
  *      (`@ts-expect-error`), checked by `tsc --noEmit`, not a runtime branch.
+ *   6. `type="badge"` (retired, brik-bds#2481) warns once in development and
+ *      never in production.
  * JSX is avoided to keep this a `.test.ts` file (include glob is `**\/*.test.ts`);
  * that scopes this suite to the label-derivation logic, not the `role`/
  * `aria-hidden`/`aria-label` render output itself — no `.test.tsx` rendering
  * harness exists elsewhere in this repo (Logo included) to mirror.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { CONTACT_ICON_SVGS, CONTACT_ICON_PLATFORMS, type ContactIconPlatform } from './contact-icons.generated';
-import { contactIconLabel, type ContactIconEmphasis } from './ContactIcon';
+import { contactIconLabel, warnRetiredContactIconType, type ContactIconEmphasis } from './ContactIcon';
 
 const EXPECTED_PLATFORMS: ContactIconPlatform[] = ['message', 'email', 'website', 'calendar', 'phone'];
 
@@ -94,5 +96,31 @@ describe('ContactIcon — no brand emphasis (brik-bds#1716)', () => {
     // @ts-expect-error — 'brand' is not assignable to ContactIconEmphasis.
     const invalidEmphasis: ContactIconEmphasis = 'brand';
     expect(invalidEmphasis).toBe('brand');
+  });
+});
+
+describe('ContactIcon — type="badge" is retired (brik-bds#2481)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  });
+
+  it('warns once in development for "badge", never for "glyph"', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    warnRetiredContactIconType('glyph');
+    expect(warn).not.toHaveBeenCalled();
+    warnRetiredContactIconType('badge');
+    warnRetiredContactIconType('badge');
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain('`type="badge"` is retired (brik-bds#2481)');
+  });
+
+  it('stays silent in production', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.resetModules();
+    const fresh = await import('./ContactIcon');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    fresh.warnRetiredContactIconType('badge');
+    expect(warn).not.toHaveBeenCalled();
   });
 });

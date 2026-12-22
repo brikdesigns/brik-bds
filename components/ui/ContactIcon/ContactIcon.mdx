@@ -20,16 +20,14 @@ export const MarkMatrix = () => (
           {platform}
         </span>
         <div style={{ display: 'flex', gap: 'var(--bds-gap-md)', flexWrap: 'wrap' }}>
-          {['badge', 'glyph'].flatMap((type) =>
-            ['neutral', 'accent'].map((emphasis) => (
-              <div key={`${type}-${emphasis}`} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--bds-gap-tiny)' }}>
-                <ContactIcon platform={platform} type={type} emphasis={emphasis} size="sm" />
-                <span style={{ fontSize: '0.625rem', color: 'var(--bds-text-muted)' }}>
-                  {type}/{emphasis}
-                </span>
-              </div>
-            )),
-          )}
+          {['neutral', 'accent'].map((emphasis) => (
+            <div key={emphasis} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--bds-gap-tiny)' }}>
+              <ContactIcon platform={platform} emphasis={emphasis} size="sm" />
+              <span style={{ fontSize: '0.625rem', color: 'var(--bds-text-muted)' }}>
+                {emphasis}
+              </span>
+            </div>
+          ))}
         </div>
       </div>
     ))}
@@ -42,7 +40,7 @@ export const MarkMatrix = () => (
 
 <ComponentLinks slug="contact-icon" />
 
-Recolorable contact mark (message, email, website, calendar, phone). The standalone icon is `type="glyph"` — the glyph carries an `emphasis` color on a transparent background. `type="badge"` sets that same glyph on a filled, rounded-square tile. Resolves offline like `Icon`; split out of `SocialIcon` in brik-bds#1716 because contact marks have no brand identity.
+Recolorable contact mark (message, email, website, calendar, phone). It renders the bare glyph, which carries an `emphasis` color on a transparent background. Resolves offline like `Icon`; split out of `SocialIcon` in brik-bds#1716 because contact marks have no brand identity.
 
 ## Default
 
@@ -50,7 +48,7 @@ Recolorable contact mark (message, email, website, calendar, phone). The standal
 
 ## Variants
 
-`type` (`badge` / `glyph`) and `emphasis` (`neutral` / `accent`) are both Controls on `Default`. The gallery below is the full matrix across every bundled mark — `platform` is a Control, so the sidebar can't show it side-by-side.
+`emphasis` (`neutral` / `accent`) is a Control on `Default`. The gallery below shows both across every bundled mark — `platform` is a Control, so the sidebar can't show it side-by-side.
 
 <Canvas>
   <MarkMatrix />
@@ -62,7 +60,7 @@ Recolorable contact mark (message, email, website, calendar, phone). The standal
 
 ## Notes
 
-> **Standalone mark vs. tile** — `type="glyph"` is the standalone contact icon (the Assets-section concern). `type="badge"` puts that glyph on a colored, rounded-square tile — a treatment that overlaps the pill/tile role owned by [`Tag`](?path=/docs/components-tag--docs) and [`ServiceTag`](?path=/docs/components-service-tag--docs). Reach for those in running UI when the mark needs a labeled or bounded container; keep `ContactIcon` for the bare glyph. (Ownership of the badge/tile treatment is under review — brik-bds#2481.)
+> **`type="badge"` is retired** — the glyph-on-a-tile treatment overlapped the pill/tile role owned by [`Tag`](?path=/docs/components-tag--docs) and [`ServiceTag`](?path=/docs/components-service-tag--docs), and contact marks have no brand art to justify a second tile (brik-bds#2481). Reach for those when the mark needs a labeled or bounded container; keep `ContactIcon` for the bare glyph. Passing `type="badge"` still renders the tile for one minor and logs a development-only warning; the default is now `type="glyph"`. `SocialIcon`'s badge stays — it is the platform's own brand mark.
 
 > **Accessible name by default** — `ContactIcon` is frequently the *only* content of an icon-only link (e.g. a portal contact card). It renders `role="img"` + `aria-label` (the mark's display name, or `label`) unless you pass `decorative` — use `decorative` only when a sibling text label already announces the mark.
 
