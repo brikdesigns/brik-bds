@@ -20,11 +20,9 @@
  * the color) and <ServiceTag> (single currentColor path), a ContactIcon
  * master carries two independently targetable paths:
  *   - `.bds-contact-icon__bg`    — the rounded-badge background, no baked fill.
- *     CSS targets it directly (`type="badge"` colors it; `type="glyph"` sets
- *     `fill: none`).
+ *     CSS targets it directly and sets `fill: none`.
  *   - `.bds-contact-icon__glyph` — the mark, `fill="currentColor"` so it
- *     recolors via the inherited `color` (knocked-out white for `type="badge"`,
- *     the active tone for `type="glyph"` — see ContactIcon.css).
+ *     recolors via the inherited `color` (the active tone — see ContactIcon.css).
  *
  * Each source master is a 36×36 viewBox with exactly two `<path>` elements, no
  * hard-coded color other than the glyph's `currentColor`. We (a) strip the
