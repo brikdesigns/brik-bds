@@ -13,6 +13,7 @@ import statementDecoration from './__generated__/Hero--statement-decoration.html
 import splitMediaStart from './__generated__/Hero--split-media-start.html?raw';
 import splitVertical from './__generated__/Hero--split-vertical.html?raw';
 import splitParallax from './__generated__/Hero--split-parallax.html?raw';
+import splitZoom from './__generated__/Hero--split-zoom.html?raw';
 import { initScrollMotion } from './scroll-motion';
 
 /**
@@ -81,12 +82,12 @@ export const StatementDark: Story = {
  * shared runtime itself — the same `initScrollMotion` the `_ScrollMotion` partial
  * loads on a consumer page. Spacers above and below give the page a scroll range.
  */
-function ParallaxPreview() {
+function ScrollMotionPreview({ html }: { html: string }) {
   useEffect(() => initScrollMotion(), []);
   return (
     <>
       <div style={{ height: '120vh' }} />
-      <AstroFrame html={splitParallax} />
+      <AstroFrame html={html} />
       <div style={{ height: '120vh' }} />
     </>
   );
@@ -99,7 +100,7 @@ function ParallaxPreview() {
  * @summary Split, parallax — the image trails its section on scroll
  */
 export const SplitParallax: Story = {
-  render: () => <ParallaxPreview />,
+  render: () => <ScrollMotionPreview html={splitParallax} />,
   play: async ({ canvasElement }) => {
     const media = canvasElement.querySelector<HTMLElement>('[data-bds-scroll-motion="parallax"]');
     await expect(media).not.toBeNull();
@@ -119,6 +120,38 @@ export const SplitParallax: Story = {
     const early = await offsetAt(Math.max(0, top - window.innerHeight * 0.9));
     const late = await offsetAt(top + media!.getBoundingClientRect().height * 0.9);
     await expect(late).toBeGreaterThan(early);
+    window.scrollTo(0, 0);
+  },
+};
+
+/**
+ * Scroll the preview: the hero image scales up from rest as the section crosses the
+ * viewport. Under `prefers-reduced-motion: reduce` the runtime does not start and the
+ * image stays at rest.
+ *
+ * @summary Split, scroll-zoom — the image scales up on scroll
+ */
+export const SplitZoom: Story = {
+  render: () => <ScrollMotionPreview html={splitZoom} />,
+  play: async ({ canvasElement }) => {
+    const media = canvasElement.querySelector<HTMLElement>('[data-bds-scroll-motion="zoom"]');
+    await expect(media).not.toBeNull();
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      await expect(media!.hasAttribute('data-bds-scroll-motion-active')).toBe(false);
+      return;
+    }
+    await waitFor(() => expect(media!.hasAttribute('data-bds-scroll-motion-active')).toBe(true));
+    const scaleAt = async (y: number) => {
+      window.scrollTo(0, y);
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return parseFloat(media!.style.getPropertyValue('--bds-scroll-motion-scale'));
+    };
+    const top = media!.getBoundingClientRect().top + window.scrollY;
+    const early = await scaleAt(Math.max(0, top - window.innerHeight * 0.9));
+    const late = await scaleAt(top + media!.getBoundingClientRect().height * 0.9);
+    await expect(late).toBeGreaterThan(early);
+    await expect(early).toBeGreaterThanOrEqual(1);
     window.scrollTo(0, 0);
   },
 };

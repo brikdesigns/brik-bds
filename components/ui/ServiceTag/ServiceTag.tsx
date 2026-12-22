@@ -42,10 +42,11 @@ export interface ServiceTagProps extends Omit<HTMLAttributes<HTMLSpanElement>, '
 // bds-lint-ignore — component-level icon px sizes. Code/Storybook is the source
 // of truth for components; Figma is a visual reference only (and uses Font
 // Awesome glyphs, not our Iconify set), so these are not Figma-driven.
-// Glyphs are filled 20×20 SVGs with ~30% built-in inset, so the visible mark is
-// only ~70% of the box — sizes are set generously vs tag height (28/32/40) to
-// read clearly at small scale. sm==md previously, so md never looked larger.
-const tagIconSizeMap: Record<ServiceTagSize, number> = { sm: 18, md: 22, lg: 24 };
+// Glyphs are filled 20×20 SVGs whose `viewBox` crops the built-in inset, so the
+// painted mark fills the box. Sizes sit just under the label's font-size (10 / 14
+// / 16px at sm / md / lg) so the glyph reads as a leading mark, not a second
+// word-sized element (#1704).
+const tagIconSizeMap: Record<ServiceTagSize, number> = { sm: 10, md: 12, lg: 14 };
 
 // bds-lint-ignore — component-level badge dimensions (code is SoT; see above).
 const iconScaleMap: Record<ServiceTagSize, number> = { sm: 0.65, md: 0.7, lg: 0.7 };

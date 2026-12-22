@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import parallaxHtml from './__generated__/Hero--split-parallax.html?raw';
+import zoomHtml from './__generated__/Hero--split-zoom.html?raw';
 import '../../../components/ui/Frame/Frame.css';
 import '../react/BlockMedia.css';
 import '../react/ScrollMotion.css';
@@ -32,9 +33,9 @@ function stubReducedMotion(reduce: boolean) {
     }) as unknown as MediaQueryList) as typeof window.matchMedia;
 }
 
-function mount(): { media: HTMLElement; frame: HTMLElement; img: HTMLImageElement } {
+function mount(html: string = parallaxHtml): { media: HTMLElement; frame: HTMLElement; img: HTMLImageElement } {
   host = document.createElement('div');
-  host.innerHTML = `<div style="height:1600px"></div>${parallaxHtml}<div style="height:1600px"></div>`;
+  host.innerHTML = `<div style="height:1600px"></div>${html}<div style="height:1600px"></div>`;
   document.body.appendChild(host);
   const media = host.querySelector<HTMLElement>('[data-bds-scroll-motion]')!;
   const frame = media.querySelector<HTMLElement>('.bds-frame')!;
@@ -90,6 +91,36 @@ describe('scrollMotion: parallax — Astro rail', () => {
   it('reads the same at the top and bottom of the range under reduced motion', async () => {
     stubReducedMotion(true);
     const { media, img } = mount();
+    stop = initScrollMotion(host!);
+    expect(media.hasAttribute('data-bds-scroll-motion-active')).toBe(false);
+    await scrollToProgress(media, 0);
+    const atStart = getComputedStyle(img).transform;
+    await scrollToProgress(media, 1);
+    const atEnd = getComputedStyle(img).transform;
+    expect(atEnd).toBe(atStart);
+    expect(atEnd).toBe('none');
+  });
+});
+
+describe('scrollMotion: zoom — Astro rail', () => {
+  it('scales the image up between the ends of the range and never exposes an edge', async () => {
+    stubReducedMotion(false);
+    const { media, frame, img } = mount(zoomHtml);
+    stop = initScrollMotion(host!);
+    await scrollToProgress(media, 0);
+    const atStart = getComputedStyle(img).transform;
+    await scrollToProgress(media, 1);
+    const atEnd = getComputedStyle(img).transform;
+    expect(atEnd).not.toBe(atStart);
+    const f = frame.getBoundingClientRect();
+    const i = img.getBoundingClientRect();
+    expect(i.top).toBeLessThanOrEqual(f.top + 0.5);
+    expect(i.bottom).toBeGreaterThanOrEqual(f.bottom - 0.5);
+  });
+
+  it('reads the same at the top and bottom of the range under reduced motion', async () => {
+    stubReducedMotion(true);
+    const { media, img } = mount(zoomHtml);
     stop = initScrollMotion(host!);
     expect(media.hasAttribute('data-bds-scroll-motion-active')).toBe(false);
     await scrollToProgress(media, 0);
