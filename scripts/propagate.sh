@@ -730,6 +730,20 @@ propagate_npm() {
     info "Re-synced $(echo "$synced" | wc -l | tr -d ' ') mirrored widget(s) from the installed package"
   fi
 
+  # Rebuild the consumer's icon subset in the SAME commit as the bump
+  # (brik-client-portal#8689). The portal's CI "Icon subset drift check" fails a
+  # PR whose src/lib/portal-icons-data.json is stale, and nothing else rebuilt
+  # it, so bump PR 8675 had to be superseded by a hand-regenerated one (8676).
+  # Only a consumer that declares a `gen:icons` script is touched.
+  if grep -q '"gen:icons"' package.json; then
+    if npm run gen:icons --silent >/dev/null 2>&1; then
+      git add src/lib/portal-icons-data.json
+      info "Rebuilt the icon subset (npm run gen:icons)"
+    else
+      warn "$name: npm run gen:icons failed — the PR's icon drift check will fail until it is rebuilt by hand"
+    fi
+  fi
+
   # Typecheck and build cannot see an override of a pre-ADR-043 name — it is a
   # silent no-op — so check the release just installed before proposing it.
   # Overrides found: the PR opens as a draft that names them (#2720).
