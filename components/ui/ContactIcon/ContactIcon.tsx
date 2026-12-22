@@ -7,20 +7,9 @@ export type { ContactIconPlatform };
 export { CONTACT_ICON_PLATFORMS };
 
 /**
- * Which path carries the recolored fill:
- * - `glyph` — background neutral/transparent, glyph carries the emphasis color.
- * - `badge` — **retired** (brik-bds#2481). Background filled with the emphasis
- *   color, glyph knocked out white. Contact marks have no brand identity, so
- *   the tile is a synthesized shape that overlaps the pill/tile role `Tag` and
- *   `ServiceTag` own. Still rendered for one minor, with a development-only
- *   warning, then removed.
- */
-export type ContactIconType = 'badge' | 'glyph';
-
-/**
- * Hue source, applied on top of `type` (ADR-033 § 2's `emphasis` axis):
+ * Hue source (ADR-033 § 2's `emphasis` axis):
  * - `neutral` — neutral `--bds-text-muted` token (the authored look: a
- *   `#828282` mid-gray badge, white glyph).
+ *   `#828282` mid-gray glyph).
  * - `accent` — Brik's brand color, `--bds-text-brand-primary`.
  *
  * Contact marks (message, email, website, calendar, phone) have no brand
@@ -42,12 +31,6 @@ const sizeMap: Record<ContactIconSize, number> = { sm: 20, md: 28, lg: 40 };
 export interface ContactIconProps extends Omit<SVGAttributes<SVGSVGElement>, 'children'> {
   /** Which contact mark to render. */
   platform: ContactIconPlatform;
-  /**
-   * Which path carries the recolored fill. Default: `'glyph'`.
-   * `'badge'` is retired (brik-bds#2481) — use `Tag` / `ServiceTag` for an
-   * icon on a bounded tile.
-   */
-  type?: ContactIconType;
   /** Hue source. Default: `'neutral'` */
   emphasis?: ContactIconEmphasis;
   /** Size variant. Default: `'md'` */
@@ -83,24 +66,6 @@ export function contactIconLabel(platform: ContactIconPlatform): string {
   return humanize(platform);
 }
 
-const warnedTypes = new Set<string>();
-
-/**
- * Development-only: `type="badge"` logs one warning per page load. The badge
- * still renders, so production output is unchanged for the one minor it is
- * honoured (brik-bds#2481). Exported so the warning is unit-testable without
- * rendering.
- */
-export function warnRetiredContactIconType(type: ContactIconType): void {
-  if (process.env.NODE_ENV === 'production') return;
-  if (type !== 'badge' || warnedTypes.has(type)) return;
-  warnedTypes.add(type);
-  console.warn(
-    '[BDS ContactIcon] `type="badge"` is retired (brik-bds#2481) — use `type="glyph"` for the bare mark, or ' +
-      '`Tag` / `ServiceTag` for an icon on a tile. The badge is honoured for one minor version and then removed.',
-  );
-}
-
 /**
  * ContactIcon — recolorable contact mark, offline-bundled (split from
  * `SocialIcon` in brik-bds#1716).
@@ -116,13 +81,9 @@ export function warnRetiredContactIconType(type: ContactIconType): void {
  *
  * Unlike `Logo` (multi-fill brand art that renders exactly as authored and is
  * NEVER recolored), each ContactIcon master is a two-path badge — a
- * background path and a glyph path — independently targetable so `type`
- * picks which one carries the emphasis color:
- *
- * - `type="glyph"` (default) — background neutral/transparent, glyph carries
- *   the color.
- * - `type="badge"` — retired (brik-bds#2481): background filled with the
- *   emphasis color, glyph knocked out white. Warns in development.
+ * background path and a glyph path. The background renders transparent and
+ * the glyph carries the emphasis color; the tile treatment was removed
+ * (brik-bds#2481, #3675) — use `Tag` / `ServiceTag` for an icon on a tile.
  *
  * Renders `role="img"` + `aria-label` (the mark's display name, or `label`)
  * by default — a bare `<ContactIcon platform="email" />` is frequently the
@@ -132,7 +93,7 @@ export function warnRetiredContactIconType(type: ContactIconType): void {
  *
  * @example
  * <ContactIcon platform="email" />
- * <ContactIcon platform="calendar" type="glyph" emphasis="accent" />
+ * <ContactIcon platform="calendar" emphasis="accent" />
  * <ContactIcon platform="phone" size="lg" />
  * // decorative — a sibling label already names the mark
  * <ContactIcon platform="website" decorative /> <span>Visit our site</span>
@@ -140,10 +101,9 @@ export function warnRetiredContactIconType(type: ContactIconType): void {
  * @summary Recolorable contact mark — bare glyph, neutral/accent emphasis
  */
 export const ContactIcon = forwardRef<SVGSVGElement, ContactIconProps>(function ContactIcon(
-  { platform, type = 'glyph', emphasis = 'neutral', size = 'md', label, decorative = false, className, style, ...props },
+  { platform, emphasis = 'neutral', size = 'md', label, decorative = false, className, style, ...props },
   ref,
 ) {
-  warnRetiredContactIconType(type);
   const svg = CONTACT_ICON_SVGS[platform];
   if (!svg) return null;
 
@@ -156,7 +116,6 @@ export const ContactIcon = forwardRef<SVGSVGElement, ContactIconProps>(function 
       focusable={false}
       className={bdsClass(
         'bds-contact-icon',
-        `bds-contact-icon--type-${type}`,
         `bds-contact-icon--emphasis-${emphasis}`,
         className,
       )}

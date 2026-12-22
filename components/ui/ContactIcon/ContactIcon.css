@@ -17,34 +17,17 @@
    scripts/gen-contact-icons.mjs) — it recolors via the `color` set below,
    never a direct fill rule here. */
 
-/* ─── type="badge" — background carries the emphasis color, glyph knocked out white ── */
+/* ─── Background transparent, glyph carries the emphasis color ── */
 
-/* Constant white regardless of theme (context-pinned, unlike --bds-text-inverse
-   which flips with theme polarity) — the glyph always reads as a white
-   knockout on a colored badge regardless of the app's light/dark mode. */
-.bds-contact-icon--type-badge {
-  color: var(--bds-text-on-color-dark);
-}
-
-.bds-contact-icon--type-badge.bds-contact-icon--emphasis-neutral .bds-contact-icon__bg {
-  fill: var(--bds-text-muted);
-}
-
-.bds-contact-icon--type-badge.bds-contact-icon--emphasis-accent .bds-contact-icon__bg {
-  fill: var(--bds-text-brand-primary);
-}
-
-/* ─── type="glyph" — background neutral/transparent, glyph carries the emphasis color ── */
-
-.bds-contact-icon--type-glyph .bds-contact-icon__bg {
+.bds-contact-icon .bds-contact-icon__bg {
   fill: none;
 }
 
-.bds-contact-icon--type-glyph.bds-contact-icon--emphasis-neutral {
+.bds-contact-icon--emphasis-neutral {
   color: var(--bds-text-muted);
 }
 
-.bds-contact-icon--type-glyph.bds-contact-icon--emphasis-accent {
+.bds-contact-icon--emphasis-accent {
   color: var(--bds-text-brand-primary);
 }
 }

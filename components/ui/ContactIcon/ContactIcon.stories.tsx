@@ -16,12 +16,6 @@ const meta: Meta<typeof ContactIcon> = {
       options: CONTACT_ICON_PLATFORMS,
       description: 'Which contact mark to render.',
     },
-    type: {
-      control: 'select',
-      options: ['glyph'],
-      description:
-        '`glyph` leaves the background transparent and colors the glyph. `badge` is retired (brik-bds#2481) — use `Tag` / `ServiceTag` for an icon on a tile.',
-    },
     emphasis: {
       control: 'select',
       options: ['neutral', 'accent'],
@@ -54,7 +48,6 @@ type Story = StoryObj<typeof ContactIcon>;
 export const Default: Story = {
   args: {
     platform: 'email',
-    type: 'glyph',
     emphasis: 'neutral',
     size: 'lg',
   },
@@ -62,11 +55,11 @@ export const Default: Story = {
 
 /* ═══════════════════════════════════════════════════════════════
    PER-STATE — Q3 semantic values (ADR-010). Each differs from Default's
-   `glyph` / `neutral`. The full platform × type × emphasis matrix lives in
+   `glyph` / `neutral`. The full platform × emphasis matrix lives in
    ContactIcon.mdx (`MarkMatrix`).
    ═══════════════════════════════════════════════════════════════ */
 
 /** @summary Bare glyph colored with the brand accent */
 export const Accent: Story = {
-  args: { platform: 'email', type: 'glyph', emphasis: 'accent', size: 'lg' },
+  args: { platform: 'email', emphasis: 'accent', size: 'lg' },
 };

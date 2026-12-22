@@ -60,7 +60,7 @@ Recolorable contact mark (message, email, website, calendar, phone). It renders 
 
 ## Notes
 
-> **`type="badge"` is retired** — the glyph-on-a-tile treatment overlapped the pill/tile role owned by [`Tag`](?path=/docs/components-tag--docs) and [`ServiceTag`](?path=/docs/components-service-tag--docs), and contact marks have no brand art to justify a second tile (brik-bds#2481). Reach for those when the mark needs a labeled or bounded container; keep `ContactIcon` for the bare glyph. Passing `type="badge"` still renders the tile for one minor and logs a development-only warning; the default is now `type="glyph"`. `SocialIcon`'s badge stays — it is the platform's own brand mark.
+> **There is no badge treatment** — the glyph-on-a-tile look overlapped the pill/tile role owned by [`Tag`](?path=/docs/components-tag--docs) and [`ServiceTag`](?path=/docs/components-service-tag--docs), and contact marks have no brand art to justify a second tile (brik-bds#2481, removed in #3675). Reach for those when the mark needs a labeled or bounded container; keep `ContactIcon` for the bare glyph. `SocialIcon`'s badge stays — it is the platform's own brand mark.
 
 > **Accessible name by default** — `ContactIcon` is frequently the *only* content of an icon-only link (e.g. a portal contact card). It renders `role="img"` + `aria-label` (the mark's display name, or `label`) unless you pass `decorative` — use `decorative` only when a sibling text label already announces the mark.
 
