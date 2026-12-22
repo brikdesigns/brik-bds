@@ -19,6 +19,13 @@ the publish, and consumers can run `class-hooks-gate consumer <dir>` in CI
 
 ## Unreleased
 
+**Breaking (consumer CSS + TS):** `ContactIcon` drops the `type` prop ([#3675](https://github.com/brikdesigns/brik-bds/issues/3675), the removal step #2481 scheduled). Glyph is the only rendering and lives on the base class; the `badge` rendering is gone. There were zero `type="badge"` consumers at retirement (inventory on #2481).
+
+| Old class hook | New class hook |
+|---|---|
+| `.bds-contact-icon--type-glyph` | `.bds-contact-icon` |
+| `.bds-contact-icon--type-badge` | `.bds-contact-icon` (badge removed; renders as glyph) |
+
 **Added:** five icon-only `Button` purposes for toggles: `expand` (`ph:caret-right`), `collapse` (`ph:caret-down`), `sidebar` (`ph:sidebar-simple`), `dark-mode` (`ph:moon`), `light-mode` (`ph:sun`) (part of brikdesigns/brik-client-portal#8615). They let a consumer drop the deprecated `IconButton` for disclosure, side-panel and theme toggles. Additive, no type break.
 
 **Added:** `TableActionsCell` and `FilterBar` fold extra buttons into a "⋯" overflow ([#3617](https://github.com/brikdesigns/brik-bds/issues/3617), part of #3599). A table row shows 3 actions inline; a 4th or later, and any destructive (`negative*`) action, go in the "⋯" Menu. A `FilterBar` shows 4 filters inline and folds the rest into a "More filters" popover. Runtime behaviour only, no type change; `BUTTON_GROUP_LEVELS` gains a `table-row` row.
