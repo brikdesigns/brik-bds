@@ -88,6 +88,7 @@ import HeroMediaCardImage from './HeroMediaCardImage.astro';
 import HeroMediaCardPrice from './HeroMediaCardPrice.astro';
 import Media from './_Media.astro';
 import ScrollMotion from './_ScrollMotion.astro';
+import KineticType from './_KineticType.astro';
 
 // Shared section shell (ADR-021) — global, unscoped; Astro dedupes it.
 import '../section-shell.css';
@@ -198,6 +199,7 @@ const cta = section.cta;
 // style scope. The `bds-block-reveal--*` classes are single-sourced in the React
 // twin's `BlockReveal.css` (→ dist/styles.css), so the class is canonical on both
 // rails. `none` (default) emits exactly `bds-hero__content` — no markup change.
+// `kinetic` also renders `_KineticType`, which splits the headline into lines.
 const reveal = section.reveal ?? 'none';
 const contentClass = ['bds-hero__content', reveal !== 'none' && `bds-block-reveal--${reveal}`]
   .filter(Boolean)
@@ -369,6 +371,7 @@ const ctaClass = isPricingCard
     ))}
   </div>
   {scrollMotionOn && splitMediaSrc && <ScrollMotion />}
+  {reveal === 'kinetic' && <KineticType />}
 </section>
 
 <style>

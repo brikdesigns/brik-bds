@@ -37,6 +37,14 @@ describe('BlockReveal motion axis (#2494)', () => {
     expect(stagger).toContain('bds-block-reveal--stagger');
   });
 
+  it('kinetic emits its modifier, with the heading text untouched in the server markup', () => {
+    const html = markup({ reveal: 'kinetic', className: 'bds-hero__content', children: createElement('h1', null, 'One headline') });
+    expect(html).toContain('bds-block-reveal--kinetic');
+    // The split happens in the browser, after layout; the server renders plain text.
+    expect(html).toContain('<h1>One headline</h1>');
+    expect(html).not.toContain('bds-block-reveal__line');
+  });
+
   it('carries no base bds-block-reveal class — the axis is a modifier, not a block', () => {
     const html = markup({ reveal: 'fade', children: 'x' });
     // Only the modifier, never a bare `bds-block-reveal` (which would need its

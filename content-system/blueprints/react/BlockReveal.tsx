@@ -19,6 +19,12 @@
  *   fade    — the wrapper fades + scales in as one unit (`bds-fade-in`).
  *   rise    — the wrapper slides up from below as one unit (`bds-slide-up`).
  *   stagger — the wrapper's DIRECT children fade in sequentially (`--stagger-*`).
+ *   kinetic — the headings inside enter line by line (kinetic-type, #3504). Lines
+ *             depend on the rendered layout, so the shared runtime
+ *             (`../astro/kinetic-type.ts`, the Astro rail's own) wraps each one;
+ *             `BlockReveal.css` staggers them. Keep the heading's text static: the
+ *             runtime splits its text nodes in place, and a changed string
+ *             replaces them (the heading then shows whole, still readable).
  *
  * **Reduced-motion-gated by construction** (AC3): the gate is pure CSS —
  * `BlockReveal.css` sets `animation: none` under `@media (prefers-reduced-motion:
@@ -34,11 +40,12 @@
  * emits nothing — the wrapper is then indistinguishable from a plain `<div>`, so
  * adopting it changes no existing rendering.
  *
- * @summary Blueprint motion primitive — applies a `fade` / `rise` / `stagger` entrance selected by the `reveal` axis, reduced-motion-gated by construction.
+ * @summary Blueprint motion primitive — applies a `fade` / `rise` / `stagger` / `kinetic` entrance selected by the `reveal` axis, reduced-motion-gated by construction.
  */
-import { type HTMLAttributes, type ReactNode } from 'react';
+import { type HTMLAttributes, type ReactNode, useEffect, useRef } from 'react';
 
 import type { BlueprintReveal } from '../astro/types';
+import { initKineticType } from '../astro/kinetic-type';
 import './BlockReveal.css';
 
 export interface BlockRevealProps extends HTMLAttributes<HTMLDivElement> {
@@ -56,8 +63,15 @@ export function BlockReveal({ reveal = 'none', className, children, ...rest }: B
   const cls =
     [className, reveal !== 'none' && `bds-block-reveal--${reveal}`].filter(Boolean).join(' ') ||
     undefined;
+  const ref = useRef<HTMLDivElement>(null);
+  // `kinetic` is the one preset CSS alone cannot draw: it needs the rendered line
+  // breaks. Reduced motion and no-JS are handled inside the runtime / by the CSS.
+  useEffect(() => {
+    if (reveal !== 'kinetic' || !ref.current) return undefined;
+    return initKineticType(ref.current);
+  }, [reveal]);
   return (
-    <div className={cls} {...rest}>
+    <div ref={ref} className={cls} {...rest}>
       {children}
     </div>
   );

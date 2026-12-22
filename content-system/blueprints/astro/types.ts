@@ -321,11 +321,17 @@ export type BlueprintSectionMedia =
  *   `rise`    — the block slides up from below as one unit (`bds-slide-up`).
  *   `stagger` — the block's direct children fade in sequentially (`--stagger-*`),
  *               for content stacks (hero copy) and item grids.
+ *   `kinetic` — the block's heading enters line by line (kinetic-type, ADR-039
+ *               § B1). Line breaks need the rendered layout, so the shared
+ *               `kinetic-type.ts` runtime wraps each rendered line and staggers
+ *               them with `bds-slide-up` + `--stagger-*`. Before the runtime
+ *               runs, and under `prefers-reduced-motion: reduce`, the heading is
+ *               plain static text with one accessible name (ADR-039 § B4).
  *
  * Declared here — the framework-agnostic contract both rails share (#2302) — so
  * the axis cannot be added to one rail only.
  */
-export type BlueprintReveal = 'none' | 'fade' | 'rise' | 'stagger';
+export type BlueprintReveal = 'none' | 'fade' | 'rise' | 'stagger' | 'kinetic';
 
 /**
  * Motion axis — scroll-linked motion on a section's media (ADR-039 § B1, #3501).
