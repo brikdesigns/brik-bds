@@ -23,10 +23,13 @@ import type { ServicesMegaMenu } from '../../../schema/industry-pack';
 interface NavItem {
   label: string;
   href: string;
+  children?: readonly NavItem[];
 }
 
 export interface SiteHeaderFixtureProps {
   archetype: ResolvedNavArchetype;
+  /** Output filename suffix when it is not the archetype (extra fixtures). */
+  slug?: string;
   brandName: string;
   phone?: string | null;
   navItems: readonly NavItem[];
@@ -177,6 +180,29 @@ export const SITE_HEADER_FIXTURES: readonly SiteHeaderFixtureProps[] = [
     ],
     primaryCta: { label: 'Book Session', href: '/book' },
     currentPath: '/services',
+    scrollBehavior: 'sticky-solid',
+    mobileDrawer: 'fullscreen-overlay',
+  },
+  {
+    // Nested nav: a group entry with `children` renders a desktop disclosure
+    // list and a nested drawer list (brik-client-portal#8706).
+    archetype: 'calm-flat',
+    slug: 'nested-nav',
+    brandName: 'Still Water Counseling',
+    navItems: [
+      {
+        label: 'Services',
+        href: '/services',
+        children: [
+          { label: 'Individual Therapy', href: '/services/individual' },
+          { label: 'Couples Counseling', href: '/services/couples' },
+        ],
+      },
+      { label: 'Approach', href: '/approach' },
+      { label: 'Contact', href: '/contact' },
+    ],
+    primaryCta: { label: 'Book Session', href: '/book' },
+    currentPath: '/approach',
     scrollBehavior: 'sticky-solid',
     mobileDrawer: 'fullscreen-overlay',
   },

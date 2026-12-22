@@ -227,8 +227,8 @@ async function main() {
         // story anyway — the preview is the top/rest state, not the runtime.
         .replace(/<script type="module" src="[^"]*\?astro&type=script[^"]*"><\/script>/g, '')
         .trim();
-      writeFile(join(outDir, `SiteHeader--${props.archetype}.html`), `${clean}\n`);
-      emitted.push(`SiteHeader--${props.archetype}.html`);
+      writeFile(join(outDir, `SiteHeader--${props.slug ?? props.archetype}.html`), `${clean}\n`);
+      emitted.push(`SiteHeader--${props.slug ?? props.archetype}.html`);
     }
   }
 
