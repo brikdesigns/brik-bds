@@ -1031,6 +1031,18 @@
       ],
       "setIn": []
     },
+    "--bds-scroll-motion-scale": {
+      "kind": "runtime",
+      "readBy": [
+        "scroll-motion"
+      ],
+      "readIn": [
+        "content-system/blueprints/react/ScrollMotion.css"
+      ],
+      "setIn": [
+        "content-system/blueprints/astro/scroll-motion.ts"
+      ]
+    },
     "--bds-scroll-motion-y": {
       "kind": "runtime",
       "readBy": [

@@ -20,4 +20,12 @@
   transform: translate3d(0, var(--bds-scroll-motion-y), 0) scale(1.2);
   will-change: transform;
 }
+
+/* Zoom (scroll-zoom): the image scales from rest (1) up to `ZOOM_MAX_SCALE` as the
+ * section crosses the viewport. Scale never drops below 1, so the frame's clip
+ * hides every edge. Scroll-driven, so no transition and no duration. */
+.bds-scroll-motion[data-bds-scroll-motion='zoom'][data-bds-scroll-motion-active] .bds-block-media__img {
+  transform: scale(var(--bds-scroll-motion-scale));
+  will-change: transform;
+}
 }
