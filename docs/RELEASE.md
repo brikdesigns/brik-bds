@@ -105,8 +105,8 @@ network blip dropped the publish step), you can either:
   the tag-already-published guard from npm itself, which is the safe failure
   mode (publish is idempotent on the registry side).
 
-Most recoverable failures show up in `npm run validate` and abort before any
-publish — fix the underlying issue, push a new commit, re-tag.
+Most recoverable failures show up in the release workflow's own Validate step
+and abort before any publish — fix the underlying issue, push a new commit, re-tag.
 
 ## What got automated when
 
