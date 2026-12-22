@@ -219,6 +219,8 @@ So one of the seven, `parallax`, has observed production sites behind it today. 
 
 **Build gate.** `AGENT DECIDED (revisable)`: a renderer ticket (#3501–#3506) starts only when production shows its pattern on at least 1 site. Until production sites carry a detector inventory, the legacy `animationInventory` column counts, but only when a technique names the pattern outright with a scroll trigger. The gate passes `parallax` ([#3501](https://github.com/brikdesigns/brik-bds/issues/3501)) on 2 of 6 sites. Every other ticket waits for a detector count. Evidence: the table above. Revert: delete this paragraph. A pattern still at 0 stays unbuilt, and its row in B1 stays a reservation.
 
+**Gate lifted for `scroll-zoom`.** OPERATOR SAID 2026-12-22 (Claude Code, brik-bds, `78f30b13-1b0d-4d91-8373-c3574702e105.jsonl:276`): "lift the gate for scroll-zoom". [#3502](https://github.com/brikdesigns/brik-bds/issues/3502) ships without a production count; the renderer was already built. The gate still holds #3503–#3506.
+
 **What this amendment does not change.** No type, component, token or CSS rule changes here. `BlueprintReveal`, `BlueprintMedia` and `ResolvedTheme` gain their members in the tickets B1 names, each with its renderer, because a value the dispatcher cannot reach cannot ship (#2012).
 
 ## Enforcement — the anti-hand-roll guardrails
