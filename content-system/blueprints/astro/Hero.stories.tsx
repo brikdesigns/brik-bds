@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, waitFor } from 'storybook/test';
+import { expect, waitFor, within } from 'storybook/test';
 
 import { AstroFrame } from './_AstroFrame';
 import './__generated__/Hero.css';
@@ -15,7 +15,9 @@ import splitVertical from './__generated__/Hero--split-vertical.html?raw';
 import splitParallax from './__generated__/Hero--split-parallax.html?raw';
 import splitZoom from './__generated__/Hero--split-zoom.html?raw';
 import splitMaskReveal from './__generated__/Hero--split-mask-reveal.html?raw';
+import splitKinetic from './__generated__/Hero--split-kinetic.html?raw';
 import { initScrollMotion } from './scroll-motion';
+import { initKineticType } from './kinetic-type';
 
 /**
  * `Hero.astro` on the canonical rail (ADR-037), pre-rendered by
@@ -190,3 +192,40 @@ export const SplitMaskReveal: Story = {
   },
 };
 
+/**
+ * A static render never runs the block's `<script>`, so the story starts the
+ * shared runtime itself — the same `initKineticType` the `_KineticType` partial
+ * loads on a consumer page.
+ */
+function KineticPreview({ html }: { html: string }) {
+  useEffect(() => initKineticType(), []);
+  return <AstroFrame html={html} />;
+}
+
+const KINETIC_HEADLINE = 'A clear, compelling headline that enters one line at a time as the page loads.';
+
+/**
+ * The headline enters line by line: the runtime splits it at the lines the browser
+ * draws and raises them in turn. It stays one heading with its full text. Under
+ * `prefers-reduced-motion: reduce` the runtime does not start and the headline is
+ * plain static text.
+ *
+ * @summary Split, kinetic — the headline enters line by line
+ */
+export const SplitKinetic: Story = {
+  render: () => <KineticPreview html={splitKinetic} />,
+  play: async ({ canvasElement }) => {
+    // One heading, one accessible name: its full text, split or not.
+    const heading = await within(canvasElement).findByRole('heading', { level: 1, name: KINETIC_HEADLINE });
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      await expect(heading.querySelector('.bds-block-reveal__line')).toBeNull();
+      await expect(heading.hasAttribute('data-bds-kinetic-active')).toBe(false);
+      return;
+    }
+    await waitFor(() => expect(heading.querySelectorAll('.bds-block-reveal__line').length).toBeGreaterThan(1));
+    await expect(heading.textContent).toBe(KINETIC_HEADLINE);
+    await expect(within(canvasElement).getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    await waitFor(() => expect(heading.hasAttribute('data-bds-kinetic-play')).toBe(true));
+  },
+};
