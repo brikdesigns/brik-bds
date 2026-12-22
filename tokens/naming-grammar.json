@@ -83,6 +83,14 @@
         "shadow", "ease", "content-width", "measure", "z", "shell"
       ],
       "states": ["hover", "pressed", "disabled"],
+      "colorRoles": {
+        "$comment": "#3478. The closed {role} list of the colour Semantic: the first word after its purpose (--background-{role}…). `roles` above is the NON-colour list, so `section` there does not make --background-section-1 legal. Derived from the names Figma emits — tokens/figma-tokens*.css, modes-*.css, layout-fluid.css and the Brik Brand Kit (design-tokens/brand-kits/brik.json), the set lint-naming-canon rule 9 reads; `service` is the scope word (--background-service-marketing) and stands in the same position. `navigation` is the spelled-out form; the Brand Kit's `nav` is rule 8's banned abbreviation, retired in #2865. `text` is here only because Figma still emits --bds-text-text-link; delete that Figma variable, then this word. A new role is a Figma variable plus a PR to this list. lint-naming-canon rule 5 rejects a colour Semantic whose role is off it.",
+        "values": [
+          "accent", "brand", "chart", "disabled", "error", "focus", "image", "info", "input", "inset",
+          "inverse", "link", "muted", "navigation", "negative", "neutral", "on", "overlay", "positive",
+          "primary", "secondary", "service", "shadow", "tertiary", "text", "warning"
+        ]
+      },
       "colorModifiers": {
         "$comment": "#3651. A word that closes the {role} of a colour Semantic to pick a Foundations step other than the one its purpose defaults to. `tint` is the 200 step (#3247 tint / base / shade): --background-{intent}-tint is a component's tint fill, aliasing the same step --surface-{intent} uses, so a component never reads --surface-* (token-anatomy.mdx § Color anatomy).",
         "values": ["tint"]

@@ -678,6 +678,40 @@ describe('rule 5 — default-deny (ADR-033 § 6)', () => {
   });
 });
 
+describe('rule 5 — colour role default-deny (#3478)', () => {
+  it('fails on --bds-background-section-1: `section` is a non-colour role', () => {
+    // The #3478 repro: an agent proposed this name and every rule passed it.
+    const { code, out } = run({
+      tokens: CLEAN_TOKENS.replace(':root {', ':root {\n  --bds-background-section-1: var(--bds-color-blue-300);'),
+    });
+    expect(code).toBe(1);
+    expect(out).toMatch(/--bds-background-section-1 — colour role `section` is on no closed list/);
+  });
+
+  it('fails on an invented role under each colour purpose', () => {
+    const json = JSON.parse(run({
+      tokens: CLEAN_TOKENS.replace(':root {', ':root {\n  --bds-text-section-2: #000;\n  --bds-surface-band-1: #fff;'),
+      args: ['--json'],
+    }).out);
+    const ids = json.live.filter((f) => f.rule === 5).map((f) => f.id);
+    expect(ids).toEqual(expect.arrayContaining(['--bds-text-section-2', '--bds-surface-band-1']));
+  });
+
+  it('does NOT judge a property slot that shares a colour purpose\'s prefix', () => {
+    // --bds-border-width-* keys to the `border-width` slot, longest match first.
+    const json = JSON.parse(run({ args: ['--json'] }).out);
+    expect(json.live.filter((f) => f.rule === 5 && f.id.startsWith('--bds-border-width'))).toHaveLength(0);
+  });
+
+  it('every colour Semantic in the real Figma-generated files passes', () => {
+    // The list is derived from these files; a word Figma emits must never fail.
+    const figma = ['figma-tokens.css', 'figma-tokens-dark.css']
+      .map((f) => fs.readFileSync(path.join(REPO, 'tokens', f), 'utf8')).join('\n');
+    const json = JSON.parse(run({ tokens: `${CLEAN_TOKENS}\n${figma}`, args: ['--json', '--rule', '5'] }).out);
+    expect(json.live.filter((f) => f.id.startsWith('--bds-'))).toEqual([]);
+  });
+});
+
 describe('rule 5 — `inverse` on the emphasis axis (§ Amendments, #2279)', () => {
   it('admits `inverse` in a governed emphasis union', () => {
     // #2274's real shape. Before the amendment this was the finding that
@@ -1128,6 +1162,9 @@ describe('rule 8 — no banned segment in a --bds-* name (#3088)', () => {
   it('passes the spelled-out names and the declared short forms', () => {
     const { code, out } = run({
       tokens: withTokens('--bds-surface-navigation: #fff; --bds-page-header-top: 0; --bds-hero-gap-x: 0; --bds-cta-gap: 0;'),
+      // Rule 8 only: `page` leads, so ADR-043 § 5 parses --bds-page-header-top as
+      // a colour Semantic, and rule 5 rejects its role `header` (#3478).
+      args: ['--rule', '8'],
     });
     expect(out).not.toMatch(/Rule 8/);
     expect(code).toBe(0);
