@@ -1,6 +1,7 @@
 import { Children } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Button } from '../Button';
+import { renderActionSlots, type ToolbarActions } from '../ButtonGroup/actionSlots';
 import { Popover } from '../Popover';
 import { SegmentedControl, type SegmentItem } from '../SegmentedControl';
 import { useElementWidth, withBarSize } from '../shared';
@@ -53,8 +54,8 @@ export interface CalendarToolbarProps extends Omit<HTMLAttributes<HTMLDivElement
   children?: ReactNode;
   /** Number of active filters, shown as `Filters (N)` when collapsed. */
   activeFilterCount?: number;
-  /** Trailing action buttons (never `primary`); stay visible when collapsed. */
-  actions?: ReactNode;
+  /** Trailing toolbar actions: `secondary` only, max 2 (a `primary` or a third `secondary` fails typecheck); stay visible when collapsed. */
+  actions?: ToolbarActions;
   /**
    * Size of every control in the toolbar — buttons, filters, view switch.
    * Default `sm` (32px), the same as FilterBar, so the two read as one family.
@@ -121,6 +122,8 @@ export function CalendarToolbar({
   const hasControls = Children.count(children) > 0 && Boolean(children);
 
   const controls = withBarSize(children, size);
+  const actionsNode = renderActionSlots(actions, 'toolbar', { size });
+
   const triggerLabel =
     activeFilterCount && activeFilterCount > 0 ? `Filters (${activeFilterCount})` : 'Filters';
 
@@ -188,9 +191,7 @@ export function CalendarToolbar({
         </div>
       )}
 
-      {actions && (
-        <div className="bds-calendar-toolbar__actions">{withBarSize(actions, size)}</div>
-      )}
+      {actionsNode && <div className="bds-calendar-toolbar__actions">{actionsNode}</div>}
     </div>
   );
 }

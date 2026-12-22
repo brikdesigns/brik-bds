@@ -164,7 +164,7 @@ export interface ButtonGroupProps extends HTMLAttributes<HTMLDivElement> {
    */
   size?: ButtonSize;
   /**
-   * Container level this group sits in (`page`, `section`, `card`, `prompt`, `footer`) — see
+   * Container level this group sits in (`page`, `section`, `card`, `prompt`, `footer`, `toolbar`) — see
    * {@link BUTTON_GROUP_LEVELS}. Sets the default `size` (an explicit `size`
    * still wins). In development, logs a `console.error` when the non-destructive
    * button count exceeds the level's max or any child is `variant="ghost"`.

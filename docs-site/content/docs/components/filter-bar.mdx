@@ -7,7 +7,7 @@ import { Callout } from 'fumadocs-ui/components/callout';
 
 FilterBar is the standard heading-and-controls strip above lists and tables. It renders a `heading-sm` title and a Counter on the left, filter children and an optional search field on the right, and an optional ghost "Clear filters" button that appears when any filter is active.
 
-Layout: `[title] [counter] ... [filter children] [clear?] [search?] [actions]`
+Layout: `[title] [counter] ... [filter children] [clear?] [search?] [views?] [actions]`
 
 ## Purpose
 
@@ -15,10 +15,29 @@ A FilterBar heads a collection and narrows it: it names the collection, shows ho
 
 ## Placement rules
 
-- **Search sits on the right**, after the filter controls and before `actions`. The title and counter own the left edge.
-- **Inputs are exactly as tall as the bar's buttons.** Every control (Clear, the `Filters` trigger, FilterButton, FilterToggle, the search field, any `actions` child) takes the bar's `size`, default `sm` (32px), unless it sets its own. Never mix an `md` field with `sm` buttons.
+- **Search sits on the right**, after the filter controls and before the view switch and `actions`. The title and counter own the left edge.
+- **Inputs are exactly as tall as the bar's buttons.** Every control (Clear, the `Filters` trigger, FilterButton, FilterToggle, the search field, the view switch, any `actions` button) takes the bar's `size`, default `sm` (32px), unless it sets its own. Never mix an `md` field with `sm` buttons.
 - **Horizontal only on desktop.** Controls share one row. Never stack an input over a segmented control or a button; when the row runs out of room the filters fold into the `Filters` popover (ADR-019) rather than wrapping.
-- **Actions are never primary.** The page header owns the page's one primary.
+- **Actions are never primary.** `actions` is a typed slot, `secondary` only, max 2 (the `toolbar` row in [Button rules by container](/docs/components/button-group#button-rules-by-container)); a `primary` or a third `secondary` fails the typecheck. The page header owns the page's one primary.
+- **The view switch is `views`, never an `actions` child.** `views` / `view` / `onViewChange` render a SegmentedControl after search and before `actions`, the same shape as CalendarToolbar.
+
+## Toolbar anatomy
+
+FilterBar and [CalendarToolbar](/docs/components/calendar-toolbar) are one pattern: the header row of a display (the control bar in [Composition layers](/docs/build-standards/composition-layers)). Slots run left to right, and a bar fills only the ones it needs:
+
+`[nav?] [title] [counter?] — [filters] [search?] [views?] [actions]`
+
+| Slot | FilterBar | CalendarToolbar |
+|---|---|---|
+| nav | none | `onPrev` / `onToday` / `onNext` |
+| title | `title` | `title` (the period) |
+| counter | `filtered` / `total` | none |
+| filters | `children`, fold into `Filters` below ~600px | `children`, same collapse |
+| search | `search` | none |
+| views | `views` / `view` / `onViewChange` | `views` / `view` / `onViewChange` |
+| actions | `{ secondary }`, max 2, stays visible | `{ secondary }`, max 2, stays visible |
+
+Both default to `size="sm"` and pass it to every control.
 
 ## Relationship to CalendarToolbar
 
@@ -190,7 +209,11 @@ FilterBar is still the right component for a collection with no filterable axes:
 | `onClear` | `() => void` | — |
 | `clearLabel` | `string` | `'Clear filters'` |
 | `activeFilterCount` | `number` | — |
-| `actions` | `ReactNode` | — |
+| `views` | `SegmentItem[]` | — |
+| `view` | `string` | — |
+| `onViewChange` | `(view: string) => void` | — |
+| `viewLabel` | `string` | `'View'` |
+| `actions` | `ToolbarActions` | — |
 | `size` | `ButtonSize` | `'sm'` |
 | `search` | `SearchInputProps` | — |
 

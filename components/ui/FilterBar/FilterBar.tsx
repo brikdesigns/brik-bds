@@ -1,10 +1,12 @@
-import { Children, cloneElement, isValidElement, useRef } from 'react';
-import type { HTMLAttributes, ReactElement, ReactNode } from 'react';
+import { useRef } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 import { Button, type ButtonSize } from '../Button';
 import { Counter, type CounterEmphasis, type CounterTone } from '../Counter';
 import { flattenChildren } from '../ButtonGroup/ButtonGroup';
+import { renderActionSlots, type ToolbarActions } from '../ButtonGroup/actionSlots';
 import { Popover } from '../Popover';
 import { SearchInput, type SearchInputProps } from '../SearchInput';
+import { SegmentedControl, type SegmentItem } from '../SegmentedControl';
 import { useElementWidth, withBarSize } from '../shared';
 import { bdsClass } from '../../utils';
 import './FilterBar.css';
@@ -58,15 +60,24 @@ export interface FilterBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ti
    * trigger — the counter still reflects the filtered result count.
    */
   activeFilterCount?: number;
+  /** View-switch segments, e.g. `[{ label: 'Table', value: 'table' }, { label: 'Board', value: 'board' }]`. Same shape as `CalendarToolbar`. Omit for no switch. */
+  views?: SegmentItem[];
+  /** Selected view value. */
+  view?: string;
+  /** Called with the new view value. */
+  onViewChange?: (view: string) => void;
+  /** Accessible name of the view switch (default "View"). */
+  viewLabel?: string;
   /**
-   * Action buttons (typically a `<ButtonGroup>`) rendered flush-right, AFTER
-   * the filter controls. Unlike `children` (filter controls), `actions` stays
-   * visible when the bar collapses on narrow widths — it does NOT fold into
-   * the `Filters` popover — so secondary actions (e.g. "Export") remain
-   * reachable. Filter-bar actions are never `primary`: the page header owns the
-   * page's one primary. Omit when the bar has no actions.
+   * Toolbar action slot rendered flush-right, AFTER the filter controls, search
+   * and view switch: `secondary` only, max 2 (a `primary` or a third
+   * `secondary` fails typecheck — the page header owns the page's one primary).
+   * Each button takes the bar's `size`. Unlike `children` (filter controls),
+   * `actions` stays visible when the bar collapses on narrow widths — it does
+   * NOT fold into the `Filters` popover — so secondary actions (e.g. "Export")
+   * remain reachable. Omit when the bar has no actions.
    */
-  actions?: ReactNode;
+  actions?: ToolbarActions;
   /**
    * Size of every control in the bar — Clear, the collapsed `Filters` trigger,
    * the search field, and any filter `children` / `actions` child that has no
@@ -96,7 +107,7 @@ export interface FilterBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ti
 /**
  * FilterBar — shared heading + counter + filter-controls row for list views.
  *
- * Layout: `[title] [counter]          [filter children] [clear?] [search?] [actions]`
+ * Layout: `[title] [counter]          [filter children] [clear?] [search?] [views?] [actions]`
  *
  * The counter shows the current filtered count. When `filtered < total` the
  * counter switches to `activeStatus` (default `brand`) and, if `onClear` is
@@ -153,6 +164,10 @@ export function FilterBar({
   clearLabel = 'Clear filters',
   children,
   activeFilterCount,
+  views,
+  view,
+  onViewChange,
+  viewLabel = 'View',
   actions,
   size = 'sm',
   search,
@@ -218,6 +233,8 @@ export function FilterBar({
     </>
   );
 
+  const actionsNode = renderActionSlots(actions, 'toolbar', { size });
+
   const triggerLabel =
     activeFilterCount && activeFilterCount > 0
       ? `Filters (${activeFilterCount})`
@@ -226,7 +243,7 @@ export function FilterBar({
   return (
     <div
       ref={ref}
-      className={bdsClass('bds-filter-bar', className)}
+      className={bdsClass('bds-filter-bar', `bds-filter-bar--size-${fieldSize}`, className)}
       style={style}
       aria-label={ariaLabel}
       role={search ? 'search' : undefined}
@@ -270,15 +287,19 @@ export function FilterBar({
         </div>
       )}
 
-      {actions && (
-        <div className="bds-filter-bar__actions">
-          {Children.map(actions, (action) =>
-            isValidElement<{ size?: ButtonSize }>(action) && action.props.size === undefined
-              ? cloneElement(action as ReactElement<{ size?: ButtonSize }>, { size })
-              : action,
-          )}
+      {views && views.length > 0 && (
+        <div className="bds-filter-bar__view">
+          <SegmentedControl
+            size={fieldSize}
+            items={views}
+            value={view}
+            onChange={onViewChange}
+            aria-label={viewLabel}
+          />
         </div>
       )}
+
+      {actionsNode && <div className="bds-filter-bar__actions">{actionsNode}</div>}
     </div>
   );
 }

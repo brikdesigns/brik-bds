@@ -40,7 +40,7 @@ With no filter children the view switch takes the flush-right slot.
 
 <Canvas of={Stories.WithActions} />
 
-`actions` renders after the view switch and stays visible when the filters collapse. Actions are never `primary`: the page header owns the page's one primary.
+`actions` renders after the view switch and stays visible when the filters collapse. `actions` is a typed slot, `{ secondary }` only, max 2: a `primary` or a third `secondary` fails typecheck, because the page header owns the page's one primary. Slot order is shared with FilterBar; see [Toolbar anatomy](/docs/components/filter-bar#toolbar-anatomy).
 
 ## Choosing between the family
 

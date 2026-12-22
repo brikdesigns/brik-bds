@@ -86,6 +86,33 @@
   margin-left: 0;
 }
 
+/* ─── View switch (after search, before actions) ───── */
+/*
+ * Same structural rule as __actions: takes the auto margin only when nothing
+ * precedes it. SegmentedControl's height is content-driven, so it is pinned to
+ * the bar's control height (as CalendarToolbar does) and its segments stretch.
+ */
+.bds-filter-bar__view {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.bds-filter-bar__controls ~ .bds-filter-bar__view,
+.bds-filter-bar__collapse ~ .bds-filter-bar__view,
+.bds-filter-bar__search ~ .bds-filter-bar__view {
+  margin-left: 0;
+}
+
+.bds-filter-bar--size-sm .bds-segmented-control { height: var(--bds-size-800); }
+.bds-filter-bar--size-md .bds-segmented-control { height: var(--bds-size-1000); }
+.bds-filter-bar--size-lg .bds-segmented-control { height: var(--bds-size-1200); }
+
+.bds-filter-bar .bds-segmented-control-item {
+  align-self: stretch;
+}
+
 /* ─── Actions (always-visible, e.g. a primary/secondary ButtonGroup) ──── */
 /*
  * Exactly one element on the flex line carries `margin-left: auto`, because
@@ -107,7 +134,8 @@
 
 .bds-filter-bar__controls ~ .bds-filter-bar__actions,
 .bds-filter-bar__collapse ~ .bds-filter-bar__actions,
-.bds-filter-bar__search ~ .bds-filter-bar__actions {
+.bds-filter-bar__search ~ .bds-filter-bar__actions,
+.bds-filter-bar__view ~ .bds-filter-bar__actions {
   margin-left: 0;
 }
 }
