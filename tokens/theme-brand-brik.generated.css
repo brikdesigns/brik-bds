@@ -232,7 +232,7 @@
   --bds-text-secondary: var(--bds-color-grayscale-300);
   --bds-text-muted: var(--bds-color-grayscale-600);
   --bds-text-inverse: var(--bds-color-grayscale-950);
-  --bds-text-on-color-light: var(--bds-color-grayscale-black);
+  --bds-text-on-color-light: var(--bds-color-grayscale-white);
   --bds-text-link: var(--bds-color-poppy-500);
   --bds-text-brand-primary: var(--bds-color-poppy-500);
   --bds-text-service-brand: var(--bds-color-yellow-600);
