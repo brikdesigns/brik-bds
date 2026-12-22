@@ -1,0 +1,76 @@
+---
+title: Theme Overrides
+description: Which semantic tokens a theme overrides, which ones a client theme may override, and the typography-only override.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+A [client theme](/docs/theming/client-themes) overrides semantic tokens and leaves primitives alone. This page lists which tokens each theme overrides and which ones a client may change.
+
+## What each theme overrides
+
+Each `.body.theme-{name}` block overrides a fixed set of **semantic color tokens** — the same tokens documented in [Primitives → Color](/docs/foundation/color). These include:
+
+- `--bds-background-brand-primary`, `--bds-background-brand-secondary`
+- `--bds-text-primary`, `--bds-text-secondary`, `--bds-text-muted`, `--bds-text-brand-primary`
+- `--bds-surface-primary`, `--bds-surface-secondary`, `--bds-surface-nav`, `--bds-surface-brand-primary`
+- `--bds-border-primary`, `--bds-border-secondary`, `--bds-border-brand-primary`
+- `--bds-page-primary`, `--bds-page-brand-primary`
+
+<Callout type="info">
+  `--surface-nav` and `--surface-navigation` are retired bare names. Override `--bds-surface-nav` in new client themes; it is hand-authored in `tokens/gap-fills.css`, not generated from Figma.
+</Callout>
+
+**Typography tokens** are not overridden by `data-theme="light"` vs `data-theme="dark"` — both share the Brik font stack. The `theme-client-sim` class demonstrates font family overrides only.
+
+**Spacing, radius and border-width tokens** can be overridden by a client's Brand Kit, using the same semantic names as Foundations. A `[data-mode-*]` expression mode on `:root` is only a seed, and the brand value wins over it; a mode set on a section beats the brand inside that section. Full stack and responsive rules: [ADR-051](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-051-brand-kit-owns-shape-and-density-identity.md).
+
+## Overridability matrix
+
+Not every token is meant to vary per brand. Use the table to decide what to put in a client `theme-{client}.css`.
+
+| Token group | Per-client override? | Notes |
+|---|---|---|
+| Brand colors (`--bds-background-brand-primary`, `--bds-text-brand-primary`, `--bds-surface-brand-primary`, `--bds-border-brand-primary`) | **Required** | Core brand identity. |
+| Interaction states (`--bds-background-brand-primary-hover`, `--bds-background-brand-primary-pressed`) | **Required if brand colors change** | Defined at `:root` in `gap-fills.css` — not inside theme blocks. If you change brand without overriding these, hover/press keep the default Poppy tint. |
+| Surfaces + page (`--bds-surface-primary`, `--bds-surface-secondary`, `--bds-page-primary`) | **Recommended** | Tune neutrals to the brand. |
+| Fonts (`--bds-font-family-heading`, `--bds-font-family-body`, `--bds-font-family-label`) | **Optional** | See [Typography-only client override](#typography-only-client-override) below. |
+| Canonical status (`--background/surface/text/border-positive/negative/warning`) | **Yes** | First-class Figma variables. Override if the brand red/green/yellow clashes with the default. |
+| The `info` signal (`--bds-background-info`, `--bds-surface-info`, `--bds-text-info`, `--bds-border-info`) | **No** | Blue, universal semantic meaning. Figma-sourced over the system blue primitive. |
+| The per-hue accent set (`--text/background/border/surface/page-accent-{hue}`) | **No** | Mirrored 1:1 from the ❖ Brik Brand Kit Figma library and Figma-sourced from the system color primitives, so `accent-purple` is the same purple in every theme. Category color, not a valence. `red` is the one exception — it aliases the brand poppy — see [The per-hue accent set](/docs/foundation/color#the-per-hue-accent-set). |
+| Shadows + overlay (`--bds-shadow-sunken`..`--bds-shadow-dramatic`, `--bds-background-overlay`) | **No** | Shadows compose from the Figma `elevation` collection (#3058); not expected to vary per brand. |
+
+### Interaction-state override example
+
+```css
+:root {
+  --bds-background-brand-primary:         #2563EB;
+  --bds-background-brand-primary-hover:   #1D4ED8;   /* must set manually */
+  --bds-background-brand-primary-pressed: #1E40AF;   /* must set manually */
+}
+```
+
+### Status token naming
+
+Canonical names are `--background/surface/text/border-positive/negative/warning` (Figma-aligned). The older `--*-status-*` names (`--background-status-error`, `--text-status-success`, etc.) are deprecated backward-compat aliases — migrate to the canonical names.
+
+## Typography-only client override
+
+To override fonts without changing any colors:
+
+```css
+:root {
+  --bds-font-family-heading: 'Playfair Display', serif;
+  --bds-font-family-body:    'Source Sans 3', sans-serif;
+  --bds-font-family-label:   'Source Sans 3', sans-serif;
+  --bds-font-family-display: 'Playfair Display', serif;
+}
+```
+
+This is exactly what `.body.theme-client-sim` demonstrates in the toolbar.
+
+## Related
+
+- [Client Themes](/docs/theming/client-themes) — how a client theme is generated, and the minimal `theme-{client}.css` it produces
+- [Per-Audience Scope Binding](/docs/theming/scope-binding) — re-binding the brand tokens per audience or service line
+- [Primitives → Color](/docs/foundation/color) — the semantic tokens a theme overrides

@@ -1,6 +1,6 @@
 ---
 title: Client Themes
-description: The Tokens Theming Dimension — per-client semantic token overrides. Override matrix, minimal theme-{client}.css template, and interaction-state rules.
+description: The Tokens Theming Dimension — how per-client themes are built, the light or dark base mode, test brand kits, and the minimal theme-{client}.css template.
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout';
@@ -141,21 +141,7 @@ The full cascade order in a consuming project's `globals.css` (order matters):
 
 ## What each theme overrides
 
-Each `.body.theme-{name}` block overrides a fixed set of **semantic color tokens** — the same tokens documented in [Primitives → Color](/docs/foundation/color). These include:
-
-- `--bds-background-brand-primary`, `--bds-background-brand-secondary`
-- `--bds-text-primary`, `--bds-text-secondary`, `--bds-text-muted`, `--bds-text-brand-primary`
-- `--bds-surface-primary`, `--bds-surface-secondary`, `--bds-surface-nav`, `--bds-surface-brand-primary`
-- `--bds-border-primary`, `--bds-border-secondary`, `--bds-border-brand-primary`
-- `--bds-page-primary`, `--bds-page-brand-primary`
-
-<Callout type="info">
-  `--surface-nav` and `--surface-navigation` are retired bare names. Override `--bds-surface-nav` in new client themes; it is hand-authored in `tokens/gap-fills.css`, not generated from Figma.
-</Callout>
-
-**Typography tokens** are not overridden by `data-theme="light"` vs `data-theme="dark"` — both share the Brik font stack. The `theme-client-sim` class demonstrates font family overrides only.
-
-**Spacing, radius and border-width tokens** can be overridden by a client's Brand Kit, using the same semantic names as Foundations. A `[data-mode-*]` expression mode on `:root` is only a seed, and the brand value wins over it; a mode set on a section beats the brand inside that section. Full stack and responsive rules: [ADR-051](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-051-brand-kit-owns-shape-and-density-identity.md).
+The semantic tokens each theme block overrides, and which ones a client theme may change, are on [Theme Overrides](/docs/theming/theme-overrides).
 
 ## Adding a custom client brand
 
@@ -190,170 +176,16 @@ No `.body.theme-{name}` class needed — the `:root` block wins via cascade orde
 
 ## Per-audience scope binding
 
-Some client sites carry **multiple brand colors at once** — Vale Partners has three audience verticals (Healthcare, Land, Commercial), each with its own brand hue; brikdesigns.com has service lines (Marketing, Back-Office, Product) that each need a different accent. The pattern below binds canonical brand tokens once per scope so components keep referencing the same canonical names while the page expresses N brand colors simultaneously.
-
-### The pattern
-
-Re-bind `--bds-background-brand-primary`, `--bds-text-brand-primary`, `--bds-border-brand-primary` (and their hover/pressed states) inside a CSS attribute selector. Components stay scope-blind — they keep reading the canonical token. Each subtree the attribute selects gets its own value resolved.
-
-```css
-/* theme-vale.css — primitives, then canonical bindings, then scoped overrides */
-
-:root {
-  /* Brand primitives — one ramp per client hue, follows the Figma 6-stop rail
-     (lightest, lighter, light, dark, darker, darkest). Documented in
-     /docs/foundation/color → "Tonal scale + interaction state". */
-  --vale-partners-olive:           #698339;
-  --vale-partners-olive-lightest:  #e8edd9;
-  --vale-partners-olive-lighter:   #c2d09a;
-  --vale-partners-olive-light:     #a3b66f;
-  --vale-partners-olive-dark:      #4f6429;
-  --vale-partners-olive-darker:    #3d4c23;
-  --vale-partners-olive-darkest:   #2a3318;
-
-  --vale-partners-gold:            #c49a2f;
-  --vale-partners-gold-lightest:   #f4ecd2;
-  /* …rest of the gold ramp… */
-
-  --vale-partners-navy:            #95afd4;
-  --vale-partners-navy-darker:     #1c3252;
-  /* …rest of the navy ramp… */
-
-  /* Default brand binding (no audience selected) — components fall back here. */
-  --bds-background-brand-primary:         var(--vale-partners-navy-darker);
-  --bds-text-brand-primary:               var(--vale-partners-navy-darker);
-  --bds-border-brand-primary:             var(--vale-partners-navy-darker);
-}
-
-/* Audience scopes — each one re-binds the canonical brand tokens inside its
-   subtree. Adding a fourth audience is one more block; nothing else changes. */
-[data-audience='healthcare'] {
-  --bds-background-brand-primary:         var(--vale-partners-olive);
-  --bds-text-brand-primary:               var(--vale-partners-olive-darker);
-  --bds-border-brand-primary:             var(--vale-partners-olive);
-  --bds-background-brand-primary-hover:   var(--vale-partners-olive-dark);
-  --bds-background-brand-primary-pressed: var(--vale-partners-olive-darker);
-}
-
-[data-audience='land'] {
-  --bds-background-brand-primary:         var(--vale-partners-gold);
-  --bds-text-brand-primary:               var(--vale-partners-gold);
-  --bds-border-brand-primary:             var(--vale-partners-gold);
-  --bds-background-brand-primary-hover:   var(--vale-partners-gold-dark);
-  --bds-background-brand-primary-pressed: var(--vale-partners-gold-darker);
-}
-
-[data-audience='commercial'] {
-  --bds-background-brand-primary:         var(--vale-partners-navy-darker);
-  --bds-text-brand-primary:               var(--vale-partners-navy-darker);
-  --bds-border-brand-primary:             var(--vale-partners-navy-darker);
-  --bds-background-brand-primary-hover:   var(--vale-partners-navy-dark);
-  --bds-background-brand-primary-pressed: var(--vale-partners-navy-darkest);
-}
-```
-
-### One page, three audiences
-
-CSS custom properties scope to the element they're set on and cascade into every descendant. Three audience blocks side-by-side on a homepage are three independent subtrees — each resolves `--bds-background-brand-primary` to its own value:
-
-```html
-<section class="services-grid">
-  <article data-audience="healthcare">
-    <h3 style="color: var(--bds-text-brand-primary)">Healthcare</h3>     <!-- olive -->
-    <button style="background: var(--bds-background-brand-primary)">Explore</button>
-  </article>
-  <article data-audience="land">
-    <h3 style="color: var(--bds-text-brand-primary)">Land</h3>            <!-- gold -->
-    <button style="background: var(--bds-background-brand-primary)">Explore</button>
-  </article>
-  <article data-audience="commercial">
-    <h3 style="color: var(--bds-text-brand-primary)">Commercial</h3>      <!-- navy -->
-    <button style="background: var(--bds-background-brand-primary)">Explore</button>
-  </article>
-</section>
-```
-
-Same component, three brand identities, one canonical token. No conditional rendering, no per-audience component variants. The whole page (`<html data-audience="commercial">`) or one column (`<article data-audience="commercial">`) can carry the scope — the cascade handles both.
-
-### Choosing the attribute name
-
-Use a name that matches the semantic axis the site is organized by. The mechanism is identical; only the vocabulary differs.
-
-| Site | Attribute | Scopes |
-|---|---|---|
-| Vale Partners | `data-audience` | `healthcare`, `land`, `commercial` |
-| brikdesigns.com | `data-service` | `marketing`, `back-office`, `product` |
-| Healthcare network | `data-department` | `cardiology`, `pediatrics`, `oncology` |
-
-Pick one per site and document it in the client's `theme-{client}.css`. Don't mix attribute names within a single site — it makes the cascade harder to predict.
-
-### Connection to BCS industry packs
-
-Industry packs in `@brikdesigns/bds/content-system` express the semantic vocabulary, not the colors. Categories that drive audience pathways carry an `audienceId`:
-
-```ts
-// real-estate-commercial.ts (excerpt)
-servicesMegaMenu: {
-  categories: [
-    { audienceId: 'healthcare', heading: 'Healthcare', icon: 'ph:stethoscope', items: [...] },
-    { audienceId: 'land',       heading: 'Land',       icon: 'ph:tree',        items: [...] },
-    { audienceId: 'commercial', heading: 'Commercial', icon: 'ph:storefront',  items: [...] },
-  ],
-}
-```
-
-The blueprint that renders this menu binds each `audienceId` to a `[data-audience=X]` attribute on the rendered column; the client theme above does the rest. **Pack data carries no color decisions** — visual binding is exclusively a client-theme concern. Sites without per-audience theming (the default) render every column in the same canonical brand color; content structure stays intact, no visual loss.
-
-<Callout type="warn">
-  **Don't add `--background-{role}-primary` (e.g. `--background-land-primary`) to canonical.** Canonical is brand-agnostic and stays small. Audience semantics belong in the scope selector, not in the token name. The pattern above is what gives the system its scale property — adding a client or audience is one CSS block, never a new canonical token.
-</Callout>
+One page can carry several brand colors by re-binding the brand tokens inside a `data-audience` or `data-service` scope. The pattern is on [Per-Audience Scope Binding](/docs/theming/scope-binding).
 
 ## Overridability matrix
 
-Not every token is meant to vary per brand. Use the table to decide what to put in a client `theme-{client}.css`.
-
-| Token group | Per-client override? | Notes |
-|---|---|---|
-| Brand colors (`--bds-background-brand-primary`, `--bds-text-brand-primary`, `--bds-surface-brand-primary`, `--bds-border-brand-primary`) | **Required** | Core brand identity. |
-| Interaction states (`--bds-background-brand-primary-hover`, `--bds-background-brand-primary-pressed`) | **Required if brand colors change** | Defined at `:root` in `gap-fills.css` — not inside theme blocks. If you change brand without overriding these, hover/press keep the default Poppy tint. |
-| Surfaces + page (`--bds-surface-primary`, `--bds-surface-secondary`, `--bds-page-primary`) | **Recommended** | Tune neutrals to the brand. |
-| Fonts (`--bds-font-family-heading`, `--bds-font-family-body`, `--bds-font-family-label`) | **Optional** | See "Typography-only client override" below. |
-| Canonical status (`--background/surface/text/border-positive/negative/warning`) | **Yes** | First-class Figma variables. Override if the brand red/green/yellow clashes with the default. |
-| The `info` signal (`--bds-background-info`, `--bds-surface-info`, `--bds-text-info`, `--bds-border-info`) | **No** | Blue, universal semantic meaning. Figma-sourced over the system blue primitive. |
-| The per-hue accent set (`--text/background/border/surface/page-accent-{hue}`) | **No** | Mirrored 1:1 from the ❖ Brik Brand Kit Figma library and Figma-sourced from the system color primitives, so `accent-purple` is the same purple in every theme. Category color, not a valence. `red` is the one exception — it aliases the brand poppy — see [The per-hue accent set](/docs/foundation/color#the-per-hue-accent-set). |
-| Shadows + overlay (`--bds-shadow-sunken`..`--bds-shadow-dramatic`, `--bds-background-overlay`) | **No** | Shadows compose from the Figma `elevation` collection (#3058); not expected to vary per brand. |
-
-### Interaction-state override example
-
-```css
-:root {
-  --bds-background-brand-primary:         #2563EB;
-  --bds-background-brand-primary-hover:   #1D4ED8;   /* must set manually */
-  --bds-background-brand-primary-pressed: #1E40AF;   /* must set manually */
-}
-```
-
-### Status token naming
-
-Canonical names are `--background/surface/text/border-positive/negative/warning` (Figma-aligned). The older `--*-status-*` names (`--background-status-error`, `--text-status-success`, etc.) are deprecated backward-compat aliases — migrate to the canonical names.
-
-## Typography-only client override
-
-To override fonts without changing any colors:
-
-```css
-:root {
-  --bds-font-family-heading: 'Playfair Display', serif;
-  --bds-font-family-body:    'Source Sans 3', sans-serif;
-  --bds-font-family-label:   'Source Sans 3', sans-serif;
-  --bds-font-family-display: 'Playfair Display', serif;
-}
-```
-
-This is exactly what `.body.theme-client-sim` demonstrates in the toolbar.
+Which token groups a client theme must, may or must not override is on [Theme Overrides](/docs/theming/theme-overrides#overridability-matrix).
 
 ## Related
 
 - [Theming Overview](/docs/theming) — the five Theming Dimensions in context
 - [Atmospheres](/docs/theming/atmospheres) — the Atmospheres Dimension (CSS decoration overlays)
 - [Primitives → Color](/docs/foundation/color) — the semantic tokens this layer overrides
+- [Theme Overrides](/docs/theming/theme-overrides) — which tokens a theme overrides, and the overridability matrix
+- [Per-Audience Scope Binding](/docs/theming/scope-binding) — several brand colors on one page

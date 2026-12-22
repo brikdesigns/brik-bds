@@ -35,7 +35,7 @@ Most setup failures trace back to the token cascade. Each entry below names the 
 
 **Cause.** An `@import` is missing its `layer()` clause. `tokens.css` ships unlayered, so without `layer(bds-tokens)` it wins the cascade and `client-theme` can never override it. A bare `layer` with no name fails the same way: an anonymous layer can't be ordered against `client-theme`.
 
-**Fix.** Import every BDS file into its named layer, as shown in [Installation → Wire the token cascade](/docs/getting-started/installation#wire-the-token-cascade). The rule is item 3 of [the adoption contract](/docs/getting-started/cascade#the-adoption-contract).
+**Fix.** Import every BDS file into its named layer, as shown in [Installation → Wire the token cascade](/docs/getting-started/installation#wire-the-token-cascade). The rule is item 3 of [the adoption contract](/docs/getting-started/adoption-contract#the-four-requirements).
 
 ## Theme not applying
 
@@ -50,7 +50,7 @@ Most setup failures trace back to the token cascade. Each entry below names the 
 | Astro import order | `theme-client.css` is not the last stylesheet imported in the base layout, so a BDS `:root` declaration wins |
 | Token redefinition | The client theme redefines a BDS token under a different name, which nothing reads |
 
-**Fix.** Walk the four binding requirements in [the adoption contract](/docs/getting-started/cascade#the-adoption-contract). The [HTML attribute switchboard](/docs/getting-started/cascade#html-attribute-switchboard) lists every attribute and where it goes, and [Client themes → What each theme overrides](/docs/theming/client-themes#what-each-theme-overrides) lists the token names a theme overrides.
+**Fix.** Walk the four binding requirements in [the adoption contract](/docs/getting-started/adoption-contract#the-four-requirements). The [HTML attribute switchboard](/docs/getting-started/cascade#html-attribute-switchboard) lists every attribute and where it goes, and [Theme overrides → What each theme overrides](/docs/theming/theme-overrides#what-each-theme-overrides) lists the token names a theme overrides.
 
 ## Related
 

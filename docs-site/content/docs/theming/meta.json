@@ -3,10 +3,13 @@
   "pages": [
     "index",
     "client-themes",
+    "theme-overrides",
+    "scope-binding",
     "atmospheres",
     "layout-archetypes",
     "navigation-archetypes",
     "footer-archetypes",
-    "blueprints"
+    "blueprints",
+    "blueprint-implementation"
   ]
 }
