@@ -3,15 +3,18 @@
   "pages": [
     "index",
     "token-anatomy",
+    "---Color---",
     "color",
     "color-pairings",
     "interaction-states",
+    "---Type and layout---",
     "typography",
     "spacing",
     "size",
-    "motion",
     "border",
+    "---Depth and motion---",
     "elevation",
-    "stacking"
+    "stacking",
+    "motion"
   ]
 }

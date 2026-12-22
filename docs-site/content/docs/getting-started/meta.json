@@ -1,4 +1,20 @@
 {
   "title": "Getting Started",
-  "pages": ["index", "glossary", "installation", "cascade", "figma-library-architecture", "framework-guides", "react-composition", "troubleshooting", "upgrading","documentation-system", "workflow-types", "page-templates"]
+  "pages": [
+    "index",
+    "---Set up---",
+    "installation",
+    "framework-guides",
+    "react-composition",
+    "upgrading",
+    "troubleshooting",
+    "---How tokens flow---",
+    "cascade",
+    "figma-library-architecture",
+    "---About these docs---",
+    "glossary",
+    "documentation-system",
+    "page-templates",
+    "workflow-types"
+  ]
 }
