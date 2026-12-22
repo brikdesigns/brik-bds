@@ -115,6 +115,7 @@
     "content-system/blueprints/astro/**/*.astro",
     "content-system/blueprints/astro/index.ts",
     "content-system/blueprints/astro/entry-body.ts",
+    "content-system/blueprints/astro/kinetic-type.ts",
     "content-system/blueprints/astro/scroll-motion.ts",
     "content-system/blueprints/astro/smooth-scroll.ts",
     "content-system/blueprints/astro/section-axes.ts",

@@ -1,10 +1,14 @@
 @layer bds-components {
-/* MultiSelect — select dropdown with tag chips */
+/* MultiSelect — ARIA listbox dropdown (Radix Popover) with tag chips */
 
 /* ─── Container ───────────────────────────────────────── */
 
 .bds-multi-select {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bds-gap-md);
   width: 100%;
+  color: var(--bds-text-primary);
 }
 
 .bds-multi-select--auto-width {
@@ -17,7 +21,198 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--bds-gap-sm);
-  margin-top: var(--bds-gap-md);
+}
+
+/* ─── Label ───────────────────────────────────────────── */
+
+.bds-multi-select__label {
+  font-family: var(--bds-font-family-label);
+  font-weight: var(--bds-font-weight-label);
+  line-height: var(--bds-font-line-height-snug);
+  text-transform: var(--bds-text-transform-field-label);
+}
+
+.bds-multi-select--size-sm .bds-multi-select__label { font-size: var(--bds-label-sm); }
+.bds-multi-select--size-md .bds-multi-select__label { font-size: var(--bds-label-md); }
+.bds-multi-select--size-lg .bds-multi-select__label { font-size: var(--bds-label-lg); }
+
+.bds-multi-select__label--tone-negative {
+  color: var(--bds-text-negative);
+}
+
+/* ─── Trigger ─────────────────────────────────────────── */
+
+.bds-multi-select__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bds-gap-md);
+  width: 100%;
+  box-sizing: border-box;
+  padding-inline: var(--bds-padding-xs);
+  font-family: var(--bds-font-family-body);
+  font-weight: var(--bds-font-weight-body);
+  line-height: var(--bds-font-line-height-normal);
+  text-align: left;
+  color: var(--bds-text-primary);
+  background-color: var(--bds-background-input);
+  border: var(--bds-border-width-md) solid var(--bds-border-input);
+  border-radius: var(--bds-border-radius-md);
+  outline: none;
+  cursor: pointer;
+  transition: border-color var(--bds-duration-200) var(--bds-ease-out),
+    box-shadow var(--bds-duration-200) var(--bds-ease-out);
+}
+
+/* Height scale matches Select / Button (4px grid): sm=32 md=40 lg=48 */
+.bds-multi-select--size-sm .bds-multi-select__trigger { font-size: var(--bds-body-sm); height: var(--bds-size-800); }
+.bds-multi-select--size-md .bds-multi-select__trigger { font-size: var(--bds-body-md); height: var(--bds-size-1000); }
+.bds-multi-select--size-lg .bds-multi-select__trigger { font-size: var(--bds-body-lg); height: var(--bds-size-1200); }
+
+.bds-multi-select__trigger:hover:not(:disabled) {
+  border-color: var(--bds-border-primary);
+}
+
+.bds-multi-select__trigger:focus-visible,
+.bds-multi-select__trigger--open {
+  border-color: var(--bds-border-brand-primary);
+  box-shadow: 0 0 0 1px var(--bds-border-brand-primary);
+}
+
+.bds-multi-select__trigger--tone-negative,
+.bds-multi-select__trigger--tone-negative:hover:not(:disabled) {
+  border-color: var(--bds-border-negative);
+}
+
+.bds-multi-select__trigger--tone-negative:focus-visible,
+.bds-multi-select__trigger--tone-negative.bds-multi-select__trigger--open {
+  border-color: var(--bds-border-negative);
+  box-shadow: 0 0 0 1px var(--bds-text-negative);
+}
+
+/* Disabled trio (#3338): fill, border and text replace the opacity fade. */
+.bds-multi-select__trigger:disabled {
+  background-color: var(--bds-background-disabled);
+  border-color: var(--bds-border-disabled);
+  color: var(--bds-text-disabled);
+  cursor: not-allowed;
+}
+
+/* --bds-text-secondary, not --bds-text-muted: muted fails AA as rendered text (#942). */
+.bds-multi-select__placeholder {
+  color: var(--bds-text-secondary);
+}
+
+.bds-multi-select__trigger:disabled .bds-multi-select__placeholder {
+  color: var(--bds-text-disabled);
+}
+
+.bds-multi-select__chevron {
+  display: inline-flex;
+  align-items: center;
+  color: var(--bds-text-muted);
+  font-size: 0.75em; /* bds-lint-ignore — relative to trigger font size */
+}
+
+/* ─── Helper / error text ─────────────────────────────── */
+
+.bds-multi-select__helper {
+  font-family: var(--bds-font-family-body);
+  font-size: var(--bds-body-sm);
+  line-height: var(--bds-font-line-height-normal);
+  color: var(--bds-text-secondary);
+}
+
+.bds-multi-select__helper--tone-negative {
+  color: var(--bds-text-negative);
+}
+
+/* ─── Popover + listbox ───────────────────────────────── */
+
+.bds-multi-select__popover {
+  width: var(--radix-popover-trigger-width); /* bds-lint-ignore — Radix runtime measurement of the trigger, not a design token */
+  max-height: var(--radix-popover-content-available-height); /* bds-lint-ignore — Radix runtime measurement of free viewport space, not a design token */
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: var(--bds-padding-tiny);
+  background-color: var(--bds-surface-primary);
+  border: var(--bds-border-width-md) solid var(--bds-border-muted);
+  border-radius: var(--bds-border-radius-md);
+  box-shadow: var(--bds-shadow-lifted);
+  outline: none;
+}
+
+.bds-multi-select__listbox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bds-gap-xs);
+}
+
+.bds-multi-select__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bds-gap-xs);
+}
+
+.bds-multi-select__group-label {
+  padding: var(--bds-padding-tiny) var(--bds-padding-tiny) 0;
+  font-family: var(--bds-font-family-label);
+  font-size: var(--bds-body-xs);
+  font-weight: var(--bds-font-weight-label);
+  line-height: var(--bds-font-line-height-snug);
+  color: var(--bds-text-secondary);
+  text-transform: var(--bds-text-transform-subtitle);
+  letter-spacing: var(--bds-letter-spacing-wide);
+}
+
+.bds-multi-select__option {
+  display: flex;
+  align-items: center;
+  gap: var(--bds-gap-md);
+  padding: var(--bds-padding-tiny);
+  border-radius: var(--bds-border-radius-sm);
+  cursor: pointer;
+  font-family: var(--bds-font-family-body);
+  font-size: var(--bds-body-md);
+  line-height: var(--bds-font-line-height-normal);
+  color: var(--bds-text-primary);
+  outline: none;
+  transition: background-color var(--bds-duration-100) var(--bds-ease-out);
+}
+
+.bds-multi-select__option:hover {
+  background-color: var(--bds-surface-secondary);
+}
+
+/* Draw the focus ring inside the row: the popover clips overflow. */
+.bds-multi-select__option:focus-visible {
+  background-color: var(--bds-surface-secondary);
+  outline: var(--bds-border-width-lg) solid var(--bds-border-focus);
+  outline-offset: calc(-1 * var(--bds-border-width-lg));
+}
+
+.bds-multi-select__option-icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+.bds-multi-select__option-label {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Selected is shown by the check, never by color alone. */
+.bds-multi-select__option-check {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--bds-icon-sm);
+  font-size: var(--bds-icon-sm);
+  color: var(--bds-text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bds-multi-select__trigger,
+  .bds-multi-select__option { transition: none; }
 }
 
 /* ─── Custom-chip item (node + owned remove control) ──── */

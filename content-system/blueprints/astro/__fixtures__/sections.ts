@@ -454,6 +454,16 @@ const heroSplitMaskReveal: Section = {
   scrollMotion: 'mask-reveal',
 };
 
+// The kinetic-type treatment of the split hero (ADR-039 § B1, #3504). Same content as
+// `heroSplit` but a headline long enough to break over several lines, with `reveal`
+// set so the content column carries `bds-block-reveal--kinetic`.
+const heroSplitKinetic: Section = {
+  ...heroSplit,
+  sectionKey: 'hero-split-kinetic',
+  title: 'A clear, compelling headline that enters one line at a time as the page loads.',
+  reveal: 'kinetic',
+};
+
 // ── TestimonialsCardGrid (brik-bds#3190) ────────────────────────────────────
 // The first item carries a rating; the second has none (no stars row) and no
 // avatar — both are optional and render only when supplied.
@@ -895,6 +905,7 @@ const SECTIONS: Record<string, Section> = {
   'Hero:split-parallax': heroSplitParallax,
   'Hero:split-zoom': heroSplitZoom,
   'Hero:split-mask-reveal': heroSplitMaskReveal,
+  'Hero:split-kinetic': heroSplitKinetic,
   StatsBar: statsBar,
   'StatsBar:count-up': statsBarCountUp,
   TestimonialsFeaturedLarge: testimonialsFeaturedLarge,

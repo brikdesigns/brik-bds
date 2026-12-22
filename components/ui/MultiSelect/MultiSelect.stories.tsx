@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { Icon } from '@iconify/react';
 import { ServiceTag } from '../ServiceTag/ServiceTag';
 import {
@@ -18,7 +18,7 @@ const serviceOptions: MultiSelectOption[] = [
   { label: 'Service Design', value: 'service', icon: <Icon icon="ph:gear" /> },
 ];
 
-// Offerings grouped under their service line — renders one <optgroup> per group.
+// Offerings grouped under their service line — renders one labelled group per line.
 const groupedOfferings: MultiSelectOptionGroup[] = [
   {
     label: 'Brand',
@@ -51,6 +51,8 @@ const serviceTagOptions: MultiSelectOption[] = [
 ].map((o) => ({
   label: o.label,
   value: o.value,
+  // Dropdown row glyph: the line-colored ServiceTag glyph shows in the list too.
+  icon: <ServiceTag category={o.category as 'brand' | 'marketing' | 'product'} variant="icon" serviceName={o.label} size="sm" />,
   // Function form: the remove control goes into ServiceTag's trailing slot, so
   // it renders inside the pill and inherits the service text color.
   chip: (remove) => (
@@ -74,7 +76,7 @@ const meta: Meta<typeof MultiSelect> = {
     },
     label: {
       control: 'text',
-      description: 'Optional label rendered above the dropdown. Forwarded to the internal Select.',
+      description: 'Optional label rendered above the dropdown. Names the trigger button and the listbox.',
     },
     placeholder: {
       control: 'text',
@@ -86,7 +88,7 @@ const meta: Meta<typeof MultiSelect> = {
     },
     error: {
       control: 'text',
-      description: 'Error message. Triggers `aria-invalid` on the internal Select.',
+      description: 'Error message. Shown as an alert and linked to the trigger via `aria-describedby`.',
     },
     fullWidth: {
       control: 'boolean',
@@ -103,7 +105,7 @@ const meta: Meta<typeof MultiSelect> = {
     },
     options: {
       control: false,
-      description: 'Array of `MultiSelectOption` ({ label, value, icon?, chip? }) or `MultiSelectOptionGroup` ({ label, options }). `chip` renders a custom node (e.g. a line-colored `ServiceTag`) as the selected pill; entries with an `options` key render as a labelled `<optgroup>`. Mix freely. Set in code; Storybook Controls cannot render a complex array editor usefully.',
+      description: 'Array of `MultiSelectOption` ({ label, value, icon?, chip? }) or `MultiSelectOptionGroup` ({ label, options }). `chip` renders a custom node (e.g. a line-colored `ServiceTag`) as the selected pill; entries with an `options` key render as a labelled group in the dropdown. Mix freely. Set in code; Storybook Controls cannot render a complex array editor usefully.',
     },
     value: {
       control: false,
@@ -143,16 +145,31 @@ export const Default: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const select = canvas.getByRole('combobox');
-    await expect(select).toBeVisible();
-    // Pre-selected Tag chips render below the Select — check the first one is visible.
+    const trigger = canvas.getByRole('button', { name: 'Service lines' });
+    await expect(trigger).toBeVisible();
+    // Pre-selected chips render below the trigger.
     await expect(canvas.getByText('Brand Design')).toBeVisible();
     await expect(canvas.getByText('Marketing')).toBeVisible();
+    // The picker is an ARIA multi-select listbox, not a native <select>.
+    await expect(canvasElement.querySelector('select')).toBeNull();
+    await userEvent.click(trigger);
+    const listbox = await within(document.body).findByRole('listbox');
+    await expect(listbox).toHaveAttribute('aria-multiselectable', 'true');
+    // Picked options stay in the list, marked selected; a click toggles without closing.
+    await expect(within(listbox).getByRole('option', { name: 'Brand Design' })).toHaveAttribute('aria-selected', 'true');
+    await userEvent.click(within(listbox).getByRole('option', { name: 'Product Design' }));
+    await expect(canvas.getByRole('button', { name: 'Remove Product Design' })).toBeVisible();
+    await expect(listbox).toBeVisible();
+    await userEvent.click(within(listbox).getByRole('option', { name: 'Product Design' }));
+    await expect(canvas.queryByRole('button', { name: 'Remove Product Design' })).toBeNull();
+    // Esc closes the list.
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(within(document.body).queryByRole('listbox')).toBeNull());
   },
 };
 
 /** Options segmented under service-line headers — the dropdown renders one
- *  `<optgroup>` per group; selecting from any group adds a chip as usual.
+ *  labelled group per line; selecting from any group adds a chip as usual.
  *  @summary Grouped options under service-line headers */
 export const Grouped: Story = {
   args: {
@@ -166,10 +183,14 @@ export const Grouped: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const select = canvas.getByRole('combobox');
-    await expect(select).toBeVisible();
-    // <optgroup> labels render as group elements within the native select.
-    await expect(canvas.getByRole('group', { name: 'Marketing' })).toBeInTheDocument();
+    const trigger = canvas.getByRole('button', { name: 'Offerings' });
+    await expect(trigger).toBeVisible();
+    await userEvent.click(trigger);
+    const listbox = await within(document.body).findByRole('listbox');
+    // Each service line renders as a labelled group inside the listbox.
+    await expect(within(listbox).getByRole('group', { name: 'Marketing' })).toBeInTheDocument();
+    await expect(within(listbox).getByRole('group', { name: 'Brand' })).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
     // Pre-selected option renders as a chip below.
     await expect(canvas.getByText('Logo & identity')).toBeVisible();
   },
@@ -189,9 +210,15 @@ export const Custom: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole('combobox')).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Services you’re interested in' })).toBeVisible();
     // Selected items render as ServiceTag pills (not neutral Tags) + a remove button.
     await expect(canvas.getByRole('button', { name: 'Remove Brand identity' })).toBeVisible();
     await expect(canvas.getByRole('button', { name: 'Remove Email campaign' })).toBeVisible();
+    // The dropdown rows render each option's `icon` node (a ServiceTag glyph) beside its label.
+    await userEvent.click(canvas.getByRole('button', { name: 'Services you’re interested in' }));
+    const listbox = await within(document.body).findByRole('listbox');
+    const row = within(listbox).getByRole('option', { name: /Design system/ });
+    await expect(row.querySelector('.bds-multi-select__option-icon svg, .bds-multi-select__option-icon img, .bds-multi-select__option-icon [class*="service-tag"]')).not.toBeNull();
+    await userEvent.keyboard('{Escape}');
   },
 };

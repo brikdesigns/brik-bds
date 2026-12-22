@@ -38,6 +38,34 @@
 .bds-block-reveal--stagger > *:nth-child(5) { animation-delay: var(--stagger-5); }
 .bds-block-reveal--stagger > *:nth-child(n + 6) { animation-delay: var(--stagger-6); }
 
+/* kinetic — the section heading enters line by line (kinetic-type, #3504). The
+   shared runtime (`astro/kinetic-type.ts`) wraps each rendered line of a heading
+   inside the element in `.bds-block-reveal__line` and flags the heading. Until it
+   has, and when it never runs (no JavaScript, reduced motion), none of the rules
+   below match, so the heading is plain visible text. Lines are held back from the
+   split until the heading is in view (`data-bds-kinetic-play`), then rise in turn
+   on the `--stagger-*` scale, with the same keyframe and duration as `rise`. A line
+   past the sixth settles at the last step. `data-bds-kinetic-settled` is a
+   re-split after a resize: lines are placed, not replayed. */
+.bds-block-reveal--kinetic [data-bds-kinetic-active] .bds-block-reveal__line {
+  display: inline-block;
+  white-space: nowrap;
+  opacity: 0;
+}
+.bds-block-reveal--kinetic [data-bds-kinetic-play] .bds-block-reveal__line {
+  animation: bds-slide-up var(--bds-duration-200) var(--bds-ease-out) both;
+}
+.bds-block-reveal--kinetic [data-bds-kinetic-play] .bds-block-reveal__line[data-bds-kinetic-line='1'] { animation-delay: var(--stagger-1); }
+.bds-block-reveal--kinetic [data-bds-kinetic-play] .bds-block-reveal__line[data-bds-kinetic-line='2'] { animation-delay: var(--stagger-2); }
+.bds-block-reveal--kinetic [data-bds-kinetic-play] .bds-block-reveal__line[data-bds-kinetic-line='3'] { animation-delay: var(--stagger-3); }
+.bds-block-reveal--kinetic [data-bds-kinetic-play] .bds-block-reveal__line[data-bds-kinetic-line='4'] { animation-delay: var(--stagger-4); }
+.bds-block-reveal--kinetic [data-bds-kinetic-play] .bds-block-reveal__line[data-bds-kinetic-line='5'] { animation-delay: var(--stagger-5); }
+.bds-block-reveal--kinetic [data-bds-kinetic-play] .bds-block-reveal__line[data-bds-kinetic-line='6'] { animation-delay: var(--stagger-6); }
+.bds-block-reveal--kinetic [data-bds-kinetic-settled] .bds-block-reveal__line {
+  animation: none;
+  opacity: 1;
+}
+
 /* Reduced-motion gate — BY CONSTRUCTION (AC3). Every preset is neutralised with
    no JS, so an agent selecting a reveal value cannot ship un-gated motion. The
    `both` fill-mode means the settled (end) state shows, so content is fully
@@ -47,6 +75,13 @@
   .bds-block-reveal--rise,
   .bds-block-reveal--stagger > * {
     animation: none;
+  }
+  /* The runtime does not split under reduced motion; this covers a preference
+     turned on after it did. */
+  .bds-block-reveal--kinetic [data-bds-kinetic-play] .bds-block-reveal__line,
+  .bds-block-reveal--kinetic [data-bds-kinetic-active] .bds-block-reveal__line {
+    animation: none;
+    opacity: 1;
   }
 }
 }

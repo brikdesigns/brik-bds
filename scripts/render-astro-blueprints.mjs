@@ -101,6 +101,8 @@ const AXIS_VARIANTS = [
   { name: 'Hero', layout: 'split', slug: 'Hero--split-parallax', fixture: 'split-parallax' },
   { name: 'Hero', layout: 'split', slug: 'Hero--split-zoom', fixture: 'split-zoom' },
   { name: 'Hero', layout: 'split', slug: 'Hero--split-mask-reveal', fixture: 'split-mask-reveal' },
+  // Reveal axis (#3504): the content column carries `bds-block-reveal--kinetic`.
+  { name: 'Hero', layout: 'split', slug: 'Hero--split-kinetic', fixture: 'split-kinetic' },
   { name: 'Hero', layout: 'statement', slug: 'Hero--statement-decoration', slots: { decoration: STATEMENT_DECORATION_SVG } },
   { name: 'Features', layout: 'alternating-split', slug: 'Features--alternating-split-images', fixture: 'alternating-split-images' },
   { name: 'Features', layout: 'bento', slug: 'Features--bento-images', fixture: 'bento-images' },

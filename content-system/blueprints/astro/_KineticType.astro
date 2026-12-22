@@ -1,0 +1,25 @@
+---
+/**
+ * _KineticType — the kinetic-type runtime partial (ADR-039 § B1, brik-bds#3504).
+ *
+ * Emits no markup. A block that reads `section.reveal` appends
+ * `bds-block-reveal--kinetic` to its own content element and renders this partial
+ * only when the value is `kinetic` — so the script is on the page only when a plan
+ * uses it (the same shape as `_ScrollMotion.astro`; a wrapper element would move
+ * the content out of the block's Astro style scope).
+ *
+ * The runtime is `kinetic-type.ts`. Under `prefers-reduced-motion: reduce` it does
+ * not start, so the heading stays whole and static — also the no-JavaScript state
+ * (ADR-039 § B4).
+ *
+ * @summary Blueprint kinetic-type partial — loads the shared runtime that splits a heading into lines for `reveal: kinetic`, reduced-motion-gated by construction.
+ */
+---
+
+<script>
+  import { initKineticType } from './kinetic-type';
+
+  // Astro dedupes this processed script: it runs once per page and scans every
+  // `.bds-block-reveal--kinetic` element.
+  initKineticType();
+</script>
