@@ -1,0 +1,37 @@
+name: orphan-issue-ratchet
+
+# Daily check that every open issue has a home (brik-bds#2792; brik-bds#3666).
+#
+# It lived in `contracts-gate`, a required job on every PR. The script reads
+# LIVE issue state, so a PR could go red because someone filed an unparented
+# issue elsewhere, and the author could do nothing in the diff to clear it. A
+# check on live issue state belongs on a schedule, not on the per-PR path.
+#
+# Budget: one GraphQL query (<=100 issues/page) per run, once a day — the hourly
+# bucket is shared fleet-wide.
+#
+# Failure policy: the run goes red and names the orphans in its log. It opens NO
+# issue (a failure-opening workflow would itself file the orphans it measures).
+
+on:
+  schedule:
+    - cron: '17 11 * * *'  # daily, 11:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+
+jobs:
+  orphan-issue-ratchet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+      - name: Orphan-issue ratchet (every open issue has a home)
+        run: node scripts/lint-orphan-issues.mjs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

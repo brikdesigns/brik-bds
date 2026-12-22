@@ -10,8 +10,8 @@
  *
  * The rule functions take already-fetched nodes, so every case runs offline.
  * There is deliberately no live-repo case here: it would need a token inside
- * the vitest run. The real gate runs against the live repo as its own step of
- * the required `contracts` job (contracts-gate.yml), on every PR.
+ * the vitest run. The real check runs against the live repo daily in
+ * orphan-issue-ratchet.yml, not on the per-PR path (brik-bds#3666).
  */
 import { describe, expect, it } from "vitest";
 import {
