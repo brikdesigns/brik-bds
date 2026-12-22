@@ -343,15 +343,15 @@ export type BlueprintReveal = 'none' | 'fade' | 'rise' | 'stagger';
  *   `zoom`     — the section's image scales up from rest as the page scrolls
  *                (scroll-zoom). Scale never drops below 1, so its frame's clip
  *                never shows an empty edge.
- *
- * `mask-reveal` (ADR-039 § B1) joins this union in #3503,
- * with its renderer — a value the dispatcher cannot reach cannot ship (#2012).
+ *   `mask-reveal` — the section's image is uncovered by a mask that opens as
+ *                the page scrolls (scroll-mask-reveal). Fully open by the time
+ *                the section reaches the middle of the viewport.
  *
  * **Reduced-motion-gated by construction** (ADR-039 § B4): the runtime does not
  * start under `prefers-reduced-motion: reduce`, so the image sits at rest, full
  * size and unclipped. That is also the no-JavaScript state.
  */
-export type BlueprintScrollMotion = 'none' | 'parallax' | 'zoom';
+export type BlueprintScrollMotion = 'none' | 'parallax' | 'zoom' | 'mask-reveal';
 
 /**
  * Motion axis — content-specific motion treatment (ADR-039 §Decision 2, #2494).

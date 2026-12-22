@@ -28,4 +28,13 @@
   transform: scale(var(--bds-scroll-motion-scale));
   will-change: transform;
 }
+
+/* Mask reveal (scroll-mask-reveal): a clip on every side opens from
+ * `MASK_START_INSET` to 0 as the section crosses into the viewport, and stays open.
+ * Inactive (reduced motion, no JavaScript) means no clip: the image is fully
+ * uncovered, never left masked. Scroll-driven, so no transition and no duration. */
+.bds-scroll-motion[data-bds-scroll-motion='mask-reveal'][data-bds-scroll-motion-active] .bds-block-media__img {
+  clip-path: inset(var(--bds-scroll-motion-inset));
+  will-change: clip-path;
+}
 }
