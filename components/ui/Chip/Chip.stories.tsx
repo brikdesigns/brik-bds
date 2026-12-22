@@ -99,3 +99,32 @@ export const InteractionTestKeyboardActivation: Story = {
     await expect(args.onChipClick).toHaveBeenCalled();
   },
 };
+
+/**
+ * The dismissible kind (#3652): the remove button is a native `<button>` named
+ * after its chip, so a row of active filters reads "Remove Status: Active",
+ * "Remove Owner: Me" — never a list of identical "Remove" buttons (WCAG 2.4.6).
+ * It takes focus on Tab, and Enter and Space fire `onRemove` — the chip
+ * body's key handler once swallowed both (`preventDefault` on bubbled keys).
+ * @summary Remove button: named per chip, keyboard fires onRemove
+ */
+export const InteractionTestDismissible: Story = {
+  tags: ['!manifest', 'interaction-test'],
+  // Dismiss-only: clear the action meta's argTypes inject into onChipClick, so
+  // the remove button is the chip's one Tab stop, as Carbon's dismissible kind.
+  render: (args) => <Chip {...args} onChipClick={undefined} />,
+  args: {
+    label: 'Status: Active',
+    onRemove: fn(),
+  },
+  play: async ({ args, canvas }) => {
+    const remove = canvas.getByRole('button', { name: 'Remove Status: Active' });
+    await expect(canvas.getAllByRole('button')).toHaveLength(1);
+    await userEvent.tab();
+    await expect(remove).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onRemove).toHaveBeenCalledTimes(1);
+    await userEvent.keyboard(' ');
+    await expect(args.onRemove).toHaveBeenCalledTimes(2);
+  },
+};

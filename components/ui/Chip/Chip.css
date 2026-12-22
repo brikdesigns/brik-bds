@@ -162,4 +162,14 @@
 .bds-chip__remove:hover {
   opacity: 0.7;
 }
+
+/* The remove button is its own Tab stop, so it needs its own ring (#3652).
+   Same ring as MultiSelect's remove control; the pill radius keeps it round,
+   and the offset stays inside the chip's padding so `overflow: clip` on the
+   root does not cut it. */
+.bds-chip__remove:focus-visible {
+  outline: var(--bds-border-width-md) solid var(--bds-border-focus);
+  outline-offset: var(--bds-border-width-sm);
+  border-radius: var(--bds-border-radius-pill);
+}
 }

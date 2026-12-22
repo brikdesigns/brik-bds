@@ -1,6 +1,6 @@
 ---
 title: Chip
-description: Compact interactive pill for filtering, selection, and removable tokens.
+description: Compact interactive pill for removable tokens and filter triggers.
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout';
@@ -12,7 +12,7 @@ Chip is the **action** sibling of [Badge](/docs/components/badge) and [Tag](/doc
     {
       title: 'Chip',
       preview: <BDS.Chip label="Status: Active" />,
-      whenToUse: 'Compact pill *after* a filter choice is made, multi-select tokens, secondary toggle pills.',
+      whenToUse: 'Compact pill *after* a filter choice is made, multi-select tokens, a removable value.',
       whenNotToUse: 'Render with no handler — use Badge or Tag.',
       code: `<Chip label="Active" onRemove={...} />`,
     },
@@ -38,7 +38,6 @@ Chip is the **action** sibling of [Badge](/docs/components/badge) and [Tag](/doc
 - Active filter pills with a dismiss X ("Status: Active" × — clear that filter)
 - Multi-select tokens — selected categories rendered as removable pills
 - Filter dropdown triggers ("All statuses" with a chevron)
-- Compact toggleable pills inside facet sidebars
 
 ## Import
 
@@ -51,7 +50,7 @@ import { Chip } from '@brikdesigns/bds';
 Single hierarchy axis. Pick by role inside the cluster:
 
 - **`secondary`** (default) — Neutral filter chip. The everyday filter pill.
-- **`primary`** — Emphasized chip. Active/selected state, current filter.
+- **`primary`** — Emphasized chip, the one that leads its cluster. Not a selected state: it sets no `aria-pressed`.
 
 ```tsx
 <Chip label="Design" variant="secondary" />
@@ -100,13 +99,15 @@ Single hierarchy axis. Pick by role inside the cluster:
 </Callout>
 
 - **Don't duplicate FilterButton.** If you're inside a `FilterBar` opening a dropdown, use FilterButton — it handles the state machine. Chip is for what comes *after* the choice.
+- **Don't use Chip as an on/off toggle.** A pill the reader switches on and off is a [FilterToggle](/docs/components/filter-toggle): a native `<button aria-pressed>` ([ADR-045](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-045-selection-semantics-follow-cardinality.md)). Painting a Chip `primary` looks selected but tells a screen reader nothing.
+- **Don't use Chip as a link.** A pill that opens another page is a link. See [Indicators § A pill never navigates](/docs/build-standards/indicators#a-pill-never-navigates).
 - **Don't use Chip for primary CTAs.** It's compact by design. Form submits and primary workflows belong on a [Button](/docs/components/button).
 
 ## Accessibility
 
-- Renders a `<button>` when interactive. Keyboard `Enter`/`Space` activates.
-- `onRemove` adds a separate dismiss button with its own accessible name (`aria-label="Remove {label}"`).
-- `showDropdown` adds `aria-haspopup="listbox"` to the chip body.
+- With `onChipClick`, the chip body is `role="button"` and a Tab stop; `Enter` and `Space` activate it.
+- `onRemove` adds a separate native `<button>` named `Remove {label}`, its own Tab stop with its own focus ring. `Enter` and `Space` fire `onRemove`.
+- `showDropdown` draws the caret only; it sets no ARIA. Give the menu it opens its own accessible wiring.
 
 ## API
 
@@ -129,5 +130,6 @@ Single hierarchy axis. Pick by role inside the cluster:
 - [Badge](/docs/components/badge) — read-only status sibling
 - [Tag](/docs/components/tag) — read-only categorization sibling
 - [FilterButton](/docs/components/filter-button) — dropdown trigger inside FilterBar
+- [FilterToggle](/docs/components/filter-toggle) — the on/off selectable pill
 - [Button](/docs/components/button) — primary action shape
 - **[Storybook playground](https://storybook.brikdesigns.com/?path=/docs/components-chip--overview)**

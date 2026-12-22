@@ -8,7 +8,7 @@ import * as Stories from './Chip.stories';
 
 <ComponentLinks slug="chip" />
 
-Compact interactive pill for filtering, selection, and removable tokens. Use for filter dropdown triggers, active-filter chips, and multi-select state.
+Compact interactive pill for removable tokens and filter triggers. Use for filter dropdown triggers, active-filter chips with a remove button, and the picked values of a multi-select. A pill that toggles on and off is a [`FilterToggle`](/?path=/docs/components-filter-toggle--docs), not a Chip.
 
 ## Default
 
@@ -20,5 +20,6 @@ Compact interactive pill for filtering, selection, and removable tokens. Use for
 
 ## Notes
 
-- `hierarchy` is a pure color axis driven by the Control on the Default sandbox: `secondary` (default) is the everyday neutral filter pill; `primary` is the emphasized active/selected state.
+- `variant` is a pure color axis driven by the Control on the Default sandbox: `secondary` (default) is the everyday neutral filter pill; `primary` is the emphasized one in a cluster. It is not a selected state: it sets no `aria-pressed`, so a screen reader cannot hear it. For on/off selection use [`FilterToggle`](/?path=/docs/components-filter-toggle--docs) ([ADR-045](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-045-selection-semantics-follow-cardinality.md)).
+- `onRemove` adds a native remove button named `Remove {label}` — its own Tab stop, with its own focus ring.
 - Chip is **interactive only** — appearance (`solid` / `outline`) was removed in v0.66 because it duplicated the hierarchy axis. Read-only fill variations live on [Badge](badge.mdx) and [Tag](tag.mdx).

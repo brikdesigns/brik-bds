@@ -11,7 +11,7 @@ Six components are pill-shaped and roughly the same size, so they look interchan
 
 ## The discriminator
 
-> **Does clicking it change anything?** If no, it is an indicator. If yes, it is a `Chip`.
+> **Does clicking it change anything?** If no, it is an indicator. If yes, it is a `Chip` — or a `FilterToggle` when the click switches it on and off ([Interactive pills](#interactive-pills)).
 
 That is the whole boundary, and it is enforced in the source rather than left to taste: `Chip` renders only when `onChipClick`, `onRemove`, or `showDropdown` is wired up ([`Chip.tsx:39-44`](https://github.com/brikdesigns/brik-bds/blob/main/components/ui/Chip/Chip.tsx#L39-L44)), and `Tag` is non-interactive by design — it has no `onRemove`, because a dismiss control crosses this line (removed in #3320; a removable pill is a `Chip`).
 
@@ -31,12 +31,12 @@ A Badge never marks "featured", a tier, a role, a kind of person or agent, or a 
 
 | Component | Selected by | Ruled out by | Axis |
 |---|---|---|---|
-| **[`Tag`](/docs/components/tag)** | A **type or category** (a noun) the reader did not choose — industry, segment, owner, content type, role, kind. The label is a class the record belongs to | The label is a status (that is `Badge`); or clicking it filters or removes something (that is `Chip`) | `color` `neutral` · accent hue; `appearance` `solid` · `subtle` · `outline` |
+| **[`Tag`](/docs/components/tag)** | A **type or category** (a noun) the reader did not choose — industry, segment, owner, content type, role, kind. The label is a class the record belongs to | The label is a status (that is `Badge`); or clicking it filters or removes something (that is `Chip` or `FilterToggle`) | `color` `neutral` · accent hue; `appearance` `solid` · `subtle` · `outline` |
 | **[`Badge`](/docs/components/badge)** | A **status** (a verb) — the state the system reports about one record ("Paid", "Overdue", "In progress") | The label is a type or category (that is `Tag`); or the status is about the whole surface, not one record (that is a [`Banner`](/docs/components/banner)) | `tone` `positive` · `warning` · `negative` · `info` · `neutral`; `appearance` `solid` · `subtle` · `outline` |
 | **[`Dot`](/docs/components/dot)** | The **same status as a Badge, with no room for words** — a leading marker in a dense row or list where the colour alone carries it | The status needs a word to be unambiguous; a colour-only indicator has no accessible name of its own | `tone` — Badge's set (its extra `default` is retiring, #3314) |
 | **[`Counter`](/docs/components/counter)** | A **number** — unread count, item quantity, step position | The content is a word, not a quantity | `tone`, `size` |
 | **[`ServiceTag`](/docs/components/service-tag)** | A **Brik service line** specifically — brand, marketing, information, product, back-office. It owns that fixed colour vocabulary | Any category that is not a service line — a generic category is a `Tag` | `category` + `variant` `text` · `icon-text` · `icon` · `dot` |
-| **[`Chip`](/docs/components/chip)** | The reader **acts on it** — a filter toggle, a selection, a removable token, a dropdown trigger | Nothing happens on click. Then it is one of the five above, and `Chip` is the wrong component | `variant` `primary` · `secondary` |
+| **[`Chip`](/docs/components/chip)** | The reader **acts on it** — a removable token, an active-filter pill, a dropdown trigger | Nothing happens on click (then it is one of the five above); or the click switches it on and off (that is [`FilterToggle`](/docs/components/filter-toggle)) | `variant` `primary` · `secondary` |
 
 ## The tie-breaks
 
@@ -45,6 +45,23 @@ A Badge never marks "featured", a tier, a role, a kind of person or agent, or a 
 - **`ServiceTag` is not "`Tag`, themed."** It is bound to the five Brik service lines and their fixed colours. A category outside that set is a `Tag`; adding a sixth colour to `ServiceTag` is a system change, not a callsite one.
 - **A hand-rolled pill is a missing component, not a local style.** Writing `<span className="my-section__chip">` for a read-only label means the CSS carries chrome the indicator components already own, and the element is invisible to every gate that measures indicators. Use the component; if none of the six fits, that is a gap in this page — file it.
 - **Interactivity is decided by the design, not by whether a handler happens to exist yet.** A pill that *will* filter is a `Chip` from the start. A pill that will never be clicked stays an indicator even if a stray `onClick` gets attached to it — remove the handler rather than reclassifying the pill.
+
+## Interactive pills
+
+Carbon names four kinds of tag ([Tag usage](https://carbondesignsystem.com/components/tag/usage/), fetched 2026-12-21). BDS answers each with exactly one component, so "an interactive tag" is never a new component and never a mode on `Tag` (#3652):
+
+| Carbon kind | What the click does | BDS component |
+|---|---|---|
+| Read-only | nothing | [`Tag`](/docs/components/tag) — or `Badge`, by the table above |
+| Dismissible | removes the value; only the close button is clickable | [`Chip`](/docs/components/chip) with `onRemove` — a native button named `Remove {label}` |
+| Selectable | switches the whole pill on and off, often to filter data | [`FilterToggle`](/docs/components/filter-toggle) — a native `<button aria-pressed>` ([ADR-045](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-045-selection-semantics-follow-cardinality.md)) |
+| Operational | discloses overflow | no component yet — build one only when a consumer needs it |
+
+A `Chip` painted `primary` looks selected but carries no `aria-pressed`, so a screen reader hears no state. Selection is `FilterToggle`'s job; [Interaction states § Selectable](/docs/foundation/interaction-states#selectable) keeps it to one source.
+
+## A pill never navigates
+
+A pill that takes the reader to another page is a **link**, not a `Tag`, `Chip` or `FilterToggle`. Carbon: "Do not use tags as links that direct you to an entirely different page." Never wrap a `Tag` or `ServiceTag` in a link to make it clickable. Show the read-only indicator, and put a text link beside it or on the row's name.
 
 ## One anatomy
 
