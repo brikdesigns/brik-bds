@@ -102,7 +102,7 @@ A client brand is a single CSS file (~12–27 token overrides) that redefines se
 
 1. **Reuse an existing role.** Check [Color](/docs/foundation/color) and the closed colour role list in `tokens/naming-grammar.json` (`tiers.semantic.colorRoles`). A colour need usually maps to a role that already exists.
 2. **An area that holds content** (a card, panel, sheet or banner) is `surface`. **A component's own fill** (a Button, Tag, Badge or Dot) is `background`. See [Color anatomy](/docs/foundation/token-anatomy#color-anatomy).
-3. **A knob one component owns** (its radius, its thumb size) is component CSS, never Figma. It is a Tier 4 hook, registered by `npm run tier4:registry` in `manifest/tier4-hooks.json`. See [About Tier 4](/docs/foundation/token-anatomy#about-tier-4).
+3. **A knob one component owns** (its radius, its thumb size) is component CSS, never Figma. It is a Component-tier hook, registered by `npm run tier4:registry` in `manifest/tier4-hooks.json`. See [Component tier](/docs/foundation/token-anatomy#about-tier-4).
 4. **A choice between shapes or treatments** is a component variant, never a token.
 
 Only a new Foundations or Semantic value goes on to Figma.
