@@ -1,0 +1,69 @@
+---
+title: Page Chrome Placement
+description: Where the sub-nav rail, page-header tabs, filter bar and segmented control go, what each one carries in the URL, and how a wide table keeps a sticky header.
+---
+
+The [composition layers](/docs/build-standards/composition-layers) say what a thing *is*. The Control layer holds four bars that all look like "a row of choices" — a sub-nav rail, page-header tabs, a filter bar, and a segmented control — and consumers have picked between them by feel. Each carries exactly one kind of thing:
+
+| Chrome | Carries | URL |
+| --- | --- | --- |
+| Sub-nav rail (`SubNavigation`) | The entity or structural segment that partitions rows | A path segment, `/{section}/{subsection}` |
+| Page-header tabs (`TabBar` in `PageHeader`) | Lifecycle status on a list, topics on a record | `?status=` on lists, default omitted, resolved on the server; `?tab=` on records only |
+| Filters (`FilterBar`) | Non-partitioning, nullable, multi-valued or high-cardinality attributes | Params named after the field; kept across status tabs, dropped across rail items |
+| Segmented control (`SegmentedControl`) | A view mode or a time window, never a data segment | None for a view mode; `?range=` for a time window, so it survives a shared link |
+
+`?tab=` is reserved for detail pages.
+
+In one line: **rail = entity, page-header tabs = status (lists) or topics (records), filters = attributes, segmented control = view mode or time window.**
+
+Any choice control is one of three things, depending on whether picking it changes:
+
+- **Which page you are on** — rail: a path segment, `<a href>` with `aria-current`.
+- **Which part of the same page you see** — tabs: `?status=` on lists, `?tab=` on records only, `role="tablist"`.
+- **How the same data is drawn** — segmented control: no URL for a view mode, `?range=` for a time window, `role="radiogroup"`.
+
+Each component has one thing it never does:
+
+| Component | Never |
+| --- | --- |
+| Sub-nav rail | A query parameter, or an item built from a data value |
+| Page-header tabs | A switch to a different kind of thing, or a path segment |
+| Filter | Taking a rail slot |
+| Segmented control | Picking a page, a status or a kind of thing |
+
+Two tests settle the borderline cases:
+
+- **Does it change which rows exist, or how they look?** "Companies / People / Vendors" are different row sets: rail. "List / Grid" is the same rows drawn differently: segmented control. A data segment in a segmented control is the mistake.
+- **Is every row in exactly one of the values?** Lifecycle status is: a project is Planned, In progress, or Done, and the tabs partition it. An attribute that can be empty, holds several values, or has many values (industry, owner, tag) is not a partition: a filter.
+
+Order on the page, outside in: the rail is a full-height sibling column of `Page`, `PageHeader` and its tabs head the body to the rail's right, and the `FilterBar` heads the display inside `PageContent`. The rail is never inside `PageContent`, and tabs never nest inside tabs; a second level of tabs is a filter in disguise. The assembled page is the [Section hub](/docs/build-standards/page-archetypes/section-hub).
+
+```tsx
+// ❌ An attribute in the tab slot — industry is not a lifecycle status
+<PageHeader title="Services" tabs={<TabBar items={industryTabs} />} />
+
+// ✅ Status in the header, the attribute in the filter bar
+<PageHeader title="Services" tabs={<TabBar items={statusTabs} />} />
+<FilterBar title="Services" label="services" total={n} filtered={m}>
+  <FilterButton label="Industry" options={industries} value={industry} onChange={setIndustry} />
+</FilterBar>
+```
+
+## Sticky headers and horizontal scroll
+
+A `thead` cannot stick to the page from inside an `overflow-x` wrapper. A sticky element sticks to its nearest scrolling ancestor, and any `overflow` value other than `visible` on an ancestor makes that ancestor the scroll container, even when it never actually scrolls. The header then pins to the wrapper's box, which does not move, so it never appears to stick. Pinned end columns resolve the same way.
+
+BDS's own `Table` shows the trap. Its two rounded-corner options are on by default, and `.bds-table[data-rounded-top="true"]` / `[data-rounded-bottom="true"]` set `overflow: hidden` on the table itself (`components/ui/Table/Table.css:20-23`; defaults at `Table.tsx:62-63`). BDS ships no sticky header; a consumer that adds one inherits that clip.
+
+Pick one behaviour per table, because a table cannot have both:
+
+| The table must | Do this | Not this |
+| --- | --- | --- |
+| Keep its header pinned to the page as the page scrolls | Keep every ancestor between the table and the page's scroll container at `overflow: visible`, turn the rounded options off, and make the table fit its width (merge or drop columns, or switch to a card list at narrow widths) | Wrap the table in `overflow-x: auto` to rescue a wide table |
+| Scroll sideways because it is wide | Let the wrapper own both axes: give it a bounded height so the header sticks to the wrapper's top, not the page's | Expect the header to follow the page past the wrapper |
+
+## Related
+
+- [Composition Layers](/docs/build-standards/composition-layers) — the Control layer these four bars belong to
+- [Section Hub](/docs/build-standards/page-archetypes/section-hub) — the assembled page with the rail, status tabs and filter bar in place
+- [Display Choice](/docs/build-standards/display-choice) — which display the filter bar heads

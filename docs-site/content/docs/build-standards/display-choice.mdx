@@ -68,71 +68,7 @@ Reach for the shell before hand-rolling a `loading &&` ternary and an empty para
 
 ## Worked cases
 
-Each of these shipped, each was defensible in isolation, and together they read as arbitrary — so these are what the rules above reject. The failure mode is a plausible-but-wrong pick, which means the "don't" cases carry more weight than the "do" cases.
-
-### A fixed attribute set rendered as a card grid
-
-Four expression modes — `spacing`, `borderRadius`, `elevation`, `motion`, each with a mode and a rationale — rendered as a 2-up card grid.
-
-**Why it's wrong:** four items, one attribute set, no per-item action. That is the table row of the decision table. The card grid also dropped the rationale — the item's most substantive content — two type steps below the surrounding body text, which the *display never demotes its content* tie-break rejects on its own.
-
-**Correct:** a Mode / Style / Description table.
-
-### One homogeneous list split across two displays
-
-A five-attribute brief rendered as one full-width card plus a 2-up card grid of the remaining four.
-
-**Why it's wrong:** the split was by value length and nothing else. One homogeneous set, one display.
-
-**Correct:** one Attribute / Direction / Description table covering all five.
-
-### A per-item status list rendered as one banner
-
-A readiness checklist drawn as a single bordered, tinted box with every item's pass-or-fail status inside it.
-
-**Why it's wrong:** a banner is *one status assertion about the surrounding surface*. A per-item status list is items with a status attribute — a list with a trailing badge, or a table with a status column. The hand-rolled chrome compounded it: a bordered, tinted box is [`Card`](/docs/components/card), not a `<div>` carrying a `border` and a `backgroundColor`.
-
-**Correct:** [`InteractiveListItem`](/docs/components/interactive-list-item) rows in a `Stack`, each with a leading status icon and a trailing [`Badge`](/docs/components/badge).
-
-### Peer categories drawn as an accordion
-
-An "Industries" section — Healthcare, Legal, Retail, each with its own panel — drawn as an accordion in the source mockup.
-
-**Why it's wrong:** the three are peers the reader picks *between*, not steps they walk *through*. Nothing orders them, so the accordion's kept-visible label stack buys nothing, and stacking three collapsed rows reads as a sequence the reader is meant to follow in order.
-
-**Correct:** [`TabBar`](/docs/components/tab-bar) driving the panel — or [`MediaTabs`](/docs/components/media-tabs) if each category shows synced media. The inverse case is a "How we work" section: Scope → Design → Build *is* ordered, so it stays an accordion, and [`SyncedMediaSteps`](/docs/components/synced-media-steps) is the composite when each step drives a media panel.
-
-### Colour tokens drawn as a card grid
-
-A set of colour tokens — each with a name, a tier, a hex value and a Pantone code — drawn as a 3-up card grid.
-
-**Why it's wrong:** every token has the same four attributes and none carries its own action. That is the table row of the decision table, and the cards push the hex and Pantone into small text under the swatch.
-
-**Correct:** a Token / Tier / Hex / Pantone table.
-
-### Type roles drawn as a bullet list
-
-Each type role written as a `"Label: value"` string in a `BulletList` — `"Heading 1: 48px, bold, tight leading"`.
-
-**Why it's wrong:** the attributes are peers (size, weight, leading), so a reader compares them down a column, which a string inside a bullet cannot do.
-
-**Correct:** a Role / Size / Weight / Leading table.
-
-### Rule plus context drawn as a table
-
-Each rule paired with a sentence of context — "Long values take `span="full"`" with a paragraph on why — drawn as a two-column table.
-
-**Why it's wrong:** the rule names the item and the context qualifies it, so the attributes are hierarchical, not peers. The context sentence squeezes into a table cell and reads as a cell, not as the rule's gloss.
-
-**Correct:** [`InteractiveListItem`](/docs/components/interactive-list-item) rows in a `Stack`, the rule as the item's name and the context as its subtitle. A [`BulletList`](/docs/components/bullet-list) is for plain strings only.
-
-### Link plus note drawn as a table
-
-Each reference site shown as its hostname, with a note on its provenance, drawn as a table with the hostname in one column.
-
-**Why it's wrong:** each item is named by its hostname and qualified by its note, so the attributes are hierarchical, not peers. The note squeezes into a table cell and reads as a cell, not as the site's gloss.
-
-**Correct:** [`InteractiveListItem`](/docs/components/interactive-list-item) rows in a `Stack`, the hostname as the item's name and the note as its subtitle.
+Eight displays that shipped and that these rules reject, each with the display it should have used, are on [Display choice examples](/docs/build-standards/display-choice-examples).
 
 ## Enforcement
 

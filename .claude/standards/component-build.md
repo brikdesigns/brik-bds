@@ -112,7 +112,7 @@ Inline `style` is acceptable only for:
 
 | What | Canon source |
 | --- | --- |
-| BEM rules, `bds-` namespace, structural-only modifier rule, id generation | [Naming Conventions](../../docs-site/content/docs/build-standards/naming-principles.mdx) |
+| BEM rules, `bds-` namespace, structural-only modifier rule, id generation | [Naming Conventions](../../docs-site/content/docs/build-standards/naming-principles.mdx); the namespace and modifier rules are in [Blueprint Naming](../../docs-site/content/docs/build-standards/blueprint-naming.mdx) § Class naming |
 | Slot pattern spec + banned semantic slots | [`docs/SLOT-ALLOWLIST.md`](../../docs/SLOT-ALLOWLIST.md) |
 | Why the system governs by pattern, not an enumerated allowlist | [ADR-017](../../docs/adrs/ADR-017-slot-pattern-gate-supersedes-closed-allowlist.md) (supersedes [ADR-008](../../docs/adrs/ADR-008-naming-canon-closed-allowlist.md) §2) |
 
