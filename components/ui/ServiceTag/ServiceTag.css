@@ -46,6 +46,16 @@
   padding-inline: var(--bds-padding-sm);
 }
 
+/* A leading glyph (or the dot variant's marker) carries its own visual weight, so it needs less inset than a
+   leading character: the start edge tightens to --bds-padding-xs while the
+   trailing edge (after the label) keeps the size's padding. Same specificity
+   as the lg + has-icon pair above; the longhand placed after its shorthand
+   wins the start edge (#1704). */
+.bds-service-tag.bds-service-tag--has-icon,
+.bds-service-tag.bds-service-tag--variant-dot {
+  padding-inline-start: var(--bds-padding-xs);
+}
+
 /* ─── Trailing slot ──────────────────────────────────────────── */
 
 /* A trailing control (e.g. MultiSelect's dismiss button) lives inside the tag,
