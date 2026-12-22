@@ -3089,7 +3089,7 @@
           ]
         },
         "$type": "color",
-        "$value": "{color.grayscale.white}"
+        "$value": "{color.grayscale.black}"
       },
       "service-brand": {
         "$extensions": {
