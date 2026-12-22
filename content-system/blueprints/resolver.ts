@@ -55,7 +55,7 @@ export interface BlueprintShortlistProfile {
  * pick matched against an optional affinity array, so the three cap at 6
  * combined — just above `universalBonus`, which is deliberate: a blueprint
  * that matches every design decision the client made should outrank an
- * evergreen one that matches none. They are documented in `prop-axes.mdx`
+ * evergreen one that matches none. They are documented in `blueprint-axes.mdx`
  * § Blueprint shortlist weights, which is the copy the portal reads.
  *
  * ADDITIVE ONLY. No term subtracts and no term filters, so a blueprint that
