@@ -221,6 +221,8 @@ So one of the seven, `parallax`, has observed production sites behind it today. 
 
 **What this amendment does not change.** No type, component, token or CSS rule changes here. `BlueprintReveal`, `BlueprintMedia` and `ResolvedTheme` gain their members in the tickets B1 names, each with its renderer, because a value the dispatcher cannot reach cannot ship (#2012).
 
+**Gate lifted for `smooth-scroll`.** OPERATOR SAID 2026-12-22 (Claude Code, brik-bds, `ddf32b0c-7096-49ec-a1a8-5f112d489593.jsonl:786`): "lift the gate for smooth-scroll". [#3506](https://github.com/brikdesigns/brik-bds/issues/3506) ships without a production count; the `smoothScroll` option and its runtime land in the PR that records this. Every other gated ticket is unchanged.
+
 ## Enforcement — the anti-hand-roll guardrails
 
 The operator's constraint — "we can't afford to have agents hand-rolling components" — is enforced by four gates, each extending machinery that already runs. Hand-rolling is defined as: a generated site section containing a bespoke `<style>` block, `@keyframes`, an inline transition, a raw hex/px/duration literal, or a class/prop value outside the declared enums.
