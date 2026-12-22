@@ -164,12 +164,18 @@ jobs:
           # gate that — and because this job re-runs on every event that can
           # change the verdict, so the skip is one event long, not permanent.
           #
+          # Only a PR THIS workflow armed is disarmed (brik-bds#3665). `armed`
+          # reads true only when `enabledBy` is github-actions, the identity the
+          # arm step runs as. A PR the agent or the operator armed on purpose
+          # is left alone: on 2026-12-21, 7 of 8 agent-armed token PRs lost
+          # auto-merge within 28 seconds and 0 of 8 got a human review.
+          #
           # The other direction is the one that must not regress: when the API
           # IS reachable and the PR is armed, the disarm still runs. A fix that
           # skipped unconditionally would make "eligible at open" permanent
           # again, which is the hole this step exists to close.
           if ! armed="$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" \
-                          --json autoMergeRequest --jq '.autoMergeRequest != null')"; then
+                          --json autoMergeRequest --jq '(.autoMergeRequest != null) and ((.autoMergeRequest.enabledBy.login // "") | sub("\\[bot\\]$"; "") == "github-actions")')"; then
             echo "could not read the auto-merge state — skipping the disarm." >&2
             echo "This job re-runs on every event that can change the verdict," >&2
             echo "so the next one disarms if the PR is still armed." >&2
