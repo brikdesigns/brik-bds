@@ -92,18 +92,25 @@ export const Default: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const [parent, child] = canvas.getAllByRole('combobox');
+    // The parent is a native select (combobox); the multi child is a listbox trigger button.
+    const parent = canvas.getByRole('combobox');
+    const child = canvas.getByRole('button', { name: 'Services' });
     await expect(parent).toBeVisible();
     await expect(child).toBeVisible();
 
     // No parent selected → child offers every service.
-    await expect(within(child).getByRole('option', { name: 'Campaign design' })).toBeInTheDocument();
+    await userEvent.click(child);
+    const listbox = await within(document.body).findByRole('listbox');
+    await expect(within(listbox).getByRole('option', { name: 'Campaign design' })).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(within(document.body).queryByRole('listbox')).not.toBeInTheDocument());
 
     // Pick a parent line → child options narrow to that line.
     await userEvent.selectOptions(parent, 'brand');
-    await waitFor(() =>
-      expect(within(child).queryByRole('option', { name: 'Campaign design' })).not.toBeInTheDocument(),
-    );
-    await expect(within(child).getByRole('option', { name: 'Logo & identity' })).toBeInTheDocument();
+    await userEvent.click(child);
+    const narrowed = await within(document.body).findByRole('listbox');
+    await expect(within(narrowed).queryByRole('option', { name: 'Campaign design' })).not.toBeInTheDocument();
+    await expect(within(narrowed).getByRole('option', { name: 'Logo & identity' })).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
   },
 };

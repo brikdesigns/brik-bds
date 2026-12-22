@@ -8,7 +8,7 @@ import * as Stories from './MultiSelect.stories';
 
 <ComponentLinks slug="multi-select" />
 
-Multi-select dropdown that composes [`Select`](/?path=/docs/components-select--docs) for the picker and [`Chip`](/?path=/docs/components-chip--docs) for selected items. Picking an option adds a removable Chip below; selected options are filtered out of the dropdown until removed.
+Multi-select dropdown: a trigger button opens an ARIA multi-select listbox (Radix Popover), and selected items render below as removable [`Chip`](/?path=/docs/components-chip--docs) pills. Picking an option toggles it and the list stays open; picked options keep a check mark in the list, so they can be un-picked in place.
 
 ## Playground
 
@@ -20,21 +20,21 @@ MultiSelect has no semantic-variant axis — all variation (size, tagSize, error
 
 <Canvas of={Stories.Default} />
 
-- **`sm`** — 32px Select + small Chip pills
-- **`md`** — 40px Select + medium Chip pills (default)
-- **`lg`** — 48px Select + large Chip pills
+- **`sm`** — 32px trigger + small Chip pills
+- **`md`** — 40px trigger + medium Chip pills (default)
+- **`lg`** — 48px trigger + large Chip pills
 
 `tagSize` defaults to matching `size` but can be overridden independently.
 
 ### Grouped options
 
-Pass `MultiSelectOptionGroup` entries (`{ label, options }`) to segment the dropdown under section headers — parity with [`Select`](/?path=/docs/components-select--docs)'s `SelectOptionGroup`. Each group renders as a labelled `<optgroup>`; flat and grouped entries can be mixed in the same `options` array, and the flat-only API stays back-compatible.
+Pass `MultiSelectOptionGroup` entries (`{ label, options }`) to segment the dropdown under section headers — parity with [`Select`](/?path=/docs/components-select--docs)'s `SelectOptionGroup`. Each group renders as a labelled `role="group"` section of the listbox; flat and grouped entries can be mixed in the same `options` array, and the flat-only API stays back-compatible.
 
 <Canvas of={Stories.Grouped} />
 
 ### Custom chips
 
-Set `chip` on an option to render a custom node — e.g. a line-colored [`ServiceTag`](/?path=/docs/components-service-tag--docs) — as the selected pill instead of the neutral default `Chip`. MultiSelect always owns the remove control, so the node itself need not be removable. The native dropdown still shows the plain `label` (a native `<option>` can't render a node); use `icon` for a dropdown glyph.
+Set `chip` on an option to render a custom node — e.g. a line-colored [`ServiceTag`](/?path=/docs/components-service-tag--docs) — as the selected pill instead of the neutral default `Chip`. MultiSelect always owns the remove control, so the node itself need not be removable. The dropdown row renders `icon` + `label`, so pass a line-colored glyph or pill as `icon` to show it in the list as well.
 
 `chip` takes either form:
 
@@ -54,8 +54,8 @@ Set `chip` on an option to render a custom node — e.g. a line-colored [`Servic
 
 ## Notes
 
-> **Note** — Selected options are filtered out of the dropdown until removed. When all options are selected, the placeholder switches to "All options selected" and the dropdown is auto-disabled.
+> **Note** — Selected options stay in the list with a check mark and toggle off when picked again. When all options are selected, the trigger placeholder switches to "All options selected".
 
-> **Note** — Composes `Select` and `Chip`. Visual treatment for both follows their respective gold-standard pages — fixes to either propagate here automatically.
+> **Note** — Composes Radix `Popover` (the listbox, as in `TimePicker`) and `Chip`. The trigger matches the `Select` field's size scale and states.
 
-> **Note** — An accessible name is required and type-enforced: pass `label` (visible), `aria-label`, or `aria-labelledby`. Omitting all three is a type error. The name is applied to the underlying select.
+> **Note** — An accessible name is required and type-enforced: pass `label` (visible), `aria-label`, or `aria-labelledby`. Omitting all three is a type error. The name is applied to the trigger button and to the listbox.

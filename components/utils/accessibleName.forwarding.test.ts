@@ -42,7 +42,7 @@ describe('aria-label forwards to the focusable element', () => {
     ['Select', Select, 'select', { options }, 'bds-select'],
     ['ToggleSwitch', ToggleSwitch, 'input', {}, 'role="switch"'],
     ['AddressInput', AddressInput, 'input', {}, 'bds-address-input__input'],
-    ['MultiSelect', MultiSelect, 'select', { options }, 'bds-select'],
+    ['MultiSelect', MultiSelect, 'button', { options }, 'bds-multi-select__trigger'],
   ];
 
   for (const [name, component, tag, extra, marker] of cases) {

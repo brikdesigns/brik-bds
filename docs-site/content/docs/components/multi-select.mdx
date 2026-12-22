@@ -3,7 +3,7 @@ title: Multi-select
 description: Select dropdown that supports multiple selections, with picked items rendered as removable Tag chips.
 ---
 
-MultiSelect composes [Select](/docs/components/select) + [Tag](/docs/components/tag): pick from a dropdown, selected items render below as removable Tag chips. Use whenever a user can pick more than one option from a known set.
+MultiSelect pairs a dropdown trigger with an ARIA multi-select listbox (a Radix Popover): pick as many options as you like without the list closing, and selected items render below as removable Chip pills. Options can carry an `icon` node, so a line-colored ServiceTag can show in the list itself. Use whenever a user can pick more than one option from a known set.
 
 ## Use it for
 
@@ -77,10 +77,11 @@ By default selected-item tags match the dropdown size. Override with `tagSize` f
 
 ## Accessibility
 
-- **An accessible name is required (type-enforced).** Pass `label` (visible), `aria-label`, or `aria-labelledby`; omitting all three is a type error. The name is applied to the underlying `<select>`.
-- Renders a `<select multiple>` (visually hidden) plus the rendered Tag list. Keyboard navigation matches the native multi-select.
+- **An accessible name is required (type-enforced).** Pass `label` (visible), `aria-label`, or `aria-labelledby`; omitting all three is a type error. The name is applied to the trigger button and to the listbox.
+- The trigger is a button (`aria-haspopup="listbox"`); the popover holds a `role="listbox"` with `aria-multiselectable="true"`. Each row is a `role="option"` with `aria-selected`, plus a check mark so selection never relies on color alone. Groups render as labelled `role="group"` sections.
+- Keyboard: ArrowDown / ArrowUp on the trigger opens the list; inside it, ArrowDown / ArrowUp / Home / End move, Enter or Space toggles the focused option, typing jumps by label prefix, and Esc closes and returns focus to the trigger.
 - Each selected Tag carries a `Remove {label}` accessible name on its dismiss button.
-- `aria-invalid` on the underlying select when `error` is present.
+- When `error` is present it is announced as an alert and linked to the trigger via `aria-describedby`.
 
 ## API
 
