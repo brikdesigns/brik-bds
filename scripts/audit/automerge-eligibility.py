@@ -66,7 +66,11 @@ import sys
 
 REPO_DEFAULT = "brikdesigns/brik-bds"
 
-# Hard exclusions — always human-merged regardless of size. Per-repo policy
+# Hard exclusions — the automerge.yml workflow never ARMS these, regardless of
+# size. That is not "a human merges them": OPERATOR CHOSE 2026-12-21 (brik-bds#3665,
+# Q1): "Agent merges" — a green token or package.json PR the agent armed itself
+# merges without the operator, and the workflow no longer disarms a PR it did not
+# arm. Per-repo policy
 # content (the brik-llm table guards operations/security/ and LaunchAgents this
 # repo does not have); the test suite asserts every pattern against a real repo
 # path plus a near-miss, so a pattern that silently matches nothing fails CI.

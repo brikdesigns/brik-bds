@@ -384,17 +384,31 @@ class TestDisarmStepTolerance(unittest.TestCase):
             body.append(line[indent:] if line.strip() else "")
         return "\n".join(body)
 
-    def _exec_disarm(self, gh_exit, gh_stdout="", gh_stderr=""):
-        """Run the real disarm block with `gh` stubbed. Returns CompletedProcess."""
+    def _exec_disarm(self, gh_exit, gh_stdout="", gh_stderr="", pr_json=None):
+        """Run the real disarm block with `gh` stubbed. Returns CompletedProcess.
+
+        With `pr_json`, the `pr view` call applies the block's own `--jq` filter
+        to that JSON through the real jq, so the test exercises who-armed-it
+        rather than a canned "true"/"false".
+        """
         block = self._run_block(self.WORKFLOW.read_text(), "Disarm auto-merge")
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
             stub_dir = tmp / "bin"
             stub_dir.mkdir()
             stub = stub_dir / "gh"
+            view_json = (
+                'if [ "$2" = "view" ]; then\n'
+                '  while [ $# -gt 0 ]; do\n'
+                '    if [ "$1" = "--jq" ]; then f="$2"; fi; shift\n'
+                '  done\n'
+                f"  printf '%s' {shlex.quote(pr_json or '')} | jq -r \"$f\"; exit 0\n"
+                "fi\n"
+            ) if pr_json is not None else ""
             stub.write_text(
                 "#!/usr/bin/env bash\n"
-                f"printf '%s' {shlex.quote(gh_stdout)}\n"
+                + view_json
+                + f"printf '%s' {shlex.quote(gh_stdout)}\n"
                 f"printf '%s' {shlex.quote(gh_stderr)} >&2\n"
                 # Only the FIRST call (`pr view`) is made to fail, so the
                 # not-armed and disarm-succeeds paths stay distinguishable.
@@ -448,6 +462,38 @@ class TestDisarmStepTolerance(unittest.TestCase):
             "disarming auto-merge", result.stdout,
             "a reachable API reporting an armed PR must still disarm it",
         )
+
+    def test_pr_armed_by_someone_else_is_not_disarmed(self):
+        """brik-bds#3665: the bot switched off PRs the agent armed on purpose.
+
+        7 of 8 agent-armed PRs on 2026-12-21 lost auto-merge within 28 seconds,
+        and 0 of 8 got a human review. The disarm exists to undo this workflow's
+        own arming, so it must read who armed the PR.
+        """
+        for login in ("brik-agent-app", "brik-agent-app[bot]", "nick-stanerson00"):
+            with self.subTest(armed_by=login):
+                result = self._exec_disarm(
+                    gh_exit=0,
+                    pr_json='{"autoMergeRequest":{"enabledBy":{"login":"%s"}}}' % login,
+                )
+                self.assertEqual(0, result.returncode, result.stderr)
+                self.assertNotIn("disarming auto-merge", result.stdout)
+
+    def test_pr_armed_by_this_workflow_is_still_disarmed(self):
+        """The other direction: a PR automerge.yml armed itself still loses it."""
+        for login in ("github-actions", "github-actions[bot]"):
+            with self.subTest(armed_by=login):
+                result = self._exec_disarm(
+                    gh_exit=0,
+                    pr_json='{"autoMergeRequest":{"enabledBy":{"login":"%s"}}}' % login,
+                )
+                self.assertEqual(0, result.returncode, result.stderr)
+                self.assertIn("disarming auto-merge", result.stdout)
+
+    def test_unarmed_pr_json_is_left_alone(self):
+        result = self._exec_disarm(gh_exit=0, pr_json='{"autoMergeRequest":null}')
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertNotIn("disarming auto-merge", result.stdout)
 
     def test_unarmed_pr_is_left_alone(self):
         """The common case: not eligible, not armed, nothing to do."""
