@@ -10,6 +10,8 @@ Component documentation, the writing guide, and CLAUDE.md tell you **what** the 
 
 ## Index — by topic cluster
 
+For one line per ruling across every ADR and the PRs and issues that never reached one, read the [decisions ledger](./decisions.md).
+
 ### Component design discipline
 
 The "how do we keep BDS lean" cluster. Each ADR is one decision in a longer story.
@@ -93,17 +95,7 @@ When you bump a Proposed ADR to Accepted, also fill the date in the format `Acce
 
 ## Authoring a new ADR
 
-Use [the template](./TEMPLATE.md) if it exists. Otherwise, copy the shape of any recent ADR (ADR-006 or ADR-007 are good models). Required frontmatter:
-
-```markdown
-# ADR-NNN — Short title
-
-**Status:** Proposed
-**Date:** YYYY-MM-DD
-**Supersedes:** — (or ADR-NNN if this replaces an earlier decision)
-**Superseded by:** —
-**Owner:** Your Name
-```
+Copy [the template](./TEMPLATE.md). Its `**Supersedes / Amends:**` line names the [decisions ledger](./decisions.md) row the ADR changes, or reads `none — <reason>`; the PR adds or edits the ledger row for each ruling in `## Decision`.
 
 Number sequentially. Don't reuse numbers, even for superseded ADRs — the file stays, the new decision gets a new number.
 

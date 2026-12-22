@@ -377,6 +377,16 @@ COMMIT_LOG=$(git log --oneline --no-merges "origin/${BASE_BRANCH}..HEAD" --rever
 COMMIT_BULLETS=$(echo "$COMMIT_LOG" | sed 's/^[a-f0-9]* /- /')
 COMMITS_AHEAD=$(git rev-list --count --no-merges "origin/${BASE_BRANCH}..HEAD")
 
+# Extends: the ruling this change matures — a docs/adrs/decisions.md row or an ADR §,
+# or `none — <reason>` (#3431). Carried from commit bodies like `Closes #N`.
+# Not a gate: a missing line is written into the body as MISSING, and the qa
+# agent returns REVISE on it.
+EXTENDS_LINES=$(git log --format=%B --no-merges "origin/${BASE_BRANCH}..HEAD" | { grep -E '^Extends:' || true; } | awk '!seen[$0]++')
+if [ -z "$EXTENDS_LINES" ]; then
+  EXTENDS_LINES="Extends: MISSING — add an \`Extends:\` line to a commit body: the docs/adrs/decisions.md row or ADR § this change matures, or \`none — <reason>\`"
+  echo -e "${YELLOW}⚠ No commit carries an Extends: line — the PR body says MISSING (#3431).${NC}"
+fi
+
 PR_BODY=$(cat <<EOF
 ## Summary
 ${COMMIT_BULLETS}
@@ -394,6 +404,8 @@ ${COMMIT_BULLETS}
 
 ## Knowledge capture
 - [ ] Non-obvious decisions / learnings captured: \`brik-rag remember "<key insight>"\`
+
+${EXTENDS_LINES}
 
 ${ISSUE_LINKS}
 Generated with [Claude Code](https://claude.ai/code)
