@@ -42,7 +42,7 @@ BDS sources tokens from two logical [Libraries](/docs/getting-started/figma-libr
 ```
 
 <Callout type="warn">
-  **Current state vs target.** Today `design-tokens/tokens-studio.json` is a single pre-separation merged snapshot containing both Foundations and Brand Kit content. The per-Library JSON split (`foundations.json` + `brand-kits/{slug}.json`) is the target architecture. Until the multi-Library pull lands, manual care is required when refreshing the snapshot. Tracked in brik-bds#712.
+  **Current state.** The tokens are pulled per Library: `design-tokens/foundations.json` holds Foundations and `design-tokens/brand-kits/{slug}.json` holds each Brand Kit (e.g. `brik.json`).
 </Callout>
 
 ### Commands

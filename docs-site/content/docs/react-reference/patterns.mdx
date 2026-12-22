@@ -11,7 +11,7 @@ Recipes are not new components. Larger reusable interactions, such as the multi-
 
 ## Forms
 
-The single most-built pattern across portal, renew-pms, and brikdesigns. BDS ships the full vocabulary — `<Form>`, `<Field>`, `<FieldGrid>`, the input primitives, plus the Addable family for tag/entry inputs.
+The single most-built pattern across the portal and brikdesigns. BDS ships the full vocabulary — `<Form>`, `<Field>`, `<FieldGrid>`, the input primitives, plus the Addable family for tag/entry inputs.
 
 **Composition:**
 
@@ -83,15 +83,9 @@ The shape an app takes when there's no data, the user lacks permission, search r
 
 ## Page templates
 
-Three templates cover roughly 95% of the product surface. Treat them as a starting frame, not a constraint — every page in the portal and renew-pms is one of these.
+Product pages are composed from six named archetypes. See [Page Archetypes](/docs/build-standards/page-archetypes) for which one a page gets and how each is composed.
 
-| Template | Used for | BDS components |
-| --- | --- | --- |
-| **List + Detail Sheet** | Index pages where rows drill into a sheet (clients, contracts, leads) | `<Table>` or `<CardList>` + `<Sheet>` + `<SheetStackProvider>` |
-| **Settings Shell** | Multi-section settings, profile, company config | `<SidebarNavigation>` + `<Sheet>` for sub-edits |
-| **Dashboard Shell** | Landing pages, overview screens | `<Card>` grid + `<EmptyState>` per cell when data missing |
-
-**Layout chrome lives once, at app root** — `<TopNavigation>` + `<SidebarNavigation>` + `<BrikDevBar>` (dev only). Templates render *inside* that chrome via Next.js layout files. Don't re-mount the chrome inside a route.
+**Layout chrome lives once, at app root** — `<TopNavigation>` + `<SidebarNavigation>` + `<BrikDevBar>` (dev only). Page archetypes render *inside* that chrome via Next.js layout files. Don't re-mount the chrome inside a route.
 
 ## Navigation
 
