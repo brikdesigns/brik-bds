@@ -1,0 +1,22 @@
+---
+/**
+ * _SmoothScroll — the page-level smooth-scroll partial (ADR-039 § B3, brik-bds#3506).
+ *
+ * Emits no markup. The site layout renders it once, only when
+ * `theme.smoothScroll` is true (default off); no blueprint component reads the
+ * option. The runtime is `smooth-scroll.ts`: it eases mouse-wheel scrolling and
+ * leaves keyboard, anchor links, scrollbar and touch to the browser.
+ *
+ * Under `prefers-reduced-motion: reduce` it does not start, so native scrolling is
+ * untouched — also the no-JavaScript state (ADR-039 § B4).
+ *
+ * @summary Page-level smooth-scroll partial — the site layout renders it when `theme.smoothScroll` is on; reduced-motion-gated by construction.
+ */
+---
+
+<script>
+  import { initSmoothScroll } from './smooth-scroll';
+
+  // Astro dedupes this processed script: it runs once per page.
+  initSmoothScroll();
+</script>

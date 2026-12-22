@@ -877,6 +877,12 @@ export interface ResolvedTheme {
   readonly atmosphere: ResolvedAtmosphere;
   readonly navigationArchetype: ResolvedNavArchetype;
   readonly footerArchetype: ResolvedFooterArchetype;
+  /**
+   * Page-level smooth wheel-scroll (ADR-039 § B3, #3506). Default off. The site
+   * layout reads it and renders `_SmoothScroll.astro` once; no blueprint
+   * component reads it. Reduced motion keeps native scrolling.
+   */
+  readonly smoothScroll?: boolean;
 }
 
 /**
