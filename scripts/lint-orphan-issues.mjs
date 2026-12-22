@@ -50,9 +50,10 @@
 //     is required; a bare marker does not exempt.
 //
 // Cost: one GraphQL query per run (≤100 issues/page), against a bucket the
-// whole fleet shares — so it runs in the existing `verify` job rather than as
-// its own workflow, and never on a loop. In brik-llm that job is `lint`
-// (.github/workflows/lint.yml), the one every PR already runs.
+// whole fleet shares — so it never runs on a loop. In brik-bds it runs once a
+// day in .github/workflows/orphan-issue-ratchet.yml (brik-bds#3666: it reads
+// live issue state, so it does not belong on the per-PR path). In brik-llm it
+// runs in the `lint` job (.github/workflows/lint.yml), the one every PR runs.
 //
 // Usage:
 //   node scripts/lint-orphan-issues.mjs
