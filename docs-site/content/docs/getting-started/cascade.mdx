@@ -97,7 +97,7 @@ Blueprints (section composition — hero / services / testimonials shapes) are n
 
 A client picks values for each Dimension independently. Different Dimensions == different decisions — composing nothing cross-couples. Full Theming Tenet overview at [Theming](/docs/theming).
 
-Blueprint **keys name layout only** — `card_grid`, `hero_split`, `cta_centered`. Content domain lives in the library entry's `industries` / `moods`, brand and atmosphere in tokens ([ADR-037](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-037-astro-is-the-canonical-blueprint-rail.md) §4). See [Blueprints](/docs/web-elements/blueprints) for the two-rail relationship.
+Blueprint **keys name layout only** — `card_grid`, `hero_split`, `cta_centered`. Content domain lives in the library entry's `industries` / `moods`, brand and atmosphere in tokens ([ADR-037](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-037-astro-is-the-canonical-blueprint-rail.md) §4). See [Blueprints](/docs/theming/blueprints) for the two-rail relationship.
 
 <Callout type="warn">
   **Atmospheres decorate; tokens decide values.** Atmosphere CSS files MUST NOT override `--page-*`, `--surface-*`, `--background-*`, `--text-*`, or `--border-*` — those are Tokens-Dimension concerns. Atmosphere is for decorative-only properties (filters, masks, pseudo-element graphics, etc.).

@@ -49,13 +49,13 @@ export const SPACES: Space[] = [
     title: 'Components',
     description: 'React building blocks for product apps, the patterns they form, and their hooks.',
     icon: 'ph:plugs-connected',
-    folders: ['components', 'patterns', 'react-reference'],
+    folders: ['components', 'patterns'],
   },
   {
     title: 'Theming',
     description: 'Per-client brand identity: client themes, atmospheres, layout archetypes, blueprints.',
     icon: 'ph:sun',
-    folders: ['theming', 'web-elements'],
+    folders: ['theming'],
   },
   {
     title: 'Content system',

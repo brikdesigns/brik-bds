@@ -7,7 +7,7 @@ import { Callout } from 'fumadocs-ui/components/callout';
 
 Recipes answer the question "I'm building X — what does BDS recommend?" Each pattern is a reusable composition: which BDS components to reach for, the shape they take, and the accessibility + edge-case notes that don't fit on a single component page.
 
-Recipes are not new components. Larger reusable interactions, such as the multi-step workflow, live in [Patterns](/docs/patterns). If a recipe gets used in 3+ places without meaningful variation, it graduates to a real component (see [Utilities → Adopt / Extend / Graduate](/docs/react-reference/utilities#adopt-extend-graduate)).
+Recipes are not new components. Larger reusable interactions, such as the [multi-step workflow](/docs/patterns/multi-step-workflow), get their own pattern page. If a recipe gets used in 3+ places without meaningful variation, it graduates to a real component (see [Utilities → Adopt / Extend / Graduate](/docs/build-standards/utilities#adopt-extend-graduate)).
 
 ## Forms
 
@@ -44,8 +44,8 @@ The single most-built pattern across the portal and brikdesigns. BDS ships the f
 | --- | --- | --- |
 | **Single-column** | Onboarding, simple settings | `<FieldGrid columns={1}>` — drop the grid for under 4 fields |
 | **Two-column** | Profile / company / address forms | `<FieldGrid columns={2}>` — required fields top-left first |
-| **Sheet-driven edit** | Editing one record from a list | Wrap in `<Sheet>` with the [`useSheetStack`](/docs/react-reference/hooks#usesheetstack) hook for back/save flow |
-| **Multi-step wizard** | Onboarding, contracts | Tabs in the sheet config (see [Hooks → useConfigureSheet](/docs/react-reference/hooks#useconfiguresheet)) |
+| **Sheet-driven edit** | Editing one record from a list | Wrap in `<Sheet>` with the [`useSheetStack`](/docs/components/hooks#usesheetstack) hook for back/save flow |
+| **Multi-step wizard** | Onboarding, contracts | Tabs in the sheet config (see [Hooks → useConfigureSheet](/docs/components/hooks#useconfiguresheet)) |
 
 **Accessibility:**
 
@@ -134,5 +134,5 @@ Patterns that don't clear all three bars stay in the consumer codebase as-is.
 ## Related
 
 - [Components](/docs/components) — the building blocks every pattern composes
-- [Hooks](/docs/react-reference/hooks) — `useSheetStack` and `useConfigureSheet` power the sheet-driven recipes here
-- [Web Elements → Blueprints](/docs/web-elements/blueprints) — full-page layout primitives (different layer — patterns compose components, blueprints compose sections)
+- [Hooks](/docs/components/hooks) — `useSheetStack` and `useConfigureSheet` power the sheet-driven recipes here
+- [Blueprints](/docs/theming/blueprints) — full-page layout primitives (different layer — patterns compose components, blueprints compose sections)

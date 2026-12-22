@@ -150,6 +150,7 @@
     "block-quote",
     "interactive-list-item",
     "selectable-media-tile",
-    "task-console"
+    "task-console",
+    "hooks"
   ]
 }
