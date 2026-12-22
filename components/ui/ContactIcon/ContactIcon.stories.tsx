@@ -18,9 +18,9 @@ const meta: Meta<typeof ContactIcon> = {
     },
     type: {
       control: 'select',
-      options: ['badge', 'glyph'],
+      options: ['glyph'],
       description:
-        '`badge` fills the background with the emphasis color and knocks the glyph out white. `glyph` leaves the background neutral/transparent and colors the glyph.',
+        '`glyph` leaves the background transparent and colors the glyph. `badge` is retired (brik-bds#2481) — use `Tag` / `ServiceTag` for an icon on a tile.',
     },
     emphasis: {
       control: 'select',
@@ -65,11 +65,6 @@ export const Default: Story = {
    `glyph` / `neutral`. The full platform × type × emphasis matrix lives in
    ContactIcon.mdx (`MarkMatrix`).
    ═══════════════════════════════════════════════════════════════ */
-
-/** @summary Neutral badge: glyph knocked out on a filled tile */
-export const Badge: Story = {
-  args: { platform: 'email', type: 'badge', emphasis: 'neutral', size: 'lg' },
-};
 
 /** @summary Bare glyph colored with the brand accent */
 export const Accent: Story = {
