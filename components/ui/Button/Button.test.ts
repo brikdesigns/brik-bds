@@ -223,6 +223,9 @@ describe('Button icon-only iconPurpose (#3623)', () => {
     ['activity', 'ph:lightning'],
     ['operations', 'ph:gauge'],
     ['fleet', 'ph:robot'],
+    ['linkedin', 'ph:linkedin-logo'],
+    ['email', 'ph:envelope-simple'],
+    ['website', 'ph:globe'],
   ])('has the %s toggle purpose on %s', (purpose, glyph) => {
     expect((BUTTON_ICON_ONLY_PURPOSES as Record<string, string>)[purpose]).toBe(glyph);
   });

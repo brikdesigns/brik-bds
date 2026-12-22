@@ -111,7 +111,10 @@ export type ButtonIconOnlyPurpose =
   | 'light-mode'
   | 'activity'
   | 'operations'
-  | 'fleet';
+  | 'fleet'
+  | 'linkedin'
+  | 'email'
+  | 'website';
 
 /** Icon-only purpose → its one glyph. Single source of truth. */
 export const BUTTON_ICON_ONLY_PURPOSES = {
@@ -181,6 +184,12 @@ export const BUTTON_ICON_ONLY_PURPOSES = {
   operations: 'ph:gauge',
   /** Open the agent fleet view (top-bar chrome). */
   fleet: 'ph:robot',
+  /** Open a person's or company's LinkedIn profile. */
+  linkedin: 'ph:linkedin-logo',
+  /** Email a person or company. */
+  email: 'ph:envelope-simple',
+  /** Open a person's or company's website. */
+  website: 'ph:globe',
 } as const satisfies Record<ButtonIconOnlyPurpose, string>;
 
 /**
