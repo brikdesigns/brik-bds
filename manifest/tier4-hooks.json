@@ -1032,24 +1032,28 @@
       "setIn": []
     },
     "--bds-scroll-motion-scale": {
-      "kind": "knob",
+      "kind": "runtime",
       "readBy": [
         "scroll-motion"
       ],
       "readIn": [
         "content-system/blueprints/react/ScrollMotion.css"
       ],
-      "setIn": []
+      "setIn": [
+        "content-system/blueprints/astro/scroll-motion.ts"
+      ]
     },
     "--bds-scroll-motion-y": {
-      "kind": "knob",
+      "kind": "runtime",
       "readBy": [
         "scroll-motion"
       ],
       "readIn": [
         "content-system/blueprints/react/ScrollMotion.css"
       ],
-      "setIn": []
+      "setIn": [
+        "content-system/blueprints/astro/scroll-motion.ts"
+      ]
     },
     "--bds-select-chevron-color": {
       "kind": "knob",

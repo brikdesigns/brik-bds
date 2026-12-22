@@ -28,26 +28,33 @@ export const PARALLAX_OVERSCAN = 0.1;
 /** Scale the image reaches at the end of the scroll range (rest, and reduced motion, is 1). */
 export const ZOOM_MAX_SCALE = 1.15;
 
+/**
+ * Every custom property this module writes, with its unit. Keyed by the literal
+ * name so the Tier 4 registry scan (`scanTier4Hooks`, `scripts/lint-tokens.js`)
+ * records this module as each one's setter.
+ */
+const WRITES = {
+  '--bds-scroll-motion-y': 'px',
+  '--bds-scroll-motion-scale': '',
+} as const;
+
 interface Preset {
   /** The custom property the CSS reads. */
-  property: string;
-  /** Number written to it (unit appended). */
+  property: keyof typeof WRITES;
+  /** Number written to it (its unit from `WRITES` appended). */
   value: (progress: number, height: number) => number;
-  unit: string;
 }
 
 const PRESETS: Record<string, Preset> = {
   parallax: {
     property: '--bds-scroll-motion-y',
     value: (progress, height) => (progress - 0.5) * 2 * PARALLAX_RANGE * height,
-    unit: 'px',
   },
   // Grows from 1 (entering) to ZOOM_MAX_SCALE (leaving); never below 1, so the
   // frame's clip never shows an empty edge.
   zoom: {
     property: '--bds-scroll-motion-scale',
     value: (progress) => 1 + (ZOOM_MAX_SCALE - 1) * progress,
-    unit: '',
   },
 };
 
@@ -124,7 +131,7 @@ export function initScrollMotion(root: ParentNode = document, win: Window = wind
     const update = () => {
       const rect = el.getBoundingClientRect();
       const progress = scrollProgress(rect, win.innerHeight);
-      el.style.setProperty(preset.property, `${preset.value(progress, rect.height)}${preset.unit}`);
+      el.style.setProperty(preset.property, `${preset.value(progress, rect.height)}${WRITES[preset.property]}`);
     };
     // Value first, flag second: the CSS only applies once the flag is set, so the
     // custom property is always defined by then.
@@ -141,7 +148,7 @@ export function initScrollMotion(root: ParentNode = document, win: Window = wind
   };
 
   // The root itself may be the marked element (the React rail marks the node it owns).
-  if (typeof HTMLElement !== 'undefined' && root instanceof HTMLElement &&root.matches(SCROLL_MOTION_SELECTOR)) start(root);
+  if (typeof HTMLElement !== 'undefined' && root instanceof HTMLElement && root.matches(SCROLL_MOTION_SELECTOR)) start(root);
   root.querySelectorAll<HTMLElement>(SCROLL_MOTION_SELECTOR).forEach(start);
 
   return () => {
