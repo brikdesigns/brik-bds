@@ -1,5 +1,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import {
+  MASK_OPEN_AT,
+  MASK_START_INSET,
   ZOOM_MAX_SCALE,
   initScrollMotion,
   scrollMotionRegistry,
@@ -45,6 +47,15 @@ describe('zoom scale', () => {
   });
 });
 
+describe('mask-reveal inset', () => {
+  it('starts at MASK_START_INSET, opens to 0 at MASK_OPEN_AT, and stays open', () => {
+    expect(scrollMotionOffset('mask-reveal', 0, 400)).toBe(MASK_START_INSET);
+    expect(scrollMotionOffset('mask-reveal', MASK_OPEN_AT / 2, 400)).toBeCloseTo(MASK_START_INSET / 2);
+    expect(scrollMotionOffset('mask-reveal', MASK_OPEN_AT, 400)).toBe(0);
+    expect(scrollMotionOffset('mask-reveal', 1, 400)).toBe(0);
+  });
+});
+
 describe('registry: one scroll listener for every value', () => {
   // Node env: a minimal fake window/element, enough for the runtime's contract.
   const fakeEl = (value: string) =>
@@ -75,7 +86,7 @@ describe('registry: one scroll listener for every value', () => {
 
   it('attaches a single scroll listener however many elements and values run', () => {
     const { win, add } = fakeWin();
-    const els = [fakeEl('parallax'), fakeEl('zoom'), fakeEl('zoom')];
+    const els = [fakeEl('parallax'), fakeEl('zoom'), fakeEl('mask-reveal')];
     stops.push(initScrollMotion(rootOf(els), win));
     stops.push(initScrollMotion(rootOf(els), win)); // a second init must not add another
     expect(scrollCalls(add)).toHaveLength(1);
@@ -97,5 +108,14 @@ describe('registry: one scroll listener for every value', () => {
     stops.push(initScrollMotion(rootOf([z, p]), win));
     expect((z.style.setProperty as ReturnType<typeof vi.fn>).mock.calls[0][0]).toBe('--bds-scroll-motion-scale');
     expect((p.style.setProperty as ReturnType<typeof vi.fn>).mock.calls[0][0]).toBe('--bds-scroll-motion-y');
+  });
+
+  it('writes the inset property, in %, for mask-reveal', () => {
+    const { win } = fakeWin();
+    const m = fakeEl('mask-reveal');
+    stops.push(initScrollMotion(rootOf([m]), win));
+    const [property, value] = (m.style.setProperty as ReturnType<typeof vi.fn>).mock.calls[0];
+    expect(property).toBe('--bds-scroll-motion-inset');
+    expect(value).toMatch(/%$/);
   });
 });

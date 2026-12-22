@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import parallaxHtml from './__generated__/Hero--split-parallax.html?raw';
 import zoomHtml from './__generated__/Hero--split-zoom.html?raw';
+import maskRevealHtml from './__generated__/Hero--split-mask-reveal.html?raw';
 import '../../../components/ui/Frame/Frame.css';
 import '../react/BlockMedia.css';
 import '../react/ScrollMotion.css';
@@ -127,6 +128,33 @@ describe('scrollMotion: zoom — Astro rail', () => {
     const atStart = getComputedStyle(img).transform;
     await scrollToProgress(media, 1);
     const atEnd = getComputedStyle(img).transform;
+    expect(atEnd).toBe(atStart);
+    expect(atEnd).toBe('none');
+  });
+});
+
+describe('scrollMotion: mask-reveal — Astro rail', () => {
+  it('masks the image as it enters and uncovers it fully by mid-range', async () => {
+    stubReducedMotion(false);
+    const { media, img } = mount(maskRevealHtml);
+    stop = initScrollMotion(host!);
+    await scrollToProgress(media, 0.05);
+    const entering = getComputedStyle(img).clipPath;
+    expect(entering).toMatch(/^inset\(/);
+    expect(entering).not.toMatch(/^inset\(0(px|%)?\)$/);
+    await scrollToProgress(media, 0.6);
+    expect(getComputedStyle(img).clipPath).toMatch(/^inset\(0(px|%)?\)$/);
+  });
+
+  it('reads the same at the top and bottom of the range under reduced motion, fully uncovered', async () => {
+    stubReducedMotion(true);
+    const { media, img } = mount(maskRevealHtml);
+    stop = initScrollMotion(host!);
+    expect(media.hasAttribute('data-bds-scroll-motion-active')).toBe(false);
+    await scrollToProgress(media, 0);
+    const atStart = getComputedStyle(img).clipPath;
+    await scrollToProgress(media, 1);
+    const atEnd = getComputedStyle(img).clipPath;
     expect(atEnd).toBe(atStart);
     expect(atEnd).toBe('none');
   });

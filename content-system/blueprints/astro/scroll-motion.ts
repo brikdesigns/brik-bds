@@ -5,7 +5,8 @@
  *
  * Contract: an element marked `data-bds-scroll-motion="<value>"` gets its
  * scroll progress written to the preset's custom property (`--bds-scroll-motion-y` px for
- * `parallax`, `--bds-scroll-motion-scale` for `zoom`). CSS (`ScrollMotion.css`)
+ * `parallax`, `--bds-scroll-motion-scale` for `zoom`, `--bds-scroll-motion-inset` %
+ * for `mask-reveal`). CSS (`ScrollMotion.css`)
  * turns that into the visual; this module owns no styling and no duration.
  *
  * Reduced motion (ADR-039 § B4): `initScrollMotion` returns without starting, so
@@ -28,6 +29,12 @@ export const PARALLAX_OVERSCAN = 0.1;
 /** Scale the image reaches at the end of the scroll range (rest, and reduced motion, is 1). */
 export const ZOOM_MAX_SCALE = 1.15;
 
+/** Inset (% of each side) the mask starts at when the section enters; it opens to 0. */
+export const MASK_START_INSET = 30;
+
+/** Progress at which the mask is fully open: the section's middle at the viewport's middle. */
+export const MASK_OPEN_AT = 0.5;
+
 /**
  * Every custom property this module writes, with its unit. Keyed by the literal
  * name so the Tier 4 registry scan (`scanTier4Hooks`, `scripts/lint-tokens.js`)
@@ -36,6 +43,7 @@ export const ZOOM_MAX_SCALE = 1.15;
 const WRITES = {
   '--bds-scroll-motion-y': 'px',
   '--bds-scroll-motion-scale': '',
+  '--bds-scroll-motion-inset': '%',
 } as const;
 
 interface Preset {
@@ -55,6 +63,12 @@ const PRESETS: Record<string, Preset> = {
   zoom: {
     property: '--bds-scroll-motion-scale',
     value: (progress) => 1 + (ZOOM_MAX_SCALE - 1) * progress,
+  },
+  // Opens from MASK_START_INSET (entering) to 0 at MASK_OPEN_AT, then stays open, so
+  // the image is never masked while the reader is looking at it.
+  'mask-reveal': {
+    property: '--bds-scroll-motion-inset',
+    value: (progress) => MASK_START_INSET * Math.max(0, 1 - progress / MASK_OPEN_AT),
   },
 };
 

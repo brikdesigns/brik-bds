@@ -14,6 +14,7 @@ import splitMediaStart from './__generated__/Hero--split-media-start.html?raw';
 import splitVertical from './__generated__/Hero--split-vertical.html?raw';
 import splitParallax from './__generated__/Hero--split-parallax.html?raw';
 import splitZoom from './__generated__/Hero--split-zoom.html?raw';
+import splitMaskReveal from './__generated__/Hero--split-mask-reveal.html?raw';
 import { initScrollMotion } from './scroll-motion';
 
 /**
@@ -155,3 +156,37 @@ export const SplitZoom: Story = {
     window.scrollTo(0, 0);
   },
 };
+
+/**
+ * Scroll the preview: the hero image is uncovered by a mask that opens as the section
+ * enters the viewport, fully open by its middle. Under `prefers-reduced-motion: reduce`
+ * the runtime does not start and the image is fully uncovered.
+ *
+ * @summary Split, mask reveal — a mask opens on scroll
+ */
+export const SplitMaskReveal: Story = {
+  render: () => <ScrollMotionPreview html={splitMaskReveal} />,
+  play: async ({ canvasElement }) => {
+    const media = canvasElement.querySelector<HTMLElement>('[data-bds-scroll-motion="mask-reveal"]');
+    await expect(media).not.toBeNull();
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      await expect(media!.hasAttribute('data-bds-scroll-motion-active')).toBe(false);
+      return;
+    }
+    await waitFor(() => expect(media!.hasAttribute('data-bds-scroll-motion-active')).toBe(true));
+    const insetAt = async (y: number) => {
+      window.scrollTo(0, y);
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return parseFloat(media!.style.getPropertyValue('--bds-scroll-motion-inset'));
+    };
+    const top = media!.getBoundingClientRect().top + window.scrollY;
+    const entering = await insetAt(Math.max(0, top - window.innerHeight * 0.9));
+    // Just past centre, so rounding of the scroll position cannot leave progress a hair under MASK_OPEN_AT.
+    const centred = await insetAt(top + media!.getBoundingClientRect().height / 2 - window.innerHeight * 0.4);
+    await expect(entering).toBeGreaterThan(0);
+    await expect(centred).toBe(0);
+    window.scrollTo(0, 0);
+  },
+};
+

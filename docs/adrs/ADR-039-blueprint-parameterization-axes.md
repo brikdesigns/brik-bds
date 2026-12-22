@@ -225,6 +225,8 @@ So one of the seven, `parallax`, has observed production sites behind it today. 
 
 **Gate lifted for `smooth-scroll`.** OPERATOR SAID 2026-12-22 (Claude Code, brik-bds, `ddf32b0c-7096-49ec-a1a8-5f112d489593.jsonl:786`): "lift the gate for smooth-scroll". [#3506](https://github.com/brikdesigns/brik-bds/issues/3506) shipped in #3683 without a production count. Every other gated ticket is unchanged.
 
+**Gate lifted for `scroll-mask-reveal`.** OPERATOR SAID 2026-12-22 (Claude Code, brik-bds, `78f30b13-1b0d-4d91-8373-c3574702e105.jsonl:1023`): "lift the gate for scroll-mask-reveal". [#3503](https://github.com/brikdesigns/brik-bds/issues/3503) ships without a production count, as the `mask-reveal` preset on the shared scroll-motion runtime. The gate still holds #3504 and #3505.
+
 ## Enforcement — the anti-hand-roll guardrails
 
 The operator's constraint — "we can't afford to have agents hand-rolling components" — is enforced by four gates, each extending machinery that already runs. Hand-rolling is defined as: a generated site section containing a bespoke `<style>` block, `@keyframes`, an inline transition, a raw hex/px/duration literal, or a class/prop value outside the declared enums.

@@ -446,6 +446,14 @@ const heroSplitZoom: Section = {
   scrollMotion: 'zoom',
 };
 
+// The mask-reveal (scroll-mask-reveal) treatment of the split hero (#3503). Same
+// content as `heroSplit`; only `scrollMotion` differs.
+const heroSplitMaskReveal: Section = {
+  ...heroSplit,
+  sectionKey: 'hero-split-mask-reveal',
+  scrollMotion: 'mask-reveal',
+};
+
 // ── TestimonialsCardGrid (brik-bds#3190) ────────────────────────────────────
 // The first item carries a rating; the second has none (no stars row) and no
 // avatar — both are optional and render only when supplied.
@@ -886,6 +894,7 @@ const SECTIONS: Record<string, Section> = {
   CalloutPanel: calloutPanel,
   'Hero:split-parallax': heroSplitParallax,
   'Hero:split-zoom': heroSplitZoom,
+  'Hero:split-mask-reveal': heroSplitMaskReveal,
   StatsBar: statsBar,
   'StatsBar:count-up': statsBarCountUp,
   TestimonialsFeaturedLarge: testimonialsFeaturedLarge,
