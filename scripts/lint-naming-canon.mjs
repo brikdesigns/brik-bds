@@ -1032,6 +1032,39 @@ function vocabularyFindings(unions, mods) {
   return findings;
 }
 
+/**
+ * The same default-deny, applied to a colour Semantic's ROLE (#3478): the first
+ * word after its purpose must be on tokens/naming-grammar.json
+ * `tiers.semantic.colorRoles`. Without it `--bds-background-section-1` parsed
+ * as purpose + role, because `section` sits on the NON-colour `roles` list, and
+ * every rule passed it. The purpose is the colour slot slotFor() picks, longest
+ * match first, so `--bds-border-width-*` keys to its property slot and is not
+ * judged here. Reads dist/tokens.css.
+ *
+ * One finding per name, as vocabularyFindings defers to rule 3: a name with no
+ * Figma variable is rule 9's (`--bds-text-transform-*` lives in gap-fills.css),
+ * and a banned segment in the role position is rule 8's (`nav` → `navigation`).
+ */
+const COLOR_ROLES = new Set(GRAMMAR.tiers.semantic.colorRoles.values);
+
+function colorRoleFindings(names, figmaNames) {
+  const findings = [];
+  for (const name of names) {
+    const slot = slotFor(name);
+    if (slot?.family !== 'color' || slot.tier !== 'semantic') continue;
+    const role = bodyOf(name).slice(slot.slot.length + 1).split('-')[0];
+    if (!role || COLOR_ROLES.has(role)) continue;
+    if (!figmaNames.has(name) || BANNED_SEGMENTS.has(role)) continue;
+    findings.push({
+      rule: 5,
+      id: name,
+      detail: `colour role \`${role}\` is on no closed list (tokens/naming-grammar.json `
+        + '`tiers.semantic.colorRoles`) — reuse an existing role, or add the Figma variable first',
+    });
+  }
+  return findings;
+}
+
 // ── Rule 6 — the deleted family must not come back ─────────────────────────
 
 /**
@@ -1456,6 +1489,7 @@ function main() {
       serviceLineExemption(modifiers.occurrences, lines, slBlocks)
     ),
     ...vocabularyFindings(unions.unions, modifiers.mods),
+    ...colorRoleFindings(tokens.byName.keys(), figmaNames),
     ...referenceFindings(refs),
     ...colorBodyFindings(tokens.byName),
     ...segmentFindings(collectSegmentNames(tokens.byName.keys(), componentsDir), tier4AliasNames()),

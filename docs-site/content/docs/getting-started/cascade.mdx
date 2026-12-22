@@ -157,6 +157,8 @@ Semantic color tokens — the names components reference, and the only names a B
 | `--text-*` | Type colors | `--bds-text-primary`, `--bds-text-brand-primary`, `--bds-text-on-color-dark` |
 | `--border-*` | Edge colors | `--bds-border-primary`, `--bds-border-brand-primary`, `--bds-border-input` |
 
+The word after the family is the **role**, and the role list is closed: it lives in [`tokens/naming-grammar.json`](https://github.com/brikdesigns/brik-bds/blob/main/tokens/naming-grammar.json) (`tiers.semantic.colorRoles`), derived from the names Figma emits. `lint-naming-canon` rule 5 rejects a colour Semantic whose role is off that list. A new role is a Figma variable plus a PR to that list, never a name invented in CSS.
+
 Full registry at [Color](/docs/foundation/color). Build output bundle: `dist/tokens.css`.
 
 <Callout type="warn">

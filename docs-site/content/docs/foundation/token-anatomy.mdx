@@ -43,7 +43,7 @@ The **ID** is always the first segment. It names the *system* that owns the deci
 |---|---|---|
 | Primitive (colour) | `color-{family}-{step}` | `--bds-color-poppy-500` |
 | Primitive (scale) | `{scale}-{step}` | `--bds-space-400` |
-| Semantic | `{purpose}-{role}[-{state}]` | `--bds-background-brand-primary` |
+| Semantic | `{purpose}-{role}[-{state}]` | `--bds-background-primary` |
 | Component | `{component}[-{part}]-{property}` | `--bds-slider-thumb-size` |
 
 ### The ID registry
@@ -95,8 +95,8 @@ Every token sits at exactly one Tier. Higher tiers reference lower tiers via `va
 ┌─────────────────────────────────────────────────────────┐
 │  Tier 3 — Semantic     (what components consume)        │
 │  body: {purpose}-{role}[-{state}]                       │
-│  Example: --bds-background-brand-primary:               │
-│             var(--bds-color-poppy-500)                  │
+│  Example: --bds-background-primary:                     │
+│             var(--bds-color-grayscale-white)            │
 └─────────────────────────────────────────────────────────┘
                           ▲
                           │ var()
@@ -223,7 +223,7 @@ Each segment is fixed vocabulary:
 | Segment | Allowed values | Example |
 |---|---|---|
 | `purpose` | `page`, `surface`, `background`, `text`, `border` | `--background-…` |
-| `role` | Closed list — see [Color foundations vocabulary](/docs/getting-started/cascade#color-foundations-vocabulary) | `--background-brand-primary` |
+| `role` | Closed list — `tokens/naming-grammar.json` `tiers.semantic.colorRoles`, enforced by `lint-naming-canon` rule 5; see [Color foundations vocabulary](/docs/getting-started/cascade#color-foundations-vocabulary) | `--background-brand-primary` |
 | `scope` / `scope-value` | A named context that carries its own hue — `service-{line}` | `--background-service-marketing` |
 | `modifier` (optional) | Context / tone / hierarchy — see [Color modifiers](/docs/foundation/color#color-modifiers) | `--background-service-brand-on-light` |
 | `state` (optional) | `hover`, `pressed`, `disabled` | `--background-brand-primary-hover` |
