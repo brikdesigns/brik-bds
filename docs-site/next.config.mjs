@@ -37,16 +37,99 @@ const nextConfig = {
       // 308 the Markdown surface to destinations that have no page. The
       // wildcard itself needs no twin — it is a 1:1 passthrough, so
       // path-to-regexp carries the `.md` through to a real page.
-      // Blueprints moved from Theming to Web Elements (brik-bds#2818): they
-      // are section composition, not theming.
+      // The docs IA moved the Web Elements and React Reference pages into their
+      // pillars (brik-bds#1070). Blueprints is back under Theming (it left for
+      // Web Elements in #2818, which no longer exists); the three Web Elements
+      // stubs and both index pages were deleted and land on the nearest live page.
+      // Every rule has its `.md` twin (#2616).
       {
-        source: '/docs/theming/blueprints',
-        destination: '/docs/web-elements/blueprints',
+        source: '/docs/web-elements/blueprints',
+        destination: '/docs/theming/blueprints',
         permanent: true,
       },
       {
-        source: '/docs/theming/blueprints.md',
-        destination: '/docs/web-elements/blueprints.md',
+        source: '/docs/web-elements/blueprints.md',
+        destination: '/docs/theming/blueprints.md',
+        permanent: true,
+      },
+      {
+        source: '/docs/web-elements/sections',
+        destination: '/docs/theming/blueprints',
+        permanent: true,
+      },
+      {
+        source: '/docs/web-elements/sections.md',
+        destination: '/docs/theming/blueprints.md',
+        permanent: true,
+      },
+      {
+        source: '/docs/web-elements/components',
+        destination: '/docs/components',
+        permanent: true,
+      },
+      {
+        source: '/docs/web-elements/components.md',
+        destination: '/docs/components.md',
+        permanent: true,
+      },
+      {
+        source: '/docs/web-elements/emails',
+        destination: '/docs/theming',
+        permanent: true,
+      },
+      {
+        source: '/docs/web-elements/emails.md',
+        destination: '/docs/theming.md',
+        permanent: true,
+      },
+      {
+        source: '/docs/web-elements',
+        destination: '/docs/theming/blueprints',
+        permanent: true,
+      },
+      {
+        source: '/docs/web-elements.md',
+        destination: '/docs/theming/blueprints.md',
+        permanent: true,
+      },
+      {
+        source: '/docs/react-reference/hooks',
+        destination: '/docs/components/hooks',
+        permanent: true,
+      },
+      {
+        source: '/docs/react-reference/hooks.md',
+        destination: '/docs/components/hooks.md',
+        permanent: true,
+      },
+      {
+        source: '/docs/react-reference/patterns',
+        destination: '/docs/patterns/recipes',
+        permanent: true,
+      },
+      {
+        source: '/docs/react-reference/patterns.md',
+        destination: '/docs/patterns/recipes.md',
+        permanent: true,
+      },
+      {
+        source: '/docs/react-reference/utilities',
+        destination: '/docs/build-standards/utilities',
+        permanent: true,
+      },
+      {
+        source: '/docs/react-reference/utilities.md',
+        destination: '/docs/build-standards/utilities.md',
+        permanent: true,
+      },
+      {
+        source: '/docs/react-reference',
+        destination: '/docs/components',
+        permanent: true,
+      },
+      {
+        source: '/docs/react-reference.md',
+        destination: '/docs/components.md',
         permanent: true,
       },
       {
