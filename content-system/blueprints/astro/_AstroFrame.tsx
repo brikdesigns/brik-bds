@@ -49,6 +49,8 @@ import '../../../components/ui/CountUp/CountUp.css';
 // with `bds-scroll-motion`, whose rule resolves to this stylesheet. Layer 3 of the
 // assembly (see the docstring) — without it `verify:astro-stories` fails.
 import '../react/ScrollMotion.css';
+// Reveal axis (#3504): `Hero.astro` appends `bds-block-reveal--*` to its content column.
+import '../react/BlockReveal.css';
 // `GhlForm.astro` (brik-client-portal#5364) renders `bds-ghl-form`, which resolves
 // to this stylesheet — same Layer 3 requirement as the imports above.
 import '../../../components/ui/GhlForm/GhlForm.css';

@@ -146,7 +146,7 @@ export interface HeroProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   /**
    * Content-column entrance (motion axis, ADR-039 §Decision 2). `none` (default)
    * keeps the current rendering; `fade` / `rise` reveal the content column as a
-   * unit; `stagger` reveals its children (eyebrow → h1 → lead → CTA) in turn.
+   * unit; `stagger` reveals its children (eyebrow → h1 → lead → CTA) in turn; `kinetic` enters the headline line by line.
    * Applied via the shared `BlockReveal` primitive — reduced-motion-gated by
    * construction, so a consumer never writes a `@keyframes`.
    */

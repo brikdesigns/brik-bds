@@ -103,7 +103,7 @@ export { BlockMedia } from './BlockMedia';
 export type { BlockMediaProps } from './BlockMedia';
 
 // `<BlockReveal>` — the shared motion-axis entrance primitive (ADR-039 §Decision 2,
-// #2494). Applies a `fade` / `rise` / `stagger` entrance selected by the `reveal`
+// #2494). Applies a `fade` / `rise` / `stagger` / `kinetic` entrance selected by the `reveal`
 // axis, reduced-motion-gated by construction. The Astro rail applies the same
 // `bds-block-reveal--*` modifier class directly (a modifier needs no wrapper).
 export { BlockReveal } from './BlockReveal';
