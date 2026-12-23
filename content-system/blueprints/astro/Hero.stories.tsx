@@ -258,6 +258,9 @@ function AmbientPreview({ html }: { html: string }) {
  * @summary Split, ambient — a looping field fills the media column
  */
 export const SplitAmbient: Story = {
+  // no-visual: a looping Lottie is JS-driven motion the visual gate's freeze CSS
+  // cannot stop — the same carve-out as AmbientField's own stories.
+  tags: ['no-visual'],
   render: () => <AmbientPreview html={splitAmbient} />,
   play: async ({ canvasElement }) => {
     const slot = canvasElement.querySelector<HTMLElement>('[data-bds-ambient-slot]');
