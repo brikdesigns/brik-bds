@@ -152,3 +152,35 @@ jobs:
             "${LATEST_FLAGS[@]}" \
             --title "$TAG" \
             --notes "$BODY"
+
+      # Tell the portal a version is out (brikdesigns/brik-client-portal#8693).
+      # Its bds-bump.yml workflow opens the bump PR to `staging` within minutes,
+      # in place of a session or the 09:00 propagate.sh run noticing. Last
+      # step, after the publish and the Release: a failure here leaves the
+      # package published and the run red, and propagate.sh still bumps the
+      # portal at its next run. A prerelease is never sent.
+      # Dispatch needs Contents write on the target repo (GitHub docs,
+      # "Permissions required for GitHub Apps" § Contents); GITHUB_TOKEN
+      # reaches only this repo, so the brik-ci-bot app token carries it.
+      - name: Mint a portal dispatch token
+        id: portal-token
+        if: ${{ !contains(steps.version.outputs.pkg, '-') }}
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.BRIK_CI_BOT_APP_ID }}
+          private-key: ${{ secrets.BRIK_CI_BOT_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: brik-client-portal
+          permission-contents: write
+
+      - name: Notify the portal (bds-published)
+        if: ${{ !contains(steps.version.outputs.pkg, '-') }}
+        env:
+          GH_TOKEN: ${{ steps.portal-token.outputs.token }}
+          VERSION: ${{ steps.version.outputs.pkg }}
+        run: |
+          set -euo pipefail
+          gh api --method POST repos/brikdesigns/brik-client-portal/dispatches \
+            -f event_type=bds-published \
+            -f "client_payload[version]=$VERSION"
+          echo "Sent bds-published $VERSION to brik-client-portal." >> "$GITHUB_STEP_SUMMARY"
