@@ -50,77 +50,11 @@ Use the paintbrush icon in the Storybook toolbar to switch themes in real time.
 
 ## How the website builder's picks resolve to a mode
 
-The website builder takes pick tags such as `Modern`, `Minimal`, `Dark`, `spacious` or `expressive`. One pure lookup in the portal resolves them: `resolveDesignDecisionSet` in `src/lib/design/decision-set.ts`. It makes no model call. Each tag belongs to a vocabulary, and only some vocabularies affect the mode.
-
-| Vocabulary | Example tags | What it decides | Affects the mode? |
-|---|---|---|---|
-| Personality | `Modern`, `Minimal`, `Bold`, `Luxury`, `Warm` | Personality only. It picks no atmosphere | No |
-| Visual style | `Dark`, `Light`, `Minimal`, `Editorial` | Style preference for briefs and blueprint scoring | Only `Dark` and `Light`, which set it directly |
-| [Atmosphere](/docs/theming/atmospheres) | `editorial-luxury`, `warm-soft` | Decoration layer | No. Atmospheres are mode-agnostic |
-| Theme mode | `light`, `dark` | Base mode | Yes, directly |
-| [Expression modes](/docs/build-standards/blueprint-axes#expression-modes) | `compact`, `spacious`, `sharp`, `pill`, `flat` | `data-mode-*` attributes on `:root` | No |
-| Animation tier | `subtle`, `moderate`, `expressive` | Motion classes | No |
-
-Some tags belong to more than one vocabulary. A free pick of `Modern` or `Minimal` counts as both a personality and a visual style. `expressive` is both an animation tier and a typography mode; a free pick reads it as the animation tier.
-
-### Order of precedence
-
-The resolver settles **theme mode** in this order:
-
-1. The confirmed `company_profiles.theme_mode`.
-2. A `Dark` or `Light` pick.
-3. Unset. The generator then falls back to the `black`-primitive guess above.
-
-It settles **atmosphere** separately, and the mode never filters it:
-
-1. The confirmed `company_profiles.atmosphere`.
-2. An atmosphere picked by name.
-3. Unset.
-
-**A personality decides no atmosphere.** Atmosphere is an explicit pick. Every atmosphere works with either mode, so a dark client with `warm-soft` is valid.
-
-### Who writes the stored values
-
-`theme_mode` and `atmosphere` on `company_profiles` are what the generator reads. Two writers set them:
-
-| Writer | When | What it writes |
-|---|---|---|
-| Design-direction task | Only when the field is unset | `theme_mode` from the brief's color direction. It does not set `atmosphere` |
-| Homepage-approval gate (`design_homepage_approval`) | When the operator completes it | The operator's confirmed values. They overwrite whatever was there, and are prefilled from the approved variant. |
-
-The company's **Branding** tab shows both values (Visual Direction).
+Moved to [Theme Mode Resolution](/docs/theming/theme-mode-resolution).
 
 ## Test brand kits
 
-The portal's lifecycle test fixtures each carry one complete brand kit, so a website-builder test run exercises a known [Visual Style](/docs/content-system/vocabularies/visual-style) preset instead of a hand-entered partial profile. A kit is a JSON file in the portal at `scripts/fixtures/brand-kits/<slug>.json`, validated against the BDS vocabularies before it is written to `company_profiles` (brik-client-portal#6781).
-
-**The preset owns the axes, not the kit.** A kit names one `visual_style` and restates only `theme_mode` and `atmosphere`, because the generator reads those two columns directly. The loader refuses a kit that contradicts `VISUAL_STYLE_PRESETS` on either. Spacing, typography, radius, border width and animation come from the preset through the resolver's fallback, so the columns below are read from the preset, never from the kit file.
-
-| Kit | Visual Style | Theme mode | Atmosphere | Spacing / typography / radius | Image approach | Fixture |
-|---|---|---|---|---|---|---|
-| `minimal` | Minimal | `light` | `none` | spacious / comfortable / sharp | `stock` | Standard build (`brik-lifecycle-test`) |
-| `bold` | Bold | `dark` (kit; preset leaves it open) | `cinematic-dramatic` | comfortable / expressive / sharp | `stock` | None by default; the dark theme sheet |
-| `playful` | Playful | `light` | `warm-soft` | comfortable / expressive / pill | `illustration` | One-page build (`brik-lifecycle-1page-test`) |
-
-Every kit carries a `primary` tier on its brand colour, three reference sites keyed `a`, `b`, `c`, display / heading / body typography, and an empty `logo_assets`. None is Figma-backed: `acme-corp-test` stays the one Figma extraction fixture.
-
-Seed commands, run from the portal repo against the local or staging database:
-
-```bash
-# Build both fixtures with their default kits
-npx tsx scripts/seed-engagement-lifecycle-fixture.ts up
-
-# Build with one kit on every fixture
-npx tsx scripts/seed-engagement-lifecycle-fixture.ts up --brand-kit bold
-
-# Rewrite only the profile of an existing fixture
-npx tsx scripts/seed-engagement-lifecycle-fixture.ts kit bold brik-lifecycle-test
-
-# Read back theme mode, atmosphere and image approach per fixture
-npx tsx scripts/seed-engagement-lifecycle-fixture.ts status
-```
-
-`kit` writes only to companies flagged `is_test_fixture`, and the script refuses the production project.
+Moved to [Test Brand Kits](/docs/theming/test-brand-kits).
 
 ## Token cascade
 

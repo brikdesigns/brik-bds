@@ -1,0 +1,110 @@
+---
+title: Button Sub-Components and Overrides
+description: LinkButton, IconButton, and the CSS override API for the Button family.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+## LinkButton
+
+<Callout type="warn">
+  **LinkButton is deprecated.** Prefer `<Button href="...">` directly — the unified Button API renders as an `<a>` whenever `href` is set. LinkButton is retained as a thin wrapper for backward compatibility and will be removed in a future major version.
+</Callout>
+
+An `<a>` element styled as a button. Use when the action navigates to a URL. The `href` prop is required.
+
+```tsx
+// Preferred — unified Button API
+<Button href="/docs" variant="outline">
+  Read docs
+</Button>
+
+<Button
+  href="https://github.com/brikdesigns/brik-bds"
+  external
+>
+  GitHub
+</Button>
+
+// Deprecated — thin wrapper, same result
+<LinkButton href="/docs" variant="outline">Read docs</LinkButton>
+```
+
+## IconButton
+
+<Callout type="warn">
+  **IconButton is deprecated.** Prefer `<Button iconPurpose="..." label="...">` directly — the unified Button API renders icon-only whenever `iconPurpose` is set with no children. IconButton is retained as a thin wrapper for backward compatibility and will be removed in a future major version.
+</Callout>
+
+An icon-only button with a **required** `label` prop for accessibility. The label becomes the button's `aria-label`.
+
+```tsx
+// Preferred — unified Button API
+<Button iconPurpose="close" label="Close dialog" variant="ghost" />
+<Button iconPurpose="delete" label="Delete item" variant="negative" />
+
+// Deprecated — thin wrapper, same result
+<IconButton icon={<CloseIcon />} label="Close dialog" variant="ghost" />
+```
+
+<Callout type="warn">
+  **Don't downgrade emphasis when converting Button → icon-only.** A primary action stays a primary action. The 2026-04 IconButton-ghost regression came from agents converting `<Button variant="primary">` into `<IconButton variant="ghost">`. Match the emphasis level, always.
+</Callout>
+
+## LinkButton
+
+{/* props-check: LinkButtonProps @ components/ui/Button/LinkButton.tsx */}
+| Prop | Type | Default |
+|---|---|---|
+| `href` | `string` *(required)* | — |
+| `variant` | `ButtonVariant` | `'primary'` |
+| `size` | `ButtonSize` | `'md'` |
+| `iconPurpose` | `'edit' \| 'delete' \| 'add' \| 'upload' \| 'download' \| 'previous' \| 'next' \| 'menu'` | — |
+| `fullWidth` | `boolean` | `false` |
+| `children` | `ReactNode` | — |
+| `selected` | `boolean` | — |
+
+## IconButton
+
+{/* props-check: IconButtonProps @ components/ui/Button/IconButton.tsx */}
+| Prop | Type | Default |
+|---|---|---|
+| `icon` | `ReactNode` *(required)* | — |
+| `label` | `string` *(required)* | — |
+| `variant` | `ButtonVariant` | `'ghost'` |
+| `size` | `ButtonSize` | `'md'` |
+| `loading` | `boolean` | `false` |
+| `selected` | `boolean` | `false` |
+
+## CSS Override API
+
+Component-scoped CSS variables exposed on `.bds-button`. Set these on a wrapping element or directly on the button to override without touching BDS internals.
+
+| Variable | Default | Controls |
+|---|---|---|
+| `--button-active-translate-y` | `1px` | Downward shift on `:active` press |
+| `--button-focus-outline-width` | `2px` | Focus ring stroke width |
+| `--button-focus-outline-offset` | `2px` | Gap between button edge and focus ring |
+| `--bds-button-primary-background` | `var(--bds-background-brand-primary)` | Primary fill. Set the `-hover` and `-pressed` variants with it |
+| `--bds-button-primary-background-hover` | `var(--bds-background-brand-primary-hover)` | Primary fill on hover |
+| `--bds-button-primary-background-pressed` | `var(--bds-background-brand-primary-pressed)` | Primary fill while pressed |
+| `--bds-button-radius` | `var(--bds-border-radius-md)` (`-sm` on the xs size) | Corner radius. Set to `var(--bds-border-radius-pill)` for pill buttons |
+| `--bds-button-primary-color` | `var(--bds-text-on-color-dark)` | Primary label and icon ink |
+| `--bds-button-inverse-background` | `var(--bds-background-inverse)` | Inverse fill at rest. Set it with `--bds-button-inverse-color` so the label matches the fill; hover and pressed keep the inverse ladder |
+| `--bds-button-inverse-color` | `var(--bds-text-inverse)` | Inverse label and icon ink at rest |
+
+```css
+/* Example: flatten press effect in a toolbar context */
+.my-toolbar {
+  --button-active-translate-y: 0;
+  --button-focus-outline-width: 3px;
+}
+```
+
+```css
+/* Example: a service-themed section re-skins every primary Button inside it.
+   Values must be Semantic tokens, never raw literals (ADR-014). Hover and pressed keep the brand shades unless you set their hooks too. */
+.service-section {
+  --bds-button-primary-background: var(--bds-background-info);
+}
+```

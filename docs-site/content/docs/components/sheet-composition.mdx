@@ -1,0 +1,84 @@
+---
+title: Sheet Composition
+description: Sheet header, tabs, secondary action and body composition.
+---
+
+## Header
+
+The header composes four optional pieces:
+
+- **`subtitle`** — uppercase label-tier line above the title (entity type, parent record). Renders in `text-muted`. ("Eyebrow" is a banned synonym — see [Slot Vocabulary → Subtitle](/docs/build-standards/slot-vocabulary#subtitle).)
+- **`title`** — main heading, rendered as `<h2>`.
+- **`description`** — long-form secondary text below the title (record state, timestamps).
+- **`onBack`** — back button for nested sheet navigation. Pair with your sheet stack controller.
+
+```tsx
+<Sheet
+  subtitle="Strategic Brief"
+  title="Birdwell & Mutlak"
+  description="Draft · Last edited 3 days ago"
+  onBack={popSheet}
+>
+  ...
+</Sheet>
+```
+
+## Tabs
+
+Tabs render below the header. When `tabs` is supplied, `children` is ignored — each tab supplies its own content. Use for separating Details from Sources / History / Activity.
+
+```tsx
+<Sheet
+  title="Birdwell & Mutlak"
+  tabs={[
+    { id: 'details', label: 'Details', content: <DetailsTab /> },
+    { id: 'sources', label: 'Sources', content: <SourcesTab /> },
+    { id: 'history', label: 'History', content: <HistoryTab /> },
+  ]}
+  activeTab={tab}
+  onTabChange={setTab}
+/>
+```
+
+Keep the first tab's id stable (e.g. `'details'`) — it's the default active tab when `activeTab` is uncontrolled.
+
+## Secondary action
+
+For ancillary actions next to the primary Edit / Save (e.g. *Refresh Brief*, *Run Extraction*), pass `secondaryAction` instead of composing a custom footer.
+
+```tsx
+<Sheet
+  mode="read"
+  onEdit={() => setMode('edit')}
+  secondaryAction={{
+    label: 'Refresh brief',
+    onClick: handleRefresh,
+  }}
+>
+  ...
+</Sheet>
+```
+
+Behavior:
+
+- **Read mode** — renders `[Secondary] . . . [Close] [Edit]`
+- **Edit mode** — secondary action is suppressed (Save's commit surface stays unambiguous)
+- **Custom `footer`** — wins over `secondaryAction`
+
+## Body composition
+
+Inside a Sheet body, reach for the **sheet primitive set** first. Don't invent ad-hoc markup.
+
+| Primitive | Use for |
+|---|---|
+| [SheetSection](/docs/components/sheet-section) | Named section wrapper. One per logical grouping. |
+| [Field](/docs/components/field) | Label + value pair. |
+| [FieldGrid](/docs/components/field-grid) | 2/3/4-column grid of Fields or Cards. |
+| [TagGroup](/docs/components/tag-group) | Tag clusters inside a Field. |
+| [BulletList](/docs/components/bullet-list) | Short-item lists. |
+| [Card](/docs/components/card) / [CardList](/docs/components/card-list) | Entity rows. |
+| [Table](/docs/components/table) | Tabular data. |
+| [Accordion](/docs/components/accordion) | Collapsible groups when a section has many rows. |
+| [EmptyState](/docs/components/empty-state) | Whole-section "no data" treatment. |
+
+Don't reach for raw `<h3>` / `<table>` / `<ul>` inside a Sheet body — each has a primitive that locks the type scale and spacing. Use [SheetSection](/docs/components/sheet-section) for section headings and [Field](/docs/components/field) for inline labels and values.

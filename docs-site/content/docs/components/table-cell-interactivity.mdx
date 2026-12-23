@@ -1,0 +1,128 @@
+---
+title: Table Cell Interactivity
+description: Row actions, text links, tooltip indicators and typed cells inside Table cells.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+## Cell-level interactivity
+
+Tables host **three classes of click target — no others.** This is the
+canon locked in [portal#837 — Read and edit conventions](https://github.com/brikdesigns/brik-client-portal/blob/staging/.claude/references/settings-ia.md#read-and-edit-conventions).
+Don't reach for raw `<a>` or `<button>` — use the BDS components below.
+
+| Cell class | Affordance | Pattern |
+| --- | --- | --- |
+| **Identifier (Name)** | `<TextLink size="sm">` opening the **read sheet** for that row (or navigating to the read page when the table has no sheet, e.g. `customer_stories`, `blog_posts`) | Click target |
+| **Foreign-key reference** | `<TextLink size="sm">` opening the **read sheet of the referenced entity** (Service Line in a Services row, Service in an Offerings row, Company in admin rows) | Click target |
+| **Status (read-only)** | `<Badge>` or plain text | Not interactive |
+| **Public / Featured (read-only)** | `<Tag>` or plain text | Not interactive |
+| **Actions** | `<TableActionsCell>` with `[View][Edit][⋯]` icon buttons in `size="sm"` | Click targets |
+
+<Callout type="warn" title="Forbidden — whole-row click">
+  Never bind `onClick` to `<TableRow>`. It violates table cell semantics,
+  breaks screen-reader expectations, and conflicts with cell-level
+  affordances. Move the handler down to the appropriate cell — Name and
+  FK cells become `<TextLink>`s; trailing actions live in
+  `<TableActionsCell>`.
+</Callout>
+
+### TableActionsCell
+
+The right-aligned trailing actions column. Owns three things — and
+nothing else: alignment (canonical `right`, optional `center` for
+symmetric tables), shrink-to-content width, and the `--gap-sm` rhythm
+between buttons. Carries `aria-label="Actions"` automatically.
+
+```tsx
+<TableActionsCell>
+  <Button variant="primary" size="sm" iconPurpose="view" label="View" onClick={openSheet} />
+  <Button variant="primary" size="sm" iconPurpose="edit" label="Edit" onClick={navigateEdit} />
+  {/* Optional overflow for tertiary actions (Duplicate, Archive, Delete) */}
+  <Button variant="ghost" size="sm" iconPurpose="more" label="More" onClick={openMenu} />
+</TableActionsCell>
+```
+
+Common icon-button variants:
+
+| Variant | Use |
+|---|---|
+| `primary` | Primary action (view, edit, open) |
+| `secondary` | Neutral (download, copy) |
+| `ghost` | Low emphasis (overflow menu) |
+| `destructive` | Destructive (delete, remove) — use sparingly in-row; prefer the overflow menu |
+
+### Text links
+
+Use **`<TextLink size="sm">`** for the Name cell and any FK cell. Never use raw `<a>` or full-size text links.
+
+```tsx
+{/* Name cell — opens the row's read sheet */}
+<TextLink size="sm" onClick={() => openSheet(service.id)}>
+  {service.name}
+</TextLink>
+
+{/* FK cell — opens the related entity's read sheet */}
+<TextLink size="sm" onClick={() => openSheet(service.serviceLineId, 'service-line')}>
+  {service.serviceLine}
+</TextLink>
+```
+
+**Text link vs button:**
+
+- **TextLink** — navigation that takes you somewhere (open read sheet, navigate to profile)
+- **Button** — actions that change state (Approve, Assign, Archive)
+
+### Tooltip indicators
+
+Wrap info icons in a [Tooltip](/docs/components/tooltip) so they reveal context on hover/focus. Use `cursor: help` to signal interactivity.
+
+```tsx
+<Tooltip content="Primary contact email" placement="top">
+  <span style={{ cursor: 'help' }}>
+    <Icon icon="ph:info" />
+  </span>
+</Tooltip>
+```
+
+### Typed cells
+
+Typed cells package the recurring cell layouts. Each renders the `<td>` itself, composes an existing primitive, and owns only cell-level concerns (alignment, gap, fixed sizing, row-density padding) — reach for these instead of hand-rolling flex wrappers inside a plain `<TableCell>`. [ADR-027](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-027-table-cell-layer-ownership.md) is the rule for which layer owns a new cell: it earns a component when it renders the table element *and* owns a cell-level concern. Anything else is a primitive inside `<TableCell>`.
+
+**`TableIconCell`** — a label preceded by a fixed 24px icon box, so labels align down the column even when glyph widths differ. The icon is `aria-hidden` — the label carries the accessible text.
+
+```tsx
+<TableIconCell icon={<Icon icon="ph:palette" />}>Design</TableIconCell>
+```
+
+**`TableTextCell`** — a two-line primary / secondary stack; the avatar-less counterpart to `TableAvatarCell`, sharing its type ramp so the two read identically in one table.
+
+```tsx
+<TableTextCell primary={user.name} secondary={user.email} />
+```
+
+**`TableAvatarCell`** — an [Avatar](/docs/components/avatar) paired with a name and an optional secondary line (email / role). Initials render when `src` is omitted; pass `primary` as a `<TextLink>` when the name should open a read sheet.
+
+```tsx
+<TableAvatarCell
+  src={user.avatarUrl}
+  name={user.name}
+  secondary={user.email}
+  status="online"
+/>
+```
+
+**`TableImageCell`** — a fixed square (1:1) thumbnail for a logo or product image, via the [Image](/docs/components/image) primitive at `ratio="1-1"`. Use `fit="contain"` for logos (no crop) and `fit="cover"` for product photos. The cell renders only — the upload / edit interaction is consumer-side (e.g. a file uploader in the edit sheet).
+
+```tsx
+<TableImageCell src={org.logoUrl} alt={`${org.name} logo`} fit="contain" size="sm" />
+```
+
+**`TableServiceTagCell`** — hosts one or more [ServiceTag](/docs/components/service-tag)s, wrapping with a consistent gap. Supply `variant="icon"` for icon-only classification or `variant="icon-text"` for a labeled tag.
+
+```tsx
+<TableServiceTagCell>
+  <ServiceTag category="brand" variant="icon" />
+  <ServiceTag category="marketing" variant="icon-text" serviceName="Custom Standard Web Development and Design" />
+</TableServiceTagCell>
+```

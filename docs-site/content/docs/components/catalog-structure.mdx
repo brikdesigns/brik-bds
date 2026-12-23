@@ -1,0 +1,89 @@
+---
+title: Structure, Overlay, and Data Components
+description: Every Structure, Navigation, Card family, Overlay, Sheet, Data display, and Asset component, with a one-line summary and a link.
+---
+
+import { Cards, Card } from 'fumadocs-ui/components/card';
+
+## Structure
+
+Content containers and separators. Card has two locked-down presets (control + summary) on top of the default flexible mode.
+
+<Cards>
+  <Card title="Card" href="/docs/components/card" description="Flexible content container. Default mode plus stack / row / metric / control layouts. Composable with CardTitle / CardDescription / CardFooter." />
+  <Card title="Divider" href="/docs/components/divider" description="Visual separator. Horizontal or vertical, four spacing scales." />
+  <Card title="Accordion" href="/docs/components/accordion" description="Collapsible content sections. Single-open default, optional multi-open mode." />
+</Cards>
+
+## Navigation
+
+Primary nav (TopNavigation / SidebarNavigation), secondary nav (TabBar / Breadcrumb), and floating Menu.
+
+<Cards>
+  <Card title="Top navigation" href="/docs/components/top-navigation" description="Top-level horizontal nav with logo, links, and actions. Optional sticky positioning." />
+  <Card title="Sidebar navigation" href="/docs/components/sidebar-navigation" description="Fixed-position vertical sidebar with logo, nav items, footer actions, user section." />
+  <Card title="Tab bar" href="/docs/components/tab-bar" description="Horizontal tab navigation. text/tab/box variants, on-color mode for dark backgrounds." />
+  <Card title="Breadcrumb" href="/docs/components/breadcrumb" description="Hierarchical position trail. Slash or chevron separators." />
+  <Card title="Menu" href="/docs/components/menu" description="Floating dropdown panel. Outside-click and Escape dismissal built in." />
+</Cards>
+
+## Card family
+
+Specialized card layouts that compose alongside the base [Card](/docs/components/card) component. Each is a locked-down layout for a recurring pattern.
+
+<Cards>
+  <Card title="Card control" href="/docs/components/card-control" description="Settings control card — badge + title + description + action. Standalone alternative to Card preset='control'." />
+  <Card title="Card list" href="/docs/components/card-list" description="Layout wrapper for stacking cards vertically or horizontally." />
+  <Card title="Card testimonial" href="/docs/components/card-testimonial" description="Customer testimonial card — quote, attribution, optional star rating." />
+  <Card title="Collapsible card" href="/docs/components/collapsible-card" description="Expandable section in a card shell. Click to reveal content." />
+  <Card title="Pricing card" href="/docs/components/pricing-card" description="Pricing tier display with optional highlighted state for the recommended plan." />
+</Cards>
+
+## Overlays
+
+Modal-shape surfaces — backdrop overlays for confirmations, focused tasks, and inline floating panels.
+
+<Cards>
+  <Card title="Modal" href="/docs/components/modal" description="Portal-rendered dialog overlay with backdrop, escape, scroll lock. Five sizes plus confirm preset." />
+  <Card title="Dialog" href="/docs/components/dialog" description="DEPRECATED — migrate to Modal preset='confirm'." />
+  <Card title="Popover" href="/docs/components/popover" description="Floating content panel anchored to a trigger. Click or hover, four placements." />
+</Cards>
+
+## Sheets
+
+Sliding-panel detail views with the SheetSection wrapper and Field for locked body composition.
+
+<Cards>
+  <Card title="Sheet" href="/docs/components/sheet" description="Sliding panel anchored to a screen edge. Read/edit modes, tabs, secondary action, floating variant." />
+  <Card title="Sheet section" href="/docs/components/sheet-section" description="Named wrapper for content blocks inside a Sheet body. Heading + locked vertical rhythm." />
+</Cards>
+
+## Data displays
+
+Tables, kanban boards, calendars, timelines, gauges, and notification lists. The Displays / Data + Displays / Charts surfaces.
+
+<Cards>
+  <Card title="Table" href="/docs/components/table" description="Data table with composable subcomponents. Sorting, selection, striped rows. Cell pattern standards for buttons + links + tooltips." />
+  <Card title="Data section" href="/docs/components/data-section" description="Page-side wrapper with title + subtitle + actions slot. The page analog to SheetSection." />
+  <Card title="Board" href="/docs/components/board" description="Kanban board layout — horizontal columns of grouped items with avatar + progress." />
+  <Card title="Calendar" href="/docs/components/calendar" description="Month and week grid of dated events, with toolbar and drag-to-reschedule." />
+  <Card title="Calendar toolbar" href="/docs/components/calendar-toolbar" description="Calendar header row: prev / Today / next, title, filters, and a Month/Week switch in one row." />
+  <Card title="Activity timeline" href="/docs/components/activity-timeline" description="Vertical chronological list of events. Activity feeds, audit logs." />
+  <Card title="Meter" href="/docs/components/meter" description="Visual gauge for a value within a known range. Status colors, three sizes." />
+  <Card title="Notification list" href="/docs/components/notification-list" description="Vertical list of clickable notification items with empty state." />
+</Cards>
+
+## Assets + utilities
+
+Identity primitives, icon reference, page-level chrome, list and console utilities. The long tail that lives outside the main component categories.
+
+<Cards>
+  <Card title="Avatar" href="/docs/components/avatar" description="User profile image with initials fallback. Four sizes, four presence states." />
+  <Card title="Icons" href="/docs/components/icons" description="Iconify + Phosphor icon reference. Inline SVGs, no CDN, six weights per icon." />
+  <Card title="Footer" href="/docs/components/footer" description="Site-wide footer with logo, columns, social links, copyright. Default + brand variants." />
+  <Card title="Page header" href="/docs/components/page-header" description="Composable page-level header. Title + breadcrumbs + actions + tabs + metadata." />
+  <Card title="Bullet list" href="/docs/components/bullet-list" description="Structured short-item list. disc / decimal / none markers, two density modes." />
+  <Card title="Interactive list item" href="/docs/components/interactive-list-item" description="Clickable row — leading + title/subtitle + trailing slots, single-button click target." />
+  <Card title="Selectable media tile" href="/docs/components/selectable-media-tile" description="Vertical image-first toggle tile for photo and avatar pickers." />
+  <Card title="Task console" href="/docs/components/task-console" description="Floating progress console for long-running batch operations. Per-item state, auto-dismiss." />
+</Cards>

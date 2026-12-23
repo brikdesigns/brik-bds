@@ -1,0 +1,44 @@
+---
+title: Theme Mode Resolution
+description: How the website builder resolves pick tags to a light or dark mode, the order of precedence, and who writes each stored value.
+---
+
+The website builder takes pick tags such as `Modern`, `Minimal`, `Dark`, `spacious` or `expressive`. One pure lookup in the portal resolves them: `resolveDesignDecisionSet` in `src/lib/design/decision-set.ts`. It makes no model call. Each tag belongs to a vocabulary, and only some vocabularies affect the mode.
+
+| Vocabulary | Example tags | What it decides | Affects the mode? |
+|---|---|---|---|
+| Personality | `Modern`, `Minimal`, `Bold`, `Luxury`, `Warm` | Personality only. It picks no atmosphere | No |
+| Visual style | `Dark`, `Light`, `Minimal`, `Editorial` | Style preference for briefs and blueprint scoring | Only `Dark` and `Light`, which set it directly |
+| [Atmosphere](/docs/theming/atmospheres) | `editorial-luxury`, `warm-soft` | Decoration layer | No. Atmospheres are mode-agnostic |
+| Theme mode | `light`, `dark` | Base mode | Yes, directly |
+| [Expression modes](/docs/build-standards/blueprint-axes#expression-modes) | `compact`, `spacious`, `sharp`, `pill`, `flat` | `data-mode-*` attributes on `:root` | No |
+| Animation tier | `subtle`, `moderate`, `expressive` | Motion classes | No |
+
+Some tags belong to more than one vocabulary. A free pick of `Modern` or `Minimal` counts as both a personality and a visual style. `expressive` is both an animation tier and a typography mode; a free pick reads it as the animation tier.
+
+### Order of precedence
+
+The resolver settles **theme mode** in this order:
+
+1. The confirmed `company_profiles.theme_mode`.
+2. A `Dark` or `Light` pick.
+3. Unset. The generator then falls back to the `black`-primitive guess above.
+
+It settles **atmosphere** separately, and the mode never filters it:
+
+1. The confirmed `company_profiles.atmosphere`.
+2. An atmosphere picked by name.
+3. Unset.
+
+**A personality decides no atmosphere.** Atmosphere is an explicit pick. Every atmosphere works with either mode, so a dark client with `warm-soft` is valid.
+
+### Who writes the stored values
+
+`theme_mode` and `atmosphere` on `company_profiles` are what the generator reads. Two writers set them:
+
+| Writer | When | What it writes |
+|---|---|---|
+| Design-direction task | Only when the field is unset | `theme_mode` from the brief's color direction. It does not set `atmosphere` |
+| Homepage-approval gate (`design_homepage_approval`) | When the operator completes it | The operator's confirmed values. They overwrite whatever was there, and are prefilled from the approved variant. |
+
+The company's **Branding** tab shows both values (Visual Direction).

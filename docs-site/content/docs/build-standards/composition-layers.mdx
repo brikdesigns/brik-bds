@@ -98,69 +98,15 @@ If you find yourself reaching for a `StatCard`, you're conflating block and cont
 
 ## Control vs block and container
 
-> If the thing is described by **which atoms fill its slots** → it's a **block**. If it's described by **what it does to something else on the page** (filter, paginate, switch, act) → it's a **control**.
-
-A control never holds the content it governs. `FilterBar` heads the table it filters; that table is its **sibling**, not its child. `Pagination` pages a list it does not contain. `TabBar` switches a panel it knows nothing about. That is the line against **Container**: a container *bounds* its children, a control *operates on* a neighbour and bounds nothing.
-
-The line against **Block** is subtler, because both are fixed-slot shapes at the same depth. Ask what the slot content is *about*:
-
-- A `ContentBlock` with a `<Button>` in its action slot is still a **block** — the button acts on the block's own content.
-- A `FilterBar` with a title in its title slot is still a **control** — the title names the display underneath it.
-
-Reaching for a `Cluster` with `justify="between"` to build a bar is the tell that a control is missing. `Cluster` is a Layout primitive: it arranges, it carries no vocabulary, and every hand-rolled instance diverges. Use the control, or file for one.
+Moved to [Control and Container Layers](/docs/build-standards/control-and-container-layers).
 
 ## Control bar or section header
 
-A control bar and a section header both render a title at `--heading-sm`, so the rendered output gives you no signal about which produced it. Pick by **what the title is over**:
-
-| The title heads | Reach for | Component |
-|---|---|---|
-| A display — table, list, board, card grid | A control bar | `FilterBar` |
-| A record — fields in read or edit mode | The section container's own header | `DataSection` `title`, `SheetSection` `title` |
-| The whole page | The page header | `PageHeader` |
-
-```tsx
-// ✅ Collection — the control bar heads the display it filters
-<FilterBar title="Service plans" label="plans" total={42} filtered={12}>
-  <FilterButton ... />
-</FilterBar>
-<Table ... />
-
-// ✅ Record — the section container owns its own header
-<DataSection title="Billing details">
-  <FieldGrid>
-    <Field label="Plan">Growth</Field>
-  </FieldGrid>
-</DataSection>
-
-// ❌ Don't head a record with a control bar
-<FilterBar title="Billing details" label="fields" total={6} filtered={6} />
-<FieldGrid>...</FieldGrid>
-
-// ❌ Don't hand-roll a control bar out of a section header
-<DataSection title="Service plans" actions={{ secondary: <Button variant="secondary" size="sm">Clear filters</Button> }}>
-  <Badge>12 of 42</Badge>
-  <Table ... />
-</DataSection>
-```
-
-The last case is the one that ships. A section header plus a hand-placed count and clear button is a `FilterBar` reimplemented without its collapse behaviour, its counter status, or its accessible name — the mixture found on one product page in `brik-client-portal`, where `bds-data-section__header`, `bds-filter-bar`, and `bds-cluster--justify-between` all did this job at once.
-
-<Callout type="warn">
-  `SectionHeader` is **not** the section header this rule means. It is the centered marketing section intro (title + description + [text-column cap](/docs/build-standards/page-grid#text-column-vs-band)), not a record header. On a product page the record header is the section container's own `title` slot.
-</Callout>
+Moved to [Control and Container Layers](/docs/build-standards/control-and-container-layers).
 
 ## Container reference
 
-| Container | Purpose | When |
-|---|---|---|
-| `DataSection` | Titled block of read-mode data on a page | Overview / profile tabs, client-detail pages |
-| `SheetSection` | Titled block inside a sheet body (`titleAs` sets the heading step) | Any grouping inside `<Sheet>` |
-| `Card` (and variants) | Bordered, self-contained content unit | Grids of comparable items, dashboards, marketing |
-| `Board` (`BoardColumn`, `BoardCard`) | Kanban-style container | Task boards |
-| `Dialog` / `Modal` / `Sheet` | Overlay containers | Focused interactions |
-
-Don't reach for a `Card` when a `DataSection` is right. Cards are self-contained units in a grid; `DataSection` is one region of a larger page.
+Moved to [Control and Container Layers](/docs/build-standards/control-and-container-layers).
 
 ## Page chrome placement
 
@@ -168,15 +114,7 @@ The sub-nav rail, page-header tabs, filter bar and segmented control all look li
 
 ## Identify the layer before you target it
 
-When a change names an element ("the card", "the section", "the button"), find the target by its **layer**, reading the DOM top-down (Blueprint → Layout → Container → Block or Control → Component) — **never by selector-name resemblance.**
-
-A BEM **block name** identifies the blueprint family; it does **not** define the element's layer. A block whose name contains "card" can still be a **Blueprint**. The Card is whichever nested element plays the **Container** role.
-
-<Callout type="warn">
-  `bp-hero-img-card` is a **Blueprint** (rendered as a `<section>`). The **Card** is its nested Container, `aside.bp-hero-img-card__media-card`. They own different surfaces: the **Blueprint** carries the page-role/band surface; the **Container (Card)** carries its own bounded surface (its `--bds-hero-img-card-media-bg` hook). A surface meant for a service-identified card — e.g. ADR-020's `--surface-service-{line}-inverse` — is a **Container** surface; applying it to the Blueprint repaints the whole band, not the card. (Regression caught in brikdesigns#637.)
-</Callout>
-
-The block-vs-container decision rule above answers "what layer is this?"; apply it to the element you're about to change, not to the name that looks closest.
+Moved to [Control and Container Layers](/docs/build-standards/control-and-container-layers).
 
 ## Related
 

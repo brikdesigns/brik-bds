@@ -3,8 +3,6 @@ title: Button
 description: Trigger an event or action. The button family includes three components for different semantic needs.
 ---
 
-import { Callout } from 'fumadocs-ui/components/callout';
-
 The button family is three components for three semantic needs. Pick the right one before you reach for variants — the wrong shell semantically can't be fixed with styling.
 
 <ComparisonGrid
@@ -139,90 +137,11 @@ Five sizes. `md` is the default. Use `sm` only inside dense surfaces (table rows
 
 ## Icons
 
-A text button never takes an arbitrary icon. It names an icon **purpose** with `iconPurpose`: a fixed list, each purpose tied to one glyph and one side of the label.
-
-| `iconPurpose` | Glyph | Side |
-|---|---|---|
-| `edit` | `ph:pencil` | before |
-| `delete` | `ph:trash` | before |
-| `add` | `ph:plus` | before |
-| `upload` | `ph:cloud-arrow-up` | before |
-| `download` | `ph:download-simple` | before |
-| `previous` | `ph:caret-left` | before |
-| `next` | `ph:caret-right` | after |
-| `menu` | `ph:caret-down` | after |
-| external link | `ph:arrow-up-right` | after |
-
-External link is the anchor `external` prop (`<Button href="…" external>`), so the glyph and `target="_blank"` never disagree.
-
-```tsx
-<Button iconPurpose="edit">Edit</Button>
-<Button href="https://example.com" external>Read docs</Button>
-```
-
-**Icons are a theme decision.** Each theme declares which purposes it allows, as a brand choice held with the other button-style attributes such as border radius. The Brik theme allows only external link. A purpose the theme does not allow renders the label only, with no icon, and warns once in development.
-
-A theme sets its list on `ThemeProvider`; with no provider, the Brik default applies.
-
-```tsx
-<ThemeProvider buttonIconPurposes={['external', 'edit', 'delete']}>
-  <Button iconPurpose="edit">Edit</Button>
-</ThemeProvider>
-```
-
-`iconBefore` and `iconAfter` are retired: the type rejects them at once, and they still render for one minor with a console warning.
+Moved to [Button Icons](/docs/components/button-icons#icons).
 
 ### Icon-only purposes
 
-An icon-only button (no children, a required `label`) also never takes an arbitrary icon. It names a purpose from its own fixed list, `BUTTON_ICON_ONLY_PURPOSES`. These purposes are **not** gated by the theme's list: an icon-only button has no text to fall back to, so its glyph always shows. A purpose shared with the text list uses the same glyph.
-
-```tsx
-<Button iconPurpose="close" label="Close dialog" variant="ghost" />
-<Button iconPurpose="delete" label="Delete item" variant="negative" />
-```
-
-| `iconPurpose` | Glyph | Use for |
-|---|---|---|
-| `view` | `ph:eye` | Read / inspect a record |
-| `edit` | `ph:pencil` | Edit a record |
-| `delete` | `ph:trash` | Delete a record (destructive) |
-| `add` | `ph:plus` | Add / create a record |
-| `remove` | `ph:minus-circle` | Take an entry out of a list, keeping the record |
-| `close` | `ph:x` | Close or dismiss a panel, toast or notice |
-| `more` | `ph:dots-three` | Open a menu of further actions |
-| `menu` | `ph:caret-down` | Open a menu of choices (a switcher) |
-| `previous` | `ph:caret-left` | Step to the previous page, period or item |
-| `next` | `ph:caret-right` | Step to the next page, period or item |
-| `move-up` | `ph:arrow-up` | Move a list entry up one place |
-| `move-down` | `ph:arrow-down` | Move a list entry down one place |
-| `minimize` | `ph:caret-down-bold` | Shrink a floating panel to its header |
-| `restore` | `ph:caret-up-bold` | Bring a minimized panel back to full size |
-| `open-external` | `ph:arrow-square-out` | Open in an external system, in a new tab |
-| `sync` | `ph:arrows-clockwise` | Sync or refresh from a source |
-| `connect` | `ph:plugs-connected` | Set up, connect or test an integration |
-| `disconnect` | `ph:link-break` | Disconnect / unlink an integration |
-| `download` | `ph:download-simple` | Download a file |
-| `upload` | `ph:cloud-arrow-up` | Upload a file |
-| `copy` | `ph:copy` | Copy to the clipboard |
-| `start` | `ph:play` | Start a task or run |
-| `complete` | `ph:check-circle` | Mark a task complete |
-| `help` | `ph:question` | Open help or support |
-| `notifications` | `ph:bell` | Open notifications |
-| `expand` | `ph:caret-right` | Reveal a collapsed row or group |
-| `collapse` | `ph:caret-down` | Hide an expanded row or group |
-| `sidebar` | `ph:sidebar-simple` | Collapse or expand a side panel |
-| `dark-mode` | `ph:moon` | Switch to the dark theme |
-| `light-mode` | `ph:sun` | Switch to the light theme |
-| `activity` | `ph:lightning` | Open the activity feed |
-| `operations` | `ph:gauge` | Open the operations view |
-| `fleet` | `ph:robot` | Open the agent fleet view |
-| `linkedin` | `ph:linkedin-logo` | Open a person's or company's LinkedIn profile |
-| `email` | `ph:envelope-simple` | Email a person or company |
-| `website` | `ph:globe` | Open a person's or company's website |
-
-The list is drawn from the icon-only buttons BDS and the portal actually use. A new purpose lands in BDS (`components/ui/Button/icon-purposes.ts`), never as a one-off icon at a call site.
-
-`icon` is retired: the type rejects `icon={…}` at once, and it still renders for one minor with a console warning naming `iconPurpose`.
+Moved to [Button Icons](/docs/components/button-icons#icon-only-purposes).
 
 ## Loading
 
@@ -236,49 +155,11 @@ The `loading` prop replaces button content with a spinner while preserving butto
 
 ## LinkButton
 
-<Callout type="warn">
-  **LinkButton is deprecated.** Prefer `<Button href="...">` directly — the unified Button API renders as an `<a>` whenever `href` is set. LinkButton is retained as a thin wrapper for backward compatibility and will be removed in a future major version.
-</Callout>
-
-An `<a>` element styled as a button. Use when the action navigates to a URL. The `href` prop is required.
-
-```tsx
-// Preferred — unified Button API
-<Button href="/docs" variant="outline">
-  Read docs
-</Button>
-
-<Button
-  href="https://github.com/brikdesigns/brik-bds"
-  external
->
-  GitHub
-</Button>
-
-// Deprecated — thin wrapper, same result
-<LinkButton href="/docs" variant="outline">Read docs</LinkButton>
-```
+Moved to [Button Sub-Components and Overrides](/docs/components/button-sub-components#linkbutton).
 
 ## IconButton
 
-<Callout type="warn">
-  **IconButton is deprecated.** Prefer `<Button iconPurpose="..." label="...">` directly — the unified Button API renders icon-only whenever `iconPurpose` is set with no children. IconButton is retained as a thin wrapper for backward compatibility and will be removed in a future major version.
-</Callout>
-
-An icon-only button with a **required** `label` prop for accessibility. The label becomes the button's `aria-label`.
-
-```tsx
-// Preferred — unified Button API
-<Button iconPurpose="close" label="Close dialog" variant="ghost" />
-<Button iconPurpose="delete" label="Delete item" variant="negative" />
-
-// Deprecated — thin wrapper, same result
-<IconButton icon={<CloseIcon />} label="Close dialog" variant="ghost" />
-```
-
-<Callout type="warn">
-  **Don't downgrade emphasis when converting Button → icon-only.** A primary action stays a primary action. The 2026-04 IconButton-ghost regression came from agents converting `<Button variant="primary">` into `<IconButton variant="ghost">`. Match the emphasis level, always.
-</Callout>
+Moved to [Button Sub-Components and Overrides](/docs/components/button-sub-components#iconbutton).
 
 ## When *not* to use
 
@@ -313,28 +194,11 @@ The full prop reference (with auto-extracted TypeScript types and live controls)
 
 ### LinkButton
 
-{/* props-check: LinkButtonProps @ components/ui/Button/LinkButton.tsx */}
-| Prop | Type | Default |
-|---|---|---|
-| `href` | `string` *(required)* | — |
-| `variant` | `ButtonVariant` | `'primary'` |
-| `size` | `ButtonSize` | `'md'` |
-| `iconPurpose` | `'edit' \| 'delete' \| 'add' \| 'upload' \| 'download' \| 'previous' \| 'next' \| 'menu'` | — |
-| `fullWidth` | `boolean` | `false` |
-| `children` | `ReactNode` | — |
-| `selected` | `boolean` | — |
+Moved to [Button Sub-Components and Overrides](/docs/components/button-sub-components#linkbutton).
 
 ### IconButton
 
-{/* props-check: IconButtonProps @ components/ui/Button/IconButton.tsx */}
-| Prop | Type | Default |
-|---|---|---|
-| `icon` | `ReactNode` *(required)* | — |
-| `label` | `string` *(required)* | — |
-| `variant` | `ButtonVariant` | `'ghost'` |
-| `size` | `ButtonSize` | `'md'` |
-| `loading` | `boolean` | `false` |
-| `selected` | `boolean` | `false` |
+Moved to [Button Sub-Components and Overrides](/docs/components/button-sub-components#iconbutton).
 
 ### Type unions
 
@@ -349,36 +213,7 @@ type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 ## CSS Override API
 
-Component-scoped CSS variables exposed on `.bds-button`. Set these on a wrapping element or directly on the button to override without touching BDS internals.
-
-| Variable | Default | Controls |
-|---|---|---|
-| `--button-active-translate-y` | `1px` | Downward shift on `:active` press |
-| `--button-focus-outline-width` | `2px` | Focus ring stroke width |
-| `--button-focus-outline-offset` | `2px` | Gap between button edge and focus ring |
-| `--bds-button-primary-background` | `var(--bds-background-brand-primary)` | Primary fill. Set the `-hover` and `-pressed` variants with it |
-| `--bds-button-primary-background-hover` | `var(--bds-background-brand-primary-hover)` | Primary fill on hover |
-| `--bds-button-primary-background-pressed` | `var(--bds-background-brand-primary-pressed)` | Primary fill while pressed |
-| `--bds-button-radius` | `var(--bds-border-radius-md)` (`-sm` on the xs size) | Corner radius. Set to `var(--bds-border-radius-pill)` for pill buttons |
-| `--bds-button-primary-color` | `var(--bds-text-on-color-dark)` | Primary label and icon ink |
-| `--bds-button-inverse-background` | `var(--bds-background-inverse)` | Inverse fill at rest. Set it with `--bds-button-inverse-color` so the label matches the fill; hover and pressed keep the inverse ladder |
-| `--bds-button-inverse-color` | `var(--bds-text-inverse)` | Inverse label and icon ink at rest |
-
-```css
-/* Example: flatten press effect in a toolbar context */
-.my-toolbar {
-  --button-active-translate-y: 0;
-  --button-focus-outline-width: 3px;
-}
-```
-
-```css
-/* Example: a service-themed section re-skins every primary Button inside it.
-   Values must be Semantic tokens, never raw literals (ADR-014). Hover and pressed keep the brand shades unless you set their hooks too. */
-.service-section {
-  --bds-button-primary-background: var(--bds-background-info);
-}
-```
+Moved to [Button Sub-Components and Overrides](/docs/components/button-sub-components#css-override-api).
 
 ## Related
 
