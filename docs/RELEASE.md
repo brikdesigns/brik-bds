@@ -18,7 +18,32 @@ If the change is contained inside Storybook docs or to internal scripts, no
 release is needed — Chromatic's separate workflow already keeps the docs site
 fresh.
 
-## Flow
+## Flow: label the PR (default, since #3667)
+
+Label the PR that ships the change `release:patch` or `release:minor`. That is
+the whole gesture: no version number to pick, no release PR, no tag to push.
+
+1. [`release-bump.yml`](../.github/workflows/release-bump.yml) commits the next
+   version onto the PR: one step above the higher of the newest stable `v*` tag
+   and `main`'s `package.json`. `release:minor` wins when both labels are on.
+   There is no `release:major` while BDS is `0.x` (see the pre-1.0 rule below).
+   Pull before your next push: the bot's commit is on your branch.
+2. The merge queue's `base-freshness` check refuses a release entry whose version
+   another queued release already took. The PR leaves the queue, gets re-bumped
+   on `dequeued`, and goes back in on the next arm.
+3. When it lands, [`release-on-merge.yml`](../.github/workflows/release-on-merge.yml)
+   tags the merged commit `v<version>`, and the tag runs `release.yml` (step 4
+   below). The published version, the tag and `package.json` on `main` are the
+   same value by construction.
+
+A version changed by a PR with no release label is never tagged by CI; it
+needs the hand path below. The label and the version arithmetic live in
+[`scripts/lib/release-version.sh`](../scripts/lib/release-version.sh).
+
+## Flow: by hand (fallback)
+
+Kept for a re-cut, a batched release, or if the label path breaks. It is the
+only path before #3667 and stays available through at least 2026-12-31.
 
 1. **Land the change on `main`.** Normal PR flow — review, merge, squash.
 2. **Bump `package.json` `version`** on `main`. Either as part of the change
