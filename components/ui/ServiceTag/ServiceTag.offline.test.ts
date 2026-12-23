@@ -1,8 +1,9 @@
 /**
  * ServiceTag offline-resolution / no-404 regression test (#1242).
  *
- * The guarantee: ServiceTag renders every service glyph from a BDS-bundled
- * inline set with no request to a consumer's `/public/icons/` — so it can never
+ * The guarantee: ServiceTag renders every service glyph from BDS's bundled
+ * offline Phosphor subset (`SERVICE_GLYPHS` → `<Icon>`, #1888) with no request
+ * to a consumer's `/public/icons/` — so it can never
  * 404 (the old string-derived-URL model 404'd for 54/73 live services). The
  * `components` vitest project runs in node with no network, so this asserts the
  * two invariants that make the guarantee hold:
@@ -18,7 +19,10 @@ import {
   SERVICE_LINE_GLYPH_PREFIX,
   type ServiceLine,
 } from './service-config';
-import { SERVICE_ICON_SVGS } from './service-icons.generated';
+import { SERVICE_GLYPHS } from './service-glyphs';
+import phSubset from '../../icons.generated.json';
+
+const OFFLINE = new Set(Object.keys((phSubset as { icons: Record<string, unknown> }).icons));
 
 const LINES: ServiceLine[] = [
   'brand',
@@ -30,37 +34,43 @@ const LINES: ServiceLine[] = [
 ];
 
 describe('ServiceTag — offline glyph resolution (no 404)', () => {
-  it('bundles a non-empty inline SVG set at module load (zero network)', () => {
-    const keys = Object.keys(SERVICE_ICON_SVGS);
-    expect(keys.length).toBeGreaterThan(0);
-    // Bundled markup is real inner SVG — a `<path`, never a URL or empty box.
-    expect(SERVICE_ICON_SVGS[keys[0]]).toContain('<path');
+  it('maps every glyph key to a Phosphor icon in the offline subset (zero network)', () => {
+    const entries = Object.entries(SERVICE_GLYPHS);
+    expect(entries.length).toBeGreaterThan(0);
+    // <Icon> renders `ph:{name}` at the default `outline-bold` weight, i.e.
+    // `ph:{name}-bold`; both must be bundled, or the glyph fetches from the CDN.
+    const missing = entries.flatMap(([key, icon]) => {
+      const name = icon.replace(/^ph:/, '');
+      if (!icon.startsWith('ph:')) return [`${key}: ${icon} is not a ph:* icon`];
+      return [name, `${name}-bold`].filter((n) => !OFFLINE.has(n)).map((n) => `${key}: ph:${n}`);
+    });
+    expect(missing, `not in components/icons.generated.json — run npm run gen:icons`).toEqual([]);
   });
 
   it('resolves a line-level tag (no serviceName) to a bundled glyph for every line', () => {
     for (const line of LINES) {
       const key = resolveServiceIcon(line);
-      expect(SERVICE_ICON_SVGS[key], `line default for "${line}" must be bundled`).toBeDefined();
+      expect(SERVICE_GLYPHS[key], `line default for "${line}" must be bundled`).toBeDefined();
     }
   });
 
   it('resolves a known mapped service to its specific bundled glyph', () => {
     const key = resolveServiceIcon('back-office', 'CRM Setup and Data Cleanup');
     expect(key).toBe('back-office-crm-data');
-    expect(SERVICE_ICON_SVGS[key]).toContain('<path');
+    expect(SERVICE_GLYPHS[key]).toMatch(/^ph:/);
   });
 
   it('falls back to the bundled line default for an UNMAPPED service — never a miss', () => {
     // A tiered DB name the icon set will never enumerate (the exact 404 case).
     const key = resolveServiceIcon('back-office', 'CRM Setup and Data Cleanup (High-End)');
-    expect(SERVICE_ICON_SVGS[key]).toBeDefined();
+    expect(SERVICE_GLYPHS[key]).toBeDefined();
     expect(key).toBe('back-office-design'); // the back-office line default
   });
 
   it('every override target and line default is a real bundled key (no dangling map entry)', () => {
     for (const line of LINES) {
       const key = resolveServiceIcon(line, `${line} definitely-not-a-real-service xyz`);
-      expect(SERVICE_ICON_SVGS[key]).toBeDefined();
+      expect(SERVICE_GLYPHS[key]).toBeDefined();
     }
   });
 
@@ -114,13 +124,13 @@ describe('ServiceTag — offline glyph resolution (no 404)', () => {
     ];
     for (const [line, name, glyph] of expected) {
       expect(resolveServiceIcon(line, name), `"${name}" must resolve to ${glyph}`).toBe(glyph);
-      expect(SERVICE_ICON_SVGS[glyph]).toContain('<path');
+      expect(SERVICE_GLYPHS[glyph]).toMatch(/^ph:/);
     }
   });
 
-  // #1775 AC 2 — the last four names now reach a specific glyph. No bundled art
-  // depicts a slide deck or a proposal, so these share the closest existing
-  // glyph rather than sitting on the line default. Sharing is the established
+  // #1775 AC 2 — the last four names now reach a specific glyph. No glyph key
+  // depicted a slide deck or a proposal when they were mapped, so these share
+  // the closest existing glyph rather than sitting on the line default. Sharing is the established
   // pattern (`marketing-web-design` serves 10 names). If art is commissioned
   // later, repoint these; the assertion that matters is "not the line default".
   it('gives the four #1775 art-less names a specific glyph, not the line default', () => {
@@ -133,7 +143,7 @@ describe('ServiceTag — offline glyph resolution (no 404)', () => {
     for (const [name, glyph] of expected) {
       expect(resolveServiceIcon('information', name), name).toBe(glyph);
       expect(resolveServiceIcon('information', name)).not.toBe('info-design');
-      expect(SERVICE_ICON_SVGS[glyph]).toContain('<path');
+      expect(SERVICE_GLYPHS[glyph]).toMatch(/^ph:/);
     }
   });
 
@@ -158,7 +168,7 @@ describe('ServiceTag — offline glyph resolution (no 404)', () => {
   // #1775), and nothing would have caught a third.
   it('names every bundled glyph with its service line prefix', () => {
     const prefixes = [...new Set(Object.values(SERVICE_LINE_GLYPH_PREFIX))];
-    const offenders = Object.keys(SERVICE_ICON_SVGS).filter(
+    const offenders = Object.keys(SERVICE_GLYPHS).filter(
       (key) => !prefixes.some((p) => key.startsWith(`${p}-`)),
     );
     expect(
