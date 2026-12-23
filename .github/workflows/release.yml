@@ -16,9 +16,16 @@ name: Release
 #      own Validate step (lint-tokens, jsdoc, blueprints, typecheck — not
 #      `npm run validate`), and publishes.
 #
+# Since #3667 the usual tag comes from CI, not a hand: a PR labelled
+# `release:patch` / `release:minor` gets its version from release-bump.yml, and
+# release-on-merge.yml pushes the tag when it lands. This workflow is still the
+# one publish path for both, so a hand-pushed tag keeps working as before.
+#
 # Re-runnable: a failed publish can be re-triggered via workflow_dispatch with
 # the same version string. The `concurrency` block does NOT cancel in-flight
-# runs — half-published packages are worse than a queued duplicate.
+# runs — half-published packages are worse than a queued duplicate — and
+# `queue: max` keeps every pending run: two tags pushed back to back must both
+# publish, and the default `queue: single` would cancel the waiting one.
 
 on:
   push:
@@ -34,6 +41,7 @@ on:
 concurrency:
   group: release
   cancel-in-progress: false
+  queue: max
 
 jobs:
   publish:

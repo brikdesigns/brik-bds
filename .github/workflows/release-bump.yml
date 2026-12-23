@@ -1,0 +1,116 @@
+name: Release Bump
+
+# Writes the next @brikdesigns/bds version onto a PR labelled `release:patch` or
+# `release:minor`, so the version rides in the PR that ships the change and no
+# second `chore(release)` PR is needed (brik-bds#3667).
+#
+# Why the bump goes on the PR and not on `main` after merge: `main` takes no
+# direct push. It has 20 required status checks enforced for everyone and the
+# `merge-queue-main` ruleset (23102293) with no bypass actor, so a CI commit
+# straight to `main` would be refused, and opening a bot PR for it is the
+# second trip through the queue this issue removes.
+#
+# The version is bump(highest of: newest stable v* tag, `main`'s package.json).
+# Two PRs can pick the same number; the queue's `base-freshness` check ejects
+# the second (scripts/lib/release-version.sh check-queue) and `dequeued` below
+# re-bumps it. After merge, release-on-merge.yml tags the commit and the tag
+# runs release.yml, the one publish path.
+#
+# The push uses the brik-ci-bot App token, not GITHUB_TOKEN: a GITHUB_TOKEN
+# push leaves the PR's checks in an approval-required state (same reasoning
+# and same App as update-visual-baselines.yml). Idempotent: a PR already at
+# the target version gets no commit, which is what stops the bot's own push
+# (`synchronize`) from looping.
+#
+# The label wins over a hand-edited version: a PR hand-bumped to 0.288.0 and
+# labelled `release:patch` is set back to the patch number.
+
+on:
+  pull_request:
+    branches: [main]
+    types: [labeled, synchronize, reopened, dequeued]
+
+concurrency:
+  group: release-bump-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  bump:
+    # Fork PRs get no secrets and cannot be pushed to; none exist today.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-slim
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Read the release label
+        id: label
+        env:
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ' ') }}
+        run: |
+          # The lib is not checked out yet; the rule is one line, mirrored here.
+          level=""
+          for l in $LABELS; do
+            case "$l" in
+              release:minor) level="minor" ;;
+              release:patch) [ -z "$level" ] && level="patch" ;;
+            esac
+          done
+          echo "level=$level" >> "$GITHUB_OUTPUT"
+          echo "release level: ${level:-none}"
+
+      # `dequeued` also fires when the queue MERGES the PR. Re-bumping then would
+      # push a commit to a merged branch, so read the live state first.
+      - name: Skip a PR that is no longer open
+        id: state
+        if: steps.label.outputs.level != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          [ "${{ github.event.action }}" = "dequeued" ] && sleep 20
+          state="$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json state --jq .state)"
+          echo "state=$state" >> "$GITHUB_OUTPUT"
+          echo "PR #$PR is $state"
+
+      - name: Mint push token (brik-ci-bot App)
+        id: app-token
+        if: steps.label.outputs.level != '' && steps.state.outputs.state == 'OPEN'
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.BRIK_CI_BOT_APP_ID }}
+          private-key: ${{ secrets.BRIK_CI_BOT_PRIVATE_KEY }}
+          permission-contents: write
+
+      - name: Checkout the PR branch (full history, tags)
+        if: steps.app-token.outcome == 'success'
+        uses: actions/checkout@v6
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+
+      - name: Write the next version
+        if: steps.app-token.outcome == 'success'
+        env:
+          LEVEL: ${{ steps.label.outputs.level }}
+        run: |
+          set -euo pipefail
+          git fetch origin main --quiet
+          main_ver="$(git show origin/main:package.json | node -p 'JSON.parse(require("fs").readFileSync(0)).version')"
+          # shellcheck disable=SC2046 # one arg per tag is the point
+          target="$(bash scripts/lib/release-version.sh next "$LEVEL" "$main_ver" $(git tag -l 'v*'))"
+          current="$(node -p 'require("./package.json").version')"
+          echo "main: $main_ver · PR: $current · target: $target"
+          if [ "$current" = "$target" ]; then
+            echo "Already at $target — nothing to commit."
+            exit 0
+          fi
+          npm version "$target" --no-git-tag-version --ignore-scripts --allow-same-version
+          git config user.name "brik-ci-bot[bot]"
+          git config user.email "290376200+brik-ci-bot[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "chore(release): assign v$target ($LEVEL)"
+          git push
+          echo "## Assigned v$target" >> "$GITHUB_STEP_SUMMARY"
