@@ -5,6 +5,7 @@ import { EmphasisLadder } from '@/components/mdx/emphasis-ladder';
 import { ComparisonGrid } from '@/components/mdx/comparison-grid';
 import { ComponentAnatomy } from '@/components/mdx/component-anatomy';
 import { MetadataStrip } from '@/components/mdx/metadata-strip';
+import { PlatformTag } from '@/components/mdx/platform-tag';
 import { ColorGrid, PaletteGrid } from '@/components/mdx/foundation/color-grid';
 import {
   SpacingScale,
@@ -60,6 +61,7 @@ export function getMDXComponents(extra?: MDXComponents): MDXComponents {
     ComparisonGrid,
     ComponentAnatomy,
     MetadataStrip,
+    PlatformTag,
     ColorGrid,
     PaletteGrid,
     SpacingScale,

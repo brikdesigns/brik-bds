@@ -3,6 +3,8 @@ title: Table
 description: Data table with composable subcomponents. Sorting, selection, striped rows, size variants.
 ---
 
+<PlatformTag platform="product" />
+
 Table is a composable data-display primitive. The container plus its subcomponents (`TableHeader`, `TableBody`, `TableRow`, `TableHead`, `TableCell`, `TableActionsCell`, `TableSubheader`) handle the structural HTML; the consumer composes cells with whatever content the row needs — text, badges, links, action buttons. Typed cells (`TableIconCell`, `TableTextCell`, `TableAvatarCell`, `TableImageCell`, `TableServiceTagCell`) package the common icon / identity / logo / classification layouts so consumers stop hand-rolling them — see [ADR-027](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-027-table-cell-layer-ownership.md) for which layer owns a new cell.
 
 ## Use it for

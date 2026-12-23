@@ -3,6 +3,8 @@ title: Icons
 description: The BDS Icon wrapper — Phosphor icons from a bundled offline subset, outline-bold by default.
 ---
 
+<PlatformTag platform="both" />
+
 import { Callout } from 'fumadocs-ui/components/callout';
 
 BDS ships its own `Icon` component — an offline-first wrapper around [`@iconify/react`](https://iconify.design/docs/icon-components/react/) that renders [Phosphor](https://phosphoricons.com/) (`ph:*`) icons from a bundled subset. Icons render as inline SVGs with no runtime CDN fetch, no flash-of-unstyled-icon, and no bundle bloat from importing the full set. It is API-compatible with `@iconify/react`'s `<Icon>`, and defaults `ph:*` icons to `outline-bold` weight (BDS's standard line density).

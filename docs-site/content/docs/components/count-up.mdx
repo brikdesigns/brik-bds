@@ -3,6 +3,8 @@ title: CountUp
 description: A number that counts up to its final value when it scrolls into view.
 ---
 
+<PlatformTag platform="web" />
+
 CountUp renders a number that counts up to its final value the first time it scrolls into view. The final value is the element's real text, so with JavaScript off, under `prefers-reduced-motion: reduce`, or for a value with no number it renders as a plain static number — the sweep is a pure enhancement, never a gate. Duration and easing are token-backed (`--duration-xl` / `--ease-out`), and `tabular-nums` holds the width steady so the surrounding layout does not jitter as the digits change.
 
 It has one visual appearance — the only input is the value it counts to, and it parses the number out of whatever string it wraps (`4,800+`, `98%`, `$2M`), re-appending the prefix, suffix, and thousands grouping while counting.

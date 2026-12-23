@@ -3,6 +3,8 @@ title: Page
 description: The page shell container — a shared horizontal inset and a known header-to-body rhythm. The connective tissue PageHeader and PageContent compose inside.
 ---
 
+<PlatformTag platform="both" />
+
 import { Callout } from 'fumadocs-ui/components/callout';
 
 Page is the shell container every product page shares: a [PageHeader](/docs/components/page-header) handing off to a `PageContent` body across a known vertical gap, inside one shared horizontal column. It owns the page's inset and header-to-body rhythm so individual pages stop re-deriving them. Composition uses **sibling named exports** — `Page`, `PageHeader`, `PageContent` — not a compound `Page.Header` namespace (a compound static does not survive Next/Turbopack RSC bundling).

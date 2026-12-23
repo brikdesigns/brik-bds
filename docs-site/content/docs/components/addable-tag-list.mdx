@@ -3,6 +3,8 @@ title: Addable Tag List
 description: A reveal-on-click list of removable text tags. Plain text entry by default, or a filtering combobox when you pass a suggestion set.
 ---
 
+<PlatformTag platform="product" />
+
 import { Callout } from 'fumadocs-ui/components/callout';
 
 AddableTagList is a reveal-on-click field for building a list of removable text tags. Click Add, type a value, press Enter — it becomes a removable [Tag](/docs/components/tag). Pass a `suggestions` set and it upgrades to a filtering combobox; omit it and it is a plain text input. It is the single successor API to the older `AddableTextList` (plain) and `AddableComboList` (suggestion-backed) per ADR-003.

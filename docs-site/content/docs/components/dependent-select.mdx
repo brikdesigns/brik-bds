@@ -3,6 +3,8 @@ title: Dependent Select
 description: A parent select whose value filters a child select's options — a cascading pair. The child's committed selection stays cumulative across parent changes.
 ---
 
+<PlatformTag platform="product" />
+
 import { Callout } from 'fumadocs-ui/components/callout';
 
 DependentSelect is a cascading pair of selects: a parent [Select](/docs/components/select) whose value filters the options visible in a child [Select](/docs/components/select) or [MultiSelect](/docs/components/multi-select). The child receives its full option set and shows only options matching the current parent — but already-selected options stay resolved, so the child's committed selection is **cumulative across parent changes** (switching the parent never clears the child).

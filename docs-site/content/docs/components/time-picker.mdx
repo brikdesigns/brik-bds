@@ -3,6 +3,8 @@ title: Time Picker
 description: Time-of-day selection with hour/minute controls. AM/PM or 24-hour display.
 ---
 
+<PlatformTag platform="both" note="Styles only on the web: the dropdown behaviour needs the React component." />
+
 import { Callout } from 'fumadocs-ui/components/callout';
 
 TimePicker is a TextInput-shaped trigger with a popover for hour/minute selection. Value is always exchanged as a `HH:mm` string in 24-hour format — display switches with `use24Hour`, but the underlying value stays normalized.
