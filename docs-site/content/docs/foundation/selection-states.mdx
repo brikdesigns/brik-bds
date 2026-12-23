@@ -1,0 +1,44 @@
+---
+title: Selection States
+description: Selection is the persistent interaction state — how the DOM carries it by cardinality, the one canonical source a component consumes, and why a selected tile and a selected row share semantics but not CSS.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+Hover and press are **transient**: they last only while the pointer is down. Selection is **persistent**: a control stays chosen until the reader unchooses it. It is one interaction on [Interaction States](/docs/foundation/interaction-states), not something each component invents.
+
+## Cardinality decides the markup
+
+How the DOM carries selection follows how many things can be chosen ([ADR-045](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-045-selection-semantics-follow-cardinality.md)):
+
+| Cardinality | Markup |
+|---|---|
+| A stand-alone toggle | `aria-pressed`, with a label that does not change |
+| Pick one from a group | a native radio group inside `<fieldset>` + `<legend>` |
+| Pick many from a group | a native checkbox group inside `<fieldset>` + `<legend>` |
+
+## One canonical source
+
+There is one selectable pattern — a chosen state that reads as brand emphasis, a tint plus a ring — and it has **one canonical source**. In a group the source is `RadioGroup` / `CheckboxGroup`; a stand-alone control is the `aria-pressed` toggle. A component consumes that source; it does not copy the wiring and repaint the selected treatment in its own CSS.
+
+Four components still hand-roll it: `CompletionToggle`, `InteractiveListItem`, `FilterToggle` and `SelectableMediaTile`. Each sets `aria-pressed` and repaints the tint and ring itself, and the CSS says so (`InteractiveListItem.css`: *Mirrors `Button --selected`*). That copying is the drift this rule exists to stop.
+
+<Callout type="info">
+  There is no `--state-selected-*` token. The selected treatment is composed from existing brand tokens (`--surface-brand-primary`, `--border-brand-primary`) inside a `--selected` BEM modifier. "One source" means one place that composes them, not a new token.
+</Callout>
+
+## A tile is not a row
+
+Layout decides the shape. A **list** is vertical, so its item is a row; a **grid** is two-dimensional, so its item is a tile.
+
+A selected row and a selected tile share the interaction semantics — the same cardinality rule, the same brand emphasis — but not the CSS:
+
+- **The row** draws an inset box, so its metrics do not change.
+- **The tile** draws a ring with `box-shadow`, so the grid does not reflow.
+
+Never port one layout's selected styling onto the other. That is how a tile inherits a row's inset box and reflows the grid.
+
+## Related
+
+- [Interaction States](/docs/foundation/interaction-states) — the three state layers and the focus-ring rule a selected state must not break
+- [Indicators](/docs/build-standards/indicators) — read-only labels versus selectable controls

@@ -58,7 +58,7 @@ Each token sits at one Tier and reads the tier below via `var()`.
 | **Raw** | the literal `#e35335` | Figma swatch | **Never** | — |
 | **Primitive** | `color-{family}-{step}` · `{scale}-{step}` | Figma Variables | **Never** | a Raw value |
 | **Semantic** | `{purpose}-{role}[-{state}]` · `{role}-{step}` | Figma; a tenant [binds](#how-a-tenant-binds-bds-names) it | **Yes** | a Primitive |
-| **Component** | `{component}[-{part}]-{property}` | component CSS or JS | **Yes** ([below](#about-tier-4)) | a Semantic |
+| **Component** | `{component}[-{part}]-{property}` | component CSS or JS | **Yes** ([Component Tokens](/docs/foundation/component-tokens)) | a Semantic |
 
 | Rule | Source |
 |---|---|
@@ -87,25 +87,7 @@ A tenant declares values under its own ID, then binds each BDS Semantic it chang
 
 ### About Tier 4
 
-The Component tier is `--bds-{component}[-{part}]-{property}`, the only sanctioned Component namespace ([ADR-014](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-014-component-token-hook-namespace.md)). The word lists live in the grammar file § `segments`; `scripts/lint-tokens.js` (`tier4-shape`) enforces them.
-
-| Segment | Rule | ✅ | ❌ |
-|---|---|---|---|
-| `{component}` | The full kebab-case component or blueprint name | `--bds-sub-navigation-*` | `--bds-subnav-*` |
-| `{part}` (optional) | A sub-element; never a prop, position or state word | `--bds-slider-thumb-shadow` | `-sticky-`, `-end-`, `-hover-` |
-| `{property}` | The styled aspect, never a role | `--bds-social-icon-platform-color` | `--bds-social-icon-brand` |
-| Every segment | Full words; short forms only `cta`, `ghl`, `dns`, `x`, `y`; a T-shirt step sits in a step slot | `-background` | `-bg`, `-pad`, `-nav` |
-
-A Tier 4 token is one of two kinds, registered in `manifest/tier4-hooks.json` (`npm run tier4:registry`):
-
-| Kind | What it is | Rule |
-|---|---|---|
-| `knob` | A hook a consumer sets to re-skin one instance | Resolves to a Semantic; its fallback is a Semantic, never a literal |
-| `runtime` | A value the component's JS sets (`--bds-slider-percent`) | Computed from a Semantic; a consumer override is lost on render |
-
-`lint-tokens.js` fails a hook that is unregistered, misshaped, unread or stale (#2651).
-
-There is no consumer-authored Component namespace ([ADR-034](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-034-token-tier-derived-tokens-and-consumer-namespace.md)): a consumer restyles BDS through a hook or variant, and its own markup with plain local CSS.
+The Component tier's segment rules and hook kinds are on [Component Tokens](/docs/foundation/component-tokens).
 
 {/* cascade-vocab-ok:end */}
 
@@ -125,80 +107,11 @@ The colour Primitive's `{family}` and numeric `{step}` (`50`–`950`) are closed
 
 ### Color anatomy
 
-A colour Semantic is `--{purpose}-{role}[-{state}]`. Its `{role}` slot takes an **intent** form, `{role}[-{modifier}]`, or a **scoped-intent** form, `{scope}-{scope-value}[-{modifier}]`.
-
-| Segment | Allowed values | Example |
-|---|---|---|
-| `purpose` | `page`, `surface`, `background`, `text`, `border` — never `color`, which opens a Primitive | `--bds-background-…` |
-| `role` | Closed list — grammar `tiers.semantic.colorRoles`, enforced by `lint-naming-canon` rule 5; see [Color foundations vocabulary](/docs/getting-started/cascade#color-foundations-vocabulary) | `--bds-background-brand-primary` |
-| `scope` / `scope-value` | A named context that carries its own hue — `service-{line}`; never also takes `-brand` or `-primary` | `--bds-background-service-marketing` |
-| `modifier` (optional) | Context, tone or hierarchy — [Color modifiers](/docs/foundation/color-modifiers) | `--bds-background-service-brand-on-light` |
-| `state` (optional) | `hover`, `pressed`, `disabled` | `--bds-background-brand-primary-hover` |
-
-| Purpose | Fills | Examples |
-|---|---|---|
-| `page` | the canvas | the page body |
-| `surface` | an area holding content; never read by a component | card, panel, sheet |
-| `background` | a component's own fill; `-tint` for the tint | Button, Input, Tag |
-
-| Rule | Detail |
-|---|---|
-| Pick by purpose, never by value | Tokens that match today can split next theme; text follows the fill ([Color Pairings](/docs/foundation/color-pairings#the-matrix)) |
-| No purpose prefix is drift | `--brand-primary`, `--theme-brik-*` (brik-bds#712); the legitimate form is `--{purpose}-brand-primary` |
-| A hierarchy modifier is never preemptive | Add `-primary` / `-secondary` only when a second level ships; `--bds-text-muted` covers generic de-emphasis |
-| No hierarchy under a context modifier | `--bds-text-service-brand-on-dark` is complete without `-primary` |
-| A tenant colour ramp | `--{tenant-id}-color-{family}-{step}`, numeric steps, bound as [above](#how-a-tenant-binds-bds-names) |
+The colour purposes, roles, scopes, modifiers and states are on [Color Token Anatomy](/docs/foundation/color-token-anatomy).
 
 ### Non-color anatomy
 
-Non-colour tokens are a second legitimate formula, not drift: a length or duration has no hue, so the property it feeds and a step name it. The first slot may be hyphenated (`font-line-height`).
-
-#### Primitive tier scales
-
-Each scale is named for the CSS property it feeds.
-
-| Slot | Steps |
-|---|---|
-| `--font-size-*` · `--space-*` | numeric (`100` = 16px, `400` = 16px) |
-| `--font-weight-*` · `--font-line-height-*` · `--font-casing-*` · `--letter-spacing-*` | word (`semibold`, `snug`, `uppercase`, `wide`) |
-| `--font-family-*` | role (`body`, `heading`) |
-| `--size-*` | numeric + `pill` / `circle` |
-| `--border-radius-*` · `--border-width-*` | numeric + t-shirt |
-| `--shadow-blur-*` · `--shadow-offset-*` · `--shadow-spread-*` · `--duration-*` · `--delay-*` · `--iteration-*` | numeric |
-| `--breakpoint-*` | word (`desktop`) — [below](#named-exceptions) |
-| `--aspect-*` | ratio (`16-9`) |
-
-#### Semantic tier roles
-
-| Slot | Steps | Names |
-|---|---|---|
-| `--gap-*` · `--padding-*` | t-shirt | spacing by intent |
-| `--heading-*` · `--display-*` · `--body-*` · `--label-*` · `--subtitle-*` · `--icon-*` | t-shirt | the type ramp per text role; icons align to it |
-| `--shadow-*` · `--ease-*` · `--z-*` · `--shell-*` | word (`raised`, `spring`, `modal`, `top-bar-height`) | elevation, easing, [stacking](/docs/foundation/stacking), app-shell size |
-| `--content-width-*` | t-shirt | the one horizontal-cap ladder (ADR-041); `--measure-*` is its deprecated alias |
-| `--section-*` | property (`padding-block`) | the [layout tier](/docs/foundation/spacing#layout-tier)'s device-fluid band (ADR-042) |
-
-`--border-*` and `--shadow-*` carry both formulas; match the longest slot (`--bds-border-radius-100` is a length). `npm run lint-token-purpose-slots` fails when a slot ships that these tables do not name.
-
-#### Named exceptions
-
-| Name | Rule |
-|---|---|
-| `--breakpoint-*` | Never read through `var()` (a custom property cannot sit in an `@media` condition): component CSS reads the rungs through `@custom-media` ([ADR-044](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-044-breakpoint-custom-media.md)), TS through `breakpoints` / `mediaQueries` ([ADR-025](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-025-page-grid-standard.md) § 4) |
-| Non-colour step vocabularies | Not settled: `--border-width-*` mixes numeric, t-shirt and words. `npm run lint-token-purpose-slots -- --census` measures it |
-| A retired name | `@brikdesigns/bds/retired-token-names.json` maps each one to its replacement |
-
-#### Colour families beyond the numeric ramps
-
-`lint-naming-canon` rule 7 fails a `--color-*` name outside `color-{family}-{step}` and these registered groups, each limited to its `$purposes`.
-
-| Group | Purpose | Rule |
-|---|---|---|
-| `--bds-color-system-*` | **Messaging** (error, success, info …) | A component reads its Semantic alias (`--bds-text-error`) — `lint-tokens` rule 18 |
-| `--bds-color-social-*` | **Third-party brand marks**, used by `SocialIcon` | No brand kit rebinds them |
-| `--bds-color-annotation-*` | **Annotation tooling** | Never product UI |
-| `--bds-color-grayscale-black` / `-white` | **Invariant constants** | Not rebound (`namedSteps`) |
-| `--bds-color-system-transparent` / `-lightbox` | Utility constants | Grammar `namedExceptions` |
+The Primitive scales, Semantic roles and named exceptions for lengths, durations and type are on [Non-Color Token Anatomy](/docs/foundation/non-color-token-anatomy).
 
 ## Role discipline
 
@@ -245,7 +158,8 @@ No match means not canon: ask the operator to add it in Figma.
 
 ## Related
 
-- [The cascade](/docs/getting-started/cascade) · [Color](/docs/foundation/color) · [Color Pairings](/docs/foundation/color-pairings) · [Theming](/docs/theming)
+- [Color Token Anatomy](/docs/foundation/color-token-anatomy) · [Non-Color Token Anatomy](/docs/foundation/non-color-token-anatomy) · [Component Tokens](/docs/foundation/component-tokens)
+- [The Cascade](/docs/getting-started/cascade) · [Color](/docs/foundation/color) · [Color Pairings](/docs/foundation/color-pairings) · [Theming](/docs/theming)
 - [Figma Library architecture](/docs/getting-started/figma-library-architecture) · [Style Dictionary build pipeline](/docs/build-standards/utilities#style-dictionary-build-pipeline)
 - [Slot Vocabulary](/docs/build-standards/slot-vocabulary) — component class names, not tokens
 - [Decisions ledger](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/decisions.md) — every ruling here, with its source

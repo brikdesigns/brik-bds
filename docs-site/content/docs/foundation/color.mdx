@@ -21,7 +21,7 @@ Click any swatch to copy `var(--token-name)` to your clipboard.
 | A region resting on the page: card, nav, panel | `--surface-*` |
 | A small element placed on a surface: button, input, solid badge, status fill | `--background-*` |
 
-**A raw `--color-*` primitive is never a page, surface, or background fill.** It is only for fixed-palette decoration that no semantic token covers, such as a colour swatch or a [tertiary or accent brand colour](/docs/content-system/vocabularies/color-primitive-tier#tertiary-and-accent-resolution). The three families are defined in the [cascade vocabulary](/docs/getting-started/cascade#color-foundations-vocabulary).
+**A raw `--color-*` primitive is never a page, surface, or background fill.** It is only for fixed-palette decoration that no semantic token covers, such as a colour swatch or a [tertiary or accent brand colour](/docs/content-system/vocabularies/color-primitive-tier#tertiary-and-accent-resolution). The three families are defined in the [cascade vocabulary](/docs/foundation/color-token-anatomy#purposes).
 
 ## Page and surface
 
@@ -147,7 +147,7 @@ Canonical Figma tokens for positive, negative, and warning states. Background va
   columns={4}
 />
 
-**The `neutral` intent family** — gray, Figma-sourced across all four purposes since [#1959](https://github.com/brikdesigns/brik-bds/issues/1959). `--background-neutral` and `--surface-neutral` hold the same value today (grayscale `200` in light, `800` in dark); pick by purpose ([the rule](/docs/foundation/token-anatomy#color-anatomy)), never by value. A solid gray Badge or the default Tag reads `--background-neutral` with `--text-primary`.
+**The `neutral` intent family** — gray, Figma-sourced across all four purposes since [#1959](https://github.com/brikdesigns/brik-bds/issues/1959). `--background-neutral` and `--surface-neutral` hold the same value today (grayscale `200` in light, `800` in dark); pick by purpose ([the rule](/docs/foundation/color-token-anatomy)), never by value. A solid gray Badge or the default Tag reads `--background-neutral` with `--text-primary`.
 
 <ColorGrid
   colors={[
@@ -222,11 +222,11 @@ The set is mirrored 1:1 from the **❖ Brik Brand Kit** Figma library, which is 
 **The grid is deliberately not square, because canon isn't.** Two gaps are mirrored from Figma rather than filled in:
 
 - `--page-accent-{hue}` exists for `yellow`, `blue`, `orange` and `red` only — there is no page-level green or purple wash.
-- **`red` is the exception to the system-palette rule.** All five of its purposes alias the **brand poppy** (`#e35335`), not `--color-system-red`. So `--surface-accent-red` is a base *fill*, not a tint like the other five — it is gated AA rather than AAA in [the matrix](/docs/foundation/color-pairings#the-matrix), and small body copy does not belong on it. `Avatar`'s red initials fill is the shipped consumer.
+- **`red` is the exception to the system-palette rule.** All five of its purposes alias the **brand poppy** (`#e35335`), not `--color-system-red`. So `--surface-accent-red` is a base *fill*, not a tint like the other five — it is scored AA rather than AAA in [the matrix](/docs/foundation/contrast-matrix), and small body copy does not belong on it. `Avatar`'s red initials fill is the shipped consumer.
 
 Two consequences worth knowing before you reach for one:
 
-- **Put dark ink on a `surface-accent-{hue}`, not `--text-primary`.** The tints hold the same value in both themes while `--text-primary` flips to near-white in dark, which lands at 1.2:1. `--text-on-color-light` is the theme-stable pairing and clears AAA on all five tints (AA on the red fill) — the six `accent` rows in [the matrix](/docs/foundation/color-pairings#the-matrix) gate it.
+- **Put dark ink on a `surface-accent-{hue}`, not `--text-primary`.** The tints hold the same value in both themes while `--text-primary` flips to near-white in dark, which lands at 1.2:1. `--text-on-color-light` is the theme-stable pairing and clears AAA on all five tints (AA on the red fill) — the six `accent` rows in [the matrix](/docs/foundation/contrast-matrix) gate it.
 - **`--text-accent-{hue}` is not a foreground for `--surface-accent-{hue}`.** Same-hue base-on-tint only clears AA for `blue`; the other four fall below the 3:1 floor ([#2080](https://github.com/brikdesigns/brik-bds/issues/2080)).
 
 {/* lint-mdx-tokens-ignore-start — the deprecated alias is the subject of this note */}

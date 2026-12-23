@@ -1,0 +1,64 @@
+---
+title: Color Token Anatomy
+description: How a BDS colour token is named — the five purposes, the closed role list, scopes, modifiers and states, and the colour families outside the numeric ramps.
+---
+
+A colour Semantic is `--{purpose}-{role}[-{state}]`. Its `{role}` slot takes an **intent** form, `{role}[-{modifier}]`, or a **scoped-intent** form, `{scope}-{scope-value}[-{modifier}]`.
+
+Components read these names. A Brand Kit's `theme-{client}.css` changes colour through these names only.
+
+## Purposes
+
+The first slot says what the colour fills. It is never `color`, which opens a Primitive.
+
+| Purpose | Fills | Examples |
+|---|---|---|
+| `page` | The page canvas (body fill) | `--bds-page-primary`, `--bds-page-secondary`, `--bds-page-brand-primary` |
+| `surface` | An area resting on the page that holds content: card, panel, sheet. Never read by a component | `--bds-surface-primary`, `--bds-surface-secondary`, `--bds-surface-brand-primary` |
+| `background` | A component's own fill: button, input, tag. `-tint` for the tint | `--bds-background-brand-primary`, `--bds-background-positive`, `--bds-background-input` |
+| `text` | Type | `--bds-text-primary`, `--bds-text-brand-primary`, `--bds-text-on-color-dark` |
+| `border` | Edges | `--bds-border-primary`, `--bds-border-brand-primary`, `--bds-border-input` |
+
+## Segments
+
+| Segment | Allowed values | Example |
+|---|---|---|
+| `purpose` | `page`, `surface`, `background`, `text`, `border` — never `color`, which opens a Primitive | `--bds-background-…` |
+| `role` | Closed list — grammar `tiers.semantic.colorRoles`, enforced by `lint-naming-canon` rule 5; see [Roles](#roles) | `--bds-background-brand-primary` |
+| `scope` / `scope-value` | A named context that carries its own hue — `service-{line}`; never also takes `-brand` or `-primary` | `--bds-background-service-marketing` |
+| `modifier` (optional) | Context, tone or hierarchy — [Color modifiers](/docs/foundation/color-modifiers) | `--bds-background-service-brand-on-light` |
+| `state` (optional) | `hover`, `pressed`, `disabled` | `--bds-background-brand-primary-hover` |
+
+## Roles
+
+The word after the purpose is the **role**, and the role list is closed. It lives in [`tokens/naming-grammar.json`](https://github.com/brikdesigns/brik-bds/blob/main/tokens/naming-grammar.json) (`tiers.semantic.colorRoles`), derived from the names Figma emits. `lint-naming-canon` rule 5 rejects a colour Semantic whose role is off that list.
+
+A new role is a Figma variable plus a PR to that list, never a name invented in CSS.
+
+## Rules
+
+| Rule | Detail |
+|---|---|
+| Pick by purpose, never by value | Tokens that match today can split next theme; text follows the fill ([Contrast Matrix](/docs/foundation/contrast-matrix)) |
+| No purpose prefix is drift | `--brand-primary`, `--theme-brik-*` (brik-bds#712); the legitimate form is `--{purpose}-brand-primary` |
+| A hierarchy modifier is never preemptive | Add `-primary` / `-secondary` only when a second level ships; `--bds-text-muted` covers generic de-emphasis |
+| No hierarchy under a context modifier | `--bds-text-service-brand-on-dark` is complete without `-primary` |
+| A tenant colour ramp | `--{tenant-id}-color-{family}-{step}`, numeric steps, bound as in [Token Anatomy](/docs/foundation/token-anatomy#how-a-tenant-binds-bds-names) |
+
+## Colour families beyond the numeric ramps
+
+`lint-naming-canon` rule 7 fails a `--color-*` name outside `color-{family}-{step}` and these registered groups, each limited to its `$purposes`.
+
+| Group | Purpose | Rule |
+|---|---|---|
+| `--bds-color-system-*` | **Messaging** (error, success, info …) | A component reads its Semantic alias (`--bds-text-error`) — `lint-tokens` rule 18 |
+| `--bds-color-social-*` | **Third-party brand marks**, used by `SocialIcon` | No brand kit rebinds them |
+| `--bds-color-annotation-*` | **Annotation tooling** | Never product UI |
+| `--bds-color-grayscale-black` / `-white` | **Invariant constants** | Not rebound (`namedSteps`) |
+
+## Related
+
+- [Token Anatomy](/docs/foundation/token-anatomy) — the seven concepts, the tiers, and [drift patterns](/docs/foundation/token-anatomy#drift-patterns-to-avoid)
+- [Color](/docs/foundation/color) — the full colour registry
+- [Color Modifiers](/docs/foundation/color-modifiers) — context, tone and hierarchy modifiers
+- [Color Pairings](/docs/foundation/color-pairings) — which text sits on which fill
