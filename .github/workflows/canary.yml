@@ -1,0 +1,88 @@
+name: Canary
+
+# Publishes an unreleased build of a BDS PR under the `canary` dist-tag so a
+# portal deploy preview can install it (brik-bds#3668, part of
+# brik-client-portal#8687). Runs only when the PR carries the `release:canary`
+# label, so an ordinary PR never publishes.
+#
+# The version is `<package.json version>-canary.pr<N>.<run id>`: a prerelease,
+# so it never satisfies a `^` range and never becomes `latest`. `npm publish
+# --tag canary` leaves `latest` alone; the last step reads dist-tags back and
+# fails if `latest` moved.
+#
+# Fork PRs are skipped: GITHUB_TOKEN is read-only for them and a fork's build
+# must not run with publish rights.
+#
+# A canary version is for portal deploy previews only. The portal refuses to
+# merge a PR to `staging` that pins one.
+
+on:
+  pull_request:
+    types: [labeled, synchronize, reopened]
+
+concurrency:
+  group: canary-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    if: >-
+      contains(github.event.pull_request.labels.*.name, 'release:canary') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-slim
+    permissions:
+      contents: read
+      packages: write
+      pull-requests: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js (with GitHub Packages registry)
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: "npm"
+          registry-url: "https://npm.pkg.github.com"
+          scope: "@brikdesigns"
+
+      - name: Resolve canary version
+        id: version
+        run: |
+          BASE=$(node -p "require('./package.json').version")
+          CANARY="${BASE%%-*}-canary.pr${{ github.event.pull_request.number }}.${{ github.run_id }}"
+          npm version "$CANARY" --no-git-tag-version
+          echo "canary=$CANARY" >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Publish under the canary dist-tag
+        # prepublishOnly (rm -rf dist + build:lib + check:esm) is the build.
+        run: npm publish --tag canary --access restricted
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Read dist-tags back
+        id: tags
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAGS=$(npm view @brikdesigns/bds dist-tags --json)
+          echo "$TAGS"
+          LATEST=$(echo "$TAGS" | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).latest")
+          CANARY=$(echo "$TAGS" | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).canary")
+          if [ "$CANARY" != "${{ steps.version.outputs.canary }}" ]; then
+            echo "::error::canary dist-tag is $CANARY, expected ${{ steps.version.outputs.canary }}"
+            exit 1
+          fi
+          case "$LATEST" in
+            *-canary.*) echo "::error::latest moved to a canary version ($LATEST)"; exit 1 ;;
+          esac
+          echo "latest=$LATEST" >> "$GITHUB_OUTPUT"
+
+      - name: Comment the install command
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr comment "${{ github.event.pull_request.number }}" --body "Canary published: \`@brikdesigns/bds@${{ steps.version.outputs.canary }}\` (dist-tag \`canary\`; \`latest\` is still \`${{ steps.tags.outputs.latest }}\`). For a portal **deploy preview only** — a portal PR to \`staging\` that pins it is refused."

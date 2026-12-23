@@ -59,6 +59,13 @@ fresh.
      consumer install command. No manual note-cutting — the tag push is the record
      gesture. Idempotent: re-runs skip an already-created Release.
 
+**Canary build for a portal deploy preview.** Label a same-repo BDS PR
+`release:canary`; [`canary.yml`](../.github/workflows/canary.yml) publishes
+`<version>-canary.pr<N>.<run>` under the `canary` dist-tag, leaves `latest`
+alone, and comments the install command on the PR. A portal deploy preview
+may pin it; a portal PR to `staging` that pins one is refused. Fork PRs
+never publish.
+
 5. **Bump consumers: propagate opens the PRs; never hand-bump.**
    [`scripts/propagate.sh`](../scripts/propagate.sh) opens one bump PR per
    consumer in `NPM_CONSUMERS` (less `FROZEN_CONSUMERS`), plus the brik-llm
