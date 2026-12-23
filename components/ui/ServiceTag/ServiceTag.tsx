@@ -1,7 +1,8 @@
 import { type HTMLAttributes, type ReactNode } from 'react';
 import { bdsClass } from '../../utils';
 import { categoryConfig, resolveServiceIcon, type ServiceLine, type ServiceTagSize } from './service-config';
-import { SERVICE_ICON_SVGS } from './service-icons.generated';
+import { Icon } from '../Icon';
+import { SERVICE_GLYPHS } from './service-glyphs';
 import './ServiceTag.css';
 
 export type ServiceTagVariant = 'text' | 'icon-text' | 'icon' | 'dot';
@@ -41,10 +42,9 @@ export interface ServiceTagProps extends Omit<HTMLAttributes<HTMLSpanElement>, '
 
 // bds-lint-ignore — component-level icon px sizes. Code/Storybook is the source
 // of truth for components; Figma is a visual reference only (and uses Font
-// Awesome glyphs, not our Iconify set), so these are not Figma-driven.
-// Glyphs are filled 20×20 SVGs whose `viewBox` crops the built-in inset, so the
-// painted mark fills the box. Sizes sit just under the label's font-size (10 / 14
-// / 16px at sm / md / lg) so the glyph reads as a leading mark, not a second
+// Awesome glyphs, not our Phosphor set), so these are not Figma-driven.
+// Glyphs are Phosphor icons through <Icon>, sized by width/height. Sizes sit
+// just under the label's font-size (10 / 14 / 16px at sm / md / lg) so the glyph reads as a leading mark, not a second
 // word-sized element (#1704).
 const tagIconSizeMap: Record<ServiceTagSize, number> = { sm: 10, md: 12, lg: 14 };
 
@@ -172,31 +172,27 @@ export function ServiceTag({
 }
 
 /**
- * ServiceTagIcon — the per-service glyph, rendered as an inline SVG bundled by
- * BDS (#1242). The glyph markup ships in `service-icons.generated.ts`, so it
- * paints on first render with no fetch and no possible 404 — resolution always
- * yields a bundled key. `fill="currentColor"` recolors the mark to the tag's
- * service text token (replacing the old mask-image recolor; #574).
- *
- * The source marks are 20×20 with a ~30% symmetric transparent inset; the
- * `3 3 14 14` viewBox crops that padding so the visible glyph fills the box
- * (the SVG-native equivalent of the prior `mask-size: 140%`).
+ * ServiceTagIcon — the per-service glyph: a Phosphor icon through BDS `<Icon>`
+ * (#1888). Every `ph:*` name in `SERVICE_GLYPHS` is in the offline subset, so it
+ * paints on first render with no fetch, and resolution always yields a key in
+ * that map (#1242). The icon draws in `currentColor`, the tag's service text
+ * token (#574), at the BDS default weight.
  */
 function ServiceTagIcon({ glyph, size }: { glyph: string; size: number }) {
-  const svg = SERVICE_ICON_SVGS[glyph];
-  if (!svg) return null;
+  const icon = SERVICE_GLYPHS[glyph];
+  if (!icon) return null;
   return (
-    <svg
+    <Icon
+      icon={icon}
       aria-hidden
       focusable={false}
       className="bds-service-tag__icon"
       width={size}
       height={size}
-      viewBox="3 3 14 14"
-      fill="currentColor"
-      // Trusted, build-time-bundled markup from ServiceTag/icons/*/*.svg — never
-      // user input. Inlined (not a URL) so the glyph paints with no network.
-      dangerouslySetInnerHTML={{ __html: svg }}
+      // Paint on the server too: without `ssr` Iconify renders an empty <span>
+      // until mount, so server-rendered and non-hydrated tags would lose the
+      // glyph. The data is bundled, so the client renders the same markup.
+      ssr
     />
   );
 }

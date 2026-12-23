@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ServiceTag } from './ServiceTag';
 import { SERVICE_LINES, SERVICE_LINE_GLYPH_PREFIX } from './service-config';
-import { SERVICE_ICON_SVGS } from './service-icons.generated';
+import { SERVICE_GLYPHS } from './service-glyphs';
 
 /* ─── Meta ────────────────────────────────────────────────────── */
 
@@ -93,7 +93,7 @@ export const BackOffice: Story = {
 };
 
 /* ═══════════════════════════════════════════════════════════════
-   BUNDLED GLYPH SET (Q4) — every key in SERVICE_ICON_SVGS
+   BUNDLED GLYPH SET (Q4) — every key in SERVICE_GLYPHS
    ═══════════════════════════════════════════════════════════════ */
 
 const captionStyle = {
@@ -104,7 +104,7 @@ const captionStyle = {
 
 /**
  * bds-lint-ignore — Q4 catalogue, not an axis gallery: the generated glyph set
- * is a data table (one cell per `SERVICE_ICON_SVGS` key), so one story per key
+ * is a data table (one cell per `SERVICE_GLYPHS` key), so one story per key
  * is not an option. Each glyph is painted through `ServiceTag` itself — the
  * glyph's own `serviceName` — so a key that stops resolving shows up as a
  * line-default glyph in the visual gate, not as a silent gap (#1254).
@@ -116,7 +116,7 @@ export const BundledGlyphs: Story = {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--bds-gap-lg)' }}>
       {SERVICE_LINES.map((line) => {
         const prefix = `${SERVICE_LINE_GLYPH_PREFIX[line]}-`;
-        const keys = Object.keys(SERVICE_ICON_SVGS).filter((key) => key.startsWith(prefix));
+        const keys = Object.keys(SERVICE_GLYPHS).filter((key) => key.startsWith(prefix));
         return (
           <section key={line} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--bds-gap-md)' }}>
             <ServiceTag category={line} variant="text" />

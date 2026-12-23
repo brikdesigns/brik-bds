@@ -83,16 +83,16 @@ Each `category` maps to a dedicated color:
 
 ## Icon resolution
 
-The `serviceName` prop resolves to an SVG icon via two mechanisms:
+The `serviceName` prop resolves to a glyph key via two mechanisms:
 
-- **Explicit overrides** — common service names map directly to icon files (e.g. "Premium Logo Design" resolves to `brand-logo.svg`)
-- **Normalization** — service names are lowercased and hyphenated, then prefixed by category (e.g. "Brand Guidelines" resolves to `brand-guidelines.svg`)
+- **Explicit overrides** — common service names map directly to a key (e.g. "Premium Logo Design" resolves to `brand-logo`)
+- **Normalization** — service names are lowercased and hyphenated, then prefixed by category (e.g. "Brand Guidelines" resolves to `brand-guidelines`)
 
-Icons are bundled at build time from `components/ui/ServiceTag/icons/[category]/` (`service-icons.generated.ts`), so resolution always yields a glyph — a category tag with no `serviceName` falls back to the service-line default rather than rendering an empty box.
+Each key maps to a Phosphor icon in `components/ui/ServiceTag/service-glyphs.ts`, rendered through `<Icon>` from BDS's offline icon bundle, so resolution always yields a glyph — a category tag with no `serviceName` falls back to the service-line default rather than rendering an empty box.
 
 ### Coloring
 
-The glyph is an inline SVG painted with `fill="currentColor"`, so it inherits the tag's service text token (`--text-service-{name}`) and retones correctly in both `brik-light` and `brik-dark` — the icon always matches the label. To recolor an icon in a custom context, set `color` on the parent and the glyph follows.
+The glyph is a Phosphor icon painted in `currentColor`, so it inherits the tag's service text token (`--text-service-{name}`) and retones correctly in both `brik-light` and `brik-dark` — the icon always matches the label. To recolor an icon in a custom context, set `color` on the parent and the glyph follows.
 
 ### Custom glyph
 

@@ -84,11 +84,10 @@ Status icons use the unweighted outline name and a text token that carries the t
 
 ### Service-line glyphs
 
-[ServiceTag](/docs/components/service-tag)'s per-service glyphs are **not** Phosphor icons — they're custom SVG assets under `components/ui/ServiceTag/icons/`. They render via CSS `mask-image` with `background-color: currentColor` (not `<img src>`), so the fill is CSS-recolorable and inherits the tag's service text token:
+[ServiceTag](/docs/components/service-tag)'s per-service glyphs are Phosphor icons like every other BDS icon. Each glyph key maps to a `ph:` name in `components/ui/ServiceTag/service-glyphs.ts` and renders through `<Icon>`, so it is bundled offline and paints in `currentColor`, inheriting the tag's service text token:
 
 ```css
 .bds-service-tag--marketing { color: var(--bds-text-service-marketing-on-light); }
-.bds-service-tag__icon      { background-color: currentColor; /* masked glyph */ }
 ```
 
-Each service line carries a mode-aware `--text-service-{line}-on-light` / `-on-dark` pair (`brand`, `marketing`, `information`, `product`, `back-office`), so the glyph retones per theme. Reach for `ServiceTag` rather than a raw `<img>` whenever you need a service-line glyph — Phosphor does not cover every icon need.
+Each service line carries a mode-aware `--text-service-{line}-on-light` / `-on-dark` pair (`brand`, `marketing`, `information`, `product`, `back-office`), so the glyph retones per theme. Reach for `ServiceTag` rather than a raw `<Icon>` whenever you need a service-line glyph, so the name-to-glyph mapping stays in one place.
