@@ -3,6 +3,8 @@ title: Modal
 description: Portal-rendered dialog overlay with backdrop, escape key, and scroll lock. Five sizes plus a confirm preset.
 ---
 
+<PlatformTag platform="both" note="Styles only on the web: open/close and focus handling need the React component." />
+
 import { Callout } from 'fumadocs-ui/components/callout';
 
 Modal is the canonical dialog overlay. Portal-rendered (escapes the source DOM), backdrop with optional click-to-close, Escape key dismissal, scroll lock on the underlying page. Five sizes plus a `preset="confirm"` for destructive/confirmation flows.

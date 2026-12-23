@@ -3,6 +3,8 @@ title: Data Section
 description: Page-side wrapper for a titled block of read-mode data. Pairs heading + subtitle + actions slot.
 ---
 
+<PlatformTag platform="product" />
+
 import { Callout } from 'fumadocs-ui/components/callout';
 
 DataSection is the page analog to [SheetSection](/docs/components/sheet-section). Where SheetSection uses an uppercase label heading appropriate inside a sheet, **DataSection uses a real section title in the page outline**. Pairs a heading-tier title with optional subtitle + actions slot (typically a `[View]/[Edit]` toggle), then yields the body to whatever composes inside — usually a `<FieldGrid>` of `<Field>`s.

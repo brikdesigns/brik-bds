@@ -3,6 +3,8 @@ title: Collapsible
 description: A progressive-disclosure section — a header with a section label, title, and +/− toggle that reveals content. Radix-backed for correct aria and keyboard handling.
 ---
 
+<PlatformTag platform="both" note="Styles only on the web: expand/collapse behaviour needs the React component." />
+
 import { Callout } from 'fumadocs-ui/components/callout';
 
 Collapsible is a single expandable section: a clickable header (optional section label + title + `+`/`−` toggle) that reveals its content. It wraps `@radix-ui/react-collapsible`, so `aria-expanded`, keyboard activation, and focus management are correct out of the box. It supports uncontrolled (`defaultOpen`) and controlled (`isOpen` + `onOpenChange`) modes.

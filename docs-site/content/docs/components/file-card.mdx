@@ -3,6 +3,8 @@ title: File Card
 description: The populated state of a file upload — one asset shown as a card with preview, filename, metadata, and Replace / Delete actions. Pairs with FileUploader.
 ---
 
+<PlatformTag platform="product" />
+
 import { Callout } from 'fumadocs-ui/components/callout';
 
 FileCard is the *populated* state of a file upload: one uploaded asset rendered as a card surface with a preview thumbnail, filename, optional metadata line, an optional open-in-new-tab link, and an action row with optional Replace / Delete buttons. It composes alongside [FileUploader](/docs/components/file-uploader), which owns the empty dropzone state. The `aspectRatio` slug consumes the `--aspect-*` token family so a CMS encodes the target image shape once and the same slug feeds [Frame](/docs/components/frame) on the consumer side.

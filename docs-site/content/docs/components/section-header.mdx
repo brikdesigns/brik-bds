@@ -3,6 +3,8 @@ title: Section Header
 description: Centered, measure-capped section intro — composes ContentBlock and adds the horizontal measure that groups a title + description inside a band.
 ---
 
+<PlatformTag platform="both" />
+
 import { Callout } from 'fumadocs-ui/components/callout';
 
 SectionHeader is the section intro that sits above a card grid, a CTA band, or a hero: an eyebrow / title / description, centered and capped to a readable width. It composes [ContentBlock](/docs/components/content-block) for the vertical slot rhythm ([ADR-023](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-023-content-blocks-and-prose-rhythm.md)) and adds the one thing ContentBlock deliberately does not own — the horizontal **measure** and alignment that group the intro inside its band. See [ADR-032](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-032-section-header-and-content-measure.md).

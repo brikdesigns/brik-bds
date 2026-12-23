@@ -3,6 +3,8 @@ title: Content Block
 description: Fixed-slot Block-layer unit — title, subtitle, description, and actions, each independently omittable.
 ---
 
+<PlatformTag platform="web" />
+
 import { Callout } from 'fumadocs-ui/components/callout';
 
 ContentBlock is a fixed-slot Block-layer unit for named content with a known shape: `title` / `subtitle` / `description` / `actions`, each independently omittable. It owns the vertical rhythm BETWEEN its own slots — a tight gap ties `title` to `subtitle`, a medium gap separates the last text slot from `description`, and the same medium gap leads into `actions`. See [ADR-023](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-023-content-blocks-and-prose-rhythm.md).

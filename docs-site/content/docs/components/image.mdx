@@ -3,6 +3,8 @@ title: Image
 description: SEO- and CLS-aware img wrapper with aspect-ratio enforcement, lazy loading, and responsive srcset.
 ---
 
+<PlatformTag platform="both" />
+
 Image renders a semantic `<figure>` + `<img>` (+ optional `<figcaption>`). It lazy loads and async-decodes by default, locks the shape to the `--aspect-*` token family when `ratio` is set, and passes `srcset` / `sizes` through for responsive breakpoints.
 
 It owns the design-system constraints — shape, fit, and semantics. It is **not** an image-optimization layer: pair it with `next/image`, `@astrojs/image`, or a CDN for resizing and format negotiation.

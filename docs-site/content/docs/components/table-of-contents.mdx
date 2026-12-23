@@ -3,6 +3,8 @@ title: Table of Contents
 description: Sticky in-page section nav with scroll-spy. Links to on-page anchors, tracks the section in view via IntersectionObserver, and renders each entry as a NavItem.
 ---
 
+<PlatformTag platform="product" />
+
 import { Callout } from 'fumadocs-ui/components/callout';
 
 TableOfContents is a Navigation-family component for moving around a single long document — a sibling to [SubNavigation](/docs/components/sub-navigation). It takes an `items` array of `{ id, label }`, links each to an in-page `#{id}` anchor, and renders it as a [NavItem](/docs/components/nav-item) inside a `<nav>` landmark. It tracks the section currently in view with an `IntersectionObserver` and sticks within its column. Uncontrolled by default; pass `activeId` to own the active section yourself.
