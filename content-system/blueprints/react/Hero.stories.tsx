@@ -24,6 +24,7 @@ const meta: Meta<typeof Hero> = {
   },
   parameters: {
     layout: 'fullscreen',
+    canvas: 'section',
     docs: {
       description: {
         component:

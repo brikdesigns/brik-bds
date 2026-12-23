@@ -66,6 +66,7 @@ const meta: Meta<typeof HeroSplitImageCardOverlay> = {
   },
   parameters: {
     layout: 'fullscreen',
+    canvas: 'section',
     docs: {
       description: {
         component:

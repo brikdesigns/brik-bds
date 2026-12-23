@@ -20,6 +20,7 @@ const meta: Meta<typeof Narrative> = {
   },
   parameters: {
     layout: 'fullscreen',
+    canvas: 'section',
     docs: {
       description: {
         component:

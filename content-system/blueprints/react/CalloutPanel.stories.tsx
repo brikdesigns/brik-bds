@@ -21,6 +21,7 @@ const meta: Meta<typeof CalloutPanel> = {
   },
   parameters: {
     layout: 'fullscreen',
+    canvas: 'section',
     docs: {
       description: {
         component:

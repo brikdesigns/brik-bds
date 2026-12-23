@@ -63,6 +63,7 @@ const meta: Meta<typeof GalleryMasonry> = {
   },
   parameters: {
     layout: 'fullscreen',
+    canvas: 'section',
     docs: {
       description: {
         component:
