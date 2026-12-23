@@ -1,0 +1,58 @@
+---
+title: Industry Tag
+description: A Tag that names a customer's industry with one canonical icon and label.
+---
+
+IndustryTag names a customer's industry — SMB, Dental or Real Estate. It is a [Tag](/docs/components/tag) with the icon and label fixed per industry, so every surface renders an industry the same way and no consumer picks a glyph.
+
+## Use it for
+
+- The industry on a customer story card or company row
+- Any place a hand-picked `ph:*` icon sits beside an industry label
+
+## Import
+
+```tsx
+import { IndustryTag } from '@brikdesigns/bds';
+```
+
+## Variants
+
+### Industries
+
+<ComponentPreview code={`<BDS.IndustryTag industry="smb" />
+<BDS.IndustryTag industry="dental" />
+<BDS.IndustryTag industry="real-estate" />`}>
+  <div style={{ display: 'flex', gap: 'var(--bds-gap-md)', flexWrap: 'wrap' }}>
+    <BDS.IndustryTag industry="smb" />
+    <BDS.IndustryTag industry="dental" />
+    <BDS.IndustryTag industry="real-estate" />
+  </div>
+</ComponentPreview>
+
+`size`, `appearance`, `color` and `density` pass through to Tag.
+
+## When *not* to use
+
+- **Don't pass an icon or label.** Neither is a prop; they belong to the industry.
+- **Don't use it for a status.** That is a [Badge](/docs/components/badge).
+
+## Accessibility
+
+- At `size="xs"` the tag is icon-only; the industry label becomes its accessible name.
+- Otherwise the label is visible text and the icon is decorative.
+
+## API
+
+| Prop | Type | Default |
+|---|---|---|
+| `industry` | `'smb' \| 'dental' \| 'real-estate'` | — |
+| `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'` |
+| `appearance` | `'solid' \| 'subtle' \| 'outline'` | `'solid'` |
+| `color` | `'neutral' \| 'blue' \| 'green' \| 'orange' \| 'purple' \| 'yellow' \| 'red'` | `'neutral'` |
+| `density` | `'comfortable' \| 'compact'` | `'comfortable'` |
+
+## Related
+
+- [Tag](/docs/components/tag) — the primitive it composes
+- [Service Tag](/docs/components/service-tag) — the service-line sibling
