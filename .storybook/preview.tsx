@@ -34,6 +34,12 @@ import isChromatic from 'chromatic/isChromatic';
 // 7. Storybook overrides (Base mode spacing, UI fixes)
 import '../tokens/figma-tokens.css';
 import '../tokens/figma-tokens-dark.css';
+// Expression modes — scoped to [data-mode-*] attributes, so inert until a story sets one (#3722)
+import '../tokens/modes-borderradius.css';
+import '../tokens/modes-borderwidth.css';
+import '../tokens/modes-spacing.css';
+import '../tokens/modes-typography.css';
+import '../tokens/modes-width.css';
 import '../tokens/gap-fills.css';
 import '../tokens/layout-fluid.css';
 import '../tokens/ratios.css';
