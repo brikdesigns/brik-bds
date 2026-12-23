@@ -12,7 +12,7 @@
  * ship are outside that list (`--font-size-100`, `--gap-md`, `--ease-spring`).
  * Nothing said whether those were drift or a second legitimate formula, so
  * brik-bds#1910 axis 3 could not be answered and the naming ADR could not be
- * written. The verdict, recorded in token-anatomy § Non-color anatomy: they are
+ * written. The verdict, recorded in non-color-token-anatomy: they are
  * a second formula — `--{property}-{step}` at Tier 2, `--{role}-{step}` at
  * Tier 3 — and a short list of genuine drift.
  *
@@ -34,7 +34,7 @@
  * A slot is green four ways:
  *   • `family: 'color'`    — the intent formula token-anatomy already documents
  *   • `family: 'property'` / `'role'` / `'component'` — the second formula,
- *     documented in § Non-color anatomy; the slot name must appear there
+ *     documented in non-color-token-anatomy; the slot name must appear there
  *   • an entry in DRIFT_BACKLOG (slot → tracking issue) — known drift, still
  *     shipping, visible on the board rather than silently green
  *   • a member of SLOTLESS_EXCEPTIONS — decided carve-out, no rename owed
@@ -128,7 +128,7 @@ const COMPONENT_KNOB_STEMS = new Set(['slider', 'subnav', 'pageheader']);
 
 const SLOTLESS_EXCEPTIONS = new Set(['web', 'tablet', 'mobile']);
 
-const DOC_PATH = path.join('docs-site', 'content', 'docs', 'foundation', 'token-anatomy.mdx');
+const DOC_PATH = path.join('docs-site', 'content', 'docs', 'foundation', 'non-color-token-anatomy.mdx');
 
 /** Strip comments but keep byte offsets stable so line numbers stay true. */
 function blankComments(src) {
@@ -245,8 +245,8 @@ function analyse(cssPath) {
 }
 
 /**
- * A registered non-colour slot must be NAMED in token-anatomy. The colour
- * purposes are already in the § Anatomy table; the second formula's slots have
+ * A registered non-colour slot must be NAMED in non-color-token-anatomy. The colour
+ * purposes are in token-anatomy § Anatomy; the second formula's slots have
  * to be written down too, or the doc drifts back to describing half a system.
  */
 function undocumentedSlots(slots) {
@@ -346,12 +346,12 @@ function main() {
     console.error('');
     if (unregistered.length > 0) {
       console.error(`${unregistered.length} token(s) in ${new Set(unregistered.map((u) => u.slot)).size} unregistered slot(s).`);
-      console.error('Add the slot to SLOT_REGISTRY (and document it in token-anatomy) if it is');
+      console.error('Add the slot to SLOT_REGISTRY (and document it in non-color-token-anatomy) if it is');
       console.error('legitimate, or to DRIFT_BACKLOG (slot → issue number) if it is a rename owed.');
     }
     if (doc.missing.length > 0) {
       console.error(`${doc.missing.length} registered slot(s) missing from the docs. Add them to`);
-      console.error(`${DOC_PATH} § Non-color anatomy.`);
+      console.error(`${DOC_PATH} (Primitive tier scales or Semantic tier roles).`);
     }
     process.exit(1);
   }

@@ -24,7 +24,7 @@
  *     the blind spot ADR-028 § Consequences pt-2 documents (brik-bds#1687).
  *
  * Source of truth: tokens/contrast-pairings.json (also feeds the Storybook
- * ContrastCompliance dashboard, the foundation/color-pairings.mdx matrix, and
+ * ContrastCompliance dashboard, the foundation/contrast-matrix.mdx matrix, and
  * the resolved set lint-consumer-pairings reads).
  *
  * Usage:

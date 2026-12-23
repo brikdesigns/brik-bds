@@ -10,7 +10,7 @@ Spacing tokens control padding, margins, and gaps. Each token answers to exactly
 
 | Axis | Tokens | Varies with |
 |---|---|---|
-| **Density** | `--padding-*`, `--gap-*` | `[data-mode-spacing]` on `:root`. One value at every viewport unless the site opts into `[data-mode-spacing-mobile]` ([device map](/docs/getting-started/cascade#device-to-mode-map)) |
+| **Density** | `--padding-*`, `--gap-*` | `[data-mode-spacing]` on `:root`. One value at every viewport unless the site opts into `[data-mode-spacing-mobile]` ([device map](/docs/getting-started/modes#device-to-mode-map)) |
 | **Device** | `--bds-page-inset`, `--bds-section-padding-block` (the [layout tier](#layout-tier)) | Viewport width — fluid from mobile to desktop, never by density |
 
 No token takes a per-device value of its own, so density modes and device modes never multiply ([ADR-042](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-042-layout-tier-device-clamp.md)).

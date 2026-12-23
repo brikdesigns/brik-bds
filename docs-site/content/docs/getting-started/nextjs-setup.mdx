@@ -1,0 +1,164 @@
+---
+title: Next.js Setup
+description: Wire BDS into a Next.js App Router product app — fonts, token cascade, theme provider, anti-FOUC, and client-side routing.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+Next.js is the render target for product apps that sign users in and write to Supabase. The reference repo is [`brik-client-portal`](https://github.com/brikdesigns/brik-client-portal).
+
+Read [Installation](/docs/getting-started/installation) first for the bare-minimum cascade. This page adds what Next.js needs on top.
+
+## 1. Install
+
+```bash
+npm install @brikdesigns/bds
+```
+
+## 2. Fonts
+
+BDS does not ship fonts. Load them via `next/font` in `src/lib/fonts.ts` and expose CSS variables that the BDS `--font-family-*` tokens can consume:
+
+```ts
+// src/lib/fonts.ts
+import { Poppins } from 'next/font/google';
+
+export const poppins = Poppins({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-poppins',
+  display: 'swap',
+});
+```
+
+## 3. Token cascade in globals.css
+
+```css
+/* src/app/globals.css */
+
+/* Declare the layer order first — before any @import. */
+@layer bds-reset, bds-tokens, bds-components, client-theme, client-overrides;
+
+/* 1. BDS canon — never edit. tokens.css ships unlayered; layer() places it. */
+@import '@brikdesigns/bds/tokens.css' layer(bds-tokens);
+@import '@brikdesigns/bds/styles.css'  layer(bds-components);
+
+/* 2. Your brand override (same token names, brand values). */
+@import '../styles/theme-{client}.css'  layer(client-theme);
+```
+
+For the override matrix and a minimal `theme-{client}.css` template, see [Client Themes](/docs/theming/client-themes).
+
+Don't reach for `var(--bds-text-primary)` directly in TSX — wrap tokens in typed primitives (`src/lib/tokens.ts` + `src/lib/styles.ts`) so editor autocomplete catches typos at write-time. Full pattern: [React composition layer](/docs/getting-started/react-composition).
+
+## 4. Root layout
+
+The portal pattern: `next/font` body class, anti-FOUC theme-init script, and a thin consumer-side `BDSProvider` (your own file, not a BDS export) wrapping `ThemeProvider` from `@brikdesigns/bds`.
+
+```tsx
+// src/app/layout.tsx
+import type { Metadata } from 'next';
+import { poppins } from '@/lib/fonts';
+import { BDSProvider } from '@/components/bds-provider';
+import './globals.css';
+
+export const metadata: Metadata = {
+  title: 'My App',
+  description: '...',
+};
+
+// Anti-FOUC — runs before first paint so dark mode doesn't flash.
+const themeInitScript = `
+(function() {
+  try {
+    var saved = localStorage.getItem('theme');
+    var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+  } catch (e) { /* private browsing — defaults are fine */ }
+})();
+`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className={`body ${poppins.variable} ${poppins.className}`}>
+        <BDSProvider>{children}</BDSProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+```tsx
+// src/components/bds-provider.tsx
+'use client';
+
+import { ThemeProvider } from '@brikdesigns/bds';
+
+export function BDSProvider({ children }: { children: React.ReactNode }) {
+  return (
+    <ThemeProvider
+      initialTheme={{ themeNumber: 'brik' }}
+      persist={false}
+      applyToBody={false}
+    >
+      {children}
+    </ThemeProvider>
+  );
+}
+```
+
+`applyToBody={false}` prevents `ThemeProvider` from setting a `theme-X` class on `<body>` — your app uses your own brand tokens, not the eight numbered web-store themes.
+
+## 5. Tailwind v3 bridge
+
+Tailwind v3's preflight outputs unlayered resets that beat BDS's `@layer bds-components` rules. If you use Tailwind, add this once in `globals.css`:
+
+```css
+/* Lets BDS components keep their layered styles even though Tailwind preflight is unlayered. */
+[class*="bds-"] {
+  all: revert-layer;
+}
+```
+
+Skip this block if you don't use Tailwind.
+
+## 6. Motion
+
+The lightweight tier (token-driven CSS animations) is automatically available. Product apps rarely escalate beyond it. See [Motion → Tiers](/docs/motion/tiers).
+
+## 7. Client-side routing
+
+BDS navigation components (`SidebarNavigation`, `SubNavigation`, `NavItem`) render a bare `<a>` by default, which triggers a **full-page reload** on every click in Next.js. Pass `next/link` as `linkComponent` so nav items route client-side and prefetch:
+
+```tsx
+import Link from 'next/link';
+import { SidebarNavigation } from '@brikdesigns/bds';
+
+<SidebarNavigation linkComponent={Link} navItems={navItems} logo={logo} />;
+```
+
+`next/link` satisfies the `BdsLinkComponent` contract (`{ href: string }` + standard anchor props) with no wrapper. Items that are `disabled` or have no `href` fall back to `<a>` automatically. See [ADR-012](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-012-link-component-escape-hatch.md). (react-router's `to`-based `NavLink` needs a one-line `href`→`to` adapter.)
+
+## Common Next.js gotchas
+
+For setup failures listed by symptom (a dark-mode flash, Tailwind resets, a theme that won't apply), see [Troubleshooting](/docs/getting-started/troubleshooting).
+
+<Callout type="warn">
+  **Don't import BDS components into Server Components without a `'use client'` boundary.** Most BDS components carry React hooks. Wrap interactive UI in a client component (the `BDSProvider` is one).
+</Callout>
+
+<Callout type="warn">
+  **`metadata.themeColor` belongs on a per-route export**, not in `app/layout.tsx`'s `metadata` object — Next 15+ moves it to the `generateViewport` API.
+</Callout>
+
+## Related
+
+- [Framework Guides](/docs/getting-started/framework-guides) — which render target to pick
+- [Astro Setup](/docs/getting-started/astro-setup) — the marketing-site counterpart
+- [React Composition](/docs/getting-started/react-composition) — typed token primitives for TSX
+- [Troubleshooting](/docs/getting-started/troubleshooting) — setup failures by symptom

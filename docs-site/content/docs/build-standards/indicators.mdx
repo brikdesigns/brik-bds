@@ -57,7 +57,7 @@ Carbon names four kinds of tag ([Tag usage](https://carbondesignsystem.com/compo
 | Selectable | switches the whole pill on and off, often to filter data | [`FilterToggle`](/docs/components/filter-toggle) — a native `<button aria-pressed>` ([ADR-045](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-045-selection-semantics-follow-cardinality.md)) |
 | Operational | discloses overflow | no component yet — build one only when a consumer needs it |
 
-A `Chip` painted `primary` looks selected but carries no `aria-pressed`, so a screen reader hears no state. Selection is `FilterToggle`'s job; [Interaction states § Selectable](/docs/foundation/interaction-states#selectable) keeps it to one source.
+A `Chip` painted `primary` looks selected but carries no `aria-pressed`, so a screen reader hears no state. Selection is `FilterToggle`'s job; [Selection States](/docs/foundation/selection-states) keeps it to one source.
 
 ## A pill never navigates
 

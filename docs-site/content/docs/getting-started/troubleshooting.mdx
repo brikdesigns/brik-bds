@@ -11,7 +11,7 @@ Most setup failures trace back to the token cascade. Each entry below names the 
 
 **Cause.** `data-theme` is set on `<html>` after first paint, by a React effect or a deferred script, so the browser renders the default light tokens first.
 
-**Fix.** Set `data-theme` from an inline `<script>` in `<head>` that runs before first paint. Next.js: the `themeInitScript` in [Framework guides → Root layout](/docs/getting-started/framework-guides#4-root-layout). Astro: the same pattern, described in [Framework guides → Theme and mode switches](/docs/getting-started/framework-guides#5-theme-and-mode-switches).
+**Fix.** Set `data-theme` from an inline `<script>` in `<head>` that runs before first paint. Next.js: the `themeInitScript` in [Next.js Setup → Root layout](/docs/getting-started/nextjs-setup#4-root-layout). Astro: the same pattern, described in [Astro Setup → Theme and mode switches](/docs/getting-started/astro-setup#5-theme-and-mode-switches).
 
 ## Tailwind resets BDS components
 
@@ -19,7 +19,7 @@ Most setup failures trace back to the token cascade. Each entry below names the 
 
 **Cause.** Tailwind v3's preflight ships unlayered resets. Unlayered CSS beats every named layer, including `@layer bds-components`.
 
-**Fix.** Add the one-rule `revert-layer` bridge from [Framework guides → Tailwind v3 bridge](/docs/getting-started/framework-guides#5-tailwind-v3-bridge).
+**Fix.** Add the one-rule `revert-layer` bridge from [Next.js Setup → Tailwind v3 bridge](/docs/getting-started/nextjs-setup#5-tailwind-v3-bridge).
 
 ## Your own reset strips BDS buttons
 
@@ -27,7 +27,7 @@ Most setup failures trace back to the token cascade. Each entry below names the 
 
 **Cause.** The site's reset (`*{padding:0}`, `button{background:none}`) is unlayered. Unlayered CSS beats every named layer, including `@layer bds-components` (brikdesigns/vale-partners#308).
 
-**Fix.** Move the reset into `@layer bds-reset`, and declare the layer order first: the `@layer` statement in [Installation → Wire the token cascade](/docs/getting-started/installation#wire-the-token-cascade), or `import '@brikdesigns/bds/layers.css'` as the first import in an Astro base layout ([Framework guides → Base layout](/docs/getting-started/framework-guides#4-base-layout)).
+**Fix.** Move the reset into `@layer bds-reset`, and declare the layer order first: the `@layer` statement in [Installation → Wire the token cascade](/docs/getting-started/installation#wire-the-token-cascade), or `import '@brikdesigns/bds/layers.css'` as the first import in an Astro base layout ([Astro Setup → Base layout](/docs/getting-started/astro-setup#4-base-layout)).
 
 ## Client theme never overrides BDS
 
@@ -50,7 +50,7 @@ Most setup failures trace back to the token cascade. Each entry below names the 
 | Astro import order | `theme-client.css` is not the last stylesheet imported in the base layout, so a BDS `:root` declaration wins |
 | Token redefinition | The client theme redefines a BDS token under a different name, which nothing reads |
 
-**Fix.** Walk the four binding requirements in [the adoption contract](/docs/getting-started/adoption-contract#the-four-requirements). The [HTML attribute switchboard](/docs/getting-started/cascade#html-attribute-switchboard) lists every attribute and where it goes, and [Theme overrides → What each theme overrides](/docs/theming/theme-overrides#what-each-theme-overrides) lists the token names a theme overrides.
+**Fix.** Walk the four binding requirements in [the adoption contract](/docs/getting-started/adoption-contract#the-four-requirements). The [HTML attribute switchboard](/docs/getting-started/modes#html-attribute-switchboard) lists every attribute and where it goes, and [Theme overrides → What each theme overrides](/docs/theming/theme-overrides#what-each-theme-overrides) lists the token names a theme overrides.
 
 ## Related
 

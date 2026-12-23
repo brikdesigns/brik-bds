@@ -1,11 +1,13 @@
 ---
 title: The Cascade
-description: How BDS tokens flow from Library → CSS Layer → consumer. Seven disambiguated concepts (Anatomy, ID, Tier, Library, Layer, Mode, Tenet) keep the system from drifting.
+description: How BDS tokens flow from Library to CSS layer to consumer — the layer order every consumer declares and the files the token bundle ships.
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout';
 
-BDS resolves tokens through a strict cascade: **Libraries** define values, **Tiers** stack abstractions, **Layers** order the CSS @layer at runtime, and **Modes** vary values on orthogonal axes. Every consumer (portal, brikdesigns, every client site) follows the same path. Six words for six independent concepts — see [Token Anatomy](/docs/foundation/token-anatomy) for the full disambiguation map.
+BDS resolves tokens through a strict cascade. **Libraries** define values, **Tiers** stack abstractions, **Layers** order the CSS `@layer` at runtime, and **Modes** vary values on independent axes. Every consumer (portal, brikdesigns, every client site) follows the same path.
+
+These are four of the seven concepts on [Token Anatomy](/docs/foundation/token-anatomy); each word means one thing.
 
 ## The 30-second overview
 
@@ -51,16 +53,18 @@ The four Layers, in cascade order (last wins), after the `bds-reset` slot that h
 
 ### What's in the BDS bundle
 
-`dist/tokens.css` (shipped via `@brikdesigns/bds/tokens.css`) concatenates, in order:
+`dist/tokens.css` (shipped via `@brikdesigns/bds/tokens.css`) concatenates these files in this order. All of them land in `bds-tokens`.
 
-| File | Lands in | Purpose |
-|---|---|---|
-| `figma-tokens.css` | `bds-tokens` | Foundations Library output — primitives + universal semantic defaults (light mode) |
-| `figma-tokens-dark.css` | `bds-tokens` | Foundations Library — dark mode (scoped to `:root[data-theme="dark"]`) |
-| `theme-brand-brik.generated.css` | `bds-tokens` | Brik's own Brand Kit baked into BDS (scoped to `.theme-brand-brik`), compiled from the Figma Brand Kit — present because Brik is BDS's first-party brand |
-| `modes-borderwidth.css`, `modes-spacing.css` | `bds-tokens` | Mode mode overrides (see [Modes](#modes) below) |
-| `gap-fills.css` | `bds-tokens` | Hand-authored bridge for tokens not yet in Figma — destined to migrate into Foundations Library |
-| `animations.css` | `bds-tokens` | Shared keyframes (`bds-spin`, `bds-pulse`, etc.) |
+| File | Purpose |
+|---|---|
+| `figma-tokens.css` | Foundations Library output — primitives and semantic defaults (light mode) |
+| `figma-tokens-dark.css` | Foundations Library dark mode, scoped to `:root[data-theme="dark"]` |
+| `theme-brand-brik.generated.css` | Brik's own Brand Kit, scoped to `.theme-brand-brik` — Brik is BDS's first-party brand |
+| `modes-borderwidth.css`, `modes-spacing.css`, `modes-typography.css`, `modes-borderradius.css` | Mode overrides (see [Modes](/docs/getting-started/modes)) |
+| `gap-fills.css` | Hand-authored bridge for tokens not yet in Figma |
+| `modes-width.css` | Width mode; follows `gap-fills.css` because it re-points a width it declares |
+| `layout-fluid.css`, `ratios.css`, `fluid-type.css` | Device-fluid layout band, aspect ratios, fluid type |
+| `animations.css` | Shared keyframes (`bds-spin`, `bds-pulse`, etc.) |
 
 <Callout type="warn">
   **Do not import these files directly** — they're internal to the bundle. Consumers import `@brikdesigns/bds/tokens.css` only. Deprecated or out-of-scope CSS:
@@ -70,111 +74,23 @@ The four Layers, in cascade order (last wins), after the `bds-reset` slot that h
 
 ### What lives in the client-theme layer
 
-A consumer's `theme-{client}.css` overrides Brand Kit-controlled semantic tokens. Full matrix in [Client Themes](/docs/theming/client-themes). Short version:
-
-| Token group | Per-client override? |
-|---|---|
-| Brand colors (`--bds-background-brand-primary`, `--bds-text-brand-primary`, `--bds-surface-brand-primary`, `--bds-border-brand-primary`) | **Required** |
-| Brand interaction states (`--bds-background-brand-primary-hover` / `-pressed`) | **Required if brand colors change** |
-| Page + surface neutrals (`--bds-page-primary`, `--bds-surface-primary`, `--bds-surface-secondary`) | **Recommended** |
-| Fonts (`--bds-font-family-heading` / `-body` / `-label`) | **Optional** |
-| Status (`--bds-background-positive` / `-negative` / `-warning`, etc.) | **Yes** if brand red/green/yellow clashes |
-| Extended status / shadows | **No** — system invariants |
+A consumer's `theme-{client}.css` overrides the Semantic tokens the Brand Kit controls. Which groups are required, recommended or fixed is in the [Overridability matrix](/docs/theming/theme-overrides#overridability-matrix).
 
 ## Theming dimensions
 
-CSS Layers handle the **values** cascade. But Theming as a whole composes across five independent **Theming Dimensions** (each a separate decision a client makes):
-
-| Theming Dimension | Decides | Where it lives |
-|---|---|---|
-| **Tokens** | Color / type / spacing values | Brand Kit Library → `theme-{client}.css` in `client-theme` Layer |
-| **Theme Mode** | Light or dark base — the only source of it | `company_profiles.theme_mode`; `<html data-theme>` |
-| **Atmospheres** | Ambient decoration — grain, vignettes, orbs, spotlights. No color; works in light and dark | `@brikdesigns/bds/atmospheres/{slug}.css` |
-| **Expression Modes** | Density and shape — spacing, radius, type, width, motion | `[data-mode-*]` on `:root` (`tokens/modes-*.css`) |
-| **Layout Archetypes** | Site-header + footer shape, scroll + drawer behavior | `<SiteHeader>` from blueprints; `SiteFooter` planned (v0.2) |
-
-Blueprints (section composition — hero / services / testimonials shapes) are not a Theming Dimension. They are authored in BDS, tagged by mood + industry, and rendered on the Astro rail ([ADR-037](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-037-astro-is-the-canonical-blueprint-rail.md)), React for CMS-backed sites.
-
-A client picks values for each Dimension independently. Different Dimensions == different decisions — composing nothing cross-couples. Full Theming Tenet overview at [Theming](/docs/theming).
-
-Blueprint **keys name layout only** — `card_grid`, `hero_split`, `cta_centered`. Content domain lives in the library entry's `industries` / `moods`, brand and atmosphere in tokens ([ADR-037](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-037-astro-is-the-canonical-blueprint-rail.md) §4). See [Blueprints](/docs/theming/blueprints) for the two-rail relationship.
-
-<Callout type="warn">
-  **Atmospheres decorate; tokens decide values.** Atmosphere CSS files MUST NOT override `--page-*`, `--surface-*`, `--background-*`, `--text-*`, or `--border-*` — those are Tokens-Dimension concerns. Atmosphere is for decorative-only properties (filters, masks, pseudo-element graphics, etc.).
-</Callout>
-
-## Sibling tenets
-
-The Theming Tenet handles per-client visual variation. Two peer Tenets handle the rest of what makes a client experience:
-
-- **Motion Tenet** — animation tokens (timing, easing, choreography) and motion behaviors. Canonical home: [Motion](/docs/motion).
-- **Content Tenet** — voice, tone, copy patterns, vocabularies (industries, brand voices, compliance). Canonical home: [Content System](/docs/content-system).
-
-Foundation, Theming, Motion, Content are the four **Tenets** of BDS. Tokens span Foundation (universal canon) and Theming (brand variation), but they're values inside the larger system, not the system itself.
+CSS layers order the **values**. Theming as a whole is five independent decisions a client makes: the [Theming Dimensions](/docs/theming#the-five-theming-dimensions). Motion and Content are sibling [Tenets](/docs/getting-started/glossary#the-four-tenets) with their own sections.
 
 ## Modes
 
-A Mode varies a token's *value* on a system-wide axis any consumer can toggle. Modes are **orthogonal** to Library, Layer, and Tier — every semantic token can have per-mode values without changing its name.
-
-```html
-<html data-theme="dark" data-mode-borderwidth="thick" data-mode-spacing="comfortable">
-```
-
-| Mode collection | Attribute | Default | Other values | Wired? |
-|---|---|---|---|---|
-| `color` | `data-theme` (legacy attribute) | `light` | `dark` | ✅ |
-| `borderwidth` | `data-mode-borderwidth` | `default` | `thin`, `thick` | ✅ |
-| `spacing` | `data-mode-spacing` | `default` | `compact`, `comfortable`, `spacious` | ✅ |
-| `border-radius` | `data-mode-radius` | `soft` | `sharp`, `round`, `pill` | ⏳ [#340](https://github.com/brikdesigns/brik-bds/issues/340) |
-| `typography` | `data-mode-typography` | `default` | `compact`, `comfortable`, `spacious`, `expressive` | ✅ `modes-typography.css` (heading-* only) |
-| `width` | `data-mode-width` | `contained` | `wide`, `full-bleed` | ✅ `modes-width.css` (re-points the band rungs `--bds-content-width-{sm,md,lg,xl}`; text rungs stay put) |
-| `breakpoint` | `data-mode-breakpoint` | `default` | — | ⏳ #340 |
-| `icon` | `data-mode-icon` | `solid` | `outline` | ⏳ #340 |
-
-Each wired mode emits a `tokens/modes-{collection}.css` file scoped via `[data-mode-{collection}="value"]`. Expression Modes are their own Theming Dimension, and are **not** a substitute for Brand Kit overrides (which change *values*, not modes).
-
-### Device-to-mode map
-
-`spacing` and `typography` take a second attribute that picks a mode below the tablet rung: `data-mode-spacing-mobile="compact"` and `data-mode-typography-mobile="compact"`. Set it on `<html>`, beside the site-wide mode.
-
-```html
-<html data-mode-spacing="comfortable" data-mode-spacing-mobile="compact">
-```
-
-Below the `tablet` breakpoint the page renders in `compact`; at tablet width and above it renders in `comfortable`. Any mode is a valid pick, `default` included. The build reads the breakpoint px from `breakpoint/default`, so the switch follows the Figma rung. A token a Brand Kit sets keeps its brand value at every width ([ADR-051](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-051-brand-kit-owns-shape-and-density-identity.md) § 4). Space between page regions is the [layout tier](/docs/foundation/spacing#layout-tier), not this switch.
-
-The `typography` axis is **heading-scale-variant selection**, not strictly density: `compact`/`comfortable`/`spacious` are uniform density steps, while `expressive` is a steeper modular curve (smaller small end, larger large end) for editorial / marketing surfaces. The variants are mutually exclusive — this axis owns `--heading-*` alone, so a second axis varying the same tokens is not added (it would collide on cascade order rather than compose). See [ADR-013](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-013-token-last-mile-enforce-contract-complete-emission.md) amendment 2026-06-21.
+The mode axes, the device-to-mode map and the `<html>` attribute switchboard are on [Modes](/docs/getting-started/modes).
 
 ## Color foundations vocabulary
 
-Semantic color tokens — the names components reference, and the only names a Brand Kit's `theme-{client}.css` should override:
-
-| Family | Concept | Examples |
-|---|---|---|
-| `--page-*` | Page canvas (body fill) | `--bds-page-primary`, `--bds-page-secondary`, `--bds-page-brand-primary` |
-| `--surface-*` | Surfaces resting on the page (cards, navs, panels) | `--bds-surface-primary`, `--bds-surface-secondary`, `--bds-surface-brand-primary` |
-| `--background-*` | Interactive backgrounds (buttons, status fills, accents) | `--bds-background-brand-primary`, `--bds-background-positive`, `--bds-background-input` |
-| `--text-*` | Type colors | `--bds-text-primary`, `--bds-text-brand-primary`, `--bds-text-on-color-dark` |
-| `--border-*` | Edge colors | `--bds-border-primary`, `--bds-border-brand-primary`, `--bds-border-input` |
-
-The word after the family is the **role**, and the role list is closed: it lives in [`tokens/naming-grammar.json`](https://github.com/brikdesigns/brik-bds/blob/main/tokens/naming-grammar.json) (`tiers.semantic.colorRoles`), derived from the names Figma emits. `lint-naming-canon` rule 5 rejects a colour Semantic whose role is off that list. A new role is a Figma variable plus a PR to that list, never a name invented in CSS.
-
-Full registry at [Color](/docs/foundation/color). Build output bundle: `dist/tokens.css`.
-
-<Callout type="warn">
-  **Names not in the registry are not real.** Inventing a `--surface-paper`, `--text-on-ink`, `-soft` / `-warm` modifier, or a `--theme-brik-*` / `--brand-{tier}` namespace creates parallel taxonomy drift. If you need a new token, add it to a Library first via Figma → Tokens Studio → Style Dictionary. See [Token Anatomy](/docs/foundation/token-anatomy) for the closed forms.
-</Callout>
+The colour families a Brand Kit overrides (`page`, `surface`, `background`, `text`, `border`) are on [Color Token Anatomy](/docs/foundation/color-token-anatomy#purposes).
 
 ## HTML attribute switchboard
 
-| Attribute | Values | Effect |
-|---|---|---|
-| `data-theme` | `light` (default) / `dark` | Color mode |
-| `data-mode-borderwidth` | `default` (omit) / `thin` / `thick` | Borderwidth mode |
-| `data-mode-spacing` | `default` (omit) / `compact` / `comfortable` / `spacious` | Spacing density mode |
-| `data-audience` / `data-service` / `data-department` | Per-site convention | Re-binds canonical brand tokens within a subtree (multi-brand pattern — see [Per-Audience Scope Binding](/docs/theming/scope-binding)) |
-
-Storybook's paintbrush toolbar sets `data-theme` automatically. React apps use `<ThemeProvider>`. Astro / Webflow / static consumers set attributes manually on `<html>`.
+The attribute table is on [Modes → HTML attribute switchboard](/docs/getting-started/modes#html-attribute-switchboard).
 
 ## The adoption contract
 
@@ -182,11 +98,11 @@ Every consumer wires this cascade the same way. The four requirements it must me
 
 ## Related
 
-- [Adoption contract](/docs/getting-started/adoption-contract) — the four requirements every consumer meets, and where they are enforced
-- [Token Anatomy](/docs/foundation/token-anatomy) — the six-concept disambiguation map + Tier abstraction stack
-- [Library architecture](/docs/getting-started/figma-library-architecture) — Foundations vs Brand Kit Libraries + the Style Dictionary pipeline
-- [Theming](/docs/theming) — full Theming Tenet (Tokens / Theme Mode / Atmospheres / Expression Modes / Layout Dimensions)
-- [Client Themes](/docs/theming/client-themes) — per-client override matrix + minimal `theme-{client}.css` template
-- [Atmospheres](/docs/theming/atmospheres) — the Atmospheres Dimension
+- [Adoption Contract](/docs/getting-started/adoption-contract) — the four requirements every consumer meets, and where they are enforced
+- [Token Anatomy](/docs/foundation/token-anatomy) — the seven concepts and the four tiers
+- [Modes](/docs/getting-started/modes) — mode axes and the `<html>` switchboard
+- [Library Architecture](/docs/getting-started/figma-library-architecture) — Foundations vs Brand Kit Libraries and the Style Dictionary pipeline
+- [Theming](/docs/theming) — the Theming Tenet and its five Dimensions
+- [Theme Overrides](/docs/theming/theme-overrides) — per-client override matrix
 - [Color](/docs/foundation/color) — full canonical color registry
 - [`tokens/CASCADE.md`](https://github.com/brikdesigns/brik-bds/blob/main/tokens/CASCADE.md) — file-level decision tree (cross-repo)

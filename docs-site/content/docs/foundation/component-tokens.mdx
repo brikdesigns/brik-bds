@@ -1,0 +1,42 @@
+---
+title: Component Tokens
+description: The Component-tier token — its --bds-{component}[-{part}]-{property} shape, the word rule for each segment, and the knob and runtime hook kinds.
+---
+
+{/* cascade-vocab-ok:start — the abstraction Tier stack, not the CSS cascade */}
+
+A Component token is Tier 4 of the [token stack](/docs/foundation/token-anatomy#tier): a hook one component reads, resolving to a Semantic.
+
+## Shape and segments
+
+The Component tier is `--bds-{component}[-{part}]-{property}`, the only sanctioned Component namespace ([ADR-014](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-014-component-token-hook-namespace.md)). The word lists live in the grammar file § `segments`; `scripts/lint-tokens.js` (`tier4-shape`) enforces them.
+
+| Segment | Rule | ✅ | ❌ |
+|---|---|---|---|
+| `{component}` | The full kebab-case component or blueprint name | `--bds-sub-navigation-*` | `--bds-subnav-*` |
+| `{part}` (optional) | A sub-element; never a prop, position or state word | `--bds-slider-thumb-shadow` | `-sticky-`, `-end-`, `-hover-` |
+| `{property}` | The styled aspect, never a role | `--bds-social-icon-platform-color` | `--bds-social-icon-brand` |
+| Every segment | Full words; short forms only `cta`, `ghl`, `dns`, `x`, `y`; a T-shirt step sits in a step slot | `-background` | `-bg`, `-pad`, `-nav` |
+
+## Hook kinds
+
+A Tier 4 token is one of two kinds, registered in `manifest/tier4-hooks.json` (`npm run tier4:registry`):
+
+| Kind | What it is | Rule |
+|---|---|---|
+| `knob` | A hook a consumer sets to re-skin one instance | Resolves to a Semantic; its fallback is a Semantic, never a literal |
+| `runtime` | A value the component's JS sets (`--bds-slider-percent`) | Computed from a Semantic; a consumer override is lost on render |
+
+`lint-tokens.js` fails a hook that is unregistered, misshaped, unread or stale (#2651).
+
+## No consumer namespace
+
+There is no consumer-authored Component namespace ([ADR-034](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-034-token-tier-derived-tokens-and-consumer-namespace.md)): a consumer restyles BDS through a hook or variant, and its own markup with plain local CSS.
+
+{/* cascade-vocab-ok:end */}
+
+## Related
+
+- [Token Anatomy](/docs/foundation/token-anatomy) — the seven concepts and the four tiers
+- [Color Token Anatomy](/docs/foundation/color-token-anatomy) — the Semantic colour names a hook resolves to
+- [ADR-014](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-014-component-token-hook-namespace.md) — the Component hook namespace

@@ -1,0 +1,56 @@
+---
+title: Modes
+description: The mode axes a consumer toggles on <html> — colour, border width, spacing, radius, typography, width — plus the device-to-mode map and attribute switchboard.
+---
+
+A Mode varies a token's *value* on a system-wide axis any consumer can toggle. Modes are independent of Library, Layer and Tier: a semantic token can carry a value per mode without changing its name.
+
+## Mode collections
+
+```html
+<html data-theme="dark" data-mode-borderwidth="thick" data-mode-spacing="comfortable">
+```
+
+| Mode collection | Attribute | Default | Other values | Wired? |
+|---|---|---|---|---|
+| `color` | `data-theme` (legacy attribute) | `light` | `dark` | ✅ |
+| `borderwidth` | `data-mode-borderwidth` | `default` | `thin`, `thick` | ✅ |
+| `spacing` | `data-mode-spacing` | `default` | `compact`, `comfortable`, `spacious` | ✅ |
+| `border-radius` | `data-mode-radius` | `soft` | `sharp`, `round`, `pill` | ✅ `modes-borderradius.css` |
+| `typography` | `data-mode-typography` | `default` | `compact`, `comfortable`, `spacious`, `expressive` | ✅ `modes-typography.css` (heading-* only) |
+| `width` | `data-mode-width` | `contained` | `wide`, `full-bleed` | ✅ `modes-width.css` (re-points the band rungs `--bds-content-width-{sm,md,lg,xl}`; text rungs stay put) |
+| `breakpoint` | `data-mode-breakpoint` | `default` | — | Not wired |
+| `icon` | `data-mode-icon` | `solid` | `outline` | Not wired |
+
+
+Each wired mode ships a `tokens/modes-*.css` file scoped to its attribute; colour ships as `figma-tokens-dark.css`. Expression Modes are their own [Theming Dimension](/docs/theming#the-five-theming-dimensions). They do not replace Brand Kit overrides, which change values, not modes.
+
+## Device-to-mode map
+
+`spacing` and `typography` take a second attribute that picks a mode below the tablet rung: `data-mode-spacing-mobile="compact"` and `data-mode-typography-mobile="compact"`. Set it on `<html>`, beside the site-wide mode.
+
+```html
+<html data-mode-spacing="comfortable" data-mode-spacing-mobile="compact">
+```
+
+Below the `tablet` breakpoint the page renders in `compact`; at tablet width and above it renders in `comfortable`. Any mode is a valid pick, `default` included. The build reads the breakpoint px from `breakpoint/default`, so the switch follows the Figma rung. A token a Brand Kit sets keeps its brand value at every width ([ADR-051](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-051-brand-kit-owns-shape-and-density-identity.md) § 4). Space between page regions is the [layout tier](/docs/foundation/spacing#layout-tier), not this switch.
+
+## The typography axis
+
+The `typography` axis is **heading-scale-variant selection**, not strictly density: `compact`/`comfortable`/`spacious` are uniform density steps, while `expressive` is a steeper modular curve (smaller small end, larger large end) for editorial / marketing surfaces. The variants are mutually exclusive — this axis owns `--heading-*` alone, so a second axis varying the same tokens is not added (it would collide on cascade order rather than compose). See [ADR-013](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-013-token-last-mile-enforce-contract-complete-emission.md) amendment 2026-06-21.
+
+## HTML attribute switchboard
+
+Every mode above is an attribute on `<html>`. One more set of attributes rebinds the brand tokens inside a subtree:
+
+| Attribute | Values | Effect |
+|---|---|---|
+| `data-audience` / `data-service` / `data-department` | Per-site convention | Re-binds canonical brand tokens within a subtree (multi-brand pattern — see [Per-Audience Scope Binding](/docs/theming/scope-binding)) |
+
+Storybook's paintbrush toolbar sets `data-theme` automatically. React apps use `<ThemeProvider>`. Astro, Webflow and static consumers set the attributes on `<html>` themselves.
+
+## Related
+
+- [The Cascade](/docs/getting-started/cascade) — Libraries, Tiers and CSS layers
+- [Adoption Contract](/docs/getting-started/adoption-contract) — the switches every consumer sets
+- [Spacing](/docs/foundation/spacing) · [Typography](/docs/foundation/typography) — the scales the density modes re-point

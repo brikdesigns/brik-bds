@@ -1,11 +1,11 @@
 ---
 title: Interaction States
-description: The state model (transient, availability, persistent) with one class word, ARIA attribute and visual channel per state, plus the tokens for hover, press, focus, and disabled. Hover and press are solid -hover / -pressed fills on each background role.
+description: The three-layer state model — one class word, ARIA marker and visual channel per state — and the tokens for hover, press, focus and disabled.
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout';
 
-Every interactive component (button, card, tag, chip, link) uses the same interaction-state vocabulary. Hover and press are **solid state pairs**: each background role that a control can rest on has its own `-hover` and `-pressed` Semantic token, generated from Figma, with a light and a dark value. There is no transparent overlay token; the old `--bds-state-hover-overlay` and `--bds-state-pressed-overlay` were retired in #3338 because the role pairs already cover every fill.
+Every interactive component (button, card, tag, chip, link) uses the same state vocabulary. Hover and press are **solid state pairs**: each background role a control can rest on has its own `-hover` and `-pressed` Semantic token, generated from Figma, with a light and a dark value. There is no overlay token.
 
 ## State tokens
 
@@ -18,7 +18,7 @@ Every interactive component (button, card, tag, chip, link) uses the same intera
 | `--bds-border-disabled` | per mode | Outline of a disabled control that draws one |
 | `--bds-background-disabled` | per mode | Fill of a disabled control that paints its own fill |
 
-All four are Figma-generated Semantic tokens. The hand-written `--bds-state-focus` and `--bds-state-disabled-opacity` were retired in #3338: `state` is not a naming segment.
+All six are Figma-generated Semantic tokens. `state` is not a naming segment, so no `--bds-state-*` token exists ([#3338](https://github.com/brikdesigns/brik-bds/issues/3338)).
 
 ### Component usage pattern
 
@@ -66,65 +66,11 @@ All four are Figma-generated Semantic tokens. The hand-written `--bds-state-focu
 
 ## Brand state pairs
 
-Brand-colored surfaces (filled primary buttons, brand backgrounds) use the same **solid state-pair Semantic tokens**. Theirs resolve to deeper or lighter stops of the [11-step ramp](/docs/foundation/color-scale#the-11-step-scale).
-
-What the shipped Brik theme resolves to, by stop:
-
-| Token | Light mode | Dark mode |
-|---|---|---|
-| `--bds-background-brand-primary` | `--bds-color-poppy-500` | `--bds-color-poppy-500` |
-| `--bds-background-brand-primary-hover` | `--bds-color-poppy-700` | `--bds-color-poppy-700` |
-| `--bds-background-brand-primary-pressed` | `--bds-color-poppy-800` | `--bds-color-poppy-800` |
-| `--bds-surface-brand-primary` | `--bds-color-poppy-500` | `--bds-color-grayscale-950` |
-| `--bds-surface-brand-primary-hover` | `--bds-color-poppy-700` | `--bds-color-grayscale-800` |
-| `--bds-surface-brand-primary-pressed` | `--bds-color-poppy-800` | `--bds-color-grayscale-700` |
-
-Read the *direction*, not a fixed step count:
-
-- **The brand fill deepens on interaction in both modes.** Base `500` → hover `700` → pressed `800`. Hover is two stops deeper than the base, press three — the ramp is denser than the interaction ladder, so don't assume "one stop per state".
-- **`--surface-brand-primary` inverts in dark mode.** It resolves to near-black grayscale, so it *lightens* on interaction (`950` → `800` → `700`) rather than deepening. A dark brand surface has nowhere deeper to go.
-- **A Brand Kit picks its own stops.** The numbers above are Brik's; the contract is the direction and the visible delta, not these specific stops.
-
-<Callout type="info">
-  Historically this table read "one step deeper / one step lighter" against the 6-step ladder. Under 11 stops that phrasing is unusable — the old anchors are unevenly spaced, and the dark-mode fill never lightened in the first place. Count stops against `tokens/figma-tokens.css`, the Figma-generated source; `dist/tokens.css` is its build output.
-</Callout>
-
-<Callout type="warn">
-  **State-pair siblings are required when a Brand Kit overrides `--background-brand-primary` or `--surface-brand-primary`.** Override the base color without pairing the `-hover` / `-pressed` siblings, and the canonical default leaks through on interaction. The cleanup in brik-bds#710 retired exactly this pattern of bug.
-</Callout>
+Moved to [Brand State Pairs](/docs/foundation/brand-state-pairs): the ramp stops the Brik theme resolves each brand `-hover` / `-pressed` token to, and why a Brand Kit override must pair them.
 
 ## Selectable
 
-Hover and press are **transient** — they exist only while the pointer is down. Selection is **persistent**: a control stays chosen until the reader unchooses it. How the DOM carries it follows cardinality ([ADR-045](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-045-selection-semantics-follow-cardinality.md)): a stand-alone toggle uses `aria-pressed` with a fixed label; a pick-one group is a native radio group, and a pick-many group is a native checkbox group, each inside a `<fieldset>` + `<legend>`. It is an interaction like the others on this page, not a per-component invention.
-
-### Selectable is one interaction
-
-There is one selectable pattern — a chosen state that reads as brand emphasis, a tint plus a ring — and it has **one canonical source**. A component *consumes* that source; it does not re-copy the selection wiring and re-paint the selected treatment in its own CSS. In a group, the source is `RadioGroup` / `CheckboxGroup`; a stand-alone control is the `aria-pressed` toggle.
-
-Today four components hand-roll it with no shared source — `CompletionToggle`, `InteractiveListItem`, `FilterToggle`, `SelectableMediaTile` (grep `aria-pressed` in `components/ui`). Each re-invents the tint and ring, and the CSS comments admit it (`InteractiveListItem.css`: *Mirrors `Button --selected`*). That duplication is the drift this rule names: selectability is a cross-cutting interaction the system should express once, not re-derive per component.
-
-<Callout type="info">
-  There is no `--state-selected-*` Semantic token today — the selected treatment is composed from existing brand tokens (`--surface-brand-primary`, `--border-brand-primary`) inside a `--selected` BEM modifier. "One source" means one place that composes those tokens into the pattern, which components reuse — not a new token.
-</Callout>
-
-### A tile is not a row
-
-Layout is the primary classifier, and there are two: a **list** is vertical, a row; a **grid** is two-dimensional, a tile. A selected row and a selected tile share the *interaction semantics* — the same cardinality rule, brand emphasis — but not the *CSS*. The row draws an inset box that leaves its metrics unchanged; the tile draws a ring with `box-shadow` so the grid doesn't reflow. Never port one layout's selected styling onto the other — they are the same interaction expressed for two different shapes, and conflating them is how a tile inherits a row's inset box and reflows the grid.
-
-## State vocabulary
-
-Four words name four different things. Each has one meaning, one way the code marks it, and a BEM modifier only where the state persists. `--active` is not a state modifier: it never says which of these it means.
-
-| Word | Means | How code marks it |
-| --- | --- | --- |
-| Selected | the value currently chosen | `aria-checked` / `aria-pressed` / `aria-selected`, class `--selected` |
-| Active | being pressed right now | CSS `:active` only, no class |
-| Current | where you are (page, step) | `aria-current`, class `--current` |
-| Focused | where the keyboard is | `:focus-visible` ring; for a popup list option while focus stays in the input (virtual focus), class `--highlighted` |
-
-A popup list option (`role="option"` in `AddableEntryList`, `AddableTagList`, `CommentComposer`, `SearchOverlay`) uses `--highlighted` for the keyboard position, because real focus stays in the text input and `:focus-visible` cannot reach the option. A transient pointer state such as a file dragged over `FileUploader`'s dropzone is `--drag-over`.
-
-A current item must carry `aria-current` so the state is not carried by colour alone (WCAG 4.1.2). `Menu` sets `aria-current="true"` on its current item; `NavItem`, `TopNavigation` and `Pagination` set `aria-current="page"`.
+Moved to [Selection States](/docs/foundation/selection-states): selection markup by cardinality, the one canonical source, and why a tile is not a row.
 
 ## The three layers
 
@@ -145,8 +91,17 @@ Every state belongs to one of three layers, and each state has one class word, o
 | Persistent | invalid | the value fails validation | `aria-invalid` | `--tone-negative` | negative border plus the error message |
 
 <Callout type="info">
-  Where a row's class says "per component", the states are defined once here and each component supplies its own treatment, so a new component picks the row it needs instead of inventing a word. Selection that spans a group follows the cardinality rule in [Selectable](#selectable) above.
+  Where a row's class says "per component", the states are defined once here and each component supplies its own treatment, so a new component picks the row it needs instead of inventing a word. Selection that spans a group follows the cardinality rule on [Selection States](/docs/foundation/selection-states).
 </Callout>
+
+### Words that are easy to confuse
+
+- **Active** is not a state class. It means "being pressed right now" and is CSS `:active` only. Never add an `--active` modifier: it never says whether it means selected, current or pressed.
+- **Highlighted** is virtual focus. A popup list option (`role="option"` in `AddableEntryList`, `AddableTagList`, `CommentComposer`, `SearchOverlay`) uses `--highlighted` because real focus stays in the text input, where `:focus-visible` cannot reach the option.
+- **Current** must carry `aria-current`, so the state is not shown by colour alone (WCAG 4.1.2). `Menu` sets `aria-current="true"`; `NavItem`, `TopNavigation` and `Pagination` set `aria-current="page"`.
+- **Drag-over** is a transient pointer state, such as a file over `FileUploader`'s dropzone: class `--drag-over`.
+
+### Read-only
 
 Read-only as shipped is a display-only row that is not focusable (`InteractiveListItem` with `interactive={false}`), so it has no ring. A read-only control that stays focusable keeps the ring, because the ring belongs to focus, not to the read-only state.
 
@@ -162,7 +117,7 @@ A control that is both selected and focused shows both, in their own channels: t
 
 - **Width** uses `--border-width-lg` — no new dimension token. Mode picks (`data-mode-borderwidth`) propagate automatically.
 - **Offset** is hardcoded `2px` in CSS — accessibility fixed value, not themeable.
-- **Color** is `--border-focus`, a Figma-generated Semantic token with a light and a dark value. The old `--state-focus` resolved to `currentColor`; it was retired in #3338.
+- **Color** is `--border-focus`, a Figma-generated Semantic token with a light and a dark value.
 
 ## Picking the hover and press tokens
 
@@ -176,6 +131,7 @@ Walk this top-down when implementing a component's hover/press:
 ## Related
 
 - [Token Anatomy](/docs/foundation/token-anatomy) — the four-tier abstraction these state tokens sit at (Semantic Tier)
-- [The cascade](/docs/getting-started/cascade) — how state tokens compose with [Modes](/docs/getting-started/cascade#modes) and brand overrides
-- [Color](/docs/foundation/color) — the Primitive ramps the brand state pairs draw from
-- [Client Themes](/docs/theming/client-themes) — Brand Kit override matrix (state pairs are required when brand colors change)
+- [The cascade](/docs/getting-started/cascade) — how state tokens compose with [Modes](/docs/getting-started/modes) and brand overrides
+- [Brand State Pairs](/docs/foundation/brand-state-pairs) — the brand `-hover` / `-pressed` stops and the override rule
+- [Selection States](/docs/foundation/selection-states) — the persistent selected state, by cardinality and layout
+- [Color](/docs/foundation/color) — the Primitive ramps the state pairs draw from
