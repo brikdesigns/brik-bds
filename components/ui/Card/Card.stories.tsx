@@ -250,9 +250,9 @@ export const Control: Story = {
     },
     connectionStatus: {
       control: 'select',
-      options: ['not-configured', 'connected', 'synced', 'error', 'disabled'],
+      options: ['not-configured', 'connected', 'synced', 'failed', 'disabled'],
       description:
-        'Connection-status state. Renders a status indicator in the trailing block; `disabled` mutes the card. Retired `linked` / `syncing` / `failed` still map onto `connected` / `connected` / `error`.',
+        'Connection-status state. Renders a status indicator in the trailing block; `disabled` mutes the card. Retired `linked` / `syncing` / `negative` still map onto `connected` / `connected` / `failed`.',
     },
     stamp: {
       control: 'object',
@@ -264,9 +264,9 @@ export const Control: Story = {
       description: 'Replaces every action with one "Manage on profile" link to `manageHref`.',
     },
     manageHref: { control: 'text', description: 'Destination of the read-only "Manage on profile" link.' },
-    onSetup: { control: false, description: 'Renders the "Setup" button for `not-configured`.' },
-    onRetry: { control: false, description: 'Renders "Retry" before `action` for `failed`.' },
-    onEnable: { control: false, description: 'Renders "Enable" for `disabled`.' },
+    onSetup: { action: 'setup', description: 'Renders the "Setup" button for `not-configured`.' },
+    onRetry: { action: 'retry', description: 'Renders "Retry" before `action` for `failed`.' },
+    onEnable: { action: 'enable', description: 'Renders "Enable" for `disabled`.' },
   },
   decorators: [controlDecorator],
 };
