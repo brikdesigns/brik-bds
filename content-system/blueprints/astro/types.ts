@@ -271,6 +271,13 @@ export type BlueprintOrientation = 'horizontal' | 'vertical';
  *                `autoplay` attribute — an inline guard enables it only when
  *                motion is allowed, so the poster shows with JS off or under
  *                `prefers-reduced-motion`) and lazy (`preload="none"`).
+ *   `ambient`  — a looping `AmbientField` behind the block (ADR-039 § B1, #3505).
+ *                It carries no asset: the Lottie source comes from the optional
+ *                `src` or the per-client `--bds-ambient-field-src` token. React
+ *                animates it through the existing `AmbientField`; the Astro rail
+ *                has no twin and renders the still layer (ADR-039 § B2). Under
+ *                `prefers-reduced-motion: reduce` it holds one still frame
+ *                (§ B4), never hidden.
  *   `none`     — no media (the primitive renders nothing).
  *
  * Declared here — the framework-agnostic contract both rails share (#2302) — so
@@ -278,7 +285,7 @@ export type BlueprintOrientation = 'horizontal' | 'vertical';
  * primitive locks to is the `ratio` half of the axis (`FrameRatio`), deferred
  * here from #2492.
  */
-export type BlueprintMedia = 'image' | 'video' | 'bg-video' | 'none';
+export type BlueprintMedia = 'image' | 'video' | 'bg-video' | 'ambient' | 'none';
 
 /**
  * Aspect-ratio slugs a section's `media.ratio` may carry — the non-deprecated
@@ -294,6 +301,7 @@ export type BlueprintMediaSource = 'client' | 'stock' | 'placeholder';
 /** Per-section media axis value (`role: 'none'` carries no ratio / source). */
 export type BlueprintSectionMedia =
   | { readonly role: 'none' }
+  | { readonly role: 'ambient'; readonly ratio: BlueprintMediaRatio }
   | {
       readonly role: 'image' | 'video' | 'bg-video';
       readonly ratio: BlueprintMediaRatio;
