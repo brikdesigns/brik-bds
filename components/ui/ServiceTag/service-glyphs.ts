@@ -12,8 +12,12 @@
  * consumer reading those keys sees no change. Each key starts with its line's
  * prefix (`SERVICE_LINE_GLYPH_PREFIX`); the convention test enforces it.
  *
- * The previous set was 45 Font Awesome 6 Pro / Brands glyphs flattened from
- * Figma (31 of them Pro-only), committed with no source or licence record.
+ * The previous set was 45 Font Awesome 6.1.1 Pro Regular/Solid and Brands
+ * glyphs set as Figma text and flattened (31 of them Pro-only), committed with
+ * no source or licence record. Font Awesome's licence lets Pro icons be
+ * embedded in a project but not shared as standalone copies, which a published
+ * package of inlined SVGs comes close to, so #1888 replaced the set rather
+ * than record it.
  * Each is replaced by the Phosphor icon with the same metaphor, except the two
  * platform logos (Google for listings, Facebook for social graphics): canon
  * keeps `ph:*-logo` out of BDS (brand marks are `SocialIcon`'s job), so those
