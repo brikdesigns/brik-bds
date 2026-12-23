@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { createRoot } from 'react-dom/client';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor, within } from 'storybook/test';
 
@@ -16,6 +17,9 @@ import splitParallax from './__generated__/Hero--split-parallax.html?raw';
 import splitZoom from './__generated__/Hero--split-zoom.html?raw';
 import splitMaskReveal from './__generated__/Hero--split-mask-reveal.html?raw';
 import splitKinetic from './__generated__/Hero--split-kinetic.html?raw';
+import splitAmbient from './__generated__/Hero--split-ambient.html?raw';
+import { AmbientField } from '../../../components/ui/AmbientField';
+import driftField from '../../../components/ui/AmbientField/_examples/drift-field.json';
 import { initScrollMotion } from './scroll-motion';
 import { initKineticType } from './kinetic-type';
 
@@ -227,5 +231,41 @@ export const SplitKinetic: Story = {
     await expect(heading.textContent).toBe(KINETIC_HEADLINE);
     await expect(within(canvasElement).getAllByRole('heading', { level: 1 })).toHaveLength(1);
     await waitFor(() => expect(heading.hasAttribute('data-bds-kinetic-play')).toBe(true));
+  },
+};
+
+/**
+ * The Astro rail has no `AmbientField` twin (ADR-039 § B2): `_Media.astro` emits
+ * the still layer and a `[data-bds-ambient-slot]` hook. A page that wants the loop
+ * mounts the existing React `AmbientField` into that slot — no second ambient
+ * implementation. The story does the same.
+ */
+function AmbientPreview({ html }: { html: string }) {
+  useEffect(() => {
+    const slot = document.querySelector<HTMLElement>('[data-bds-ambient-slot]');
+    if (!slot) return;
+    const root = createRoot(slot);
+    root.render(<AmbientField src={driftField} />);
+    return () => root.unmount();
+  }, []);
+  return <AstroFrame html={html} />;
+}
+
+/**
+ * A looping field behind the split hero's media column. Under
+ * `prefers-reduced-motion: reduce` it holds one still frame — present, not hidden.
+ *
+ * @summary Split, ambient — a looping field fills the media column
+ */
+export const SplitAmbient: Story = {
+  // no-visual: a looping Lottie is JS-driven motion the visual gate's freeze CSS
+  // cannot stop — the same carve-out as AmbientField's own stories.
+  tags: ['no-visual'],
+  render: () => <AmbientPreview html={splitAmbient} />,
+  play: async ({ canvasElement }) => {
+    const slot = canvasElement.querySelector<HTMLElement>('[data-bds-ambient-slot]');
+    await expect(slot).not.toBeNull();
+    await waitFor(() => expect(slot!.querySelector('.bds-ambient-field svg')).not.toBeNull());
+    await expect(slot!.querySelector('.bds-ambient-field')!.getAttribute('aria-hidden')).toBe('true');
   },
 };

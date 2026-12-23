@@ -19,6 +19,10 @@
  *              the same gate the Astro twin's inline guard applies, and it is
  *              stronger than an `autoPlay={!reduced}` attribute — which ships
  *              `autoplay` in SSR and cannot pause an already-playing element.
+ *   ambient  — the existing `AmbientField` inside the `Frame` (#3505). No second
+ *              ambient implementation: `AmbientField` owns the loop and its
+ *              reduced-motion freeze. `src` is optional (it is the Lottie source;
+ *              absent, the field reads the per-client `--bds-ambient-field-src`).
  *   none     — renders nothing.
  *
  * The `ratio` prop is the `ratio` half of the axis (deferred here from #2492).
@@ -31,6 +35,7 @@
  */
 import { type HTMLAttributes, useEffect, useRef } from 'react';
 
+import { AmbientField } from '../../../components/ui/AmbientField';
 import { Frame, type FrameFit, type FrameRatio } from '../../../components/ui/Frame/Frame';
 import { usePrefersReducedMotion } from '../../../components/ui/shared';
 import { bdsClass } from '../../../components/utils';
@@ -101,7 +106,22 @@ export function BlockMedia({
     }
   }, [reduced, isBgVideo, src]);
 
-  if (media === 'none' || !src) return null;
+  if (media === 'none') return null;
+
+  if (media === 'ambient') {
+    return (
+      <Frame
+        ratio={ratio}
+        fit={fit}
+        className={bdsClass('bds-block-media', 'bds-block-media--ambient', className)}
+        {...rest}
+      >
+        <AmbientField src={src ?? undefined} />
+      </Frame>
+    );
+  }
+
+  if (!src) return null;
 
   if (media === 'image') {
     return (

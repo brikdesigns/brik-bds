@@ -229,6 +229,8 @@ So one of the seven, `parallax`, has observed production sites behind it today. 
 
 **Gate lifted for `kinetic-type` entrance.** OPERATOR SAID 2026-12-22 (Claude Code, brik-bds, `ddf32b0c-7096-49ec-a1a8-5f112d489593.jsonl:1100`): "Let's lift both". [#3504](https://github.com/brikdesigns/brik-bds/issues/3504) ships without a production count, as `reveal: 'kinetic'` through `BlockReveal`; the same answer lifted the gate for [#3505](https://github.com/brikdesigns/brik-bds/issues/3505).
 
+**Gate lifted for `ambient-loop`.** OPERATOR SAID 2026-12-22 (Claude Code, brik-bds, `ddf32b0c-7096-49ec-a1a8-5f112d489593.jsonl:1100`): "Let's lift both" (answering the open call on #3504 and #3505: lift the ADR-039 build gate for ambient-loop). [#3505](https://github.com/brikdesigns/brik-bds/issues/3505) ships without a production count, as `media: 'ambient'` through `BlockMedia` / `_Media.astro`, rendering the existing `AmbientField`.
+
 ## Enforcement — the anti-hand-roll guardrails
 
 The operator's constraint — "we can't afford to have agents hand-rolling components" — is enforced by four gates, each extending machinery that already runs. Hand-rolling is defined as: a generated site section containing a bespoke `<style>` block, `@keyframes`, an inline transition, a raw hex/px/duration literal, or a class/prop value outside the declared enums.
