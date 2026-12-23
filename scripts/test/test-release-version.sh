@@ -9,6 +9,9 @@
 # No network, no git. Run: bash scripts/test/test-release-version.sh
 
 set -u
+# No git here, but a test run from a hook inherits GIT_DIR (brik-bds#1539).
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_NAMESPACE \
+      GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
 LIB="$(cd "$(dirname "$0")/.." && pwd)/lib/release-version.sh"
 [ -f "$LIB" ] || { echo "lib not found at $LIB"; exit 1; }
 
