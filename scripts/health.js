@@ -64,6 +64,7 @@ const DOCS_ONLY = new Set([
   'Icons',     // reference page — icon grid stories only, no styled component
   'BreadcrumbSwitcher',  // deprecated shim — renders Breadcrumb; styles live in Breadcrumb.css (#2521)
   'ReadModePage',  // page-archetype pattern doc — composes DataSection/FieldGrid/Field, no CSS of its own (#2525)
+  'IndustryTag',  // renders Tag with a fixed icon + label per industry — styles live in Tag.css (#2566)
 ]);
 
 // ─── CLI args ────────────────────────────────────────────────────────

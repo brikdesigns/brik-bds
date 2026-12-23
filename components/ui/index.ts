@@ -73,6 +73,7 @@ export * from './Grid';
 export * from './Icon';
 export * from './Icons';
 export * from './Image';
+export * from './IndustryTag';
 export * from './InteractiveListItem';
 export * from './Logo';
 export * from './Marquee';
