@@ -100,6 +100,7 @@ const meta: Meta<typeof Features> = {
   },
   parameters: {
     layout: 'fullscreen',
+    canvas: 'section',
     docs: {
       description: {
         component:

@@ -65,6 +65,7 @@ const meta: Meta<typeof LogoWall> = {
   },
   parameters: {
     layout: 'fullscreen',
+    canvas: 'section',
     docs: {
       description: {
         component:

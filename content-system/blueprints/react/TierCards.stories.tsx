@@ -53,6 +53,7 @@ const meta: Meta<typeof TierCards> = {
   },
   parameters: {
     layout: 'fullscreen',
+    canvas: 'section',
     docs: {
       description: {
         component:

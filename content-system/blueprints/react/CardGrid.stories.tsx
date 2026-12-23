@@ -18,6 +18,7 @@ const meta: Meta<typeof CardGrid> = {
   },
   parameters: {
     layout: 'fullscreen',
+    canvas: 'section',
     docs: {
       description: {
         component:

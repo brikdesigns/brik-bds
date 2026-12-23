@@ -23,6 +23,7 @@ const meta: Meta<typeof Cta> = {
   },
   parameters: {
     layout: 'fullscreen',
+    canvas: 'section',
     docs: {
       description: {
         component:

@@ -60,6 +60,7 @@ const meta: Meta<typeof CenteredProfileGrid> = {
   },
   parameters: {
     layout: 'fullscreen',
+    canvas: 'section',
     docs: {
       description: {
         component:

@@ -150,6 +150,8 @@ const ThemedDocsContainer: typeof DefaultDocsContainer = (props) => {
  *
  * - Docs mode: stories render directly on the themed page (no wrapper)
  * - Canvas mode: a centering wrapper provides comfortable padding
+ * - Canvas mode + `parameters.canvas: 'section'`: no wrapper, so a blueprint
+ *   section spans the full viewport width as it does on a live site (#3715)
  */
 const withTheme: Decorator = (Story, context) => {
   const themeNumber = (context.globals.themeNumber || 'brik') as ThemeNumber;
@@ -228,6 +230,13 @@ const withTheme: Decorator = (Story, context) => {
   // Docs mode: render story directly on the themed page — no wrapper,
   // no extra padding layers. The body bg IS the story bg.
   if (context.viewMode === 'docs') {
+    return <Story />;
+  }
+
+  // Section canvas: a blueprint section is full-bleed on a live site, so it
+  // renders edge to edge here too. Opt-in per story, never keyed on
+  // `layout: 'fullscreen'` — that is the global default for every story.
+  if (context.parameters.canvas === 'section') {
     return <Story />;
   }
 

@@ -34,7 +34,7 @@ const meta: Meta<typeof AstroFrame> = {
   argTypes: {
     html: { control: false, description: 'Pre-rendered Astro markup. Generated, not authored.' },
   },
-  parameters: { layout: 'fullscreen' },
+  parameters: { layout: 'fullscreen', canvas: 'section' },
 };
 
 export default meta;
