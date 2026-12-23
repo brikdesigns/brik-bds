@@ -23,7 +23,7 @@ The portal's theme generator reads `company_profiles.atmosphere` at extraction t
 | **Navigation IA** | `pack.navigationIA` (industry default) + portal overrides | Header archetype + scroll + mobile drawer |
 | **Expression modes** | `[data-mode-*]` on `:root` | Spacing, radius, type, width, motion |
 
-Each axis is set on its own. A dental practice might pick `theme_mode: dark` + `atmosphere: editorial-luxury` + `navigation: editorial-transparent`; a wellness studio might pick `theme_mode: light` + `atmosphere: warm-soft` + `navigation: calm-flat`. Any atmosphere pairs with either mode: a dark client with `warm-soft` is valid. The full resolution order and who writes each value are in [Client Themes § How the website builder's picks resolve to a mode](/docs/theming/client-themes#how-the-website-builders-picks-resolve-to-a-mode).
+Each axis is set on its own. A dental practice might pick `theme_mode: dark` + `atmosphere: editorial-luxury` + `navigation: editorial-transparent`; a wellness studio might pick `theme_mode: light` + `atmosphere: warm-soft` + `navigation: calm-flat`. Any atmosphere pairs with either mode: a dark client with `warm-soft` is valid. The full resolution order and who writes each value are in [Client Themes § How the website builder's picks resolve to a mode](/docs/theming/theme-mode-resolution).
 
 ## Vocabulary
 
@@ -81,7 +81,7 @@ Explicit no-op. Emits no rules. Fallback when `company_profiles.atmosphere` is n
 
 When building a new client site:
 
-1. **Read `company_profiles.theme_mode`** (light | dark). It is the client's one base mode; client sites get no light/dark toggle. If it is unset, the design-direction task fills it from the brief's color direction. The order of precedence is in [Client Themes](/docs/theming/client-themes#order-of-precedence).
+1. **Read `company_profiles.theme_mode`** (light | dark). It is the client's one base mode; client sites get no light/dark toggle. If it is unset, the design-direction task fills it from the brief's color direction. The order of precedence is in [Client Themes](/docs/theming/theme-mode-resolution#order-of-precedence).
 2. **Read `company_profiles.atmosphere`**. Pick by fit, not by mode — every atmosphere works in both:
    - dental / med-aesthetic / luxury hospitality → `editorial-luxury`
    - legal / agency / finance → `cinematic-dramatic`

@@ -1,0 +1,72 @@
+---
+title: Accent Colors
+description: The scope-stable accent and the per-hue accent set, with which accent token to use, which pairs are safe, and the red exception.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+The **scope-stable accent** — one brand highlight that stays fixed regardless of `[data-audience]` scope (brik fills it from `tan`; each Brand Kit fills its own). Use it for audience-independent affordances such as an active carousel dot or an eyebrow rule.
+
+It is distinct from two neighbours it is easy to confuse:
+
+- **`--*-brand-primary`** re-tints per audience scope (Vale: land → gold, healthcare → olive). The accent must *not* shift, so it is its own role — not a brand-tier token.
+- **The per-color status accents** (`--background-accent-blue`, `--text-accent-red`, …) encode state/category, not the brand highlight.
+
+<ColorGrid
+  colors={[
+    { name: 'page-accent', cssVar: '--bds-page-accent' },
+    { name: 'surface-accent', cssVar: '--bds-surface-accent' },
+    { name: 'background-accent', cssVar: '--bds-background-accent' },
+    { name: 'text-accent', cssVar: '--bds-text-accent', isText: true },
+    { name: 'border-accent', cssVar: '--bds-border-accent' },
+  ]}
+  columns={4}
+/>
+
+<Callout type="info">
+  Brand Kits fill `--*-accent` per client (brik → `tan`, Vale Partners → gold). Because the audience scopes re-bind only the brand-primary tier, the accent stays constant across every `[data-audience]` — that scope-stability is the whole point of the role.
+</Callout>
+
+### The per-hue accent set
+
+Separate from the scope-stable accent above, `accent-{hue}` names a **category color** — six hues for tagging things that have no valence. A calendar's event categories, a chart series, a tag palette.
+
+The set is mirrored 1:1 from the **❖ Brik Brand Kit** Figma library, which is the source of truth for it. Five hues fill from the **system** palette — that is what keeps `accent-purple` the same purple whichever client theme is loaded — and the purpose split is the one the valence families use:
+
+| Purpose | Fills from | Use for |
+|---|---|---|
+| `--text-accent-{hue}` | `--color-system-{hue}` — the base step | Colored label or icon on a neutral surface |
+| `--background-accent-{hue}` | `--color-system-{hue}` — the base step | A base fill: a dot, a solid chip, a chart mark |
+| `--border-accent-{hue}` | `--color-system-{hue}` — the base step | A hairline or left-rule keyed to the category |
+| `--surface-accent-{hue}` | `--color-system-{hue}-light` — the tint | A wash behind content: a callout, a row highlight |
+| `--background-accent-{hue}-tint` | The same tint as `--surface-accent-{hue}` | The tint fill of a component: a `subtle` Tag or Avatar |
+| `--page-accent-{hue}` | `--color-system-{hue}-light` — the tint | A full-page or section-wide wash |
+
+<ColorGrid
+  colors={[
+    { name: 'surface-accent-yellow', cssVar: '--bds-surface-accent-yellow' },
+    { name: 'surface-accent-blue', cssVar: '--bds-surface-accent-blue' },
+    { name: 'surface-accent-green', cssVar: '--bds-surface-accent-green' },
+    { name: 'surface-accent-purple', cssVar: '--bds-surface-accent-purple' },
+    { name: 'surface-accent-orange', cssVar: '--bds-surface-accent-orange' },
+  ]}
+  columns={5}
+/>
+
+**The grid is deliberately not square, because canon isn't.** Two gaps are mirrored from Figma rather than filled in:
+
+- `--page-accent-{hue}` exists for `yellow`, `blue`, `orange` and `red` only — there is no page-level green or purple wash.
+- **`red` is the exception to the system-palette rule.** All five of its purposes alias the **brand poppy** (`#e35335`), not `--color-system-red`. So `--surface-accent-red` is a base *fill*, not a tint like the other five — it is scored AA rather than AAA in [the matrix](/docs/foundation/contrast-matrix), and small body copy does not belong on it. `Avatar`'s red initials fill is the shipped consumer.
+
+Two consequences worth knowing before you reach for one:
+
+- **Put dark ink on a `surface-accent-{hue}`, not `--text-primary`.** The tints hold the same value in both themes while `--text-primary` flips to near-white in dark, which lands at 1.2:1. `--text-on-color-light` is the theme-stable pairing and clears AAA on all five tints (AA on the red fill) — the six `accent` rows in [the matrix](/docs/foundation/contrast-matrix) gate it.
+- **`--text-accent-{hue}` is not a foreground for `--surface-accent-{hue}`.** Same-hue base-on-tint only clears AA for `blue`; the other four fall below the 3:1 floor ([#2080](https://github.com/brikdesigns/brik-bds/issues/2080)).
+
+{/* lint-mdx-tokens-ignore-start — the deprecated alias is the subject of this note */}
+
+<Callout type="info">
+  `--surface-accent-{hue}` shipped in [#2065](https://github.com/brikdesigns/brik-bds/issues/2065) pointing at the Brand Kit mid-tone ramp (`--color-{hue}-light`, itself a deprecated alias for the `-500` step). [#2066](https://github.com/brikdesigns/brik-bds/issues/2066) re-pointed it onto the system tint, then reconciled the whole family against the Figma Brand Kit — adding `--border-accent-{hue}`, `--page-accent-{hue}` and `--surface-accent-red`, and moving `accent-red` onto the brand poppy. Dark ink on the purple tint went from 5.68:1 to 12.87:1 in the process.
+</Callout>
+
+{/* lint-mdx-tokens-ignore-end */}

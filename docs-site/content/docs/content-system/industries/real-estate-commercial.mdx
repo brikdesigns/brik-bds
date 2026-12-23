@@ -46,65 +46,11 @@ The defaults aim at the boutique-but-credentialed median — Refined and Authori
 
 ## 3. Customer pain points
 
-Pain points are segmented across the three audiences. Each entry carries a `summary` (one-line bullet) and a `detail` paragraph the resolver can expand for strategy briefs.
-
-### Healthcare professionals
-
-Dental, veterinary, and optometry practices.
-
-<ul>
-  {realEstateCommercial.customerPainPoints
-    .filter((p) => p.segment === 'healthcare')
-    .map((p, i) => (
-      <li key={i}>
-        <strong>{p.summary}</strong>
-        {p.detail && <> — {p.detail}</>}
-      </li>
-    ))}
-</ul>
-
-### Land buyers
-
-Middle Tennessee land buyers.
-
-<ul>
-  {realEstateCommercial.customerPainPoints
-    .filter((p) => p.segment === 'land')
-    .map((p, i) => (
-      <li key={i}>
-        <strong>{p.summary}</strong>
-        {p.detail && <> — {p.detail}</>}
-      </li>
-    ))}
-</ul>
-
-### Commercial businesses
-
-Retail, food service, professional services, and fitness.
-
-<ul>
-  {realEstateCommercial.customerPainPoints
-    .filter((p) => p.segment === 'commercial')
-    .map((p, i) => (
-      <li key={i}>
-        <strong>{p.summary}</strong>
-        {p.detail && <> — {p.detail}</>}
-      </li>
-    ))}
-</ul>
-
-The single highest-stakes moment in this pack is the **first practice location decision** for a healthcare professional. Stakes are 5–10 years of lease commitment, plus build-out costs that can run six figures. The pack defaults all of healthcare-pathway content to "guide who removes the intimidation" rather than "broker who handles the transaction" — that posture difference is where boutique vs. big-box gets decided.
+Moved to [Commercial Brokerage Reference](/docs/content-system/industries/commercial-brokerage-reference).
 
 ## 4. Seasonality
 
-| Quarter | Intent | Focus | Notes |
-|---|---|---|---|
-| **Q1 (Jan–Mar)** | medium | Budget-cycle close, Q1 planning, commercial lease renewal | Fiscal-year budgets activate for healthcare + commercial expansions. Many commercial leases renew at calendar year-end → Q1 sees relocation searches accelerate. |
-| **Q2 (Apr–Jun)** | high | Spring land peak, healthcare lease cycle, commercial build-out | Peak listing season for land (post-tax-season buyers). Healthcare + commercial lease cycles often conclude Q2 for Q3-Q4 move-ins. Nashville market activity peaks in spring. |
-| **Q3 (Jul–Aug)** | high | Summer land activity, healthcare build-out planning, commercial Q4 opening prep | Active land-buyer season (hunting buyers planning fall, agricultural buyers pre-harvest). Healthcare + commercial contracting for Q4 / early-next-year openings. |
-| **Q4 (Oct–Dec)** | high | Year-end tax planning, hunting-land peak, commercial renewal pressure | Hunting / recreational land at peak demand. Commercial tenants with year-end lease expirations drive renewal-or-relocation decisions. Healthcare: slower deal-making but strong Q1 pipeline-building. |
-
-High-intent in 3 of 4 quarters. The Q1 dip is real but predictable — the planning-mode quarter that produces Q2-Q3 closings.
+Moved to [Commercial Brokerage Reference](/docs/content-system/industries/commercial-brokerage-reference).
 
 ## 5. Competitive landscape
 
@@ -164,15 +110,7 @@ LandWatch, Lands of America, and Land And Farm are the Top-3 for land listings �
 
 ## 7. Regulatory summary
 
-Five regulatory areas — lighter than dental or rv-mhc because brokerage transactions are governed primarily by state license law + advertising rules rather than industry-specific compliance regimes.
-
-| Topic | Scope | Implication |
-|---|---|---|
-| **Tennessee Real Estate License Law (TREC)** | State | Agency relationship (buyer rep / seller rep / dual agency) must be disclosed. Copy claiming exclusive advocacy must align with TREC disclosure forms. |
-| **Truth in Advertising — Property Value Claims** | Federal | Owner-occupant purchases, build-out cost recovery, long-term value language — no guaranteed returns, no implied appreciation, no past-performance citing without risk disclaimers. |
-| **Healthcare Facility Real Estate (CON Laws)** | State | Tennessee Certificate of Need requirements apply to certain healthcare facility expansions (inpatient / surgical). Site-selection copy should not imply site choice is the only approval needed. |
-| **Agricultural / Farmland Disclosures** | State | Listing copy for agricultural + hunting land must accurately represent tillable acreage, hunting access, water rights, easement burdens. Flood plain status disclosed or disclaimed. |
-| **ADA Accessibility (Web)** | Federal | WCAG 2.1 AA on the brokerage website. Listing images need alt text. Listing filters keyboard-navigable. |
+Moved to [Commercial Brokerage Reference](/docs/content-system/industries/commercial-brokerage-reference).
 
 ## 8. Vocabulary to avoid
 
@@ -212,39 +150,11 @@ Rejected (never auto-generated):
 
 ## 10. Page compositions
 
-Each page archetype maps to a specific blueprint sequence. The audience-pathway pages (Healthcare, Land, Commercial) carry the most weight — they're where the broker proves segment-specific competence. Several blueprints (`services_numbered_accordion`, `process_steps_numbered`) currently fall back to `<BlueprintFallback>` until their Astro components ship post-v0.1.
-
-| Page | Blueprint sequence |
-|---|---|
-| **Home** | `hero_split` → `services_numbered_accordion` → `testimonials_featured_large` → `cta_centered` |
-| **Healthcare** | `hero_interior_minimal` → `two_column_detail` → `process_steps_numbered` → `testimonials_featured_large` → `cta_split_contact` |
-| **Land** | `hero_fullbleed_photo` → `story_split` → `two_column_detail` → `cta_split_contact` |
-| **Commercial** | `hero_interior_minimal` → `two_column_detail` → `process_steps_numbered` → `cta_centered` |
-| **About** | `hero_interior_minimal` → `story_split` → `testimonials_featured_large` → `cta_split_contact` |
-| **Listings** | `hero_interior_minimal` → `two_column_detail` → `cta_split_contact` |
-| **Contact** | `cta_split_contact` |
-
-Land alone uses `hero_fullbleed_photo` — buyers want to feel the land before they call, and place-specific photography is load-bearing in a way it isn't for the indoor segments.
-
-Footer archetype: **`four_col_directory`** — the brokerage carries enough about + listings + contact + resources content to justify the four-column shape.
+Moved to [Commercial Brokerage Reference](/docs/content-system/industries/commercial-brokerage-reference).
 
 ## 11. Navigation IA
 
-Default site-header shape — the audience-pathway mega-menu is the structural distinction.
-
-| Field | Value |
-|---|---|
-| **Archetype** | `editorial-transparent` |
-| **Primary links** | Services · About · Listings · Contact |
-| **Mega-menu** | "Services" — 3 columns: **Healthcare · Land · Commercial** |
-| **Featured slot** | "Tell us what you're trying to accomplish" → `Schedule a discovery call` |
-| **Per-column accents** | Moss-dark · Olive-light · Gold-light (Vale palette primitives) |
-| **Per-column icons** | `ph:stethoscope` · `ph:tree` · `ph:storefront` |
-| **Utility** | Phone visible · solid "Schedule a Call" CTA |
-| **Scroll** | `transparent-top-frosted-past-80` — brand leads at first load, header solidifies on scroll |
-| **Mobile** | `slide-left-panel` |
-
-The 3-column audience-pathway mega-menu is the **graduation trigger** that moved this pack out of `small-business`. Each column is one audience; per-column color accents and icons map back to that audience's section pages so the visual language is consistent from nav to landing page.
+Moved to [Commercial Brokerage Reference](/docs/content-system/industries/commercial-brokerage-reference).
 
 ## 12. Brik strategic POV
 
@@ -270,7 +180,7 @@ The first two are positioning levers — boutique principal continuity and clini
 
 This pack does not yet declare `siteAudit` extractors. Verticals that benefit from structured field capture (CRE listings inventory + lease type + segment classification, healthcare specialty taxonomy + practice-size ranges, land tract metadata + flood-plain / road-frontage details) are good extractor candidates. Adding extractors here is on the roadmap once the portal-side schemas land.
 
-See [Dental → Site Audit Extractors](/docs/content-system/industries/dental#11-site-audit-extractors) for the canonical pattern.
+See [Dental → Site Audit Extractors](/docs/content-system/industries/dental-site-audit-extractors) for the canonical pattern.
 
 ---
 

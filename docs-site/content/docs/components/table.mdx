@@ -3,8 +3,6 @@ title: Table
 description: Data table with composable subcomponents. Sorting, selection, striped rows, size variants.
 ---
 
-import { Callout } from 'fumadocs-ui/components/callout';
-
 Table is a composable data-display primitive. The container plus its subcomponents (`TableHeader`, `TableBody`, `TableRow`, `TableHead`, `TableCell`, `TableActionsCell`, `TableSubheader`) handle the structural HTML; the consumer composes cells with whatever content the row needs — text, badges, links, action buttons. Typed cells (`TableIconCell`, `TableTextCell`, `TableAvatarCell`, `TableImageCell`, `TableServiceTagCell`) package the common icon / identity / logo / classification layouts so consumers stop hand-rolling them — see [ADR-027](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-027-table-cell-layer-ownership.md) for which layer owns a new cell.
 
 ## Use it for
@@ -14,7 +12,7 @@ Table is a composable data-display primitive. The container plus its subcomponen
 - Comparison tables on settings or pricing pages
 - Any "rows of structured data" where columns share semantics across rows
 
-For card-like rows where each entry is its own self-contained block, use [CardList](/docs/components/card-list). For settings panels with action-per-row, use [Card `layout="control"`](/docs/components/card#control-layout).
+For card-like rows where each entry is its own self-contained block, use [CardList](/docs/components/card-list). For settings panels with action-per-row, use [Card `layout="control"`](/docs/components/card-layouts#control-layout).
 
 ## Import
 
@@ -77,191 +75,44 @@ Alternating row backgrounds for readability on dense tables.
 
 ## Cell standard
 
-Every body cell holds **one datum**: one field value a reader could sort or filter by on its own. A table is the visible shape of the data model, so a field with its own column in the database gets its own column in the table.
+Moved to [Table Cell Standard](/docs/components/table-cells#cell-standard).
 
 ### Cell types
 
-These are the only cell shapes. Pick one per column.
-
-| Cell | Holds | Build with |
-|---|---|---|
-| **1-line text** | One value (a name, date, amount, count) | `TableCell` with text; [CellLink](/docs/components/cell-link) for the row's name |
-| **2-line text** | The row's name over one supporting line about the same row (name over email) | `TableTextCell`, or `TableAvatarCell` with an avatar |
-| **ID** | One identifier: an issue ref, invoice number or slug | `TableCell` with text or a `CellLink` |
-| **Indicator** | One [Tag](/docs/components/tag) or [Badge](/docs/components/badge), alone | `TableCell` + `Tag` or `Badge` |
-| **Set** | Several Tags of the *same* field (a multi-valued field) | `TableServiceTagCell`, or `TableCell` + [TagGroup](/docs/components/tag-group) |
-| **Progress** | A [ProgressBar](/docs/components/progress-bar) plus one value (`3 / 7`), no link | `TableCell` + `ProgressBar` |
-| **Link** | One navigation link and nothing else ("Open", an external URL) | `TableCell` + `TextLink size="sm"` |
-| **Actions** | The row's action buttons | `TableActionsCell` |
-
-The second line of a 2-line cell is supporting text. It is never a Tag, a Badge or an ID.
+Moved to [Table Cell Standard](/docs/components/table-cells#cell-types).
 
 ### Never in one cell
 
-- A Tag or Badge beside text or a link — the indicator gets its own column.
-- Two Tags or Badges for different fields (a priority Tag and a size Tag) — one column each.
-- An ID beside the name — the ID gets its own column.
-- Two values joined by a separator or brackets (`3 open · $12`, `Acme (Brik)`).
-- A link or button beside data — the link gets its own Link column; row actions go in `TableActionsCell`.
-- A ProgressBar with a second value or a link.
-
-```tsx
-{/* ✗ name, ID, priority and status crammed into one cell */}
-<TableCell>
-  <CellLink href={issue.url}>{issue.title}</CellLink> #{issue.number}
-  <Tag color="yellow">p2-month</Tag> <Badge status="positive">Open</Badge>
-</TableCell>
-
-{/* ✓ one datum per cell */}
-<TableCell><CellLink href={issue.url}>{issue.title}</CellLink></TableCell>
-<TableCell>#{issue.number}</TableCell>
-<TableCell><Tag size="sm" color="yellow">p2-month</Tag></TableCell>
-<TableCell><Badge status="positive" size="sm">Open</Badge></TableCell>
-```
+Moved to [Table Cell Standard](/docs/components/table-cells#never-in-one-cell).
 
 ### GitHub priority and size labels
 
-Render a `priority:*` or `size:*` value as a `Tag` in its own Indicator column, coloured to match its GitHub label. The hex is the label colour in `brik-llm/scripts/github/labels.json`.
-
-| Label | GitHub colour | Tag |
-|---|---|---|
-| `priority:p0-now` | `#b60205` | `color="red"` |
-| `priority:p1-week` | `#d93f0b` | `color="orange"` |
-| `priority:p2-month` | `#fbca04` | `color="yellow"` |
-| `priority:p3-someday` | `#bfdadc` | `color="neutral" appearance="subtle"` |
-| `size:xs` | `#c5def5` | `color="blue" appearance="subtle"` |
-| `size:s` | `#7fc4e3` | `color="blue" appearance="subtle"` |
-| `size:m` | `#3a85b8` | `color="blue"` |
-| `size:l` | `#1d4d6e` | `color="blue"` |
-
-GitHub shades every size in blue, light to dark; `Tag` has one blue, so the lighter sizes take `appearance="subtle"` and the dark sizes keep the default `solid`. The label text tells the sizes apart.
+Moved to [Table Cell Standard](/docs/components/table-cells#github-priority-and-size-labels).
 
 ## Cell-level interactivity
 
-Tables host **three classes of click target — no others.** This is the
-canon locked in [portal#837 — Read and edit conventions](https://github.com/brikdesigns/brik-client-portal/blob/staging/.claude/references/settings-ia.md#read-and-edit-conventions).
-Don't reach for raw `<a>` or `<button>` — use the BDS components below.
-
-| Cell class | Affordance | Pattern |
-| --- | --- | --- |
-| **Identifier (Name)** | `<TextLink size="sm">` opening the **read sheet** for that row (or navigating to the read page when the table has no sheet, e.g. `customer_stories`, `blog_posts`) | Click target |
-| **Foreign-key reference** | `<TextLink size="sm">` opening the **read sheet of the referenced entity** (Service Line in a Services row, Service in an Offerings row, Company in admin rows) | Click target |
-| **Status (read-only)** | `<Badge>` or plain text | Not interactive |
-| **Public / Featured (read-only)** | `<Tag>` or plain text | Not interactive |
-| **Actions** | `<TableActionsCell>` with `[View][Edit][⋯]` icon buttons in `size="sm"` | Click targets |
-
-<Callout type="warn" title="Forbidden — whole-row click">
-  Never bind `onClick` to `<TableRow>`. It violates table cell semantics,
-  breaks screen-reader expectations, and conflicts with cell-level
-  affordances. Move the handler down to the appropriate cell — Name and
-  FK cells become `<TextLink>`s; trailing actions live in
-  `<TableActionsCell>`.
-</Callout>
+Moved to [Table Cell Interactivity](/docs/components/table-cell-interactivity#cell-level-interactivity).
 
 ### TableActionsCell
 
-The right-aligned trailing actions column. Owns three things — and
-nothing else: alignment (canonical `right`, optional `center` for
-symmetric tables), shrink-to-content width, and the `--gap-sm` rhythm
-between buttons. Carries `aria-label="Actions"` automatically.
-
-```tsx
-<TableActionsCell>
-  <Button variant="primary" size="sm" iconPurpose="view" label="View" onClick={openSheet} />
-  <Button variant="primary" size="sm" iconPurpose="edit" label="Edit" onClick={navigateEdit} />
-  {/* Optional overflow for tertiary actions (Duplicate, Archive, Delete) */}
-  <Button variant="ghost" size="sm" iconPurpose="more" label="More" onClick={openMenu} />
-</TableActionsCell>
-```
-
-Common icon-button variants:
-
-| Variant | Use |
-|---|---|
-| `primary` | Primary action (view, edit, open) |
-| `secondary` | Neutral (download, copy) |
-| `ghost` | Low emphasis (overflow menu) |
-| `destructive` | Destructive (delete, remove) — use sparingly in-row; prefer the overflow menu |
+Moved to [Table Cell Interactivity](/docs/components/table-cell-interactivity#tableactionscell).
 
 ### Text links
 
-Use **`<TextLink size="sm">`** for the Name cell and any FK cell. Never use raw `<a>` or full-size text links.
-
-```tsx
-{/* Name cell — opens the row's read sheet */}
-<TextLink size="sm" onClick={() => openSheet(service.id)}>
-  {service.name}
-</TextLink>
-
-{/* FK cell — opens the related entity's read sheet */}
-<TextLink size="sm" onClick={() => openSheet(service.serviceLineId, 'service-line')}>
-  {service.serviceLine}
-</TextLink>
-```
-
-**Text link vs button:**
-
-- **TextLink** — navigation that takes you somewhere (open read sheet, navigate to profile)
-- **Button** — actions that change state (Approve, Assign, Archive)
+Moved to [Table Cell Interactivity](/docs/components/table-cell-interactivity#text-links).
 
 ### Tooltip indicators
 
-Wrap info icons in a [Tooltip](/docs/components/tooltip) so they reveal context on hover/focus. Use `cursor: help` to signal interactivity.
-
-```tsx
-<Tooltip content="Primary contact email" placement="top">
-  <span style={{ cursor: 'help' }}>
-    <Icon icon="ph:info" />
-  </span>
-</Tooltip>
-```
+Moved to [Table Cell Interactivity](/docs/components/table-cell-interactivity#tooltip-indicators).
 
 ### Typed cells
 
-Typed cells package the recurring cell layouts. Each renders the `<td>` itself, composes an existing primitive, and owns only cell-level concerns (alignment, gap, fixed sizing, row-density padding) — reach for these instead of hand-rolling flex wrappers inside a plain `<TableCell>`. [ADR-027](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-027-table-cell-layer-ownership.md) is the rule for which layer owns a new cell: it earns a component when it renders the table element *and* owns a cell-level concern. Anything else is a primitive inside `<TableCell>`.
-
-**`TableIconCell`** — a label preceded by a fixed 24px icon box, so labels align down the column even when glyph widths differ. The icon is `aria-hidden` — the label carries the accessible text.
-
-```tsx
-<TableIconCell icon={<Icon icon="ph:palette" />}>Design</TableIconCell>
-```
-
-**`TableTextCell`** — a two-line primary / secondary stack; the avatar-less counterpart to `TableAvatarCell`, sharing its type ramp so the two read identically in one table.
-
-```tsx
-<TableTextCell primary={user.name} secondary={user.email} />
-```
-
-**`TableAvatarCell`** — an [Avatar](/docs/components/avatar) paired with a name and an optional secondary line (email / role). Initials render when `src` is omitted; pass `primary` as a `<TextLink>` when the name should open a read sheet.
-
-```tsx
-<TableAvatarCell
-  src={user.avatarUrl}
-  name={user.name}
-  secondary={user.email}
-  status="online"
-/>
-```
-
-**`TableImageCell`** — a fixed square (1:1) thumbnail for a logo or product image, via the [Image](/docs/components/image) primitive at `ratio="1-1"`. Use `fit="contain"` for logos (no crop) and `fit="cover"` for product photos. The cell renders only — the upload / edit interaction is consumer-side (e.g. a file uploader in the edit sheet).
-
-```tsx
-<TableImageCell src={org.logoUrl} alt={`${org.name} logo`} fit="contain" size="sm" />
-```
-
-**`TableServiceTagCell`** — hosts one or more [ServiceTag](/docs/components/service-tag)s, wrapping with a consistent gap. Supply `variant="icon"` for icon-only classification or `variant="icon-text"` for a labeled tag.
-
-```tsx
-<TableServiceTagCell>
-  <ServiceTag category="brand" variant="icon" />
-  <ServiceTag category="marketing" variant="icon-text" serviceName="Custom Standard Web Development and Design" />
-</TableServiceTagCell>
-```
+Moved to [Table Cell Interactivity](/docs/components/table-cell-interactivity#typed-cells).
 
 ## When *not* to use
 
 - **Don't use Table for self-contained card grids.** Cards belong in [CardList](/docs/components/card-list).
-- **Don't use Table for settings rows.** Use [Card `layout="control"`](/docs/components/card#control-layout) — locked layout for media + title + description + action.
+- **Don't use Table for settings rows.** Use [Card `layout="control"`](/docs/components/card-layouts#control-layout) — locked layout for media + title + description + action.
 - **Don't use Table for narrow mobile views.** Tables don't gracefully wrap; consider a card-list layout for mobile-first data.
 
 ## Accessibility
@@ -299,7 +150,7 @@ Plus standard `<table>` HTML attributes.
 |---|---|---|
 | `TableHeader` | `<thead>` | — |
 | `TableBody` | `<tbody>` | — |
-| `TableRow` | `<tr>` | `selected: boolean` — **never `onClick`** ([see callout](#cell-level-interactivity)) |
+| `TableRow` | `<tr>` | `selected: boolean` — **never `onClick`** ([see callout](/docs/components/table-cell-interactivity#cell-level-interactivity)) |
 | `TableHead` | `<th>` | `sortable: boolean`, `sortDirection: 'asc' \| 'desc'` |
 | `TableCell` | `<td>` | — |
 | `TableActionsCell` | `<td>` | `align: 'right' \| 'center'` — owns the trailing `[View][Edit][⋯]` cluster |
@@ -354,7 +205,7 @@ import { Badge, Button, TextLink } from '@brikdesigns/bds';
 ## Related
 
 - [CardList](/docs/components/card-list) — card grid alternative
-- [Card `layout="control"`](/docs/components/card#control-layout) — settings-row pattern (replaces the deprecated `CardControl`)
+- [Card `layout="control"`](/docs/components/card-layouts#control-layout) — settings-row pattern (replaces the deprecated `CardControl`)
 - [Pagination](/docs/components/pagination) — pair below large tables
 - [Badge](/docs/components/badge) / [Tag](/docs/components/tag) — common cell content
 - **[Storybook playground](https://storybook.brikdesigns.com/?path=/docs/containers-table--overview)**

@@ -3,8 +3,6 @@ title: Components
 description: React building blocks for product apps. One job each, composable, themeable.
 ---
 
-import { Cards, Card } from 'fumadocs-ui/components/card';
-
 BDS components are organized by **job**, not by visual type. The same taxonomy backs Storybook's sidebar.
 
 | Group | Examples |
@@ -22,179 +20,60 @@ BDS components are organized by **job**, not by visual type. The same taxonomy b
 
 ### Action
 
-<Cards>
-  <Card title="Button" href="/docs/components/button" description="Trigger an action. Twelve variants, five sizes; LinkButton + IconButton sub-components." />
-  <Card title="Button group" href="/docs/components/button-group" description="Group related buttons into a connected cluster. Horizontal or vertical stacking." />
-  <Card title="Filter bar" href="/docs/components/filter-bar" description="Heading + counter + filter controls row for list and table views." />
-  <Card title="Filter button" href="/docs/components/filter-button" description="Pill-shaped dropdown filter trigger. Single-select with click-to-clear." />
-  <Card title="Filter toggle" href="/docs/components/filter-toggle" description="Boolean filter trigger — on/off, no dropdown." />
-  <Card title="Text link" href="/docs/components/text-link" description="Styled anchor for inline navigation and footer links." />
-</Cards>
+Moved to [Action, Form, and Control Components](/docs/components/catalog-inputs#action).
 
 ### Indicator
 
-The indicator family — read-only state communication. For interactive pills, use [Chip](/docs/components/chip) (Action group sibling).
-
-<Cards>
-  <Card title="Badge" href="/docs/components/badge" description="Status indicators with semantic colors. Read-only, six statuses, four sizes." />
-  <Card title="Badge group" href="/docs/components/badge-group" description="Horizontal cluster of Badge elements with locked spacing." />
-  <Card title="Chip" href="/docs/components/chip" description="Interactive pill for filtering, selection, removable tokens. Always wired up." />
-  <Card title="Counter" href="/docs/components/counter" description="Numeric count with status colors. Notification badges, item quantities." />
-  <Card title="Dot" href="/docs/components/dot" description="Minimal status circles. Six statuses, three sizes, optional pulse." />
-  <Card title="Service tag" href="/docs/components/service-tag" description="Icon, text, or icon+text indicator for Brik service categories." />
-  <Card title="Skeleton" href="/docs/components/skeleton" description="Loading-state placeholder shapes. Text, circular, rectangular." />
-  <Card title="Spinner" href="/docs/components/spinner" description="Circular loading indicator. Inline and container sizes." />
-  <Card title="Tag" href="/docs/components/tag" description="Neutral categorization labels. Read-only, four sizes, two appearances." />
-  <Card title="Tag group" href="/docs/components/tag-group" description="Horizontal cluster of Tag elements with locked spacing." />
-</Cards>
+Moved to [Action, Form, and Control Components](/docs/components/catalog-inputs#indicator).
 
 ### Form inputs
 
-The 10 input controls of the Form group.
-
-<Cards>
-  <Card title="Text input" href="/docs/components/text-input" description="Single-line input. Labels, helpers, errors, icons, sizes, any input type." />
-  <Card title="Text area" href="/docs/components/text-area" description="Multi-line input with configurable rows and resize behavior." />
-  <Card title="Password input" href="/docs/components/password-input" description="Text input with show/hide visibility toggle." />
-  <Card title="Address input" href="/docs/components/address-input" description="Location input with leading icon and autocomplete suggestions." />
-  <Card title="Select" href="/docs/components/select" description="Single-select dropdown. Flat or grouped options, optional leading icon." />
-  <Card title="Multi-select" href="/docs/components/multi-select" description="Multi-pick dropdown — selected items render as removable Tag chips." />
-  <Card title="Date picker" href="/docs/components/date-picker" description="Calendar popover for date selection. Returns a real Date object." />
-  <Card title="Time picker" href="/docs/components/time-picker" description="Hour/minute popover. AM/PM or 24-hour display, value always HH:mm." />
-  <Card title="Checkbox" href="/docs/components/checkbox" description="Boolean selection with a label. Controlled or uncontrolled." />
-  <Card title="Radio" href="/docs/components/radio" description="Single-select from a mutually exclusive group. Group by shared name." />
-</Cards>
+Moved to [Action, Form, and Control Components](/docs/components/catalog-inputs#form-inputs).
 
 ### Form structure
 
-The container, layout, and curated-multi-pick layer of the Form group. Closes out Form.
-
-<Cards>
-  <Card title="Field" href="/docs/components/field" description="Label + value pair for read-mode display. One API covers text, tags, links, lists, and empty states." />
-  <Card title="Field grid" href="/docs/components/field-grid" description="Equal-column grid (2/3/4) for laying Fields side by side. Replaces ad-hoc inline grids." />
-  <Card title="Form" href="/docs/components/form" description="Editable container with title/description/error/success/footer. Vertical or horizontal layout." />
-  <Card title="Addable catalog list" href="/docs/components/addable-catalog-list" description="Industry-aware multi-pick with source attribution (catalog vs custom)." />
-</Cards>
+Moved to [Action, Form, and Control Components](/docs/components/catalog-inputs#form-structure).
 
 ### Feedback
 
-User feedback surfaces — banners, toasts, tooltips, empty states, progress bars.
-
-<Cards>
-  <Card title="Banner" href="/docs/components/banner" description="Full-width contextual banner. Announcement (brand surface) or status tones (warning / error / information)." />
-  <Card title="Alert banner" href="/docs/components/banner" description="DEPRECATED — migrate to Banner with tone." />
-  <Card title="Toast" href="/docs/components/toast" description="Ephemeral white-surface notification. Optional colored Badge for status." />
-  <Card title="Tooltip" href="/docs/components/tooltip" description="Hover/focus contextual help. Four placements with arrow indicator." />
-  <Card title="Empty state" href="/docs/components/empty-state" description="No-data placeholder with title, description, optional action." />
-  <Card title="Progress bar" href="/docs/components/progress-bar" description="Visual indicator of measurable completion. Use for uploads, multi-step forms, batch jobs." />
-</Cards>
+Moved to [Action, Form, and Control Components](/docs/components/catalog-inputs#feedback).
 
 ### Control
 
-Toggles, sliders, steppers, paginators, and the file uploader.
-
-<Cards>
-  <Card title="Toggle Switch" href="/docs/components/toggle-switch" description="Binary on/off toggle. Three sizes, controlled or uncontrolled." />
-  <Card title="Slider" href="/docs/components/slider" description="Continuous-range input. Drag-to-select numeric values." />
-  <Card title="Stepper" href="/docs/components/stepper" description="Numeric input with +/− buttons. Discrete steps, exact values." />
-  <Card title="Progress stepper" href="/docs/components/progress-stepper" description="Multi-step flow indicator. Steps (labeled) or dots (compact) variant." />
-  <Card title="Pagination" href="/docs/components/pagination" description="Page navigation with prev/next + numbers + ellipsis." />
-  <Card title="Segmented control" href="/docs/components/segmented-control" description="Pill-shaped switcher for 2-5 mutually exclusive views." />
-  <Card title="File uploader" href="/docs/components/file-uploader" description="Drag-and-drop file upload zone with click-to-browse fallback." />
-</Cards>
+Moved to [Action, Form, and Control Components](/docs/components/catalog-inputs#control).
 
 ### Addable
 
-Add / remove list primitives. Pick by row shape — single string, vocabulary-backed string, primary+secondary, or arbitrary multi-field rows.
-
-<Cards>
-  <Card title="Addable tag list" href="/docs/components/addable-tag-list" description="Single string per row. Plain text input, or a filtering combobox when given a suggestions vocabulary." />
-  <Card title="Addable entry list" href="/docs/components/addable-entry-list" description="Primary + secondary per row. Plain inline-edit, suggestion-mode, or read-mode." />
-  <Card title="Addable field row list" href="/docs/components/addable-field-row-list" description="Multi-field row with type-safe data via render-prop. 2+ structured fields per row." />
-</Cards>
+Moved to [Action, Form, and Control Components](/docs/components/catalog-inputs#addable).
 
 ### Structure
 
-Content containers and separators. Card has two locked-down presets (control + summary) on top of the default flexible mode.
-
-<Cards>
-  <Card title="Card" href="/docs/components/card" description="Flexible content container. Default mode plus stack / row / metric / control layouts. Composable with CardTitle / CardDescription / CardFooter." />
-  <Card title="Divider" href="/docs/components/divider" description="Visual separator. Horizontal or vertical, four spacing scales." />
-  <Card title="Accordion" href="/docs/components/accordion" description="Collapsible content sections. Single-open default, optional multi-open mode." />
-</Cards>
+Moved to [Structure, Overlay, and Data Components](/docs/components/catalog-structure#structure).
 
 ### Navigation
 
-Primary nav (TopNavigation / SidebarNavigation), secondary nav (TabBar / Breadcrumb), and floating Menu.
-
-<Cards>
-  <Card title="Top navigation" href="/docs/components/top-navigation" description="Top-level horizontal nav with logo, links, and actions. Optional sticky positioning." />
-  <Card title="Sidebar navigation" href="/docs/components/sidebar-navigation" description="Fixed-position vertical sidebar with logo, nav items, footer actions, user section." />
-  <Card title="Tab bar" href="/docs/components/tab-bar" description="Horizontal tab navigation. text/tab/box variants, on-color mode for dark backgrounds." />
-  <Card title="Breadcrumb" href="/docs/components/breadcrumb" description="Hierarchical position trail. Slash or chevron separators." />
-  <Card title="Menu" href="/docs/components/menu" description="Floating dropdown panel. Outside-click and Escape dismissal built in." />
-</Cards>
+Moved to [Structure, Overlay, and Data Components](/docs/components/catalog-structure#navigation).
 
 ### Card family
 
-Specialized card layouts that compose alongside the base [Card](/docs/components/card) component. Each is a locked-down layout for a recurring pattern.
-
-<Cards>
-  <Card title="Card control" href="/docs/components/card-control" description="Settings control card — badge + title + description + action. Standalone alternative to Card preset='control'." />
-  <Card title="Card list" href="/docs/components/card-list" description="Layout wrapper for stacking cards vertically or horizontally." />
-  <Card title="Card testimonial" href="/docs/components/card-testimonial" description="Customer testimonial card — quote, attribution, optional star rating." />
-  <Card title="Collapsible card" href="/docs/components/collapsible-card" description="Expandable section in a card shell. Click to reveal content." />
-  <Card title="Pricing card" href="/docs/components/pricing-card" description="Pricing tier display with optional highlighted state for the recommended plan." />
-</Cards>
+Moved to [Structure, Overlay, and Data Components](/docs/components/catalog-structure#card-family).
 
 ### Overlays
 
-Modal-shape surfaces — backdrop overlays for confirmations, focused tasks, and inline floating panels.
-
-<Cards>
-  <Card title="Modal" href="/docs/components/modal" description="Portal-rendered dialog overlay with backdrop, escape, scroll lock. Five sizes plus confirm preset." />
-  <Card title="Dialog" href="/docs/components/dialog" description="DEPRECATED — migrate to Modal preset='confirm'." />
-  <Card title="Popover" href="/docs/components/popover" description="Floating content panel anchored to a trigger. Click or hover, four placements." />
-</Cards>
+Moved to [Structure, Overlay, and Data Components](/docs/components/catalog-structure#overlays).
 
 ### Sheets
 
-Sliding-panel detail views with the SheetSection wrapper and Field for locked body composition.
-
-<Cards>
-  <Card title="Sheet" href="/docs/components/sheet" description="Sliding panel anchored to a screen edge. Read/edit modes, tabs, secondary action, floating variant." />
-  <Card title="Sheet section" href="/docs/components/sheet-section" description="Named wrapper for content blocks inside a Sheet body. Heading + locked vertical rhythm." />
-</Cards>
+Moved to [Structure, Overlay, and Data Components](/docs/components/catalog-structure#sheets).
 
 ### Data displays
 
-Tables, kanban boards, calendars, timelines, gauges, and notification lists. The Displays / Data + Displays / Charts surfaces.
-
-<Cards>
-  <Card title="Table" href="/docs/components/table" description="Data table with composable subcomponents. Sorting, selection, striped rows. Cell pattern standards for buttons + links + tooltips." />
-  <Card title="Data section" href="/docs/components/data-section" description="Page-side wrapper with title + subtitle + actions slot. The page analog to SheetSection." />
-  <Card title="Board" href="/docs/components/board" description="Kanban board layout — horizontal columns of grouped items with avatar + progress." />
-  <Card title="Calendar" href="/docs/components/calendar" description="Month and week grid of dated events, with toolbar and drag-to-reschedule." />
-  <Card title="Calendar toolbar" href="/docs/components/calendar-toolbar" description="Calendar header row: prev / Today / next, title, filters, and a Month/Week switch in one row." />
-  <Card title="Activity timeline" href="/docs/components/activity-timeline" description="Vertical chronological list of events. Activity feeds, audit logs." />
-  <Card title="Meter" href="/docs/components/meter" description="Visual gauge for a value within a known range. Status colors, three sizes." />
-  <Card title="Notification list" href="/docs/components/notification-list" description="Vertical list of clickable notification items with empty state." />
-</Cards>
+Moved to [Structure, Overlay, and Data Components](/docs/components/catalog-structure#data-displays).
 
 ### Assets + utilities
 
-Identity primitives, icon reference, page-level chrome, list and console utilities. The long tail that lives outside the main component categories.
+Moved to [Structure, Overlay, and Data Components](/docs/components/catalog-structure#assets--utilities).
 
-<Cards>
-  <Card title="Avatar" href="/docs/components/avatar" description="User profile image with initials fallback. Four sizes, four presence states." />
-  <Card title="Icons" href="/docs/components/icons" description="Iconify + Phosphor icon reference. Inline SVGs, no CDN, six weights per icon." />
-  <Card title="Footer" href="/docs/components/footer" description="Site-wide footer with logo, columns, social links, copyright. Default + brand variants." />
-  <Card title="Page header" href="/docs/components/page-header" description="Composable page-level header. Title + breadcrumbs + actions + tabs + metadata." />
-  <Card title="Bullet list" href="/docs/components/bullet-list" description="Structured short-item list. disc / decimal / none markers, two density modes." />
-  <Card title="Interactive list item" href="/docs/components/interactive-list-item" description="Clickable row — leading + title/subtitle + trailing slots, single-button click target." />
-  <Card title="Selectable media tile" href="/docs/components/selectable-media-tile" description="Vertical image-first toggle tile for photo and avatar pickers." />
-  <Card title="Task console" href="/docs/components/task-console" description="Floating progress console for long-running batch operations. Per-item state, auto-dismiss." />
-</Cards>
 
 ## Migration complete ✅
 

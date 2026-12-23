@@ -70,39 +70,11 @@ The ordering is the **author's** job, not the component's. `BannerGroup` renders
 
 ## Placement
 
-Two axes decide placement: what the banner is **about** (global vs contextual), and which **surface** the reader is on.
-
-### Global vs contextual
-
-| | True of | Example | Belongs to |
-|---|---|---|---|
-| **Global** | The account or the system, regardless of route | Service degradation, unpaid account, session impersonation | The outermost surface the reader is on — rendered once |
-| **Contextual** | The data this surface renders | This prospect has an unsigned proposal; this project is missing brand assets | The page or sheet that renders that data |
-
-**The same assertion never renders in two places.** A global notice repeated inside a sheet, or a page banner echoed in the shell, trains the reader to skip both.
-
-### Which surface
-
-| Surface | Position | What goes there |
-|---|---|---|
-| **Page** | First child of [`PageContent`](/docs/components/page), above the first section | Global notices, and contextual notices about the page's own data. This is the default and covers nearly every case |
-| **Sheet / modal** | Top of the sheet body, above the first [`SheetSection`](/docs/components/sheet-section) | Only notices scoped to the record the sheet opened. Never a page-level or global notice — the reader already passed it on the way in |
-| **Above `PageHeader`** | — | Nothing. Do not put a banner between the shell and the page title; it displaces the page's own identity and reads as chrome the reader cannot dismiss |
-
-<Callout type="info">
-  BDS exposes no shell-level banner slot today — `Page`, `PageHeader`, and `Sheet` have no banner prop (`rg -i banner components/ui/{Page,PageHeader,Sheet}` returns nothing). A genuinely global notice therefore renders as the **first child of the page group**, repeated per route by the layout that owns it. If you need one banner rendered once for a whole app shell, that is a missing primitive — file it rather than hand-rolling a fixed-position wrapper.
-</Callout>
+Moved to [Banner Placement](/docs/build-standards/banner-placement).
 
 ## When *not* to stack banners
 
-The order and spacing rules above assume the second banner has earned its place. Most of the time it hasn't.
-
-- **One banner, statically — no group.** Covered above, and the most common violation. A data-driven set that happens to render one banner keeps its group.
-- **More than three — cap the set.** Render the top three and roll the remainder into one summarizing banner (`"4 more prospects have proposals in process"`) that links to the surface listing them. Past three, a stack stops being a notice and becomes a display the reader has to scroll.
-- **A per-item status list is not a set of banners.** N banners, one per row of the same table, is the [display-choice failure](/docs/build-standards/display-choice-examples#a-per-item-status-list-rendered-as-one-banner) in its plural form: the items share an attribute set, so they are a table with a status column or a list with a trailing [`Badge`](/docs/components/badge). Reach for banners only when each item genuinely needs its own action *and* the count is small and bounded.
-- **Two banners that always appear together are one banner.** If banner B is only ever live when banner A is, they are one assertion with two sentences — `title` plus `description`.
-- **The same assertion in two tones is one banner.** Pick the tone that matches what the reader must do.
-- **A dismissible banner and a permanent one about the same thing** — the reader dismisses one and the other stays, which reads as a bug. Make it one banner and decide whether it is dismissible.
+Moved to [Banner Placement](/docs/build-standards/banner-placement).
 
 ## Accessibility
 

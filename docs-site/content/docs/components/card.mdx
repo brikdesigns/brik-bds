@@ -17,7 +17,7 @@ Card is the canonical content-grouping container. A default flexible mode, plus 
 One flat slot set (`media` / `overline` / `title` / `children` / `action` / `badge`) serves all four, per [ADR-038](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-038-card-anatomy-over-preset-union.md).
 
 <Callout type="warn">
-  **The `preset` prop has been removed.** `preset="control" | "summary" | "display" | "display-row"` is replaced by `layout` (ADR-038 §5). See [Migrating off `preset`](#migrating-off-preset) for the mapping.
+  **The `preset` prop has been removed.** `preset="control" | "summary" | "display" | "display-row"` is replaced by `layout` (ADR-038 §5). See [Migrating off `preset`](/docs/components/card-layouts#migrating-off-preset) for the mapping.
 </Callout>
 
 ## Use it for
@@ -99,193 +99,35 @@ Under a `layout`, `media` is a plain `ReactNode` instead — pass the `<Frame>`,
 
 ## Stack layout
 
-`layout="stack"` is the vertical content card and the malleable **cell of a card-grid Section**. Every slot is optional and independently toggled, so one arrangement serves any content type — service, blog post, customer story, property listing, team bio, support plan.
-
-```tsx
-<Card
-  layout="stack"
-  overline={<ServiceTag line="brand" />}
-  media={<Frame ratio="16-9"><img src="/service.jpg" alt="" /></Frame>}
-  badge={<Tag>Featured</Tag>}
-  title="Brand identity"
-  action={{ primary: <Button href="/services/branding" variant="outline" size="sm">Learn more</Button> }}
->
-  Logo, type, and color systems built to scale.
-</Card>
-```
-
-`title` renders as `titleAs` (default `h3`) — set it to keep the document outline correct under a grid-section heading; the visual size is token-driven and unchanged by the level. For a cell on a colored (service-tinted) grid, `variant="borderless"` (transparent), `variant="elevated"` (fill + shadow), or `variant="raised"` (fill + cast `--bds-shadow-raised` shadow) swaps the surface treatment, and `serviceLine` applies a tint service-line wash. `badge` renders only when `media` is also set.
-
-`mediaTreatment` controls how the media slot meets the card edge. `flush` (default) bleeds the media to the edge and pads only the body — the blog/story/product-grid look. `inset` frames media and body together in a single inset — the service-card look.
+Moved to [Card Layouts](/docs/components/card-layouts#stack-layout).
 
 ## Row layout
 
-`layout="row"` is the **horizontal** content card and card-grid section row — media on the left, the text column (`overline`, `title`, body, `action`) on the right. Use for single-row sections where a vertical layout wastes horizontal space: Related Customer Story, Recommended Add-On, featured plan. Collapses to a vertical stack at ≤ 640px.
-
-```tsx
-<Card
-  layout="row"
-  overline={<Tag>Case study</Tag>}
-  media={<Frame ratio="4-3"><img src="/story.jpg" alt="" /></Frame>}
-  imageWidth="md"
-  title="How Northwind tripled conversions"
-  action={{ primary: <Button href="/stories/northwind" variant="outline" size="sm">Read the story</Button> }}
->
-  A ground-up rebrand and site rebuild.
-</Card>
-```
-
-`imageWidth` sets the left column: `sm` (25%), `md` (35%, default), or `lg` (50%) — or pass any CSS length/percentage string (`"40%"`, `"320px"`).
+Moved to [Card Layouts](/docs/components/card-layouts#row-layout).
 
 ## Metric layout
 
-`layout="metric"` is the compact stat tile — an `overline` label above a large `title` value, with an optional trailing `action`. Context-neutral: a revenue figure, an active-user count, a storage total. Pre-format the value; the card applies no numeric formatting.
-
-```tsx
-<Card
-  layout="metric"
-  overline="Q1 revenue"
-  title="$48,250.75"
-  action={{ primary: <TextLink href="/revenue">Details</TextLink> }}
-/>
-```
-
-Two optional slots extend `metric` for a labelled selection — the shape the removed `ProductSummaryCard` component covered before it folded into this layout (ADR-038 §4). `media` renders a leading glyph beside the stat, and `detail` renders a secondary line below the value. Both are additive, so a plain stat omits them.
-
-```tsx
-<Card
-  layout="metric"
-  media={<ServiceTag category="brand" variant="icon" size="lg" serviceName="Logo Design" />}
-  overline="Interested in"
-  title="Standard Logo Design"
-  detail="$650 • one time"
-/>
-```
-
-Three more optional slots pass through to the `Stat` inside: `trend` (`{ direction, delta }` — an arrow plus the pre-formatted change against a prior period), `supplementary` (a slot under the figure, such as a `Sparkline`) and `description` (context for the figure, clamped to two lines). Together they make the dashboard KPI tile.
-
-```tsx
-<Card
-  layout="metric"
-  overline="Monthly recurring revenue"
-  title="$48,250"
-  trend={{ direction: 'up', delta: '+12.4%' }}
-  supplementary={<Sparkline label="Monthly recurring revenue, last 8 weeks" data={[31, 34, 33, 38, 41, 40, 45, 48]} />}
-/>
-```
+Moved to [Card Metric Layout](/docs/components/card-metric-layout#metric-layout).
 
 ### Stat card standard
 
-A product UI has **one stat card: `Card layout="metric"`**. An app-local wrapper (a `StatTile`) or a hand-built `<Card><Stat /></Card>` is a second pattern; replace it with this layout. A bare [Stat](/docs/components/stat) stays for an unbordered band: a marketing stats band, or a row of figures inside a section that already has a surface.
-
-Each slot holds one thing:
-
-| Slot | Holds | Rule |
-|---|---|---|
-| `overline` | What the figure counts | Required |
-| `title` | The figure, pre-formatted: a number, amount, percentage, date or `—` | Required. One figure |
-| `detail` | One line of text about the figure: its period, unit, source, or the population behind it (`3 of 12 active clients`) | Optional. One line, at most one figure |
-| `trend` | The change against a prior period, `{ direction, delta }` | Optional |
-| `supplementary` | One [Sparkline](/docs/components/chart#sparkline) (the recent trend behind the figure), [ProgressBar](/docs/components/progress-bar) or [Meter](/docs/components/meter) (the part of a whole the figure states) | Optional. One visual, never two |
-| `description` | Context for the figure, two lines at most | Optional. Use it or `detail`, not both |
-| `action` | One link to the list or record behind the figure (`TextLink size="sm"`, `LinkButton`) | Optional. Navigation only |
-| `media` | A leading glyph for a labelled selection (a `ServiceTag`) | Optional |
-
-Metric cards in one row use the same slots: all bare (`overline` and `title`), all with one `detail` line, or all with one `supplementary` visual. A row that mixes a bare figure with a figure plus a sentence reads as two card shapes.
+Moved to [Card Metric Layout](/docs/components/card-metric-layout#stat-card-standard).
 
 #### Never in a stat card
 
-- A Badge, Tag or Dot. The figure's state reads from `trend` or a Meter's thresholds; a status that needs a label belongs on the record page. `layout="metric"` does not pass Stat's `meta` slot through.
-- Two figures in one slot (`3 ($1,200)`, `$800 outstanding · $200 overdue`). Each figure gets its own card, or the breakdown is a chart.
-- A Sparkline, ProgressBar or Meter in `detail`, or beside the card. It goes in `supplementary`.
-- Several lines stacked in `detail`. Facts about a record go in a [FieldGrid](/docs/components/field-grid).
-- A button that changes data (Refresh, Retry) in `action`. It goes in the section header's actions.
-
-```tsx
-{/* ✗ two figures in the value, a Badge and stacked lines in detail, a mutating action */}
-<Card
-  layout="metric"
-  overline="Paid"
-  title="3 ($1,200)"
-  detail={<><Badge status="positive">Good</Badge><span>Checked today</span><span>Host: Netlify</span></>}
-  action={{ primary: <Button onClick={refresh}>Refresh</Button> }}
-/>
-
-{/* ✓ one figure, one detail line, one visual, one link */}
-<Card
-  layout="metric"
-  overline="Paid this month"
-  title="$1,200"
-  detail="3 invoices"
-  trend={{ direction: 'up', delta: '+8% vs last month' }}
-  supplementary={<Sparkline label="Paid per month, last 6 months" data={paid} />}
-  action={{ primary: <TextLink href="/invoices" size="sm">View invoices</TextLink> }}
-/>
-```
+Moved to [Card Metric Layout](/docs/components/card-metric-layout#never-in-a-stat-card).
 
 ## Control layout
 
-`layout="control"` is the canonical settings and integration row. Leading `media` (logo) plus `title` and `description` on the left; `connectionStatus` indicator and `action` on the right.
-
-```tsx
-<Card
-  layout="control"
-  media={<Logo set="integration" name="notion" />}
-  title="Email notifications"
-  description="Send a weekly digest to your inbox."
-  action={{ primary: <Button variant="outline" size="sm">Configure</Button> }}
-/>
-```
-
-`actionAlign` controls vertical alignment of the trailing block — `center` (default) or `top`, which anchors to the upper-right when descriptions are tall. `connectionStatus` accepts exactly `not-configured | connected | synced | error | disabled` (`disabled` = Brik switched the source off: the card mutes and shows one "Enable" action). Retired `linked` / `syncing` / `failed` still map onto `connected` / `connected` / `error` for one minor. `stamp` (`{ kind, at, actor? }`, `at` an ISO 8601 timestamp) replaces `lastSynced` and renders through `DateTime`. Actions render in a `ButtonGroup`, driven by status: `onSetup` → "Setup" (not-configured), `onRetry` → "Retry" before `action` (error), `onEnable` → "Enable" (disabled). `readOnly` + `manageHref` replace every action with one "Manage on profile" link.
-
-<Callout type="info">
-  **`layout="control"` replaces the standalone `<CardControl>` component**, which is deprecated per [ADR-004](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-004-component-bloat-guardrails.md) ([#657](https://github.com/brikdesigns/brik-bds/issues/657)). New code should use the layout; see the [CardControl migration guide](/docs/components/card-control#migration).
-</Callout>
+Moved to [Card Layouts](/docs/components/card-layouts#control-layout).
 
 ## Pricing layout
 
-`layout="pricing"` is the vertical pricing tier — optional top `media`, a `badge` + `title` header, the `price` / `period` block, a `children` body, a divider, the `features` checklist, and a bottom-anchored `action`.
-
-```tsx
-<Card
-  layout="pricing"
-  title="Professional"
-  price="$49"
-  period="/month"
-  badge={<Tag>Most popular</Tag>}
-  features={['Unlimited projects', 'Priority support', 'Custom domain']}
-  action={{ primary: <Button variant="primary" size="sm">Get started</Button> }}
->
-  <CardDescription>For growing businesses.</CardDescription>
-</Card>
-```
-
-`price`, `period` and `features` are this layout's own slots, the same shape as `control`'s `connectionStatus` / `stamp` / `actionAlign`. Pre-format the price — the card applies no numeric formatting. Omit `features` (or pass `[]`) to drop the checklist and its divider.
-
-Mark the recommended tier with `variant="raised"` or a `serviceLine`. There is deliberately **no `highlighted` prop**: the surface set is shared across every layout, so a per-layout highlight modifier would re-declare what `variant` already owns.
-
-<Callout type="info">
-  **`layout="pricing"` supersedes the standalone `<PricingCard>`**, which is deprecated as a standalone surface ([#2571](https://github.com/brikdesigns/brik-bds/issues/2571)). See [ADR-038 § Amendment 2026-09-18](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-038-card-anatomy-over-preset-union.md) for why the pricing anatomy earns a layout rather than a `stack` recipe.
-</Callout>
+Moved to [Card Layouts](/docs/components/card-layouts#pricing-layout).
 
 ## Migrating off preset
 
-The `preset` discriminator predated ADR-038 and has been **removed** (ADR-038 §5). Use `layout`; the mapping below is for updating any code still on the old union.
-
-| Removed | Replacement | Slot mapping |
-|---|---|---|
-| `preset="display"` | `layout="stack"` | `image` → `media`, `tag` → `overline`, `description` → `children` |
-| `preset="display-row"` | `layout="row"` | same as `stack`, laid out horizontally |
-| `preset="summary"` | `layout="metric"` | `label` → `overline`, `value` → `title`; pre-format the value |
-| `preset="control"` | `layout="control"` | `logo` → `media`, other slots unchanged |
-| `<PricingCard>` | `layout="pricing"` | `image` → `media`, `description` → `children`; `highlighted` → `variant="raised"` |
-| `<ProductSummaryCard>` | `layout="metric"` | `media` = `<ServiceTag>`, `overline` = label, `title` = value, `detail` = `price • frequency` |
-
-Two behavior notes on the way across:
-
-- **`preset="summary"` formatted numbers for you** via `type="numeric" | "price"`. `layout="metric"` does not — pass an already-formatted string.
-- **`variant` had two option sets** under the union (the default shape's five, the display presets' three). Under `layout` there is one set; the arrangements accept `borderless`, `elevated`, and `raised`.
+Moved to [Card Layouts](/docs/components/card-layouts#migrating-off-preset).
 
 ## When *not* to use
 
@@ -315,43 +157,7 @@ Two behavior notes on the way across:
 
 ### Layout modes
 
-One flat slot set serves all four arrangements. A slot that a layout does not render is ignored rather than type-rejected — the per-layout notes below the table say which is which.
-
-{/* props-check: CardProps @ components/ui/Card/Card.tsx */}
-| Prop | Type | Default |
-|---|---|---|
-| `layout` | `'stack' \| 'row' \| 'metric' \| 'control' \| 'pricing'` *(required)* | — |
-| `media` | `ReactNode` | — |
-| `overline` | `ReactNode` | — |
-| `title` | `ReactNode` | — |
-| `titleAs` | `'h2' \| 'h3' \| 'h4'` | `'h3'` |
-| `children` | `ReactNode` | — |
-| `action` | `SectionActions` | — |
-| `badge` | `ReactNode` | — |
-| `variant` | `'borderless' \| 'elevated' \| 'raised'` | — |
-| `serviceLine` | `CardServiceLine` (service line) | — |
-| `href` | `string` | — |
-| `imageWidth` | `CardDisplayRowImageWidth` (sm / md / lg, or any CSS length) | `'md'` |
-| `mediaTreatment` | `'flush' \| 'inset'` | `'flush'` |
-| `description` | `ReactNode` | — |
-| `actionAlign` | `'center' \| 'top'` | `'center'` |
-| `connectionStatus` | `'not-configured' \| 'connected' \| 'synced' \| 'failed' \| 'disabled'` | — |
-| `stamp` | `CardControlStamp` | — |
-| `readOnly` | `boolean` | — |
-| `manageHref` | `string` | — |
-| `onSetup` / `onRetry` / `onEnable` | `() => void` | — |
-| `detail` | `ReactNode` | — |
-
-Slots by layout:
-
-| Layout | Renders |
-|---|---|
-| `stack` | `media`, `overline`, `title`, `children`, `action`, `badge`, `serviceLine`, `variant`, `mediaTreatment`, `href` |
-| `row` | the `stack` set plus `imageWidth`, minus `mediaTreatment` |
-| `metric` | `media`, `overline`, `title`, `detail`, `trend`, `supplementary`, `description`, `action` |
-| `control` | `media`, `title`, `description`, `action`, `actionAlign`, `connectionStatus`, `stamp`, `readOnly`, `manageHref`, `onSetup`, `onRetry`, `onEnable` |
-
-All modes accept standard `<div>` HTML attributes (excluding `title`, which is repurposed by the layouts and the control layout).
+Moved to [Card Layouts](/docs/components/card-layouts#layout-modes-api).
 
 ## Related
 

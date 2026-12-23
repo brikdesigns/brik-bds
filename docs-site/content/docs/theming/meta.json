@@ -3,6 +3,8 @@
   "pages": [
     "index",
     "client-themes",
+    "theme-mode-resolution",
+    "test-brand-kits",
     "theme-overrides",
     "scope-binding",
     "atmospheres",

@@ -55,7 +55,7 @@ The three body regions are direct `PageContent` children. The gap between them i
 
 **`FilterBar` is the region header. Nothing goes above it.** No `DataSection`, no `SectionHeader`, no `Cluster` holding a heading and a count. The bar's own `title` slot is the heading — a real `<h2>` by default — and its counter is the item count.
 
-This is the display half of [Control bar or section header](/docs/build-standards/composition-layers#control-bar-or-section-header): a control bar heads a display, a section container heads a record. Both render their title at `--heading-sm`, so the rendered output tells you nothing about which one produced it — the rule has to come from what the title is *over*.
+This is the display half of [Control bar or section header](/docs/build-standards/control-and-container-layers#control-bar-or-section-header): a control bar heads a display, a section container heads a record. Both render their title at `--heading-sm`, so the rendered output tells you nothing about which one produced it — the rule has to come from what the title is *over*.
 
 ```tsx
 // ✅ The bar is the header
@@ -129,5 +129,5 @@ A full-bleed display — an edge-to-edge board or table — takes `PageContent p
 - [Record Read](/docs/build-standards/page-archetypes/record-read) — the archetype a row in this collection opens into.
 - [Record Edit](/docs/build-standards/page-archetypes/record-edit) — the write half of that record.
 - [Profile](/docs/build-standards/page-archetypes/profile) — this archetype as one tab of a tabbed entity page, where the bar's title drops to `h3`.
-- [Composition Layers](/docs/build-standards/composition-layers#control-vs-block-and-container) — why a control bar is a Control and not a Block or a Container.
+- [Composition Layers](/docs/build-standards/control-and-container-layers#control-vs-block-and-container) — why a control bar is a Control and not a Block or a Container.
 - [Content Rhythm](/docs/build-standards/content-rhythm) — the gap between the bar and the display it heads.

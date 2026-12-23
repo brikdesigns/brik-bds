@@ -1,0 +1,94 @@
+---
+title: Icon Weight and Color
+description: Icon weight, the form by stroke axis, color, theming, status icons and service-line glyphs.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+## Icon weight
+
+BDS renders `ph:*` icons at **`outline-bold`** weight by default — BDS's standard line density (Phosphor's own regular outline reads as a hairline at small UI sizes). Set the `weight` prop to change it. An icon whose name already encodes a weight (`ph:star-fill`) keeps it; the `weight` prop only rewrites otherwise-unweighted `ph:*` names, and non-`ph:*` icons ignore it.
+
+**Canonical convention:** `outline-bold` is the BDS UI icon weight on **every** surface — navigation, form controls, and general glyphs alike. There is no per-surface split; outline is the default, status icons included; `fill` is reserved for selected states where the background colour is active (current convention, open to revisit). Because the atom applies `outline-bold` by default, routing a glyph through `<Icon>` is enough to inherit the canonical weight — only reach for the `weight` prop to opt a specific icon back to `outline` (or another weight) for a deliberate reason.
+
+```tsx
+<Icon icon="ph:star" />                       {/* outline-bold (default) */}
+<Icon icon="ph:star" weight="outline" />      {/* Phosphor's thin regular outline */}
+<Icon icon="ph:star-fill" />                  {/* solid — explicit weight, left as-is */}
+```
+
+### The form × stroke axis
+
+Icon weight is a two-part axis, and the names say which part they move — this is why the vocabulary is Brik's, not Phosphor's flat list (ADR-036):
+
+- **form** — `outline*` is hollow (an enclosed glyph keeps its counter-path); `fill` drops the counter for a solid silhouette; `duotone` sits outside the axis. `outline-bold` is a *heavier outline*, still hollow — Phosphor's old `bold` name hid that next to `fill`.
+- **stroke** — `outline-thin` → `outline-light` → `outline` → `outline-bold` order the outline from lightest to heaviest.
+
+You can read the form straight off the SVG path data: `ph:chat-circle` (regular) and `ph:chat-circle-bold` both carry 4 subpaths (outer shape + counter → hollow), while `ph:chat-circle-fill` carries 3 (counter dropped → solid).
+
+`weight` accepts six semantic names:
+
+| `weight` | Renders | Use |
+|---|---|---|
+| `outline-bold` | `ph:name-bold` | **Default.** BDS standard — most contexts. |
+| `outline` | `ph:name` | Phosphor's thin regular outline |
+| `outline-light` | `ph:name-light` | Decorative or quiet contexts |
+| `outline-thin` | `ph:name-thin` | Rare; very specific design intent |
+| `fill` | `ph:name-fill` | Selected states on an active background fill |
+| `duotone` | `ph:name-duotone` | Empty states, illustrations |
+
+The former Phosphor-flavored names `regular` (→ `outline`) and `bold` (→ `outline-bold`) still work as `@deprecated` aliases through one minor, so consumers migrate on their own cadence.
+
+<Callout type="warn">
+  **Linear-glyph carve-out.** On a glyph with no enclosed area (`ph:arrows-clockwise`, `ph:minus`), `fill` is a visual no-op — the `-fill` variant is identical geometry. Reach for `outline-bold`, not `fill`, on linear glyphs; detect the carve-out with the subpath test, never by eye.
+</Callout>
+
+## Color and theming
+
+Iconify icons render with `fill="currentColor"`, so they inherit color from the CSS `color` of any ancestor — no per-icon fill prop needed. To recolor an icon, set `color` on it or a parent, ideally to a BDS text token rather than a raw hex:
+
+```tsx
+{/* inherits the surrounding text color */}
+<span style={{ color: 'var(--bds-text-muted)' }}>
+  <Icon icon="ph:info" /> Quiet hint
+</span>
+
+{/* status icon — unweighted, renders outline-bold */}
+<Icon icon="ph:check-circle" style={{ color: 'var(--bds-text-positive)' }} />
+```
+
+Text tokens commonly used for icon fill:
+
+| Token | Use |
+|---|---|
+| `--bds-text-primary` | Default icon next to body text |
+| `--bds-text-secondary` / `--bds-text-muted` | Quiet / secondary icons |
+| `--bds-text-link` | Icons inside links |
+| `--bds-text-positive` / `--bds-text-negative` / `--bds-text-warning` / `--bds-text-info` | Status icons (see the table below) |
+| `--bds-text-inverse` | Icons on dark / inverted surfaces |
+
+BDS text tokens are mode-aware, so an icon colored with one retones automatically in `brik-dark` — prefer them over hardcoded colors. The exception is `--bds-text-info`: it is a hand-written gap-fill declared only in `:root` with no dark override until #3338 lands.
+
+### Status icons
+
+Status icons use the unweighted outline name and a text token that carries the tone. The rows come from [StatusList](/docs/components/status-list) and the valence table in [Color](/docs/foundation/color).
+
+| Status | Icon | Text token | Tone |
+|---|---|---|---|
+| `complete` | `ph:check-circle` | `--bds-text-positive` | positive |
+| `in-progress` | `ph:clock` | `--bds-text-info` | info |
+| `not-started` | `ph:circle` | `--bds-text-muted` | neutral |
+| `blocked` | `ph:warning` | `--bds-text-warning` | warning |
+| `on-hold` | `ph:pause-circle` | `--bds-text-info` | info |
+| `failed` (Failed) | `ph:warning-circle` | `--bds-text-negative` | negative |
+
+### Service-line glyphs
+
+[ServiceTag](/docs/components/service-tag)'s per-service glyphs are **not** Phosphor icons — they're custom SVG assets under `components/ui/ServiceTag/icons/`. They render via CSS `mask-image` with `background-color: currentColor` (not `<img src>`), so the fill is CSS-recolorable and inherits the tag's service text token:
+
+```css
+.bds-service-tag--marketing { color: var(--bds-text-service-marketing-on-light); }
+.bds-service-tag__icon      { background-color: currentColor; /* masked glyph */ }
+```
+
+Each service line carries a mode-aware `--text-service-{line}-on-light` / `-on-dark` pair (`brand`, `marketing`, `information`, `product`, `back-office`), so the glyph retones per theme. Reach for `ServiceTag` rather than a raw `<img>` whenever you need a service-line glyph — Phosphor does not cover every icon need.

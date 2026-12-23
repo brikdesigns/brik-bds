@@ -88,7 +88,7 @@ import { Banner, BannerGroup, Button, Page, PageContent, PageHeader } from '@bri
   A **data-driven** set keeps its group even when today's data yields one banner: the count varies per render, and toggling between a group and a bare banner puts the arrangement rule back in the page.
 </Callout>
 
-- **Don't stack more than three.** Three `role="alert"` banners announce serially with no way to skip. Cap the rendered set and roll the remainder into one summarizing banner. See [when *not* to stack banners](/docs/build-standards/banner-groups#when-not-to-stack-banners).
+- **Don't stack more than three.** Three `role="alert"` banners announce serially with no way to skip. Cap the rendered set and roll the remainder into one summarizing banner. See [when *not* to stack banners](/docs/build-standards/banner-placement#when-not-to-stack-banners).
 - **Don't render a per-item status list as banners.** Items sharing an attribute set are a table with a status column or a list with a trailing [Badge](/docs/components/badge).
 - **Don't put an `announcement` in a group carrying a `negative`.** Suppress the marketing banner while anything is broken.
 - **Don't use non-Banner children.** The group locks the vertical rhythm for Banner's footprint; arbitrary nodes misalign.
