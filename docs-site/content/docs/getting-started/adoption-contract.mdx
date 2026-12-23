@@ -1,0 +1,44 @@
+---
+title: Adoption Contract
+description: The four requirements every BDS consumer meets to wire the token cascade, and the gates that check them.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+This page is the **canonical adoption contract**: every consumer (portal, brikdesigns, every client site) wires [the cascade](/docs/getting-started/cascade) the same way, and [Installation](/docs/getting-started/installation) links here as the one setup path.
+
+## The four requirements
+
+A consumer is compliant when all four hold:
+
+1. **Declare the layer order** — `@layer bds-reset, bds-tokens, bds-components, client-theme, client-overrides;` before any imports ([CSS layers](/docs/getting-started/cascade#css-layers)).
+2. **Set the mode switches on `<html>`** — `data-theme` and any `data-mode-*` the consumer opts into ([switchboard](/docs/getting-started/cascade#html-attribute-switchboard)); omit an attribute to take the default.
+3. **Import each BDS file into its layer** — `@import '@brikdesigns/bds/tokens.css' layer(bds-tokens);` and `styles.css layer(bds-components);`. `tokens.css` ships **unlayered**, so the `layer()` clause is what places it — without it the file wins as unlayered CSS and the client theme can never override. Never the internal bundle files directly, never a hand-rolled copy of a scale. A bare `layer` (no name) fails too: an anonymous layer can't be named in a `@layer` statement, so it can't be ordered against `client-theme`. Enforced by the `import-layer` rule in [`cascade-contract-check`](#where-the-cascade-is-enforced). (Astro/Vite JS `import`s can't carry `layer()`; those consumers cascade by source order instead — see [Framework guides](/docs/getting-started/framework-guides) — and the rule skips them by construction.)
+4. **Hold zero token redefinitions** — see the rule below.
+
+<Callout type="warn">
+  **Consumers consume tokens; they do not redefine them.** A consumer `:root` / theme / override block may **not** redefine a BDS-owned scale or semantic token — `--heading-*`, `--display-*`, `--font-size-*`, `--surface-*`, `--text-*`, `--border-*`, `--page-*`, `--background-*`. Redefining a *real* token (e.g. `--heading-lg: var(--bds-font-size-700)`) is distinct from inventing one: it passes the ["names not in the registry"](/docs/getting-started/cascade#color-foundations-vocabulary) check yet still forks the system and drifts silently (the brikdesigns scaffold heading remap was load-bearing and invisible for ~3 months). **The one exception is brand-color override** via a Brand Kit `theme-{client}.css` in the `client-theme` Layer — that's the [client-theme](/docs/getting-started/cascade#what-lives-in-the-client-theme-layer) job. Need a value the scale doesn't have? Add it to a Library (Figma → Tokens Studio → Style Dictionary) or emit the [Mode](/docs/getting-started/cascade#modes) that carries it — never redefine in the consumer. See [ADR-013](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-013-token-last-mile-enforce-contract-complete-emission.md).
+</Callout>
+
+## Where the cascade is enforced
+
+| Gate | What it checks | Where it runs |
+|---|---|---|
+| `scripts/lint-tokens.js` | Raw px values in component CSS (multi-line rule bodies only), nonexistent `var()` references, Primitives used outside their Semantic category, token-family mismatches. Does **not** flag hex colors | BDS pre-commit + pre-push (`validate:full`) + CI (`tokens-gate`) |
+| `scripts/lint-inline-var.mjs` | Inline `var()` token consumption in component TSX (stories and tests excluded). Defining a `--bds-*` property inline is allowed | BDS pre-commit + pre-push (`validate:full`) + CI (`components-gate`) |
+| `scripts/canonical-check.mjs` | `--text-*` / `--surface-*` / `--background-*` / `--border-*` / `--color-*` names exist in the built `dist/tokens.css` | BDS pre-commit + CI |
+| `@brikdesigns/bds/canonical-check` (consumer dep) | Same engine published for consumer repos | Consumer pre-commit + CI via `token-audit.sh --canonical-only` |
+| `@brikdesigns/bds/cascade-contract-check` (consumer dep) | Three rules: `no-redefinition` (clause 4 above), `typography-family` (font-family family matches font-size family within a rule), `import-layer` (clause 3 above — every CSS `@import` of `tokens.css` / `styles.css` carries a named `layer()`) | BDS-owned export, imported by consumer `lint-tokens`. Live in brikdesigns; portal wiring tracked in [#1437](https://github.com/brikdesigns/brik-bds/issues/1437) |
+| `@brikdesigns/bds/stylelint-plugin` (consumer dep, optional Stylelint ≥18) | Editor-time wrapper over the two rows above: `bds/canonical-token-name` runs the `canonical-check` name test, `bds/cascade-contract` runs all three `cascade-contract-check` rules. Same allowlist and `exemptTokens` burn-down; the CLI checks stay the CI gate | Consumer editor via `plugins: ['@brikdesigns/bds/stylelint-plugin']` ([#3210](https://github.com/brikdesigns/brik-bds/issues/3210)) |
+| `npm run cascade-contract-check` | The same engine pointed at this docs site's own `app/global.css` — the site that publishes the contract is itself a consumer of it | BDS CI (`cascade-contract-check` workflow) |
+
+Run BDS gates locally: `npm run validate:full`. Consumer gates: `./scripts/token-audit.sh --canonical-only`.
+
+The three rules split by what they can see. `canonical-check` answers "does this name exist"; `cascade-contract-check` answers "is this name allowed *here*" — a redefinition passes the first and fails the second. `import-layer` is the only one of the three that reads a statement rather than a declaration, which is why a non-compliant import went unnoticed: nothing was looking above the first `{`. See [ADR-013 §2](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-013-token-last-mile-enforce-contract-complete-emission.md).
+
+## Related
+
+- [The cascade](/docs/getting-started/cascade) — the Libraries, Tiers, Layers and Modes this contract wires
+- [Installation](/docs/getting-started/installation) — the quick setup path that meets the contract
+- [Troubleshooting](/docs/getting-started/troubleshooting) — the symptoms a broken clause produces
+- [Client Themes](/docs/theming/client-themes) — what the one allowed override, the brand theme, contains

@@ -79,7 +79,7 @@ Brik's brand color is Poppy (`--color-poppy-500`, `#e35335`) — a vibrant red t
 - **Primary buttons at every size** — no button label qualifies as WCAG large text (all ≤20px, semibold), so the vibrant fill is an **owner-accepted AA-large / 1.4.11 risk**, not a resolved pairing. They follow the on-color rule above: **vibrant Poppy fill, white label, every size** ([ADR-015 § Amendment 2026-10-22](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-015-brand-primary-aa-large-contrast-policy.md)). There is no size-gated fill and no darker button fill; every size resolves `--background-brand-primary`.
 
 <Callout type="info">
-  **`--color-poppy-600` is not the button fill — by decision.** It (`#c94428`) hits **4.84:1** on white and shipped with the [11-step scale](/docs/foundation/color#the-11-step-scale) in v0.152.0. ADR-016 planned to point button fills at it. The owner ruled instead that buttons keep the vibrant fill, so ADR-016 is superseded and [#479](https://github.com/brikdesigns/brik-bds/issues/479) closed as not planned.
+  **`--color-poppy-600` is not the button fill — by decision.** It (`#c94428`) hits **4.84:1** on white and shipped with the [11-step scale](/docs/foundation/color-scale#the-11-step-scale) in v0.152.0. ADR-016 planned to point button fills at it. The owner ruled instead that buttons keep the vibrant fill, so ADR-016 is superseded and [#479](https://github.com/brikdesigns/brik-bds/issues/479) closed as not planned.
 
   Don't reopen this with a darker fill, a size floor, or a bold label. Don't reach for `600` in component CSS either — Primitives never enter components.
 </Callout>

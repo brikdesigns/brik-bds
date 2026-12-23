@@ -543,7 +543,7 @@ export interface BlueprintSectionContent {
      * card so each card can carry its own service-line color. Used by
      * `feature_grid`. The consumer site MUST define the
      * `[data-service-line='X'] { … }` cascade rules per the BDS scope-binding
-     * docs (`docs/theming/client-themes`); BDS ships the pattern, not the
+     * docs (`docs/theming/scope-binding`); BDS ships the pattern, not the
      * service-line-specific values.
      */
     readonly serviceLine?: 'brand' | 'marketing' | 'information' | 'product' | 'back-office' | 'service';

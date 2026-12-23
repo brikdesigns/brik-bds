@@ -40,11 +40,11 @@ Full architecture, import order, and the `<html>` switch table: [The cascade](/d
 
 Not every token is meant to vary per brand. The rule of thumb: **tokens that carry brand identity are overridable; tokens that carry functional or accessibility meaning are not.**
 
-Full override matrix and the minimal `theme-{client}.css` template: [Client Themes](/docs/theming/client-themes#overridability-matrix).
+Full override matrix and the minimal `theme-{client}.css` template: [Theme Overrides](/docs/theming/theme-overrides#overridability-matrix).
 
 ### Multi-brand within one client
 
-Some clients carry multiple brand colors at once — Vale Partners has three audience verticals, brikdesigns.com has service lines. Instead of inventing role-specific canonical tokens (`--background-land-primary`, etc.), the system re-binds the same canonical tokens inside `[data-audience=X]` / `[data-service=X]` scopes. Components stay scope-blind — they keep referencing `--background-brand-primary` — while the page expresses N brand colors simultaneously. Adding an audience is one CSS block; canonical never grows. Full pattern: [Client Themes → Per-audience scope binding](/docs/theming/client-themes#per-audience-scope-binding).
+Some clients carry multiple brand colors at once — Vale Partners has three audience verticals, brikdesigns.com has service lines. Instead of inventing role-specific canonical tokens (`--background-land-primary`, etc.), the system re-binds the same canonical tokens inside `[data-audience=X]` / `[data-service=X]` scopes. Components stay scope-blind — they keep referencing `--background-brand-primary` — while the page expresses N brand colors simultaneously. Adding an audience is one CSS block; canonical never grows. Full pattern: [Per-Audience Scope Binding](/docs/theming/scope-binding).
 
 ## Atmospheres Dimension
 
