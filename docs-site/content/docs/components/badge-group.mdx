@@ -83,6 +83,26 @@ import { BadgeGroup, Badge, Field } from '@brikdesigns/bds';
 - Renders a plain `<div>` container. Each Badge keeps its own semantics.
 - No `role` or `aria-label` is added — if the group represents a labeled set (e.g. "Integrations"), surface that label via the parent `<Field>` or a heading.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. The group is layout only.
+
+```html
+<div class="bds-badge-group bds-badge-group--gap-xs bds-badge-group--wrap">
+  <span class="bds-badge bds-badge--tone-info bds-badge--size-md bds-badge--appearance-solid">
+    <span class="bds-badge__label">Active</span>
+  </span>
+  <!-- more badges -->
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-badge-group--gap-{gap}` | `xs` (React default), `sm`, `md` |
+| Wrapping | `bds-badge-group--wrap` (React default) or `bds-badge-group--nowrap` |
+
+The classes only space and wrap the badges. Each child is a [Badge](/docs/components/badge) written with its own classes.
+
 ## API
 
 {/* props-check: BadgeGroupProps @ components/ui/BadgeGroup/BadgeGroup.tsx */}

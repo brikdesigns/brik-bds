@@ -76,6 +76,20 @@ Spinner inherits theme color by default. To override (e.g. on a dark-brand backg
 - Renders a `<div>` with `role="status"` and `aria-label="Loading"`.
 - Respects `prefers-reduced-motion` — pauses the rotation animation.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<div role="status" aria-label="Loading" class="bds-spinner bds-spinner--size-sm"></div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-spinner--size-{size}` | `sm` (React default), `lg` |
+
+The classes only draw the spinner. Add and remove the element yourself as loading starts and ends.
+
 ## API
 
 {/* props-check: SpinnerProps @ components/ui/Spinner/Spinner.tsx */}

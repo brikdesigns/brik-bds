@@ -124,6 +124,26 @@ Pass `icon` for a leading visual. Required when `size="xs"` (icon-only).
 - The text content is the accessible name. For icon-only (`xs`), pass `aria-label`.
 - Status is communicated via color *and* text — never color alone.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<span class="bds-badge bds-badge--tone-info bds-badge--size-md bds-badge--appearance-solid">
+  <span class="bds-badge__label">Active</span>
+</span>
+```
+
+| Class | Values |
+|---|---|
+| `bds-badge--tone-{tone}` | `info` (React default), `positive`, `warning`, `negative`, `neutral` |
+| `bds-badge--size-{size}` | `xs`, `sm`, `md` (React default), `lg` |
+| `bds-badge--appearance-{appearance}` | `solid` (React default), `subtle`, `outline` |
+| Modifiers | `bds-badge--density-compact` |
+| Parts | `bds-badge__icon` for a leading icon |
+
+The classes carry no behaviour. At `xs` React renders an icon-only badge, so leave out `bds-badge__label` yourself.
+
 ## API
 
 {/* props-check: BadgeProps @ components/ui/Badge/Badge.tsx */}

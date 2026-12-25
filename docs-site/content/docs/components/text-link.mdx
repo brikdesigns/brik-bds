@@ -79,6 +79,23 @@ Open in a new tab with proper security attributes. Always use `rel="noopener nor
 - The accessible name is the visible text. Avoid generic labels like "click here" or "more" — use the destination as the label ("Read the cascade rules", not "Read more").
 - For external links opening in new tabs, include `rel="noopener noreferrer"` to prevent the destination from accessing the source page's `window`.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<a href="/pricing" class="bds-text-link">Pricing</a>
+```
+
+| Class | Values |
+|---|---|
+| `bds-text-link--size-sm` | Small text; omit for `md` (React default) |
+| `bds-text-link--emphasis-neutral` | Neutral colour; omit for `brand` (React default) |
+| `bds-text-link--underline-{underline}` | `always` or `none`; omit for `hover` (React default) |
+| Parts | `bds-text-link-icon-before`, `bds-text-link-icon-after` wrap an icon around the text |
+
+For an external link, React adds `target="_blank"`, `rel="noopener noreferrer"` and an arrow icon inside `bds-text-link-icon-after`. Write those yourself.
+
 ## API
 
 ### TextLink
