@@ -61,6 +61,26 @@ import { BlockQuote } from '@brikdesigns/bds';
 - Renders semantic `<figure>` / `<blockquote>` / `<figcaption>` / `<cite>`, so the quotation and its attribution carry correct roles automatically.
 - The service-line accent is purely visual — meaning is never conveyed by the tint alone.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<figure class="bds-block-quote">
+  <blockquote class="bds-block-quote__body">The quote text.</blockquote>
+  <figcaption class="bds-block-quote__attribution">
+    <cite class="bds-block-quote__cite">Name, Title</cite>
+  </figcaption>
+</figure>
+```
+
+| Class | Values |
+|---|---|
+| `bds-block-quote--{serviceLine}` | `brand`, `marketing`, `information`, `product`, `back-office`, `service` (deprecated alias of `back-office`). None by default |
+| Parts | `bds-block-quote__body`, `bds-block-quote__attribution`, `bds-block-quote__cite` |
+
+No JavaScript needed. Drop the `figcaption` when there is no attribution.
+
 ## API
 
 {/* props-check: BlockQuoteProps @ components/ui/BlockQuote/BlockQuote.tsx */}

@@ -73,6 +73,35 @@ const [open, setOpen] = useState(false);
 - The `+`/`−` toggle glyph is `aria-hidden` — expanded state is announced via `aria-expanded`, not the icon.
 - The `title` renders as an `<h3>`; keep the surrounding heading hierarchy consistent.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<div class="bds-collapsible" data-state="closed">
+  <button type="button" class="bds-collapsible__header">
+    <div class="bds-collapsible__header-left">
+      <span class="bds-collapsible__section-label">Section</span>
+      <h3 class="bds-collapsible__title">Title</h3>
+    </div>
+    <div class="bds-collapsible__header-right">
+      <span class="bds-collapsible__toggle" aria-hidden="true">
+        <span class="bds-collapsible__icon bds-collapsible__icon--variant-plus"><!-- plus icon --></span>
+        <span class="bds-collapsible__icon bds-collapsible__icon--variant-minus"><!-- minus icon --></span>
+      </span>
+    </div>
+  </button>
+  <div class="bds-collapsible__content">Content</div>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-collapsible__icon--variant-{variant}` | `plus` (shown when closed), `minus` (shown when open) |
+| Parts | `bds-collapsible__header`, `bds-collapsible__header-left`, `bds-collapsible__header-right`, `bds-collapsible__section-label`, `bds-collapsible__title`, `bds-collapsible__toggle`, `bds-collapsible__content` |
+
+The styles work on the web, but open and close needs the React component, which wraps Radix Collapsible (`@radix-ui/react-collapsible`). Radix sets `data-state="open"` or `"closed"` on the root, and the plus and minus icons swap on that attribute. Static HTML does not toggle, hide the content or set `aria-expanded` on its own.
+
 ## API
 
 {/* props-check: CollapsibleProps @ components/ui/Collapsible/Collapsible.tsx */}

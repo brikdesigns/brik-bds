@@ -70,6 +70,40 @@ Pass `selectAllLabel` to render a parent checkbox above the options. It checks o
 - Each option is a native checkbox — including `InteractiveListItem` / `SelectableMediaTile` passed as `children`, which render a visually hidden native checkbox inside a `<label>` (no `aria-pressed`); selection is a controlled `string[]` passed through `value` / `onChange`.
 - The select-all parent uses the DOM `indeterminate` property when the selection is partial, so assistive tech announces the mixed state.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<fieldset class="bds-checkbox-group">
+  <legend class="bds-checkbox-group__legend">Notifications</legend>
+  <div class="bds-checkbox-group__select-all">
+    <label class="bds-checkbox">
+      <input type="checkbox" class="bds-checkbox__input" />
+      <span class="bds-checkbox__text">All notifications</span>
+    </label>
+  </div>
+  <div class="bds-checkbox-group__options bds-checkbox-group__options--orientation-vertical">
+    <label class="bds-checkbox">
+      <input type="checkbox" class="bds-checkbox__input" value="email" />
+      <span class="bds-checkbox__text">Email</span>
+    </label>
+    <label class="bds-checkbox">
+      <input type="checkbox" class="bds-checkbox__input" value="push" />
+      <span class="bds-checkbox__text">Push</span>
+    </label>
+  </div>
+</fieldset>
+```
+
+| Class | Values |
+|---|---|
+| `bds-checkbox-group__options--orientation-{orientation}` | `vertical` (React default), `horizontal` |
+| Modifiers | `bds-checkbox-group--disabled`, set on the `fieldset` together with its `disabled` attribute |
+| Parts | `bds-checkbox-group__legend`, `bds-checkbox-group__select-all`, `bds-checkbox-group__options` |
+
+The classes carry no behaviour. The select-all checkbox, its indeterminate state and the selected values need your own script, or use the React component. The native `fieldset`, `legend` and checkboxes work without JavaScript.
+
 ## API
 
 {/* props-check: CheckboxGroupProps @ components/ui/CheckboxGroup/CheckboxGroup.tsx */}
