@@ -104,6 +104,31 @@ See [Card control](/docs/components/card-control) for the settings-row shape.
 - Inside a `RadioGroup` / `CheckboxGroup`, give the row a `value`: it renders a `<label>` around a visually hidden native radio / checkbox instead, selection comes from the group, and there is no `aria-pressed`.
 - `interactive={false}` rows carry no button semantics — they're purely presentational.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<button type="button" class="bds-interactive-list-item bds-interactive-list-item--size-md" aria-pressed="false">
+  <span class="bds-interactive-list-item__leading"><!-- avatar or icon --></span>
+  <span class="bds-interactive-list-item__text">
+    <span class="bds-interactive-list-item__title">Emily Rivera</span>
+    <span class="bds-interactive-list-item__subtitle">Designer</span>
+  </span>
+  <span class="bds-interactive-list-item__trailing"><!-- tag or badge --></span>
+</button>
+```
+
+| Class | Values |
+|---|---|
+| `bds-interactive-list-item--size-{size}` | `sm`, `md` (React default) |
+| Modifiers | `bds-interactive-list-item--selected`, `bds-interactive-list-item--disabled` |
+| Read-only | `bds-interactive-list-item--readonly` on a `<div>` root, with no `aria-pressed` |
+| Parts | `__leading`, `__text`, `__title`, `__subtitle`, `__trailing`. Leading, subtitle and trailing are optional. |
+| Group row | `bds-interactive-list-item__input`, a hidden native radio or checkbox inside a `<label>` root |
+
+The classes carry no behaviour. Toggle `aria-pressed` and `bds-interactive-list-item--selected` together in your own click handler. Inside a group, the React component renders a `<label>` around a native input, and the browser handles selection.
+
 ## API
 
 {/* props-check: InteractiveListItemProps @ components/ui/InteractiveListItem/InteractiveListItem.tsx */}
