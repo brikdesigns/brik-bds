@@ -8,9 +8,7 @@ import * as Stories from './PricingCard.stories';
 
 <ComponentLinks slug="pricing-card" />
 
-> **Deprecated — use `Card` with `layout="pricing"` instead.** `PricingCard` still ships so existing call sites keep working during the migration window, but new work must not use it. It is removed in a future major version. Canonical guidance: [design.brikdesigns.com/docs/components/pricing-card](https://design.brikdesigns.com/docs/components/pricing-card).
->
-> **The successor is [`Card` with `layout="pricing"`](?path=/docs/containers-card--docs)**, added in #2571 (ADR-038 § Amendment 2026-09-18). It carries the same anatomy — `price`, `period`, `features`, plus the shared `media` / `title` / `children` / `action` / `badge` slots. Map `image`→`media`, `description`→`children`, and `highlighted`→`variant="raised"`.
+> **Deprecated — use [`Card` with `layout="pricing"`](?path=/docs/containers-card--docs) instead.** `PricingCard` still ships so existing call sites keep working during the migration window, but new work must not use it. Canonical guidance: [design.brikdesigns.com/docs/components/pricing-card](https://design.brikdesigns.com/docs/components/pricing-card).
 
 A pricing tier display card with title, price, features list, and call-to-action. Supports a highlighted state for the recommended plan.
 
@@ -44,3 +42,7 @@ Tier-4 hook (ADR-014). Set it on a wrapping element or the card; unset, it resol
   --bds-pricing-card-price-color: var(--bds-text-brand-primary);
 }
 ```
+
+## Notes
+
+> **Migrating** — `Card layout="pricing"` (added in [#2571](https://github.com/brikdesigns/brik-bds/issues/2571), [ADR-038](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-038-card-anatomy-over-preset-union.md) § Amendment 2026-09-18) carries the same anatomy: `price`, `period`, `features`, plus the shared `media` / `title` / `children` / `action` / `badge` slots. Map `image`→`media`, `description`→`children` and `highlighted`→`variant="raised"`; `PricingCard` is removed in a future major version.

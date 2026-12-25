@@ -8,7 +8,7 @@ import * as Stories from './Icon.stories';
 
 <ComponentLinks slug="icons" name="Icon" />
 
-Offline-first Iconify wrapper. Phosphor (`ph:*`) icons render from a subset bundled into the BDS package, so first paint never waits on — or silently fails against — the Iconify CDN. Drop-in replacement for `@iconify/react`'s `Icon`.
+Offline-first Iconify wrapper and drop-in replacement for `@iconify/react`'s `Icon`. Phosphor (`ph:*`) icons render from a subset bundled into the BDS package, so first paint never waits on, or silently fails against, the Iconify CDN.
 
 `ph:*` icons render at **`outline-bold`** weight by default — BDS's standard line density. Set the `weight` prop (`outline` for Phosphor's thin regular, or `outline-light`/`outline-thin`/`fill`/`duotone`) to change it; a name that already encodes a weight is left as-is. For the full form × stroke vocabulary and when to reach for each weight, see the [Icon weight table](/docs/components/icons) — the single source of truth. To flip the default for a whole app or one client theme without touching call sites, set `ThemeProvider`'s `defaultIconWeight` — an explicit `weight` prop still wins per-icon (see Patterns). The offline guarantee covers only `outline`/`outline-bold`; other weights fetch from the CDN (see Notes).
 
