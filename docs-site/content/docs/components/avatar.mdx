@@ -113,6 +113,27 @@ Negative-margin stack for "10 people commented" indicators.
 - Initials fallback inherits the `name` for accessibility (`aria-label`).
 - Status indicator carries `aria-label="Online"` (etc.) so screen readers announce the state.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. Initials sit in a bare `span`; an image uses `bds-avatar__image` instead.
+
+```html
+<div class="bds-avatar bds-avatar--size-md">
+  <span>AB</span>
+  <div class="bds-avatar__status bds-avatar__status--status-online" title="online"></div>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-avatar--size-{size}` | `xs`, `sm`, `md` (React default), `lg`, `xl` |
+| `bds-avatar--color-{color}` | `green`, `purple`, `blue`, `orange`, `yellow`, `red` (initials only) |
+| `bds-avatar--appearance-subtle` | Tinted fill; omit for `solid` (React default) |
+| `bds-avatar__status--status-{status}` | `online`, `offline`, `busy`, `away` (on `bds-avatar__status`) |
+| Parts | `<img class="bds-avatar__image" src alt>` in place of the `span` |
+
+The classes do not derive initials from a name or fall back to them when an image fails to load. Write the initials yourself, and the `?` React shows when there is no name.
+
 ## API
 
 {/* props-check: AvatarProps @ components/ui/Avatar/Avatar.tsx */}

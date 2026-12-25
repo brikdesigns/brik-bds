@@ -84,6 +84,26 @@ import { TagGroup, Tag, Field } from '@brikdesigns/bds';
 - Renders a plain `<div>` container. Each Tag keeps its own semantics.
 - No `role` or `aria-label` is added — surface the group's label via the parent `<Field>` or a heading.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. The group is layout only.
+
+```html
+<div class="bds-tag-group bds-tag-group--gap-xs bds-tag-group--wrap">
+  <span class="bds-tag bds-tag--size-md bds-tag--appearance-solid bds-tag--color-neutral">
+    <span class="bds-tag__label">Design</span>
+  </span>
+  <!-- more tags -->
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-tag-group--gap-{gap}` | `xs` (React default), `sm`, `md` |
+| Wrapping | `bds-tag-group--wrap` (React default) or `bds-tag-group--nowrap` |
+
+The classes only space and wrap the tags. Each child is a [Tag](/docs/components/tag) written with its own classes.
+
 ## API
 
 {/* props-check: TagGroupProps @ components/ui/TagGroup/TagGroup.tsx */}

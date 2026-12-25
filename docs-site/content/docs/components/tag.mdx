@@ -122,6 +122,26 @@ Pass `icon` (left) or `trailingIcon` (right). Icon is **required** when `size="x
 - Renders a `<span>` — non-interactive by default.
 - Text content is the accessible name. For `xs` (icon-only), pass `aria-label`.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<span class="bds-tag bds-tag--size-md bds-tag--appearance-solid bds-tag--color-neutral">
+  <span class="bds-tag__label">Design</span>
+</span>
+```
+
+| Class | Values |
+|---|---|
+| `bds-tag--size-{size}` | `xs`, `sm`, `md` (React default), `lg` |
+| `bds-tag--appearance-{appearance}` | `solid` (React default), `subtle`, `outline` |
+| `bds-tag--color-{color}` | `neutral` (React default), `blue`, `green`, `orange`, `purple`, `yellow`, `red` |
+| Modifiers | `bds-tag--density-compact`, `bds-tag--disabled` |
+| Parts | `bds-tag__icon` before or after the label |
+
+The classes carry no behaviour. At `xs` React renders an icon-only tag, so leave out the label and any trailing icon yourself.
+
 ## API
 
 {/* props-check: TagProps @ components/ui/Tag/Tag.tsx */}

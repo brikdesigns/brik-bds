@@ -143,6 +143,27 @@ Moved to [Card Layouts](/docs/components/card-layouts#migrating-off-preset).
 - `interactive` without `href` adds `role="button"` only when `onClick` is also passed; otherwise it's a non-interactive hover affordance.
 - `title` renders as `titleAs` (default `h3`) under a `layout`, and as an `<h3>` in the `CardTitle` subcomponent — adjust the surrounding heading hierarchy accordingly.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. This covers the default composition; the `layout` prop (`stack`, `row`, `metric`, `control`, `pricing`) uses its own part classes that are not listed here.
+
+```html
+<div class="bds-card bds-card--variant-outlined bds-card--padding-md">
+  <h3 class="bds-card-title">Plan</h3>
+  <p class="bds-card-description">Everything in the starter tier.</p>
+  <div class="bds-card-footer"><!-- actions --></div>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-card--variant-{variant}` | `outlined` (React default), `brand`, `elevated`, `raised`, `borderless`, `filled` |
+| `bds-card--padding-{padding}` | `none`, `sm`, `md` (React default), `lg` |
+| `bds-card--service-line-{line}` | `brand`, `marketing`, `information`, `product`, `back-office` |
+| Modifiers | `bds-card--emphasis-inverse` (with a service line), `bds-card--interactive` (pointer cursor), `bds-card--link` |
+
+The classes carry no behaviour. For a link card, use an `<a href>` element with `bds-card--link` as React does. An interactive card needs your own click handler.
+
 ## API
 
 ### Default mode

@@ -64,6 +64,21 @@ Four scales for the margin around the line.
 - Renders a real `<hr>` element (or visually-hidden role for vertical orientation).
 - Carries `role="separator"` and `aria-orientation` matching the orientation prop.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<hr class="bds-divider bds-divider--orientation-horizontal" role="separator" aria-orientation="horizontal">
+```
+
+| Class | Values |
+|---|---|
+| `bds-divider--orientation-{orientation}` | `horizontal` (React default), `vertical` |
+| `bds-divider--spacing-{spacing}` | `sm`, `md`, `lg`; omit for `none` (React default) |
+
+The classes carry no behaviour. Keep `aria-orientation` in step with the orientation class yourself.
+
 ## API
 
 {/* props-check: DividerProps @ components/ui/Divider/Divider.tsx */}
