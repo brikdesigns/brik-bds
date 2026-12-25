@@ -97,6 +97,28 @@ Set `showValue={false}` to hide the displayed value.
 - The label (when provided) becomes the accessible name via `aria-labelledby`.
 - Status is communicated via color and via the label/value text — never color alone.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. The fill width is an inline percentage.
+
+```html
+<div class="bds-meter" role="meter" aria-valuenow="7" aria-valuemin="0" aria-valuemax="10" aria-label="Setup">
+  <div class="bds-meter__track bds-meter__track--size-md">
+    <div class="bds-meter__fill bds-meter__fill--size-md bds-meter__fill--tone-neutral" style="width: 70%"></div>
+  </div>
+  <span class="bds-meter__label bds-meter__label--relation-below">Setup</span>
+  <div><span class="bds-meter__value">7/10</span><span class="bds-meter__value-suffix"> Score</span></div>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-meter__track--size-{size}`, `bds-meter__fill--size-{size}` | `sm`, `md` (React default), `lg` on both |
+| `bds-meter__fill--tone-{tone}` | `neutral` (React default), `positive`, `warning`, `negative` |
+| `bds-meter__label--relation-{position}` | `below` (React default), `above` |
+
+React sets the width to `value / max` as a percentage and formats the value text. Write both, and have a script update them if the value changes. With `above`, put the text before the track.
+
 ## API
 
 {/* props-check: MeterProps @ components/ui/Meter/Meter.tsx */}

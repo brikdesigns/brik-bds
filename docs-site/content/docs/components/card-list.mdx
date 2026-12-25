@@ -86,6 +86,26 @@ Four sizes — `sm`, `md` (default), `lg`, `xl`. Match the visual density of the
 - Renders a `<ul>` with each child wrapped in `<li>` automatically.
 - Screen readers announce the list and item count, which is appropriate semantics for grouped cards.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<ul class="bds-card-list bds-card-list--orientation-vertical bds-card-list--gap-lg">
+  <li class="bds-card-list__item">
+    <div class="bds-card bds-card--variant-outlined bds-card--padding-md"><!-- card --></div>
+  </li>
+</ul>
+```
+
+| Class | Values |
+|---|---|
+| `bds-card-list--orientation-{orientation}` | `vertical` (React default), `horizontal` |
+| `bds-card-list--gap-{gap}` | `sm`, `md`, `lg` (React default), `xl` |
+| Modifiers | `bds-card-list--content-fit` (horizontal only) |
+
+React wraps each child in `bds-card-list__item` for you. Write the `<li>` around every card yourself.
+
 ## API
 
 {/* props-check: CardListProps @ components/ui/CardList/CardList.tsx */}

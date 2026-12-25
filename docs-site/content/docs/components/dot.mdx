@@ -79,6 +79,22 @@ Use `pulse` for active/running states — a continuously running process, a live
 - Renders a `<span>`. Pair with a visible text label or pass `aria-label` on the parent container.
 - Status is communicated via color *and* text — never color alone.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<span role="status" aria-label="neutral status" class="bds-dot bds-dot--size-md bds-dot--tone-neutral"></span>
+```
+
+| Class | Values |
+|---|---|
+| `bds-dot--tone-{tone}` | `neutral` (React default), `positive`, `warning`, `negative`, `info` |
+| `bds-dot--size-{size}` | `sm`, `md` (React default), `lg` |
+| Modifiers | `bds-dot--emphasis-brand`, `bds-dot--pulse` |
+
+React builds `aria-label` from the tone (`positive status`). Write it to match the tone class yourself.
+
 ## API
 
 {/* props-check: DotProps @ components/ui/Dot/Dot.tsx */}

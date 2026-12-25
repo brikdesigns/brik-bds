@@ -122,6 +122,31 @@ Pass `onDismiss` to render a close button. Common with announcements.
 - The leading Badge uses an `aria-hidden` icon plus the tone-implicit semantics — title text carries the meaning.
 - `onDismiss` adds a [CloseButton](/docs/components/close-button) with `aria-label="Dismiss banner"` — Banner's contextual override of CloseButton's `"Close"` default. Gated by the `InteractionTestDismiss` story.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. Pick the `role` yourself: React sets it from the tone.
+
+```html
+<div role="alert" class="bds-banner bds-banner--tone-info">
+  <div class="bds-banner__inner">
+    <!-- status badge: bds-badge bds-badge--size-xs with an icon -->
+    <div class="bds-banner__content">
+      <span class="bds-banner__title">Scheduled maintenance</span>
+      <span class="bds-banner__description">Tonight at 10 pm.</span>
+    </div>
+  </div>
+  <div class="bds-banner__actions"><!-- action buttons, dismiss button --></div>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-banner--tone-{tone}` | `info`, `warning`, `negative` (`role="alert"`), `positive` (`role="status"`) |
+| `bds-banner--emphasis-brand` | Marketing notice with no tone, no badge, `role="banner"`. React default when neither is set |
+| Parts | `bds-banner__description` and `bds-banner__actions` are optional |
+
+The classes do not dismiss the banner. Wire the dismiss button's click yourself, and write the status badge markup that React composes from the tone.
+
 ## API
 
 {/* props-check: BannerProps @ components/ui/Banner/Banner.tsx */}
