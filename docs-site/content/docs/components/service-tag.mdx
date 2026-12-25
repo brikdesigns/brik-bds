@@ -110,6 +110,24 @@ Pass `icon` to replace the resolved glyph with any node, such as a plan-coverage
 - `variant="icon"` sets a `title` attribute (the resolved service or category label) since there's no visible text.
 - Color is never the only signal — `text` and `icon-text` variants always carry a label.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<span class="bds-service-tag bds-service-tag--size-md bds-service-tag--marketing">Marketing</span>
+```
+
+| Class | Values |
+|---|---|
+| `bds-service-tag--{category}` | `brand`, `marketing`, `information`, `product`, `back-office`, `service` |
+| `bds-service-tag--size-{size}` | `sm`, `md` (React default), `lg` |
+| `bds-service-tag--variant-icon` | Square badge with only a `bds-service-tag__icon` and a `title` |
+| `bds-service-tag--variant-dot` | Neutral pill; no category class on it, a `<span class="bds-service-tag__dot bds-service-tag__dot--size-{size} bds-service-tag--{category}" aria-hidden="true">` before the label |
+| Parts | `bds-service-tag--has-icon` with `bds-service-tag__icon`; `bds-service-tag--has-trailing` with `bds-service-tag__trailing` |
+
+React fills the label from the category and resolves the icon glyph from the service name. Write the label text and supply the icon SVG yourself.
+
 ## API
 
 {/* props-check: ServiceTagProps @ components/ui/ServiceTag/ServiceTag.tsx */}

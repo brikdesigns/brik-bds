@@ -133,6 +133,31 @@ const [open, setOpen] = useState(false);
 - The content panel uses `role="region"` linked via `aria-labelledby` to the header.
 - Keyboard `Enter` / `Space` toggles. Focus stays on the header after toggling.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<div class="bds-collapsible-card">
+  <div class="bds-collapsible-card__header" role="button" tabindex="0" aria-expanded="false">
+    <div class="bds-collapsible-card__header-left">
+      <span class="bds-collapsible-card__section-label">Step 1</span>
+      <h3 class="bds-collapsible-card__title">Details</h3>
+    </div>
+    <div class="bds-collapsible-card__header-right">
+      <span class="bds-collapsible-card__toggle" aria-hidden="true"><!-- plus icon --></span>
+    </div>
+  </div>
+  <!-- open only: <div class="bds-collapsible-card__content">...</div> -->
+</div>
+```
+
+| Class | Values |
+|---|---|
+| Parts | `bds-collapsible-card__section-label` is optional; header actions go in `bds-collapsible-card__header-right` before the toggle |
+
+The classes have no modifiers and do not expand the card. A script must handle click and Enter or Space on the header, add or remove `bds-collapsible-card__content`, set `aria-expanded`, and swap the plus and minus icon.
+
 ## API
 
 {/* props-check: CollapsibleCardProps @ components/ui/CollapsibleCard/CollapsibleCard.tsx */}

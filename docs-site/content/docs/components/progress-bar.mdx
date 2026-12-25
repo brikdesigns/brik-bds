@@ -79,6 +79,22 @@ useEffect(() => {
 - Renders a `<div>` with `role="progressbar"`, `aria-valuenow`, `aria-valuemin="0"`, `aria-valuemax="100"`.
 - **Always pass `label`** — it becomes the accessible name. Screen readers without it get "progress bar 35" with no context.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. The fill width is an inline percentage.
+
+```html
+<div role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" aria-label="Upload progress" class="bds-progress-bar">
+  <div class="bds-progress-bar__fill" style="width: 60%"></div>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| Parts | `bds-progress-bar__fill`; set `background-color` inline to override the fill colour |
+
+The classes have no modifiers and do not track progress. A script must update `aria-valuenow` and the fill `width` together as the value changes.
+
 ## API
 
 {/* props-check: ProgressBarProps @ components/ui/ProgressBar/ProgressBar.tsx */}

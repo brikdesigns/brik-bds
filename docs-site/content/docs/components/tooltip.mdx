@@ -91,6 +91,29 @@ import { Tooltip, IconButton } from '@brikdesigns/bds';
 - `Esc` dismisses an open tooltip.
 - The trigger's own accessible name (label, `aria-label`, etc.) is unchanged — Tooltip doesn't replace it.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. The bubble sits outside the trigger, positioned by inline styles.
+
+```html
+<div class="bds-tooltip">
+  <button type="button" aria-describedby="tip-save">Save</button>
+</div>
+<div id="tip-save" role="tooltip"
+     class="bds-tooltip__bubble bds-tooltip__bubble--layout-portal bds-tooltip__bubble--visible"
+     style="top: 120px; left: 48px">
+  Saves your draft
+  <div class="bds-tooltip__arrow bds-tooltip__arrow--placement-top"></div>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-tooltip__arrow--placement-{placement}` | `top` (React default), `bottom`, `left`, `right` |
+| Modifiers | `bds-tooltip__bubble--visible` fades the bubble in |
+
+The classes cannot show or position the tooltip, so it needs JavaScript. A script must show the bubble on hover and focus, toggle `bds-tooltip__bubble--visible`, set the fixed `top` and `left` from the trigger's position, and add `aria-describedby` while it is shown.
+
 ## API
 
 {/* props-check: TooltipProps @ components/ui/Tooltip/Tooltip.tsx */}
