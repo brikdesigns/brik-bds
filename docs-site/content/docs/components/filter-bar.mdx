@@ -193,6 +193,32 @@ FilterBar is still the right component for a collection with no filterable axes:
 - The counter announces `"Count: {n}"` via `aria-label`.
 - With a `search` slot the container is a `role="search"` landmark named by that `aria-label`, and a visually hidden `role="status"` region announces `"{filtered} of {total} {label}"`, zero included. A bar without `search` claims no landmark.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<div class="bds-filter-bar bds-filter-bar--size-sm" aria-label="Companies filter bar">
+  <h2 class="bds-filter-bar__title">Companies</h2>
+  <!-- Counter showing the filtered count -->
+  <div class="bds-filter-bar__controls">
+    <!-- filter buttons -->
+  </div>
+  <div class="bds-filter-bar__actions">
+    <!-- toolbar buttons -->
+  </div>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-filter-bar--size-{size}` | `sm` (React default), `md`, `lg` |
+| Parts | `bds-filter-bar__title`, `bds-filter-bar__controls`, `bds-filter-bar__search`, `bds-filter-bar__view`, `bds-filter-bar__actions` |
+| Search | Add `role="search"` to the root. `bds-filter-bar__status` with `role="status"` holds the "N of M" text. |
+| Narrow layout | `bds-filter-bar__collapse` wraps a Popover trigger, and `bds-filter-bar__collapse-panel` wraps the folded filters |
+
+The bar's own parts are plain markup, but its contents are not. The counter, search field, view switch and buttons are other BDS components. Write their classes from their own pages. The narrow-width collapse into a "Filters" popover depends on the React component: it measures the bar's width and uses Radix Popover. On the web the styles apply, but that behaviour needs the React component.
+
 ## API
 
 ### FilterBar

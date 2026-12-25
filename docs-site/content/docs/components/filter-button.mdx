@@ -80,6 +80,38 @@ When `value` is set, the button switches to the brand-active style. Click the ac
 - Active state is announced via `aria-pressed`.
 - Selected option in the dropdown carries `aria-selected="true"`.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<div class="bds-filter-button">
+  <button type="button" class="bds-filter-button__trigger bds-filter-button__trigger--size-md" aria-haspopup="listbox" aria-expanded="false">
+    <span>Status</span>
+    <!-- caret icon: bds-filter-button__caret -->
+  </button>
+</div>
+```
+
+An open menu adds this after the trigger:
+
+```html
+<div class="bds-filter-button__dropdown" role="listbox">
+  <button type="button" class="bds-filter-button__option" role="option" aria-selected="false">
+    <span>Active</span>
+  </button>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-filter-button__trigger--size-{size}` | `sm`, `md` (React default), `lg` |
+| Trigger modifiers | `bds-filter-button__trigger--selected` (a value is chosen), `bds-filter-button__trigger--disabled` |
+| Option modifiers | `bds-filter-button__option--selected`, `bds-filter-button__option--variant-all` for the "all" row |
+| Parts | `bds-filter-button__caret`, `bds-filter-button__dropdown`, `bds-filter-button__icon` for an option's leading icon |
+
+The classes carry no behaviour. Write the script that opens and closes the menu, updates `aria-expanded` and `aria-selected`, shows the chosen label in the trigger, and closes on outside click and Escape. The React component also positions the menu with a floating panel hook, which plain HTML does not get.
+
 ## API
 
 ### FilterButton

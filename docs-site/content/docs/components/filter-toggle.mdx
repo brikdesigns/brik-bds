@@ -60,6 +60,23 @@ The `active` prop drives the brand-active style. The component is fully controll
 - Keyboard `Enter`/`Space` toggles, just like a regular button.
 - The label is the accessible name.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<button type="button" class="bds-filter-toggle bds-filter-toggle--size-md" aria-pressed="false">
+  Overdue
+</button>
+```
+
+| Class | Values |
+|---|---|
+| `bds-filter-toggle--size-{size}` | `sm`, `md` (React default), `lg` |
+| Modifiers | `bds-filter-toggle--selected` (active), `bds-filter-toggle--disabled` |
+
+The classes carry no behaviour. Toggle `aria-pressed` and `bds-filter-toggle--selected` together in your own click handler, and set the `disabled` attribute with `bds-filter-toggle--disabled`.
+
 ## API
 
 ### FilterToggle

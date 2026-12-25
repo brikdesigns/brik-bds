@@ -111,6 +111,39 @@ When `openItems` is provided, internal state is ignored — `onOpenChange` is th
 - Keyboard `Enter` / `Space` toggles, `Tab` moves between items.
 - Focus stays on the trigger after toggling — no focus jumping into expanded content unless the user navigates there.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<div class="bds-accordion">
+  <div class="bds-accordion-item">
+    <button type="button" id="accordion-trigger-faq1" class="bds-accordion-trigger" aria-expanded="false" aria-controls="accordion-content-faq1">
+      <span class="bds-accordion-trigger__text">
+        <span class="bds-accordion-trigger__title">What is included?</span>
+      </span>
+      <span class="bds-accordion-trigger__icon"><!-- plus icon --></span>
+    </button>
+  </div>
+</div>
+```
+
+An open item swaps the icon for a minus and adds the panel after the trigger:
+
+```html
+<div id="accordion-content-faq1" class="bds-accordion-content" role="region" aria-labelledby="accordion-trigger-faq1">
+  Panel content
+</div>
+```
+
+| Class | Values |
+|---|---|
+| Structure | `bds-accordion` (root), `bds-accordion-item`, `bds-accordion-trigger`, `bds-accordion-content` |
+| Trigger parts | `bds-accordion-trigger__text` wraps `bds-accordion-trigger__title` and the optional `bds-accordion-trigger__subtitle` |
+| Trigger slots | `bds-accordion-trigger__action` (optional, before the icon), `bds-accordion-trigger__icon` |
+
+The classes carry no behaviour. Write the script that toggles `aria-expanded`, adds or removes the content panel, swaps the plus and minus icon, and closes the other items for a single-open accordion. The React component does all of this for you.
+
 ## API
 
 {/* props-check: AccordionProps @ components/ui/Accordion/Accordion.tsx */}
