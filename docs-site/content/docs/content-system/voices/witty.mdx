@@ -1,0 +1,67 @@
+---
+title: Witty
+description: The Witty voice — its writing rules, pairings, examples by surface, signature patterns and what to avoid.
+---
+
+import { voicePatterns } from '@brikdesigns/bds/content-system';
+
+export const p = voicePatterns['Witty'];
+
+*{p.summary}*
+
+## Rules
+
+<table>
+  <thead>
+    <tr><th>Rule</th><th>Value</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Average sentence</td><td>{p.rules.sentenceLength.avg} words ({p.rules.sentenceLength.range[0]}–{p.rules.sentenceLength.range[1]})</td></tr>
+    <tr><td>Contractions</td><td>{p.rules.contractions}</td></tr>
+    <tr><td>Perspective</td><td>{p.rules.perspective}</td></tr>
+    <tr><td>Hedging</td><td>{p.rules.hedging}</td></tr>
+    <tr><td>Imperatives</td><td>{p.rules.imperatives}</td></tr>
+    <tr><td>Rhetorical questions</td><td>{p.rules.rhetoricalQuestions}</td></tr>
+    <tr><td>Figurative language</td><td>{p.rules.figurativeLanguage}</td></tr>
+  </tbody>
+</table>
+
+## Pairings
+
+Reinforces: {p.pairings.reinforces.length ? p.pairings.reinforces.join(', ') : 'none recorded'}. Tensions: {p.pairings.tensions.length ? p.pairings.tensions.join(', ') : 'none recorded'}. A tension is surfaced by the resolver, not filtered. See [how voices blend](/docs/content-system/voices#blender-rules).
+
+## Examples
+
+<h3>Hero</h3>
+<blockquote>{p.examples.hero.copy}</blockquote>
+{p.examples.hero.notes && <p>{p.examples.hero.notes}</p>}
+
+<h3>CTA</h3>
+<p><code>{p.examples.cta.copy}</code></p>
+{p.examples.cta.notes && <p>{p.examples.cta.notes}</p>}
+
+<h3>Paragraph</h3>
+<blockquote>{p.examples.paragraph.copy}</blockquote>
+{p.examples.paragraph.notes && <p>{p.examples.paragraph.notes}</p>}
+
+{p.examples.microcopy && (
+  <>
+    <h3>Microcopy</h3>
+    <p><code>{p.examples.microcopy.copy}</code></p>
+    {p.examples.microcopy.notes && <p>{p.examples.microcopy.notes}</p>}
+  </>
+)}
+
+## Signature patterns
+
+<ul>
+  {p.signaturePatterns.map((s, i) => <li key={i}>{s}</li>)}
+</ul>
+
+## Avoid
+
+<ul>
+  {p.avoid.map((s, i) => <li key={i}>{s}</li>)}
+</ul>
+
+To change this voice, follow [Authoring or evolving a voice](/docs/content-system/voices#authoring-or-evolving-a-voice).
