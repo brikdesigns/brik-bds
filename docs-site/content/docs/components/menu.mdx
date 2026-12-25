@@ -122,6 +122,35 @@ For more sophisticated positioning (collision detection, viewport-aware flips), 
 - With `search`, the field is a labelled searchbox ("Search options") with no `role="search"` landmark. A `role="status"` line announces the count; with no match it reads `0 results` and offers a **Clear search** button. Escape closes the menu without clearing the field first.
 - On open, focus moves to the first enabled item (or the search field, when shown). On close, focus returns to the element that held it before open — Menu does not own the trigger — unless focus has already moved to another control.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<div class="bds-menu" role="menu">
+  <button type="button" role="menuitem" class="bds-menu__item">
+    <span class="bds-menu__text">
+      <span class="bds-menu__label">Edit</span>
+    </span>
+  </button>
+  <button type="button" role="menuitem" class="bds-menu__item bds-menu__item--current" aria-current="true">
+    <span class="bds-menu__text">
+      <span class="bds-menu__label">Duplicate</span>
+    </span>
+  </button>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-menu--placement-{placement}` | `top`; `bottom` is the React default and needs no class |
+| Item modifiers | `bds-menu__item--current`, `bds-menu__item--disabled`, `bds-menu__item--with-description` |
+| Item parts | `bds-menu__icon`, `bds-menu__text`, `bds-menu__label`, `bds-menu__description` |
+| Sections | `bds-menu__group` with a `bds-menu__title` heading |
+| Search and status | `bds-menu__header` (`bds-menu__header--sticky` when a status line shows), `bds-menu__status`, `bds-menu__next-step` |
+
+An item with a link is an `<a role="menuitem">` carrying the same classes. The panel is `position: absolute`, so put it inside a relatively positioned wrapper next to its trigger. The classes carry no behaviour. Opening and closing, Escape and outside-click dismissal, arrow, Home and End key movement, focus on open, and search filtering all need JavaScript. The React component does these without Radix.
+
 ## API
 
 {/* props-check: MenuProps @ components/ui/Menu/Menu.tsx */}

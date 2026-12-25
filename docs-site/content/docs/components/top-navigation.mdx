@@ -91,6 +91,35 @@ Both `links` and `actions` are optional. Logo-only is valid for very minimal lay
 - Mobile responsive: at narrow widths, links collapse to a hamburger menu (handled internally — no special prop needed).
 - Sticky positioning preserves keyboard navigation; focus rings remain visible above sticky chrome.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<nav class="bds-top-navigation">
+  <div class="bds-top-navigation__left">
+    <div class="bds-top-navigation__logo">
+      <img src="/logo.svg" alt="Logo" height="32" />
+    </div>
+    <div class="bds-top-navigation__links">
+      <a href="/" class="bds-top-navigation__link bds-top-navigation__link--current" aria-current="page">Home</a>
+      <a href="/pricing" class="bds-top-navigation__link">Pricing</a>
+    </div>
+  </div>
+  <div class="bds-top-navigation__actions">
+    <!-- action buttons -->
+  </div>
+</nav>
+```
+
+| Class | Values |
+|---|---|
+| Modifiers | `bds-top-navigation--sticky` (React default: off) |
+| Link state | `bds-top-navigation__link--current` on the active link |
+| Parts | `bds-top-navigation__left`, `bds-top-navigation__logo`, `bds-top-navigation__links`, `bds-top-navigation__link`, `bds-top-navigation__actions` |
+
+The bar is plain links and needs no JavaScript. Set the current link yourself: add the `--current` class and `aria-current="page"` together. Omit `bds-top-navigation__links` when there are no links, and `bds-top-navigation__actions` when there are no actions. There is no mobile menu or collapse behaviour in the classes.
+
 ## API
 
 {/* props-check: TopNavigationProps @ components/ui/TopNavigation/TopNavigation.tsx */}

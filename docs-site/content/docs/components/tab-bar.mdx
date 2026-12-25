@@ -117,6 +117,26 @@ Set `disabled: true` on individual items.
 - Tabs are reachable with `Tab`; `Enter` / `Space` activate. Arrow-key roving between tabs is not yet implemented — tracked as source work.
 - Disabled tabs use the native `disabled` attribute, which removes them from the tab order.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<div class="bds-tab-bar bds-tab-bar--variant-text" role="tablist">
+  <button type="button" role="tab" id="tab-overview" aria-selected="true" aria-controls="panel-overview" class="bds-tab-bar-item">Overview</button>
+  <button type="button" role="tab" id="tab-activity" aria-selected="false" aria-controls="panel-activity" tabindex="-1" class="bds-tab-bar-item">Activity</button>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-tab-bar--variant-{variant}` | `text` (React default), `text-underline`, `tab`, `box` |
+| Modifiers | `bds-tab-bar--emphasis-on-color` for a rail on a coloured surface, `bds-tab-bar--overflow-scroll` for a horizontal rail that scrolls instead of wrapping |
+| Item | `bds-tab-bar-item`, with `bds-tab-bar-item--has-dot` when the tab shows a status dot |
+| Vertical | `data-orientation="vertical"` and `aria-orientation="vertical"` on the rail, not a class |
+
+The active tab is `aria-selected="true"`, and the styles key off that attribute, not a class. A disabled tab uses the `disabled` attribute. The classes carry no behaviour. Switching the active tab, showing and hiding panels, and the arrow, Home and End key roving (with `tabindex` moved to the active tab) all need JavaScript. The React component does these without Radix.
+
 ## API
 
 {/* props-check: TabBarProps @ components/ui/TabBar/TabBar.tsx */}
