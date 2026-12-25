@@ -1,6 +1,6 @@
 ---
 title: Card Control
-description: DEPRECATED — use Card layout="control" instead.
+description: DEPRECATED — removed; use Card layout="control" instead.
 ---
 
 <PlatformTag platform="product" />
@@ -8,7 +8,7 @@ description: DEPRECATED — use Card layout="control" instead.
 import { Callout } from 'fumadocs-ui/components/callout';
 
 <Callout type="warn">
-  **CardControl is deprecated.** Migrate to [`Card layout="control"`](/docs/components/card-layouts#control-layout) ([#657](https://github.com/brikdesigns/brik-bds/issues/657)) — the layout carries the same layout, Badge slot, and action-alignment behavior. Per [ADR-004](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-004-component-bloat-guardrails.md), CardControl is kept during the migration window and removed in a future major version once the last consumer migrates.
+  **CardControl has been removed.** Migrate to [`Card layout="control"`](/docs/components/card-layouts#control-layout) ([#657](https://github.com/brikdesigns/brik-bds/issues/657)) — the layout carries the same layout, Badge slot, and action-alignment behavior. Per [ADR-004](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-004-component-bloat-guardrails.md), it was deleted after an audit found no code consumers across the seven consumer repos.
 </Callout>
 
 ## Migration
@@ -149,21 +149,10 @@ Stack CardControls inside a [CardList](/docs/components/card-list) with `gap="sm
 
 ## API
 
-{/* props-check: CardControlProps @ components/ui/CardControl/CardControl.tsx */}
-
-| Prop | Type | Default |
-|---|---|---|
-| `title` | `string` *(required)* | — |
-| `description` | `string` | — |
-| `badge` | `ReactNode` | — |
-| `action` | `ReactNode` | — |
-| `actionAlign` | `'center' \| 'top'` | `'center'` |
-
-Plus standard `<div>` HTML attributes.
+The component no longer exists. Its props map one-to-one onto [`Card layout="control"`](/docs/components/card-layouts#control-layout).
 
 ## Related
 
 - [Card](/docs/components/card) — flexible-content sibling. `Card layout="control"` is API-equivalent to CardControl.
 - [CardList](/docs/components/card-list) — wrapper for stacking multiple CardControls
 - [Toggle Switch](/docs/components/toggle-switch) — most common `action` content
-- **[Storybook playground](https://storybook.brikdesigns.com/?path=/docs/deprecated-card-control--overview)**

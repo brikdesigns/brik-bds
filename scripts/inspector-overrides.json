@@ -98,9 +98,6 @@
         "fixed": ["surface-semantics"]
       }
     },
-    "CardControl": {
-      "introduced_in": "0.1.3"
-    },
     "CardDisplay": {
       "introduced_in": "0.1.3"
     },
