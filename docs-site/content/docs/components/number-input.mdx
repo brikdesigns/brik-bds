@@ -85,6 +85,37 @@ Inherited from TextInput. `error` triggers `aria-invalid` and replaces `helperTe
 - **Always pass `label`** — it becomes the accessible name for the field.
 - `type="number"` is reserved by NumberInput and cannot be overridden.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<div class="bds-text-input bds-text-input--size-md">
+  <label for="qty" class="bds-text-input__label bds-text-input__label--size-md">Quantity</label>
+  <div class="bds-text-input__field">
+    <input id="qty" type="number" class="bds-text-input-field bds-text-input-field--has-icon-after" aria-invalid="false" />
+    <span class="bds-text-input__icon bds-text-input__icon--relation-after">
+      <div class="bds-number-input__steppers">
+        <button type="button" class="bds-number-input__step" aria-label="Increment" tabindex="-1"><!-- caret up --></button>
+        <button type="button" class="bds-number-input__step" aria-label="Decrement" tabindex="-1"><!-- caret down --></button>
+      </div>
+    </span>
+  </div>
+</div>
+```
+
+`NumberInput` wraps `TextInput`, so the field and label classes are `bds-text-input`'s.
+
+| Class | Values |
+|---|---|
+| `bds-text-input--size-{size}` | `sm`, `md` (React default), `lg` |
+| `bds-text-input__label--size-{size}` | `sm`, `md` (React default), `lg` |
+| Root modifiers | `bds-text-input--full-width` |
+| Field modifiers | `bds-text-input-field--no-border`, `bds-text-input-field--tone-negative` |
+| Parts | `bds-text-input__helper`, `bds-text-input__error` (`role="alert"`), `bds-number-input__steppers`, `bds-number-input__step` |
+
+The typed value works without JavaScript because the field is a native `type="number"` input. The stepper buttons need JavaScript to change the value. The React component reads `step`, `min` and `max` and fires the change event for you. On the web, wire `click` on each button yourself.
+
 ## API
 
 {/* props-check: NumberInputProps @ components/ui/NumberInput/NumberInput.tsx */}
