@@ -148,6 +148,24 @@ Stack BulletList inside [SheetSection](/docs/components/sheet-section) for sheet
 - `marker="none"` removes the visual bullet but keeps the list semantics for screen readers.
 - Each item is a `<li>` regardless of marker style.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<ul class="bds-bullet-list bds-bullet-list--marker-disc bds-bullet-list--density-comfortable">
+  <li class="bds-bullet-list__item">First item</li>
+  <li class="bds-bullet-list__item">Second item</li>
+</ul>
+```
+
+| Class | Values |
+|---|---|
+| `bds-bullet-list--marker-{marker}` | `disc` (React default), `decimal`, `none` |
+| `bds-bullet-list--density-{density}` | `comfortable` (React default), `compact` |
+
+React switches the element to `<ol>` for `decimal`. Choose `<ul>` or `<ol>` yourself to match the marker.
+
 ## API
 
 {/* props-check: BulletListProps @ components/ui/BulletList/BulletList.tsx */}

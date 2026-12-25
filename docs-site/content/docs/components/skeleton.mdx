@@ -76,6 +76,20 @@ Mirror the final content's shape — avatar, two text lines, image.
 - Renders a `<div>` with `aria-busy="true"` and `role="status"` — screen readers announce loading.
 - The shimmer animation respects `prefers-reduced-motion`.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. Width and height are optional inline styles.
+
+```html
+<div role="status" aria-label="Loading" aria-live="polite" class="bds-skeleton bds-skeleton--variant-text" style="width: 200px"></div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-skeleton--variant-{variant}` | `text` (React default), `circular`, `rectangular` |
+
+Each variant has default dimensions from the class, so drop the `style` attribute unless you need a different width or height. The classes do not swap the skeleton for content; remove it yourself when the data arrives.
+
 ## API
 
 {/* props-check: SkeletonProps @ components/ui/Skeleton/Skeleton.tsx */}
