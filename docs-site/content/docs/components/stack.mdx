@@ -61,6 +61,26 @@ The full spacing scale — `tiny` through `huge` (default `md`). Use `none` to r
 
 - Renders a plain element (`<div>` by default, override with `as`) with `display: flex`. It adds no semantics; children keep their own roles.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<div class="bds-stack bds-stack--orientation-vertical bds-stack--gap-md">
+  <!-- children -->
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-stack--orientation-{orientation}` | `vertical` (React default), `horizontal` |
+| `bds-stack--gap-{gap}` | `tiny`, `xs`, `sm`, `md` (React default), `lg`, `xl`, `huge`. For no gap, leave the class off. |
+| `bds-stack--align-{align}` | `start`, `center`, `end`, `stretch`, `baseline` |
+| `bds-stack--justify-{justify}` | `start`, `center`, `end`, `between`, `around`, `evenly` |
+| Modifiers | `bds-stack--wrap` |
+
+No JavaScript needed. The classes are layout only. Align and justify have no default, so leave the class off for the browser's flex behaviour.
+
 ## API
 
 {/* props-check: StackProps @ components/ui/Stack/Stack.tsx */}

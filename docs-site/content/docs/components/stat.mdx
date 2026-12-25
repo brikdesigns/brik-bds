@@ -61,6 +61,35 @@ Top to bottom: label · value · detail · `meta` badge and `trend` · `suppleme
 
 - Renders a plain element (`<div>` by default, override with `as`). The value and label read in the order they appear.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<div class="bds-stat bds-stat--size-xl">
+  <div class="bds-stat__value">1,284</div>
+  <div class="bds-stat__label">Active clients</div>
+  <div class="bds-stat__detail">Across 3 service lines</div>
+  <div class="bds-stat__meta">
+    <span class="bds-stat__trend bds-stat__trend--tone-positive">
+      <!-- arrow icon -->
+      +12%
+    </span>
+  </div>
+  <div class="bds-stat__supplementary">Updated daily</div>
+  <div class="bds-stat__description">Clients with at least one open project.</div>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-stat--size-{size}` | `lg`, `xl` (React default), `2xl` |
+| Modifiers | `bds-stat--emphasis-on-color` for a stat on a coloured fill |
+| `bds-stat__trend--tone-{tone}` | `positive` (up), `negative` (down). The flat tone has no style. |
+| Parts | `bds-stat__value`, `bds-stat__label`, `bds-stat__detail`, `bds-stat__meta`, `bds-stat__trend`, `bds-stat__supplementary`, `bds-stat__description` |
+
+No JavaScript needed. Each part is optional. Leave out any you don't use. The `meta` wrapper only appears when there is a trend or meta content. For label-first order, put the label div before the value div.
+
 ## API
 
 {/* props-check: StatProps @ components/ui/Stat/Stat.tsx */}
