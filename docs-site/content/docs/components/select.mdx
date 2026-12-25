@@ -103,6 +103,32 @@ Pass an array mixing `SelectOption` (a single option) and `SelectOptionGroup` (a
 - `label` auto-wires `htmlFor`/`id`.
 - `error` sets `aria-invalid` and replaces `helperText` with the error message.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. Link the label to the select with `for` and `id`.
+
+```html
+<div class="bds-select-wrapper bds-select-wrapper--full-width">
+  <label for="plan" class="bds-select-label bds-select-label--size-md">Plan</label>
+  <div class="bds-select-field">
+    <select id="plan" class="bds-select bds-select--size-md">
+      <option value="basic">Basic</option>
+      <option value="pro">Pro</option>
+    </select>
+    <span class="bds-select-chevron" aria-hidden="true"><!-- caret icon --></span>
+  </div>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-select--size-{size}`, `bds-select-label--size-{size}` | `sm`, `md` (React default), `lg` |
+| Wrapper modifier | `bds-select-wrapper--full-width` (React default is on) |
+| Select modifiers | `bds-select--tone-negative`, `bds-select--has-icon`, `bds-select--placeholder` |
+| Parts | `bds-select-icon` (before the select), `bds-select-helper`, `bds-select-helper--tone-negative`, `bds-select-label--tone-negative` |
+
+This is a native select, so the browser handles opening and keyboard. A script must toggle `bds-select--placeholder` when the empty option is chosen, and you set `aria-invalid` for errors.
+
 ## API
 
 {/* props-check: SelectProps @ components/ui/Select/Select.tsx */}

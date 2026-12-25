@@ -83,6 +83,30 @@ For label-on-the-side patterns where the surrounding row carries the name.
 - Keyboard `Space` toggles, just like a checkbox.
 - Pair with a visible label (preferred) or `aria-label` if the surrounding row provides the name.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. Track and knob size are inline styles in React, so write them yourself.
+
+```html
+<label class="bds-toggle-switch">
+  <input type="checkbox" role="switch" class="bds-toggle-switch__input" />
+  <span class="bds-toggle-switch__track" style="width: 56px; height: 32px">
+    <span class="bds-toggle-switch__knob" style="top: 2px; left: 2px; width: 28px; height: 28px; transform: translateX(0)"></span>
+  </span>
+  <span class="bds-toggle-switch__label bds-toggle-switch__label--size-lg">Notifications</span>
+</label>
+```
+
+| Class | Values |
+|---|---|
+| `bds-toggle-switch__label--size-{size}` | `sm`, `md`, `lg` (React default) |
+| `bds-toggle-switch--variant-{variant}` | `accent-knob`; omit for `default` (React default) |
+| Modifiers | `bds-toggle-switch--disabled` |
+
+Inline dimensions (track, knob, travel in px): `lg` 56x32, 28, 24; `md` 32x18, 14, 14; `sm` 28x16, 12, 12; padding is 2 for all.
+
+The checked track colour comes from CSS, but the knob only slides because React sets its inline `transform` to the travel distance. In HTML, a change listener must do that.
+
 ## API
 
 {/* props-check: ToggleSwitchProps @ components/ui/ToggleSwitch/ToggleSwitch.tsx */}

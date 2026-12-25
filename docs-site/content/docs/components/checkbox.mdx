@@ -92,6 +92,24 @@ const [prefs, setPrefs] = useState({
 - The `label` prop auto-wires the `<label>` element so clicking the label toggles the input.
 - For Checkbox groups, wrap in a `<fieldset>` with a `<legend>` to surface the group's name.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<label class="bds-checkbox">
+  <input type="checkbox" class="bds-checkbox__input" name="terms" />
+  <span class="bds-checkbox__text">Accept the terms</span>
+</label>
+```
+
+| Class | Values |
+|---|---|
+| Modifiers | `bds-checkbox--disabled` (also set `disabled` on the input) |
+| Parts | `bds-checkbox__input`, `bds-checkbox__text` |
+
+The native input keeps its own checked state, so no script is needed. The indeterminate state has no HTML attribute: set `input.indeterminate = true` in script.
+
 ## API
 
 {/* props-check: CheckboxProps @ components/ui/Checkbox/Checkbox.tsx */}

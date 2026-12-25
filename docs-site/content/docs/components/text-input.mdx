@@ -110,6 +110,29 @@ The previous `EmailInput` and `SearchInput` wrappers were removed per [ADR-004](
 - `label` auto-wires `htmlFor`/`id`. If you don't pass `label`, supply `aria-label` or wrap in your own `<label>`.
 - `error` sets `aria-invalid` and links the message via `aria-describedby`.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. Link the label to the input with `for` and `id`.
+
+```html
+<div class="bds-text-input bds-text-input--size-md">
+  <label for="email" class="bds-text-input__label bds-text-input__label--size-md">Email</label>
+  <div class="bds-text-input__field">
+    <input id="email" type="email" class="bds-text-input-field" aria-describedby="email-helper" />
+  </div>
+  <span id="email-helper" class="bds-text-input__helper">We never share it.</span>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-text-input--size-{size}` on the root, `bds-text-input__label--size-{size}` on the label | `sm`, `md` (React default), `lg` |
+| Root modifier | `bds-text-input--full-width` |
+| Input modifiers | `bds-text-input-field--tone-negative`, `--has-icon-before`, `--has-icon-after`, `--no-border` |
+| Parts | `bds-text-input__icon bds-text-input__icon--relation-{before\|after}` inside `__field`, `bds-text-input__error` (with `role="alert"`), `bds-text-input__label--tone-negative` |
+
+The classes carry no state. For an error, add the negative-tone classes, set `aria-invalid="true"` and swap the helper for `bds-text-input__error` yourself.
+
 ## API
 
 {/* props-check: TextInputProps @ components/ui/TextInput/TextInput.tsx */}

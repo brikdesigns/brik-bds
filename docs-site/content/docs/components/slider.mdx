@@ -83,6 +83,29 @@ const [value, setValue] = useState(50);
 - `label` auto-wires `htmlFor`/`id`. Pair with `aria-label` if you skip the visible label.
 - The current value is announced via `aria-valuenow` (set automatically from `value`).
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. Fill and size come from custom properties React sets inline.
+
+```html
+<div class="bds-slider">
+  <div class="bds-slider__label-row">
+    <span id="vol-label" class="bds-slider__label">Volume</span>
+    <span class="bds-slider__value">50</span>
+  </div>
+  <input type="range" class="bds-slider-input" min="0" max="100" step="1" value="50"
+    aria-labelledby="vol-label"
+    style="--bds-slider-percent: 50%; --bds-slider-track-height: 6px; --bds-slider-thumb-size: 20px" />
+</div>
+```
+
+| Class | Values |
+|---|---|
+| Parts | `bds-slider__label-row`, `bds-slider__label`, `bds-slider__value` (the optional readout), `bds-slider-input` |
+| Size via inline properties | `sm` 4px track, 16px thumb; `md` 6px, 20px (React default); `lg` 8px, 24px |
+
+There are no modifier classes. The filled portion follows `--bds-slider-percent`, so a script must update it, and the readout text, on every `input` event.
+
 ## API
 
 {/* props-check: SliderProps @ components/ui/Slider/Slider.tsx */}

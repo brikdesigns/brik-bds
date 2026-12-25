@@ -101,6 +101,33 @@ import { Form, TextInput, TextArea, Button } from '@brikdesigns/bds';
 - `title` becomes a heading inside the form. Use a sensible heading hierarchy in the surrounding page (typically `<h1>` outside, this becomes `<h2>` inside).
 - `error` and `success` messages are announced via `aria-live="polite"` so screen readers pick up async submit feedback.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<form class="bds-form bds-form--gap-lg">
+  <div class="bds-form__header">
+    <h3 class="bds-form__title">Contact us</h3>
+    <p class="bds-form__description">We reply within one day.</p>
+  </div>
+  <div class="bds-form__fields bds-form__fields--orientation-vertical bds-form__fields--gap-lg">
+    <!-- field markup -->
+  </div>
+  <div class="bds-form__footer">
+    <!-- buttons -->
+  </div>
+</form>
+```
+
+| Class | Values |
+|---|---|
+| `bds-form--gap-{gap}` on the form, `bds-form__fields--gap-{gap}` on the fields | `md`, `lg` (React default), `xl`; set both to the same value |
+| `bds-form__fields--orientation-{orientation}` | `vertical` (React default), `horizontal` |
+| Messages | `bds-form__error` with `role="alert"`, `bds-form__success` with `role="status"`, placed before the fields |
+
+The classes do no validation or submit handling, and they do not show or hide the error and success messages. Add those messages, and the `action` or submit script, yourself.
+
 ## API
 
 {/* props-check: FormProps @ components/ui/Form/Form.tsx */}

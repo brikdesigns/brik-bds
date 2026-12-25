@@ -92,6 +92,27 @@ Default is `vertical` — users can drag the bottom-right handle to make it tall
 - `label` auto-wires `htmlFor`/`id`. If you don't pass `label`, supply `aria-label`.
 - `error` sets `aria-invalid` and links the message.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. Link the label to the textarea with `for` and `id`.
+
+```html
+<div class="bds-text-area bds-text-area--full-width">
+  <label for="notes" class="bds-text-area__label bds-text-area__label--size-md">Notes</label>
+  <textarea id="notes" rows="4" class="bds-text-area-field bds-text-area-field--size-md bds-text-area-field--resize-vertical" aria-describedby="notes-helper"></textarea>
+  <span id="notes-helper" class="bds-text-area__helper">Optional.</span>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-text-area-field--size-{size}`, `bds-text-area__label--size-{size}` | `sm`, `md` (React default), `lg` |
+| `bds-text-area-field--resize-{resize}` | `vertical` (React default), `horizontal`, `both`, `none` |
+| Modifiers | `bds-text-area--full-width`, `bds-text-area-field--tone-negative`, `bds-text-area__label--tone-negative` |
+| Parts | `bds-text-area__helper`, `bds-text-area__error` (with `role="alert"`) |
+
+The classes carry no error state. Add the negative-tone classes, set `aria-invalid="true"` and swap the helper for the error message yourself.
+
 ## API
 
 {/* props-check: TextAreaProps @ components/ui/TextArea/TextArea.tsx */}

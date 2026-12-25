@@ -123,6 +123,38 @@ Restrict navigation to sequential steps — clicking a future step beyond `activ
 - With `onStepClick`, each step becomes keyboard-operable — the steps variant uses a `role="button"` element with `tabindex` + `Enter` / `Space` handling and a focus ring; the dots variant uses a real `<button>`.
 - `linear` mode disables future steps via `aria-disabled` so assistive tech announces the constraint.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. This is the default vertical steps variant.
+
+```html
+<nav class="bds-progress-stepper bds-progress-stepper--variant-steps bds-progress-stepper--orientation-vertical" role="list" aria-label="Progress">
+  <div role="listitem" class="bds-progress-stepper__step">
+    <div class="bds-progress-stepper__step-row bds-progress-stepper__step-row--size-md">
+      <div class="bds-progress-stepper__circle bds-progress-stepper__circle--size-md bds-progress-stepper__circle--status-complete"><!-- check icon --></div>
+      <div>
+        <div class="bds-progress-stepper__label bds-progress-stepper__label--size-md bds-progress-stepper__label--status-complete">Account</div>
+        <div class="bds-progress-stepper__desc bds-progress-stepper__desc--size-md">Set a password</div>
+      </div>
+    </div>
+    <div class="bds-progress-stepper__connector bds-progress-stepper__connector--size-md bds-progress-stepper__connector--status-complete" aria-hidden="true"></div>
+  </div>
+  <div role="listitem" class="bds-progress-stepper__step" aria-current="step">
+    <!-- step-row with circle--status-active; last step has no connector -->
+  </div>
+</nav>
+```
+
+| Class | Values |
+|---|---|
+| `--variant-{variant}` on the root | `steps` (React default), `dots` |
+| `--orientation-{orientation}` (steps only) | `vertical` (React default), `horizontal` |
+| `--size-{size}` on parts (and the root for dots) | `sm`, `md` (React default) |
+| `--status-{status}` on circle and label | `complete`, `active`, `upcoming`; connector uses `complete` or `incomplete` |
+| Dots | `bds-progress-stepper__dot` with `--status-{active\|complete\|inactive}` and `--clickable` or `--non-clickable`; inline width and height set per dot |
+
+The classes do not derive status from a step index, so you write each status class. A clickable step also needs `role="button"`, `tabindex`, a click handler and Enter and Space keys, which React adds.
+
 ## API
 
 `ProgressStepperProps` is a discriminated union of two shapes, so `variant` selects

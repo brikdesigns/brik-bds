@@ -148,6 +148,27 @@ Pick the child from the input the value is edited with. The edit-mode input deci
 - Renders a `<div>` with the label as a `<dt>`-equivalent label and the value as the `<dd>`-equivalent.
 - For a true `<dl>` semantic, wrap a list of Fields in a `<dl>` element manually — Field doesn't enforce parent shape.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<div class="bds-field bds-field--orientation-vertical">
+  <span class="bds-field__label">Phone</span>
+  <div class="bds-field__value">555-0100</div>
+  <span class="bds-field__helper">Primary contact</span>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-field--orientation-{orientation}` | `vertical` (React default), `horizontal` |
+| `bds-field--density-{density}` | `comfortable`, `compact`; omit to inherit from the container |
+| Modifiers | `bds-field--span-full`, `bds-field__helper--tone-negative` |
+| Empty value | `<span class="bds-field__empty">Not set</span>` in place of `bds-field__value` |
+
+Field is read-mode display, not an input. React writes "Not set" for an empty value. In HTML you choose between `__value` and `__empty` yourself.
+
 ## API
 
 {/* props-check: FieldProps @ components/ui/Field/Field.tsx */}

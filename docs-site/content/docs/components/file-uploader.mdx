@@ -127,6 +127,29 @@ const [files, setFiles] = useState<File[]>([]);
 - Drag-over state is announced via `aria-busy` on the zone during drop.
 - `error` sets `aria-invalid` and links to the message via `aria-describedby`.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<div class="bds-file-uploader">
+  <div class="bds-file-uploader__dropzone" role="button" tabindex="0" aria-label="Upload documents">
+    <span class="bds-file-uploader__icon"><!-- cloud icon --></span>
+    <p class="bds-file-uploader__label">Upload documents</p>
+    <p class="bds-file-uploader__helper">or <span class="bds-file-uploader__browse">browse files</span></p>
+  </div>
+  <p class="bds-file-uploader__helper">PDF, JPG or PNG up to 5MB</p>
+  <input type="file" style="display: none" tabindex="-1" />
+</div>
+```
+
+| Class | Values |
+|---|---|
+| Dropzone modifiers | `bds-file-uploader__dropzone--drag-over`, `--disabled`, `--tone-negative` |
+| Parts | `bds-file-uploader__error` for the message under the zone |
+
+The classes are static. Opening the hidden file input on click, Enter and Space, drag-and-drop, type and size validation, and toggling the drag-over and error classes all need script or the React component.
+
 ## API
 
 {/* props-check: FileUploaderProps @ components/ui/FileUploader/FileUploader.tsx */}

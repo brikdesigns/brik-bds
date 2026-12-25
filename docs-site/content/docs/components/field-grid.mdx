@@ -79,6 +79,25 @@ Wrapping each grid cell in `<Card variant="outlined">` gives you the canonical s
 
 - Renders a `<div>` with `display: grid`. Children retain their own semantics — wrapping Fields in FieldGrid doesn't change their accessibility tree.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. Put [Field](/docs/components/field) markup inside the cells wrapper.
+
+```html
+<div class="bds-field-grid bds-field-grid--columns-2 bds-field-grid--gap-lg">
+  <div class="bds-field-grid__cells">
+    <!-- bds-field markup -->
+  </div>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-field-grid--columns-{columns}` | `2` (React default), `3`, `4` |
+| `bds-field-grid--gap-{gap}` | `md`, `lg` (React default), `xl` |
+
+The column count is a maximum that CSS reduces by container width, so no script is needed. Keep the `__cells` wrapper, which the container query depends on.
+
 ## API
 
 {/* props-check: FieldGridProps @ components/ui/FieldGrid/FieldGrid.tsx */}
