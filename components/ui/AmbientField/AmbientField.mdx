@@ -8,7 +8,7 @@ import * as Stories from './AmbientField.stories';
 
 <ComponentLinks slug="ambient-field" />
 
-Living motion field behind content — **Premium tier**. The decorative layer only: absolutely positioned, `aria-hidden`, non-interactive. It does not own a stacking context, because [MediaBand](?path=/docs/containers-media-band--docs) already does — slot an AmbientField into its `graphic` and the band handles the z-ordering, the clipping, and the seam.
+Living motion field behind content (**Premium tier**): a decorative, absolutely positioned, `aria-hidden`, non-interactive layer. It owns no stacking context, so slot it into a [MediaBand](?path=/docs/containers-media-band--docs)'s `graphic` and the band handles the z-ordering, the clipping and the seam.
 
 ## Default
 

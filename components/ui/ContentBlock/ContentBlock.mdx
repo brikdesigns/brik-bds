@@ -26,7 +26,7 @@ export const SizeScale = () => (
 
 <ComponentLinks slug="content-block" />
 
-Fixed-slot Block-layer unit — `title` / `subtitle` / `description` / `actions`, each independently omittable. Owns the vertical rhythm BETWEEN its own slots (ADR-023): a tight gap ties `title` to `subtitle`, a medium gap separates the last text slot from `description`, and the same medium gap leads into `actions`. It never owns layout — column count and orientation come from a Layout primitive (`Stack`, `Grid`) or a Container (`Card`) wrapped around it.
+Fixed-slot Block-layer unit — `title` / `subtitle` / `description` / `actions`, each independently omittable — that owns the vertical rhythm between its own slots: a tight gap from `title` to `subtitle`, and a medium gap before `description` and before `actions`. It never owns layout: column count and orientation come from a Layout primitive (`Stack`, `Grid`) or a Container (`Card`) wrapped around it.
 
 ## Default
 
@@ -65,3 +65,7 @@ White on `--bds-surface-brand-primary` is **3.78:1 — AA-large (3:1), not AA (4
 ## Props
 
 <ArgTypes of={Stories} />
+
+## Notes
+
+> **Decision record** — the slot-rhythm rule is [ADR-023](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-023-content-blocks-and-prose-rhythm.md).

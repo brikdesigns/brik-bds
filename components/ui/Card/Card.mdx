@@ -8,7 +8,7 @@ import * as Stories from './Card.stories';
 
 <ComponentLinks slug="card" />
 
-Flexible content container. A default flexible content slot (no `layout`), plus five anatomy-driven arrangements via the `layout` prop: `stack` (vertical content card / `CardGrid` cell), `row` (horizontal content card), `metric` (compact stat), `control` (settings / integration row), and `pricing` (pricing tier). One flat slot set (`media` / `overline` / `title` / `children` / `action` / `badge`) serves all five, plus the per-layout extras each arrangement needs ([ADR-038](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-038-card-anatomy-over-preset-union.md)). The web-only `PricingCard` component is **deprecated as a standalone surface** — `layout="pricing"` below is its successor ([#2571](https://github.com/brikdesigns/brik-bds/issues/2571)).
+Flexible content container: a default slot with no `layout`, plus five anatomy-driven arrangements via the `layout` prop — `stack` (vertical content card), `row` (horizontal content card), `metric` (compact stat), `control` (settings or integration row) and `pricing` (pricing tier). One flat slot set (`media` / `overline` / `title` / `children` / `action` / `badge`) serves all five, plus the extras each arrangement needs.
 
 > **Removed** — the `preset` discriminator (`control` / `summary` / `display` / `display-row`) has been replaced by `layout` (ADR-038 §5). Old→new mapping: `display`→`stack`, `display-row`→`row`, `summary`→`metric`, `control`→`control`.
 
@@ -148,3 +148,7 @@ Inside, `metric` renders a Stat (`order="label-first"`): `overline` is its label
 ## Props
 
 <ArgTypes of={Stories} />
+
+## Notes
+
+> **Decision record** — the anatomy-over-preset design is [ADR-038](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-038-card-anatomy-over-preset-union.md). The web-only `PricingCard` is deprecated as a standalone surface, and `layout="pricing"` is its successor ([#2571](https://github.com/brikdesigns/brik-bds/issues/2571)).

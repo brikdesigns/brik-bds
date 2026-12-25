@@ -8,7 +8,7 @@ import * as Stories from './DependentSelect.stories';
 
 <ComponentLinks slug="dependent-select" />
 
-Two cascading selects: a parent (driving) [`Select`](/?path=/docs/components-select--docs) whose value filters a child select's visible options. The child can be single-select ([`Select`](/?path=/docs/components-select--docs)) or multi-select ([`MultiSelect`](/?path=/docs/components-multi-select--docs)). The child's committed selection is **cumulative** — changing the parent filters the visible options but never clears what's already chosen.
+Two cascading selects: a parent [`Select`](/?path=/docs/components-select--docs) whose value filters the visible options of a child, which can be single-select ([`Select`](/?path=/docs/components-select--docs)) or multi-select ([`MultiSelect`](/?path=/docs/components-multi-select--docs)). The child's committed selection is **cumulative**: changing the parent filters the visible options but never clears what is already chosen.
 
 Codifies the hand-wired "service line → services" cascade (two `Select`s + a `useMemo` filter) that consumer apps were copying.
 
