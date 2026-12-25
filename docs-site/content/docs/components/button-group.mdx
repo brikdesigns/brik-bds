@@ -104,6 +104,28 @@ One set of rules for every container that holds buttons. A container adopts its 
 - Tab order follows DOM order — for vertical groups, primary actions should appear first in source.
 - The group has no accessible name by default. If it needs one (e.g. radiogroup-like behavior), pass `aria-label` / `aria-labelledby` — the `role="group"` is already applied.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. Put Button markup inside it and add `role="group"`.
+
+```html
+<div class="bds-button-group bds-button-group--align-end" role="group">
+  <button type="button" class="bds-button bds-button--variant-secondary bds-button--size-md">
+    <span class="bds-button__content">Cancel</span>
+  </button>
+  <button type="button" class="bds-button bds-button--variant-primary bds-button--size-md">
+    <span class="bds-button__content">Save</span>
+  </button>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-button-group--align-{align}` | `start` (React default), `center`, `end`, `between` |
+| Modifiers | `bds-button-group--orientation-vertical`, `bds-button-group--full-width` |
+
+The overflow menu needs the React component. In HTML, every button you write stays visible.
+
 ## API
 
 ### ButtonGroup

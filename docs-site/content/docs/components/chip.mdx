@@ -111,6 +111,28 @@ Single hierarchy axis. Pick by role inside the cluster:
 - `onRemove` adds a separate native `<button>` named `Remove {label}`, its own Tab stop with its own focus ring. `Enter` and `Space` fire `onRemove`.
 - `showDropdown` draws the caret only; it sets no ARIA. Give the menu it opens its own accessible wiring.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. The label sits in `bds-chip__label`.
+
+```html
+<div class="bds-chip bds-chip--variant-secondary bds-chip--size-md">
+  <span class="bds-chip__label">Active</span>
+  <button type="button" class="bds-chip__remove bds-chip__icon" aria-label="Remove Active">
+    <!-- close icon -->
+  </button>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-chip--variant-{variant}` | `primary`, `secondary` (React default) |
+| `bds-chip--size-{size}` | `sm`, `md` (React default), `lg` |
+| Modifiers | `bds-chip--disabled` |
+| Parts | `bds-chip__icon` for a leading icon, `bds-chip__avatar bds-chip__icon` for an avatar |
+
+The classes carry no behaviour. Wire the remove button's click yourself. A clickable chip needs `role="button"`, `tabindex="0"` and an Enter and Space handler, which the React component adds for you.
+
 ## API
 
 {/* props-check: ChipProps @ components/ui/Chip/Chip.tsx */}

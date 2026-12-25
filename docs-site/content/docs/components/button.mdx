@@ -213,6 +213,27 @@ type ButtonVariant =
 type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 ```
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. Wrap the label in `bds-button__content`. A link takes the same classes.
+
+```html
+<button type="button" class="bds-button bds-button--variant-primary bds-button--size-md">
+  <span class="bds-button__content">Save</span>
+</button>
+<a href="/docs" class="bds-button bds-button--variant-outline bds-button--size-md">
+  <span class="bds-button__content">Read docs</span>
+</a>
+```
+
+| Class | Values |
+|---|---|
+| `bds-button--variant-{variant}` | `primary`, `secondary`, `outline`, `ghost`, `inverse`, `on-color`, `negative`, `negative-outline`, `negative-ghost`, `positive` |
+| `bds-button--size-{size}` | `xs`, `sm`, `md`, `lg`, `xl` |
+| Modifiers | `bds-button--full-width`, `bds-button--selected` |
+
+For an icon-only button, add `bds-icon-button`, use `bds-icon-button--size-{size}` in place of the size class, put the icon in `bds-icon-button__icon`, and give the button an `aria-label`.
+
 ## CSS Override API
 
 Moved to [Button Sub-Components and Overrides](/docs/components/button-sub-components#css-override-api).
