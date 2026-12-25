@@ -111,6 +111,29 @@ Moved to [Breadcrumb Switching](/docs/components/breadcrumb-switching#service-li
 - A truncated label keeps its full text as the link's accessible name.
 - Switcher search is labelled ("Search options"), each filter toggle is a button with `aria-pressed` and its label as its name, and an empty result is announced through a status region.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<nav class="bds-breadcrumb" aria-label="Breadcrumb">
+  <span class="bds-breadcrumb__item">
+    <a href="/clients" class="bds-breadcrumb__link" title="Clients">Clients</a>
+  </span>
+  <span class="bds-breadcrumb__item">
+    <span class="bds-breadcrumb__separator" aria-hidden="true">/</span>
+    <span class="bds-breadcrumb__current" title="Acme" aria-current="page">Acme</span>
+  </span>
+</nav>
+```
+
+| Class | Values |
+|---|---|
+| Parts | `bds-breadcrumb__item` wraps each crumb, `bds-breadcrumb__link` for a crumb with a link, `bds-breadcrumb__current` for the last crumb or one with no link |
+| `bds-breadcrumb__separator` | `/` (React default) or `›` for the chevron look; the character is plain text, not a class value |
+
+The classes carry no behaviour. The trail is one line and does not wrap on its own. The React component measures it and folds middle crumbs into an overflow menu, and it draws the switcher caret and its menu. Both need JavaScript, so a plain HTML breadcrumb shows every crumb. Set `aria-current="page"` on the last crumb yourself.
+
 ## API
 
 {/* props-check: BreadcrumbProps @ components/ui/Breadcrumb/Breadcrumb.tsx */}

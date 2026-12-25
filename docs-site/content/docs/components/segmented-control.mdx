@@ -121,6 +121,26 @@ SegmentedControl tolerates up to ~5 segments before the labels feel cramped. Bey
 - The selected segment carries `aria-checked="true"`; unselected carry `false`.
 - Keyboard arrows move selection between segments, with `Home` / `End` and roving `tabindex` so only the active segment is in the tab order.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<div class="bds-segmented-control bds-segmented-control--size-md" role="radiogroup">
+  <button type="button" role="radio" aria-checked="true" tabindex="0" class="bds-segmented-control-item bds-segmented-control-item--selected">Day</button>
+  <button type="button" role="radio" aria-checked="false" tabindex="-1" class="bds-segmented-control-item">Week</button>
+  <button type="button" role="radio" aria-checked="false" tabindex="-1" class="bds-segmented-control-item">Month</button>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-segmented-control--size-{size}` | `sm`, `md` (React default), `lg` |
+| Modifiers | `bds-segmented-control--full-width` |
+| Item | `bds-segmented-control-item`, with `bds-segmented-control-item--selected` on the chosen segment |
+
+The classes carry no behaviour. Moving the `--selected` class and `aria-checked`, and the arrow, Home and End key movement with `tabindex` following the selection, all need JavaScript. The React component does these without Radix. A disabled segment uses the `disabled` attribute.
+
 ## API
 
 {/* props-check: SegmentedControlProps @ components/ui/SegmentedControl/SegmentedControl.tsx */}

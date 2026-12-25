@@ -108,6 +108,37 @@ For server paging, pass the server's total as `totalItems` and send `offset` / `
 - Each page button is a real `<button>` with `aria-current="page"` on the active one.
 - Previous / Next buttons carry `aria-label`s and disable on the first/last page.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<nav aria-label="Pagination" class="bds-pagination bds-pagination--align-center">
+  <div class="bds-pagination__items">
+    <button type="button" class="bds-pagination__arrow bds-pagination__arrow--disabled" aria-label="Previous page" disabled>
+      <!-- caret-left icon -->
+    </button>
+    <button type="button" class="bds-pagination__page bds-pagination__page--current" aria-label="Page 1" aria-current="page">1</button>
+    <button type="button" class="bds-pagination__page" aria-label="Page 2">2</button>
+    <span class="bds-pagination__ellipsis" aria-hidden="true">&hellip;</span>
+    <button type="button" class="bds-pagination__page" aria-label="Page 8">8</button>
+    <button type="button" class="bds-pagination__arrow" aria-label="Next page">
+      <!-- caret-right icon -->
+    </button>
+  </div>
+</nav>
+```
+
+| Class | Values |
+|---|---|
+| `bds-pagination--align-{position}` | `left`, `center` (React default), `right` |
+| Page state | `bds-pagination__page--current` on the active page |
+| Arrow state | `bds-pagination__arrow--disabled` on the first or last page, with the `disabled` attribute |
+| Parts | `bds-pagination__items`, `bds-pagination__page`, `bds-pagination__arrow`, `bds-pagination__ellipsis` |
+| Result count | `bds-pagination__meta` wraps `bds-pagination__count`, e.g. `Showing 1–10 of 80` |
+
+The classes carry no behaviour. Write the page links and the current state yourself, either as buttons wired to your own script or as `<a>` links. The React component works out which page numbers and ellipses to show, and updates the count and arrows. The rows-per-page `Select` in the meta area is a separate component and is not part of this class set.
+
 ## API
 
 {/* props-check: PaginationProps @ components/ui/Pagination/Pagination.tsx */}
