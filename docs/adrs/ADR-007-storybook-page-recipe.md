@@ -274,6 +274,17 @@ A page violates ADR-007 if any of the above fails. Phase 3 closes when 100% of `
 
 ## Amendments
 
+### 2026-12-25 — Writing and formatting rules, and a guidance-page template
+
+The recipe standard gains two sections: writing and formatting rules for every Storybook docs surface, and a template for guidance pages (non-component MDX).
+
+- **Writing and formatting:** binds component MDX, guidance MDX and `parameters.docs.description` strings. Shared writing rules stay single-sourced in [fumadocs-content § Writing](../../.claude/standards/fumadocs-content.md); the recipe adds Storybook rules for structure, headings, history placement, code (`<Canvas>` / `<Source>` / fenced block), and story descriptions.
+- **Guidance pages:** H1 + one-sentence summary → decision guide → concept sections → live examples → Related → History. Applies to `stories/Welcome.mdx`, `components/ui/Chart/ChartOverview.mdx` and `components/ui/ReadModePage/ReadModePage.mdx`.
+- **`## When to use` stays banned.** Component guidance still lives on docs-site; a guidance page may carry a decision table instead.
+- **Lint:** unchanged. The new rules are author-time guidance; [`scripts/lint-storybook-recipe.js`](../../scripts/lint-storybook-recipe.js) still checks component-page structure only.
+
+**Decision driver:** OPERATOR SAID 2026-12-25 (VS Code session, `d2a06019-24b3-4f85-a5a5-b5ccf4f38640.jsonl:369`): "good work - we should have writing and formatting standards established for Storybook. Let's ensure these guidelines exist for agents. We'll need to work to follow these writing and formatting standards throughout storybook."
+
 ### 2026-07-22 — `## Variants` made conditional for single-appearance components
 
 `## Variants` moves from **unconditionally required** to **conditionally required**, paralleling the treatment `## Patterns` already received in [#608](https://github.com/brikdesigns/brik-bds/issues/608).
