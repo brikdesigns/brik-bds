@@ -65,6 +65,37 @@ Set `orientation="horizontal"` for a compact inline row; the default is a vertic
 - `InteractiveListItem` / `SelectableMediaTile` passed as `children` render a visually hidden native radio inside a `<label>` (no `aria-pressed`), so the group stays one tab stop.
 - Tab reaches the group; arrow keys move selection within it.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<fieldset class="bds-radio-group" role="radiogroup">
+  <legend class="bds-radio-group__legend">Plan</legend>
+  <div class="bds-radio-group__options bds-radio-group__options--orientation-vertical">
+    <label class="bds-radio">
+      <input type="radio" name="plan" value="monthly" class="bds-radio__input" />
+      <span class="bds-radio__indicator" aria-hidden="true"></span>
+      <span class="bds-radio__text">Monthly</span>
+    </label>
+    <label class="bds-radio">
+      <input type="radio" name="plan" value="yearly" class="bds-radio__input" />
+      <span class="bds-radio__indicator" aria-hidden="true"></span>
+      <span class="bds-radio__text">Yearly</span>
+    </label>
+  </div>
+</fieldset>
+```
+
+| Class | Values |
+|---|---|
+| `bds-radio-group__options--orientation-{orientation}` | `vertical` (React default, no styling needed), `horizontal` |
+| Group modifiers | `bds-radio-group--disabled` (also set `disabled` on the `fieldset`) |
+| Radio modifiers | `bds-radio--disabled` (also set `disabled` on the input) |
+| Parts | `bds-radio-group__legend`, `bds-radio-group__options`, `bds-radio__input`, `bds-radio__indicator`, `bds-radio__text` |
+
+No JavaScript needed. A native radio input checks and unchecks itself, and inputs that share a `name` work as one group. The React component adds controlled `value` and `onChange`. It does not use Radix, so the HTML above matches what React renders. Without a `legend`, put an `aria-label` on the `fieldset`.
+
 ## API
 
 {/* props-check: RadioGroupProps @ components/ui/RadioGroup/RadioGroup.tsx */}

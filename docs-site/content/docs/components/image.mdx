@@ -128,6 +128,23 @@ For automatic candidate generation and format negotiation (WebP/AVIF), let `next
 - Renders semantic `<figure>` / `<figcaption>`; the caption is associated with the image through the shared `<figure>`.
 - Never encode meaning in the image alone — captions and surrounding copy carry the same information for non-visual users.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<figure class="bds-image">
+  <img class="bds-image__image" src="/photo.jpg" alt="Description" loading="lazy" decoding="async" />
+  <figcaption class="bds-image__caption">Caption</figcaption>
+</figure>
+```
+
+| Class | Values |
+|---|---|
+| Parts | `bds-image__image`, `bds-image__caption` |
+
+Pass a ratio and the React component wraps the `img` in a [Frame](/docs/components/frame), so add the Frame classes yourself for a fixed aspect ratio. It also sets `loading="eager"` with `fetchpriority="high"` for an above-the-fold image, and `loading="lazy"` otherwise. No JavaScript needed.
+
 ## API
 
 {/* props-check: ImageProps @ components/ui/Image/Image.tsx */}

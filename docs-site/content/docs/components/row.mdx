@@ -46,6 +46,26 @@ import { Row } from '@brikdesigns/bds';
 
 - Renders a plain element (`<div>` by default, override with `as`) with `display: flex`. It adds no semantics; children keep their own roles.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<div class="bds-stack bds-stack--orientation-horizontal bds-stack--gap-sm bds-stack--align-center">
+  <!-- children -->
+</div>
+```
+
+`Row` has no classes of its own. It is a `Stack` fixed to the horizontal orientation, so the classes are `bds-stack`'s. The [Stack](/docs/components/stack#css-classes) page lists them all.
+
+| Class | Values |
+|---|---|
+| `bds-stack--gap-{gap}` | `tiny`, `xs`, `sm` (Row default), `md`, `lg`, `xl`, `huge`. For no gap, leave the class off. |
+| `bds-stack--align-{align}` | `start`, `center` (Row default), `end`, `stretch`, `baseline` |
+| `bds-stack--justify-{justify}` | `start`, `center`, `end`, `between`, `around`, `evenly` |
+
+No JavaScript needed. Row never wraps, so don't add `bds-stack--wrap`. The React component leaves wrapping out, and `Stack` is the one to reach for when you need it.
+
 ## API
 
 {/* props-check: RowProps @ components/ui/Row/Row.tsx */}

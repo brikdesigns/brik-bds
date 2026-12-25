@@ -89,6 +89,40 @@ Inherited from TextInput. `error` triggers `aria-invalid` and replaces `helperTe
 />
 ```
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<div class="bds-text-input bds-text-input--size-md">
+  <label for="q" class="bds-text-input__label bds-text-input__label--size-md">Search</label>
+  <div class="bds-text-input__field">
+    <span class="bds-text-input__icon bds-text-input__icon--relation-before"><!-- magnifying glass --></span>
+    <input
+      id="q"
+      type="search"
+      class="bds-text-input-field bds-text-input-field--has-icon-before bds-text-input-field--has-icon-after"
+      aria-invalid="false"
+    />
+    <span class="bds-text-input__icon bds-text-input__icon--relation-after">
+      <button type="button" class="bds-search-input__clear" aria-label="Clear search"><!-- x icon --></button>
+    </span>
+  </div>
+</div>
+```
+
+`SearchInput` wraps `TextInput`, so the field and label classes are `bds-text-input`'s.
+
+| Class | Values |
+|---|---|
+| `bds-text-input--size-{size}` | `sm`, `md` (React default), `lg` |
+| `bds-text-input__label--size-{size}` | `sm`, `md` (React default), `lg` |
+| Root modifiers | `bds-text-input--full-width` |
+| Field modifiers | `bds-text-input-field--no-border`, `bds-text-input-field--tone-negative` |
+| Parts | `bds-text-input__helper`, `bds-text-input__error` (`role="alert"`), `bds-search-input__clear` |
+
+Typing in a `type="search"` field works without JavaScript. Clearing needs JavaScript: the React component shows the clear button only while the field has a value, and empties the field on click. It also handles Escape and the debounced `onSearch`. On the web, add the button when the field has a value and clear it yourself. Without the label, put an `aria-label` on the input.
+
 ## API
 
 {/* props-check: SearchInputProps @ components/ui/SearchInput/SearchInput.tsx */}

@@ -51,6 +51,26 @@ The spacing scale — `tiny` through `xl` (default `sm`). The gap applies both b
 
 - Renders a plain element (`<div>` by default, override with `as`) with `display: flex; flex-wrap: wrap`. It adds no semantics; children keep their own roles.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<div class="bds-cluster bds-cluster--gap-sm bds-cluster--align-center">
+  <span>One</span>
+  <span>Two</span>
+  <span>Three</span>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-cluster--gap-{gap}` | `tiny`, `xs`, `sm` (React default), `md`, `lg`, `xl`. For `none`, leave the class off |
+| `bds-cluster--align-{align}` | `start`, `center` (React default), `end`, `baseline` |
+| `bds-cluster--justify-{justify}` | `start`, `center`, `end`, `between`. None by default |
+
+No JavaScript needed. It is static layout.
+
 ## API
 
 {/* props-check: ClusterProps @ components/ui/Cluster/Cluster.tsx */}

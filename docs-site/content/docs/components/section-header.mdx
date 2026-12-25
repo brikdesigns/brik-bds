@@ -126,6 +126,29 @@ The `actions` slot follows the description; in a centered header it centers unde
 | `size` | `'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl' \| '3xl'` | `'lg'` |
 | `onColor` | `boolean` | `false` |
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<div class="bds-section-header bds-section-header--align-center bds-section-header--measure-md">
+  <div class="bds-content-block bds-content-block--size-lg">
+    <h2 class="bds-content-block__title">Our services</h2>
+    <p class="bds-content-block__subtitle">Subtitle</p>
+    <p class="bds-content-block__description">Description</p>
+  </div>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-section-header--align-{align}` | `center` (React default), `start` |
+| `bds-section-header--measure-{measure}` | `sm`, `md` (React default), `lg` |
+
+The inner block is a `ContentBlock`. Its own classes are in the [ContentBlock](/docs/components/content-block) docs. Actions go in a `bds-content-block__actions` div after the description.
+
+No JavaScript needed. The header is static markup.
+
 ## Related
 
 - [Content block](/docs/components/content-block) — the slot-rhythm unit SectionHeader composes

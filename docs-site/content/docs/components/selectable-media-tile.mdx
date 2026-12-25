@@ -79,6 +79,29 @@ Reach for [InteractiveListItem](/docs/components/interactive-list-item)'s `selec
 - `selected` sets `aria-pressed` so assistive tech reads the toggle state.
 - Inside a `RadioGroup` / `CheckboxGroup`, give the tile a `value`: it renders a `<label>` around a visually hidden native radio / checkbox instead, selection comes from the group, and there is no `aria-pressed`.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<button type="button" class="bds-selectable-media-tile bds-selectable-media-tile--selected" aria-pressed="true">
+  <span class="bds-selectable-media-tile__media">
+    <!-- image, 4:3 -->
+    <span class="bds-selectable-media-tile__check" aria-hidden="true"><!-- check icon --></span>
+  </span>
+  <span class="bds-selectable-media-tile__caption">Front desk</span>
+</button>
+```
+
+| Class | Values |
+|---|---|
+| Modifiers | `bds-selectable-media-tile--selected`, `bds-selectable-media-tile--disabled` |
+| Parts | `bds-selectable-media-tile__media`, `bds-selectable-media-tile__check`, `bds-selectable-media-tile__caption`, `bds-selectable-media-tile__input` |
+
+The check overlay only renders while the tile is selected. `bds-selectable-media-tile__input` is the visually hidden native input in the grouped form. There, the root is a `<label>` that holds an `<input type="radio">` (or `checkbox`) with that class, then the same media and caption.
+
+Selection state needs JavaScript. Toggle the `--selected` class, `aria-pressed` and the check element on click, and set `disabled` on the button for the disabled state. In the grouped form the native input holds the state, so it works without JavaScript and you style it with `:checked`. The React component does neither wiring for you on the web. It does not use Radix.
+
 ## API
 
 {/* props-check: SelectableMediaTileProps @ components/ui/SelectableMediaTile/SelectableMediaTile.tsx */}

@@ -153,6 +153,45 @@ The canonical 4-column layout — Product, Resources, Company, Legal.
 - Links are real `<a>` elements with full anchor semantics.
 - Social link [IconButton](/docs/components/button-sub-components#iconbutton)s carry `aria-label` (required) for screen-reader announcement.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<footer class="bds-footer bds-footer--variant-default">
+  <div class="bds-footer__top">
+    <div class="bds-footer__logo-area">
+      <!-- logo -->
+      <p class="bds-footer__tagline">Tagline</p>
+    </div>
+    <div class="bds-footer__columns">
+      <div class="bds-footer__column">
+        <h4 class="bds-footer__heading">Company</h4>
+        <a href="/about" class="bds-footer__link">About</a>
+      </div>
+    </div>
+  </div>
+  <div class="bds-footer__bottom">
+    <div class="bds-footer__bottom-left">
+      <p class="bds-footer__copyright">© 2026 Brik Designs</p>
+      <ul class="bds-footer__bottom-links">
+        <li aria-hidden="true" class="bds-footer__bottom-sep">•</li>
+        <li><a href="/privacy" class="bds-footer__bottom-link">Privacy</a></li>
+      </ul>
+    </div>
+    <div class="bds-footer__social"><!-- social icons --></div>
+  </div>
+</footer>
+```
+
+| Class | Values |
+|---|---|
+| `bds-footer--variant-{variant}` | `default` (React default), `brand`, `inverse` |
+| `bds-footer--constrain-{width}` | `sm`, `md`, `lg`, `xl`. None by default |
+| Parts | `bds-footer__above-top`, `bds-footer__top`, `bds-footer__logo-area`, `bds-footer__tagline`, `bds-footer__brand-extra`, `bds-footer__columns`, `bds-footer__column`, `bds-footer__heading`, `bds-footer__link`, `bds-footer__link-adornment`, `bds-footer__bottom`, `bds-footer__bottom-left`, `bds-footer__copyright`, `bds-footer__bottom-links`, `bds-footer__bottom-link`, `bds-footer__bottom-sep`, `bds-footer__social` |
+
+No JavaScript needed. It is static markup of links. The React component adds `target="_blank"` and `rel="noopener noreferrer"` to external links, so add them yourself. The `h4` column heading level is the React default.
+
 ## API
 
 {/* props-check: FooterProps @ components/ui/Footer/Footer.tsx */}

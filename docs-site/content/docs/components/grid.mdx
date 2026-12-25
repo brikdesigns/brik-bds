@@ -54,6 +54,25 @@ import { Grid } from '@brikdesigns/bds';
 
 - Renders a plain element (`<div>` by default, override with `as`) with `display: grid`. It adds no semantics; children keep their own roles.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<div class="bds-grid bds-grid--columns-auto-fit bds-grid--gap-lg" style="--bds-grid-min-col-width: 240px">
+  <div>One</div>
+  <div>Two</div>
+  <div>Three</div>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-grid--columns-{columns}` | `1`, `2`, `3`, `4`, `5`, `6`, `auto-fit` (React default), `auto-fill` |
+| `bds-grid--gap-{gap}` | `xs`, `sm`, `md`, `lg` (React default), `xl`, `huge`. For `none`, leave the class off |
+
+The `--bds-grid-min-col-width` inline style sets the minimum column width for `auto-fit` and `auto-fill`. It falls back to `240px` when unset, and the React component writes it only for those two. The fixed 3 to 6 column layouts step down on narrow screens through the stylesheet's media queries. No JavaScript needed.
+
 ## API
 
 {/* props-check: GridProps @ components/ui/Grid/Grid.tsx */}
