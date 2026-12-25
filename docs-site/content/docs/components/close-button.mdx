@@ -60,6 +60,22 @@ Wire `onClick` to the host overlay's close callback. The glyph is `color: inheri
 - Renders a native `<button type="button">` — full keyboard operation and focus-visible ring come for free.
 - The "X" glyph is `aria-hidden`; the accessible name comes entirely from `label`.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<button type="button" class="bds-close-button" aria-label="Close">
+  <!-- X icon, aria-hidden="true" -->
+</button>
+```
+
+| Class | Values |
+|---|---|
+| Parts | `bds-close-button` is the only class. It has no size or variant modifiers |
+
+The button styles its hover, focus-visible and `:disabled` states itself. The classes carry no behaviour: wire the click handler yourself, and keep the `aria-label` because the button has no text.
+
 ## API
 
 {/* props-check: CloseButtonProps @ components/ui/CloseButton/CloseButton.tsx */}

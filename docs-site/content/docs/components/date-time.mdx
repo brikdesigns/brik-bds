@@ -61,6 +61,22 @@ An age, e.g. `3 days ago`. `title` carries the exact zone-labelled timestamp so 
 - Renders a native `<time>` with the ISO value in `dateTime`, so assistive tech and crawlers read the machine value.
 - `relative` output depends on the current time. On server-rendered pages pass `now` so server and client agree.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<time class="bds-date-time" datetime="2026-03-14T15:30:00.000Z">
+  Mar 14, 2026
+</time>
+```
+
+| Class | Values |
+|---|---|
+| Modifiers | `bds-date-time--empty`, set on a `span` (not `time`) that holds the empty label, `—` by default |
+
+The React component formats the text for you, using `Intl.DateTimeFormat` in `date`, `timestamp` and `relative` modes. On a static page, write the formatted text and the ISO `datetime` yourself (the React component sets `title` only in `relative` mode), or format it with your own script.
+
 ## API
 
 {/* props-check: DateTimeProps @ components/ui/DateTime/DateTime.tsx */}

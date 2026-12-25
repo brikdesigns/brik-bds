@@ -46,6 +46,20 @@ import { Eyebrow } from '@brikdesigns/bds';
 - Renders `p` (default) or `span`; never a heading, so it adds nothing to the document outline.
 - On `--surface-brand-primary`, `onColor` text is 3.78:1 — AA-large, not AA. Keep the eyebrow short.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<p class="bds-eyebrow">Eyebrow text</p>
+```
+
+| Class | Values |
+|---|---|
+| Modifiers | `bds-eyebrow--emphasis-on-color` for use on a coloured surface. Off by default |
+
+The React component renders a `p` by default and also accepts a `span`; the class works on either. No JavaScript needed.
+
 ## API
 
 {/* props-check: EyebrowProps @ components/ui/Eyebrow/Eyebrow.tsx */}

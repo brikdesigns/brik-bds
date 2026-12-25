@@ -47,6 +47,35 @@ The fill and ramp colours come from the `hex` and `ramp` props. They are the one
 - The hex is always text, in both sizes, so colour is never the only carrier of the value.
 - The fill and ramp are `aria-hidden`.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<div class="bds-color-swatch bds-color-swatch--size-card">
+  <div class="bds-color-swatch__fill" style="background-color: #E35335" aria-hidden="true"></div>
+  <div class="bds-color-swatch__ramp" aria-hidden="true">
+    <span class="bds-color-swatch__ramp-step" style="background-color: #F9D5CC"></span>
+    <span class="bds-color-swatch__ramp-step" style="background-color: #8A2A16"></span>
+  </div>
+  <div class="bds-color-swatch__details">
+    <span class="bds-color-swatch__name">Poppy</span>
+    <span class="bds-badge bds-badge--tone-neutral bds-badge--size-sm bds-badge--appearance-subtle">
+      <span class="bds-badge__label">Primary</span>
+    </span>
+    <span class="bds-color-swatch__hex">#E35335</span>
+    <span class="bds-color-swatch__pantone">PMS 7625 C</span>
+  </div>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-color-swatch--size-{size}` | `card` (React default), `compact` |
+| Parts | `bds-color-swatch__fill`, `bds-color-swatch__ramp`, `bds-color-swatch__ramp-step`, `bds-color-swatch__details`, `bds-color-swatch__name`, `bds-color-swatch__hex`, `bds-color-swatch__pantone` |
+
+No JavaScript needed. The swatch colours are inline `background-color` styles. The ramp shows only on the `card` size, and the tier badge and pantone line are optional.
+
 ## API
 
 {/* props-check: ColorSwatchProps @ components/ui/ColorSwatch/ColorSwatch.tsx */}
