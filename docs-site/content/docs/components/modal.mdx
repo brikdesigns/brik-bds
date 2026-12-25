@@ -98,6 +98,33 @@ Pass a custom `footer` to override the auto-rendered actions while keeping the r
 - `Escape` closes by default; opt out via `closeOnEscape={false}`. Backdrop click closes by default; opt out via `closeOnBackdrop={false}`.
 - Body scroll is locked while the modal is open.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. This is the default mode. The backdrop and panel are portalled by Radix in React.
+
+```html
+<div class="bds-modal-backdrop">
+  <div class="bds-modal bds-modal--size-md" role="dialog" aria-modal="true"
+       aria-labelledby="modal-title">
+    <div class="bds-modal__header">
+      <h2 id="modal-title" class="bds-modal__title">Edit profile</h2>
+      <!-- optional CloseButton markup with class bds-modal__close -->
+    </div>
+    <div class="bds-modal__body"><!-- content --></div>
+    <div class="bds-modal__footer"><!-- action buttons --></div>
+  </div>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-modal--size-{size}` | `sm`, `md` (React default), `lg`, `xl`, `full` |
+| Confirm preset | `bds-modal--preset-confirm` replaces the size class and uses `role="alertdialog"` |
+
+The confirm preset swaps the inner classes for `bds-modal__confirm-title`, `bds-modal__confirm-description` and `bds-modal__confirm-actions`. It has no header, body or footer.
+
+Modal depends on Radix Dialog. The styles work on the web, but open/close, focus trap, Escape and backdrop dismiss need the React component. Static HTML shows the panel only.
+
 ## API
 
 ### Default mode

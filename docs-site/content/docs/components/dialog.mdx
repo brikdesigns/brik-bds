@@ -77,6 +77,36 @@ For reference while migrating. New code should not use this component.
 | `variant` | `DialogVariant` | `'default'` |
 | `closeOnBackdrop` | `boolean` | `true` |
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. Dialog is deprecated; new pages should use the [Modal](/docs/components/modal#confirm-preset) classes instead.
+
+```html
+<div class="bds-dialog-backdrop" role="presentation">
+  <div class="bds-dialog" role="alertdialog" aria-modal="true"
+       aria-labelledby="bds-dialog-title" aria-describedby="bds-dialog-desc">
+    <h2 id="bds-dialog-title" class="bds-dialog__title">Delete this record?</h2>
+    <p id="bds-dialog-desc" class="bds-dialog__description">This action cannot be undone.</p>
+    <div class="bds-dialog__actions">
+      <button type="button" class="bds-button bds-button--variant-secondary">
+        <span class="bds-button__content">Cancel</span>
+      </button>
+      <button type="button" class="bds-button bds-button--variant-primary">
+        <span class="bds-button__content">Confirm</span>
+      </button>
+    </div>
+  </div>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-button--variant-{variant}` on the confirm button | `primary` (React default), `negative` |
+
+Dialog has no modifier classes of its own. The `negative` variant only changes the confirm button.
+
+The styles work on the web, but the React component handles showing and hiding the backdrop, the Escape key, backdrop click and the page scroll lock. In HTML you write that script yourself. Dialog has no focus trap, even in React.
+
 ## Related
 
 - [Modal](/docs/components/modal) — the canonical replacement

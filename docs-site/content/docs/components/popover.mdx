@@ -106,6 +106,29 @@ const [open, setOpen] = useState(false);
 - Focus moves into the popover on open with click trigger; stays on trigger with hover trigger.
 - With `trigger="hover"` the trigger does not receive `aria-expanded` — the panel opens by pointer, not activation.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. The panel is portalled by Radix in React.
+
+```html
+<div class="bds-popover">
+  <div class="bds-popover__trigger">
+    <button type="button">Open</button>
+  </div>
+  <div class="bds-popover__panel" role="dialog" aria-label="Filters">
+    <!-- content -->
+  </div>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| Parts | `bds-popover`, `bds-popover__trigger`, `bds-popover__panel` |
+
+Popover has no modifier classes. Placement is set by the `placement` prop, not a class.
+
+Popover depends on Radix Popover. The styles work on the web, but open/close, outside-click dismiss, focus handling and positioning need the React component. In HTML the panel is not positioned or toggled.
+
 ## API
 
 {/* props-check: PopoverProps @ components/ui/Popover/Popover.tsx */}

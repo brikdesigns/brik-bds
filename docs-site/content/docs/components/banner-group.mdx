@@ -102,6 +102,22 @@ import { Banner, BannerGroup, Button, Page, PageContent, PageHeader } from '@bri
 - **Source order is announced order.** The severity ordering rule is the screen-reader experience, not a sighted-only convention.
 - The three-banner cap exists because assertive roles compound — see the standard's [accessibility section](/docs/build-standards/banner-groups#accessibility).
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. Put Banner markup inside it.
+
+```html
+<div class="bds-banner-group bds-banner-group--gap-md">
+  <!-- Banner markup, most severe first -->
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-banner-group--gap-{gap}` | `sm`, `md` (React default), `lg` |
+
+BannerGroup is static markup and needs no JavaScript. Dismissing a Banner is a Banner behaviour.
+
 ## API
 
 {/* props-check: BannerGroupProps @ components/ui/BannerGroup/BannerGroup.tsx */}

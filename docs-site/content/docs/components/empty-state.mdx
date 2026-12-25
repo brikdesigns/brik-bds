@@ -94,6 +94,27 @@ Inside a Card, Drawer or Table that already provides a surface, set `inline` to 
 - Renders a `<div>` with the title as a heading. Use sensible heading hierarchy in the surrounding page.
 - The action buttons get full Button accessibility (keyboard, focus, aria).
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. Put the optional media, description and action buttons in the slots shown.
+
+```html
+<div class="bds-empty-state">
+  <div class="bds-empty-state__media"><!-- optional image or svg --></div>
+  <div class="bds-empty-state__text">
+    <h2 class="bds-empty-state__title">No results</h2>
+    <p class="bds-empty-state__description">Try a different filter.</p>
+  </div>
+  <!-- optional action buttons -->
+</div>
+```
+
+| Class | Values |
+|---|---|
+| Modifier | `data-inline="true"` on the root drops the surface chrome (React default: off) |
+
+EmptyState is static markup and needs no JavaScript. The action slot renders a [ButtonGroup](/docs/components/button-group) at the `prompt` level; write that markup yourself.
+
 ## API
 
 {/* props-check: EmptyStateProps @ components/ui/EmptyState/EmptyState.tsx */}

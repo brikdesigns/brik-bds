@@ -73,6 +73,29 @@ Omit `onDismiss` and the close button is hidden. Use for self-dismissing toast q
 - For destructive or critical messages, escalate to `role="alert"` (`aria-live="assertive"`) — but prefer Banner for those, since Toast's auto-dismiss conflicts with critical content.
 - Dismiss button carries `aria-label="Dismiss notification"`.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. This is the default neutral toast, with no status badge.
+
+```html
+<div class="bds-toast" role="status" aria-live="polite">
+  <div class="bds-toast__content">
+    <div class="bds-toast__text">
+      <span class="bds-toast__title">Changes saved</span>
+      <span class="bds-toast__description">Your profile is up to date.</span>
+    </div>
+  </div>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| Live region | `role="status"` with `aria-live="polite"` (React default), or `role="alert"` with `aria-live="assertive"` for `urgency="assertive"` |
+
+Toast has no tone classes. The tone is a [Badge](/docs/components/badge) placed before `bds-toast__text`, and a dismiss button is a CloseButton after `bds-toast__content`.
+
+The styles work on the web, but queueing, stacking, the auto-timeout and dismissing need the React `ToastProvider`. In HTML you show, time out and remove the element yourself.
+
 ## API
 
 {/* props-check: ToastProps @ components/ui/Toast/Toast.tsx */}
