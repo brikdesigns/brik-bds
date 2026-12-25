@@ -28,6 +28,7 @@ const TOKENS_CSS = join(REPO_ROOT, 'tokens/figma-tokens.css');
 const OVERRIDES_PATH = join(__dirname, 'inspector-overrides.json');
 const PKG_JSON = join(REPO_ROOT, 'package.json');
 const OUTPUT_PATH = join(REPO_ROOT, 'dist/bds-manifest.json');
+const COMPONENT_DOCS_DIR = join(REPO_ROOT, 'docs-site/content/docs/components');
 
 const pkg = JSON.parse(readFileSync(PKG_JSON, 'utf8'));
 const overrides = existsSync(OVERRIDES_PATH)
@@ -233,9 +234,32 @@ function normalizeA11ySignals(signals) {
   };
 }
 
+export const PLATFORMS = ['product', 'web', 'both'];
+
+/**
+ * Platform axis (#1475): `product` / `web` / `both`, read from the
+ * `<PlatformTag platform="…">` line at the top of each component's docs page
+ * (#1071), so the docs and the manifest cannot disagree. Returns
+ * `{ pageSlug: platform }`, keyed by the page filename without `.mdx`.
+ */
+export function readDocsPlatforms() {
+  const platforms = {};
+  if (!existsSync(COMPONENT_DOCS_DIR)) return platforms;
+  for (const file of readdirSync(COMPONENT_DOCS_DIR)) {
+    if (!file.endsWith('.mdx')) continue;
+    const match = readFileSync(join(COMPONENT_DOCS_DIR, file), 'utf8').match(
+      /<PlatformTag\s+platform="([^"]+)"/,
+    );
+    if (match) platforms[file.slice(0, -'.mdx'.length)] = match[1];
+  }
+  return platforms;
+}
+
 function buildComponents() {
   if (!existsSync(COMPONENTS_DIR)) return {};
   const components = {};
+  const docsPlatforms = readDocsPlatforms();
+  const unclassified = [];
   for (const entry of readdirSync(COMPONENTS_DIR)) {
     const dir = join(COMPONENTS_DIR, entry);
     if (!statSync(dir).isDirectory()) continue;
@@ -251,6 +275,16 @@ function buildComponents() {
     if (!existsSync(join(dir, `${pascalName}.tsx`))) continue;
     const prefix = toClassPrefix(pascalName);
     const override = overrides.components?.[pascalName] ?? {};
+    // The docs page wins; `platform` in inspector-overrides.json covers a
+    // component with no page of its own (Logo, Icon, BrikDevBar, …).
+    const platform = docsPlatforms[prefix.slice('bds-'.length)] ?? override.platform ?? null;
+    if (platform === null) {
+      unclassified.push(pascalName);
+    } else if (!PLATFORMS.includes(platform)) {
+      throw new Error(
+        `${pascalName}: platform "${platform}" is not one of ${PLATFORMS.join(' / ')} (#1475)`,
+      );
+    }
 
     components[prefix] = {
       name: pascalName,
@@ -262,6 +296,7 @@ function buildComponents() {
       replaced_by: override.replaced_by ?? null,
       description: override.description ?? readDescription(dir, pascalName),
       source_path: `components/ui/${pascalName}/${pascalName}.tsx`,
+      platform,
       tokens_used: extractTokensUsed(dir),
       a11y: extractA11ySignals(dir, pascalName),
       // Semantic fields — consumed by scripts/bds-find.mjs for discoverability.
@@ -273,6 +308,12 @@ function buildComponents() {
       theming_contract: override.theming_contract ?? null,
       composes: override.composes ?? [],
     };
+  }
+  if (unclassified.length > 0) {
+    throw new Error(
+      `No platform for ${unclassified.join(', ')} (#1475). Add <PlatformTag platform="product|web|both" /> ` +
+        'to its docs page, or "platform" to its entry in scripts/inspector-overrides.json.',
+    );
   }
   return components;
 }

@@ -129,6 +129,12 @@ style={text.body}
 
 ---
 
+## Platform Axis — Gate Imports by `platform`
+
+Every component record in `@brikdesigns/bds/bds-manifest.json` (`dist/bds-manifest.json`) carries one `platform` value: `product` (app-shell and data-display patterns), `web` (marketing-page patterns) or `both`. To keep a web-only component out of a product app (or the reverse), lint imports against `components.<class_prefix>.platform` — NEVER hand-roll a parallel list. The generator reads each value from the `<PlatformTag>` line on the component's docs page, so the docs and the manifest agree; a component with no page takes it from `scripts/inspector-overrides.json`, and the build fails when neither names one.
+
+---
+
 ## Token Rename History
 
 Figma occasionally reorganizes variable groups, renaming the emitted CSS variables. Full audit log lives in brik-rag — `brik-rag query "bds token rename history"` — check before writing CSS that targets old names.
