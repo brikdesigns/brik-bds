@@ -15,7 +15,8 @@
         "themeable": ["colors", "spacing", "typography"],
         "fixed": ["submit-behavior", "widget-registration"]
       },
-      "composes": ["Button", "TextArea"]
+      "composes": ["Button", "TextArea"],
+      "platform": "product"
     },
     "Accordion": {
       "introduced_in": "0.1.3"
@@ -30,7 +31,23 @@
       "introduced_in": "0.1.3"
     },
     "AnimatedIcon": {
-      "introduced_in": "0.1.3"
+      "introduced_in": "0.1.3",
+      "platform": "both"
+    },
+    "BrikDevBar": {
+      "platform": "product"
+    },
+    "ContactIcon": {
+      "platform": "both"
+    },
+    "Icon": {
+      "platform": "both"
+    },
+    "Logo": {
+      "platform": "both"
+    },
+    "SocialIcon": {
+      "platform": "both"
     },
     "Avatar": {
       "introduced_in": "0.1.3"
