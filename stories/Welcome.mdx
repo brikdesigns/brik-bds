@@ -4,84 +4,111 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 # Brik Design System
 
-The live component playground. Every story renders the actual component with interactive controls, theme switching, and visual-regression baselines.
+The live playground for `@brikdesigns/bds`: every story renders the real component, with controls, theme switching, and visual-regression baselines.
 
-Narrative docs, usage guides, and API reference live at **[design.brikdesigns.com](https://design.brikdesigns.com)**.
+Guidance on when to use a component, its anatomy, and design rationale lives on the docs site at [design.brikdesigns.com](https://design.brikdesigns.com).
 
----
+## Find what you need
 
-## Two vocabularies — check which one you need
+| I want to… | Go to |
+|---|---|
+| Try a component and change its props | **Components**, **Containers**, or **Forms** in the sidebar |
+| Build a full-width marketing page section | **Blueprints** in the sidebar |
+| Arrange content with no styling of its own | **Layouts** in the sidebar |
+| Preview a client theme | **Overview → Theme Switcher** |
+| Check token coverage or contrast | **Overview → Health** |
+| Learn when to use a component | [Components docs](https://design.brikdesigns.com/docs/components) |
+| Decide which layer a piece of structure belongs to | [Composition layers](https://design.brikdesigns.com/docs/build-standards/composition-layers) |
+| Pick the shape of a product page | [Page archetypes](https://design.brikdesigns.com/docs/build-standards/page-archetypes) |
 
-BDS has two structural vocabularies. They are **different axes**, not synonyms, and confusing them is the single most common source of wrong component choices.
+## Two vocabularies
 
-| Axis | Question it answers | Vocabulary | Authority |
-|---|---|---|---|
-| **Composition layer** | How do I reason about this piece of structure? | Blueprint → Layout → Container → Block / Control → Component | [composition-layers](https://design.brikdesigns.com/docs/build-standards/composition-layers) (ADR-030 §36-38) |
-| **Storybook taxonomy** | Where does this story file? | the sidebar sections below | ADR-006 Part A, as amended |
+BDS describes structure along two separate axes. Mixing them up is the most common cause of a wrong component choice.
 
-The two do not line up one-to-one:
+| Axis | Question it answers | Terms |
+|---|---|---|
+| Composition layer | How do I reason about this piece of structure? | Blueprint → Layout → Container → Block / Control → Component |
+| Storybook taxonomy | Where does this story live in the sidebar? | The sidebar sections listed below |
 
-- **`Block` is a composition layer, not a sidebar section.** ADR-006 retired the `Blocks/` bucket on 2026-07-29 and re-titled its members into `Components/`.
-- **`Cards` is a sidebar section, not a composition layer.** A Card *is* a Container; the bucket exists on the 2026-07-22 name-family precedent (#1330) because the card family is large and cohesive enough that discoverability beats taxonomic purity.
-- **`Blueprint` is the page-section layer** — the only thing that composes a page. `composition-layers` formerly called this layer "Section"; ADR-037 §5 renamed it so the layer and the sidebar section share one word.
-
-One sentence, if you only remember one thing:
+If you remember one thing:
 
 > **Blueprints compose the page. Containers hold collections. Blocks fill containers. Layouts arrange. Components are atoms.**
 
----
+### Where the two axes differ
 
-## Sidebar
+- **Block** is a composition layer, not a sidebar section. Former block stories now live under **Components**, **Containers**, or **Content**.
+- **Blueprint** is both. It is the page-section layer and the sidebar section that holds it — the only thing that composes a page.
+- **Forms**, **Content**, **Charts**, **Navigation**, and **Assets** are sidebar sections, not layers. They group a family of components by name or role.
 
-In sidebar order. Counts are story titles, measured 2026-09-08.
+## Sidebar sections
+
+In sidebar order. Counts are story titles, measured 2026-12-25.
 
 | Section | Count | What's inside |
 |---|---|---|
-| **Overview** | 4 | This page, the theme switcher, and the health dashboards |
-| **Foundation** | 15 | Design tokens, spacing, typography, atmospheres, navigation archetypes, and `Assets/*` (icon, image, logo, avatar, texture) |
-| **Components** | 63 | Single primitive atoms — buttons, inputs, badges, indicators, overlays. Also the former `Blocks/` members: `field`, `field-grid`, `checklist`, `interactive-list-item`, `selectable-media-tile` |
-| **Containers** | 24 | Styled bounded holders — sheets, tables, dialogs, accordions, boards, data sections |
-| **Cards** | 3 | The card family — `card`, `card-list`, `product-summary-card`. Containers by layer, grouped by name |
-| **Forms** | 6 | The form family — the base `Form` container plus five composed form demos (#1565) |
-| **Layouts** | 6 | Pure arrangement primitives — `stack`, `cluster`, `grid`, `frame`, `page`, `app-shell`. No styling beyond structure |
-| **Navigation** | 10 | Nav and wayfinding — top-navigation, sidebar-navigation, tab-bar, breadcrumb, footer, page-header, table-of-contents |
-| **Blueprints** | 19 | **Full-width page sections** — the Blueprint layer. Hero, Cta, Features, Narrative, CardGrid, CalloutPanel and their layout variants. This is what composes a marketing page |
-| **Tools** | 5 | Dev instrumentation — brik-dev-bar, inspect widget, feedback widgets |
-| **Deprecated** | 4 | Migration reference only, sorted last, tagged `!manifest` so MCP discovery skips them. Per ADR-037 §3 a component may only land here once a recorded consumer search comes back empty |
+| Overview | 5 | This page, the theme switcher, and three health dashboards |
+| Foundation | 6 | Aspect ratios, atmospheres, navigation archetypes, on-color, spacing, typography |
+| Assets | 10 | Icon family, logo, avatar, image, texture, and pattern art |
+| Components | 47 | Single primitives — buttons, inputs, tags, indicators, pickers, feedback |
+| Containers | 42 | Styled bounded holders — cards, tables, sheets, modals, accordions, boards, lists |
+| Charts | 8 | The data-visualization family, starting with a selection guide |
+| Forms | 7 | The base `Form` container plus six composed forms |
+| Content | 12 | Content-rendering pieces — prose, block quote, section header, stat, testimonial, marquee |
+| Layouts | 9 | Arrangement primitives — `stack`, `cluster`, `grid`, `row`, `split`, `frame`, `page`, `app-shell`, `section-hub` |
+| Navigation | 13 | Wayfinding — top and sidebar navigation, tab bar, breadcrumb, pagination, footer |
+| Blueprints | 45 | Full-width page sections (React and Astro), plus the product read-mode page |
+| Tools | 5 | Dev instrumentation — dev bar, inspect widget, feedback and events widgets |
+| Deprecated | 6 | Migration reference only. Sorted last and hidden from MCP discovery |
 
-Two caveats, so this page does not overstate what exists:
-
-- `Motion` and `Content System` are pinned in `storySort.order` ([`.storybook/preview.tsx`](https://github.com/brikdesigns/brik-bds/blob/main/.storybook/preview.tsx)) but currently hold **zero** stories. Their docs live on the docs site, not here.
-- Five stories still sit under a `Blocks/` title despite ADR-006 retiring that bucket — `block-quote`, `bullet-list`, `content-block`, `prose`, `section-header`. They sort under the `*` catch-all. Tracked in [#2306](https://github.com/brikdesigns/brik-bds/issues/2306); file new work in `Components/`, never `Blocks/`.
-
----
-
-## Docs site
-
-- [Build standards](https://design.brikdesigns.com/docs/build-standards) — composition layers, page structure, headings, naming
-- [Primitives](https://design.brikdesigns.com/docs/foundation) — tokens: color, type, spacing, shadow, motion
-- [Theming](https://design.brikdesigns.com/docs/theming) — client themes, atmospheres, cascade, blueprints
-- [Motion](https://design.brikdesigns.com/docs/motion) — animation tiers and per-effect guides
-- [Content System](https://design.brikdesigns.com/docs/content-system) — industries, voices, vocabularies
-- [Components](https://design.brikdesigns.com/docs/components) — anatomy, props, usage
-
----
+> **Note** — **Motion** and **Content System** are reserved in the sidebar order but hold no stories. Their docs live on the [docs site](https://design.brikdesigns.com/docs/motion).
 
 ## Install
+
+Import components from the package root:
 
 ```ts
 import { Button, Card, Sheet } from '@brikdesigns/bds';
 ```
+
+Load tokens and component styles once, at the app root:
 
 ```css
 @import '@brikdesigns/bds/tokens.css';
 @import '@brikdesigns/bds/styles.css';
 ```
 
-Client sites are **Astro**; sites with a CMS or database are **Next.js** (ADR-037 §1). Astro consumers import blueprints from the `blueprints-astro` subpath:
+### Astro client sites
+
+Client sites are **Astro**; sites with a CMS or database are **Next.js**. Astro sites import blueprints from the `blueprints-astro` subpath:
 
 ```ts
-import { CardGrid, CtaDarkCentered, HeroInteriorMinimal } from '@brikdesigns/bds/blueprints-astro';
+import { CardGrid, Cta, Hero } from '@brikdesigns/bds/blueprints-astro';
 ```
 
-Astro blueprint export names are still **block + layout** (`CtaDarkCentered`, `HeroSplit6040`), while the React side names by **block** with layout as a prop (`<Cta layout="default">`). ADR-037 § Amendments ratified unifying these onto the React shape; until [#2302](https://github.com/brikdesigns/brik-bds/issues/2302) lands, use the names above — `Hero` and `Cta` are not Astro exports.
+Astro and React blueprints share one API: one export per block, with the layout passed as a prop.
+
+```astro
+<Hero layout="interior-minimal" section={section} clientFacts={clientFacts} theme={theme} />
+<Cta layout="split" section={section} clientFacts={clientFacts} theme={theme} />
+```
+
+## Docs site
+
+| Area | Covers |
+|---|---|
+| [Build standards](https://design.brikdesigns.com/docs/build-standards) | Composition layers, page structure, headings, naming |
+| [Foundation](https://design.brikdesigns.com/docs/foundation) | Tokens — color, type, spacing, shadow, motion |
+| [Theming](https://design.brikdesigns.com/docs/theming) | Client themes, atmospheres, cascade, blueprints |
+| [Motion](https://design.brikdesigns.com/docs/motion) | Animation tiers and per-effect guides |
+| [Content System](https://design.brikdesigns.com/docs/content-system) | Industries, voices, vocabularies |
+| [Components](https://design.brikdesigns.com/docs/components) | Anatomy, props, usage |
+
+## History
+
+- **Composition layers** are defined in ADR-030 §36–38. ADR-037 §5 renamed the "Section" layer to **Blueprint** so the layer and the sidebar section share one word.
+- **Sidebar taxonomy** follows ADR-006 Part A, as amended. The `Blocks/` bucket was retired on 2026-07-29; its last five stories moved out in [#2306](https://github.com/brikdesigns/brik-bds/issues/2306).
+- **Cards** was a separate sidebar section from 2026-07-22 ([#1330](https://github.com/brikdesigns/brik-bds/issues/1330)) and folded back into Containers on 2026-09-10 ([#2386](https://github.com/brikdesigns/brik-bds/issues/2386)).
+- **Forms** split out of Containers in [#1565](https://github.com/brikdesigns/brik-bds/issues/1565); **Content** was added in [#2371](https://github.com/brikdesigns/brik-bds/issues/2371); **Assets** became a top-level section on 2026-09-12; **Charts** was added on 2026-12-14.
+- **Deprecated** entries may only land once a recorded consumer search comes back empty (ADR-037 §3).
+- **Astro blueprint names** moved from block + layout (`CtaDarkCentered`, `HeroSplit6040`) to one export per block in [#2302](https://github.com/brikdesigns/brik-bds/issues/2302). The Astro-vs-Next.js split is ADR-037 §1.
+- Sidebar order is set in `storySort.order` in [`.storybook/preview.tsx`](https://github.com/brikdesigns/brik-bds/blob/main/.storybook/preview.tsx).
