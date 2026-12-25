@@ -8,9 +8,9 @@ import * as Stories from './PricingCard.stories';
 
 <ComponentLinks slug="pricing-card" />
 
-> **Deprecated as a standalone surface.** `PricingCard` still ships and is still the component to use for a pricing tier — the stories below are live, not archived. Canonical guidance: [design.brikdesigns.com/docs/components/pricing-card](https://design.brikdesigns.com/docs/components/pricing-card).
+> **Deprecated — use `Card` with `layout="pricing"` instead.** `PricingCard` still ships so existing call sites keep working during the migration window, but new work must not use it. It is removed in a future major version. Canonical guidance: [design.brikdesigns.com/docs/components/pricing-card](https://design.brikdesigns.com/docs/components/pricing-card).
 >
-> **The successor is [`Card` with `layout="pricing"`](?path=/docs/containers-card--docs)**, added in #2571 (ADR-038 § Amendment 2026-09-18). It carries the same anatomy — `price`, `period`, `features`, plus the shared `media` / `title` / `children` / `action` / `badge` slots. Map `image`→`media`, `description`→`children`, and `highlighted`→`variant="raised"`. `PricingCard` still ships during the migration window.
+> **The successor is [`Card` with `layout="pricing"`](?path=/docs/containers-card--docs)**, added in #2571 (ADR-038 § Amendment 2026-09-18). It carries the same anatomy — `price`, `period`, `features`, plus the shared `media` / `title` / `children` / `action` / `badge` slots. Map `image`→`media`, `description`→`children`, and `highlighted`→`variant="raised"`.
 
 A pricing tier display card with title, price, features list, and call-to-action. Supports a highlighted state for the recommended plan.
 

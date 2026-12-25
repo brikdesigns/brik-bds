@@ -5,6 +5,8 @@ import './PricingCard.css';
 
 /**
  * PricingCard component props
+ *
+ * @deprecated Use `Card` with `layout="pricing"` — see `PricingCard` below.
  */
 export interface PricingCardProps extends HTMLAttributes<HTMLDivElement> {
   /** Plan/tier name (e.g., "Starter", "Professional") */
@@ -49,6 +51,11 @@ export interface PricingCardProps extends HTMLAttributes<HTMLDivElement> {
  *   highlighted
  * />
  * ```
+ *
+ * @deprecated Use `<Card layout="pricing">` instead — same anatomy (`price`,
+ * `period`, `features`, plus the shared `media` / `title` / `children` /
+ * `action` / `badge` slots). Map `image`→`media`, `description`→`children`,
+ * `highlighted`→`variant="raised"`. Removed in a future major version.
  *
  * @summary Pricing tier card with feature list
  */
