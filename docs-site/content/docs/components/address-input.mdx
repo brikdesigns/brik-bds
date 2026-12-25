@@ -74,6 +74,28 @@ Debounce the `fetchSuggestions` call upstream — typing fires `onChange` on eve
 - The suggestion list uses `role="listbox"`; selected suggestions are announced via `aria-activedescendant`.
 - Keyboard: `↓`/`↑` navigates suggestions, `Enter` selects, `Esc` dismisses.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. Link the label to the input with `for` and `id`.
+
+```html
+<div class="bds-address-input bds-address-input--size-md">
+  <label for="addr" class="bds-address-input__label">Address</label>
+  <div class="bds-address-input__field">
+    <span class="bds-address-input__icon"><!-- map pin icon --></span>
+    <input id="addr" type="text" class="bds-address-input__input" />
+  </div>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-address-input--size-{size}` | `sm`, `md` (React default) |
+| Modifiers | `bds-address-input--full-width` |
+| Suggestion parts | `bds-address-input__dropdown` (`role="listbox"`) holding `bds-address-input__option` buttons (`role="option"`) with `__icon`, `__content`, `__description` |
+
+The classes style the field and the suggestion rows only. Fetching suggestions, showing and positioning the dropdown, Escape and click-outside closing, and selection need script or the React component.
+
 ## API
 
 {/* props-check: AddressInputProps @ components/ui/AddressInput/AddressInput.tsx */}

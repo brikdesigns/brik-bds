@@ -85,6 +85,29 @@ By default selected-item tags match the dropdown size. Override with `tagSize` f
 - Each selected Tag carries a `Remove {label}` accessible name on its dismiss button.
 - When `error` is present it is announced as an alert and linked to the trigger via `aria-describedby`.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. The classes style the label, trigger, helper and selected tags only.
+
+```html
+<div class="bds-multi-select bds-multi-select--size-md">
+  <label id="svc-label" for="svc" class="bds-multi-select__label">Services</label>
+  <button id="svc" type="button" class="bds-multi-select__trigger" aria-haspopup="listbox">
+    <span class="bds-multi-select__placeholder">Select options</span>
+    <span class="bds-multi-select__chevron" aria-hidden="true"><!-- caret icon --></span>
+  </button>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-multi-select--size-{size}` | `sm`, `md` (React default), `lg` |
+| Root modifier | `bds-multi-select--auto-width` (React default is full width, no class) |
+| Trigger modifiers | `bds-multi-select__trigger--tone-negative`, `--open` |
+| Parts | `bds-multi-select__tags` for selected [Chips](/docs/components/chip), `bds-multi-select__helper`, `__helper--tone-negative`, `__label--tone-negative` |
+
+The popover, listbox options, selection, tag removal and arrow-key navigation depend on Radix Popover and need the React component. In HTML you get a styled trigger that does nothing on click.
+
 ## API
 
 {/* props-check: MultiSelectProps @ components/ui/MultiSelect/MultiSelect.tsx */}

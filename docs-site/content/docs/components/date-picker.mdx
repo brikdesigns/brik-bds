@@ -86,6 +86,30 @@ const [date, setDate] = useState<Date | null>(null);
 - Selected date announces via `aria-live` on the trigger.
 - `label` auto-wires `htmlFor`/`id`.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. The classes style the label, trigger and helper only.
+
+```html
+<div class="bds-date-picker bds-date-picker--size-md">
+  <label for="start" class="bds-date-picker__label">Start date</label>
+  <button id="start" type="button" class="bds-date-picker__trigger" aria-describedby="start-helper">
+    <span class="bds-date-picker__placeholder">Select a date</span>
+    <span class="bds-date-picker__caret" aria-hidden="true">▾</span>
+  </button>
+  <span id="start-helper" class="bds-date-picker__helper">Optional.</span>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-date-picker--size-{size}` | `sm`, `md` (React default), `lg` |
+| Root modifier | `bds-date-picker--full-width` |
+| Trigger modifiers | `bds-date-picker__trigger--tone-negative`, `--disabled`, `--open` |
+| Tone parts | `bds-date-picker__label--tone-negative`, `bds-date-picker__helper--tone-negative` |
+
+The calendar popup, month grid, date selection and keyboard behaviour depend on Radix Popover and need the React component. In HTML you get a styled trigger that does nothing on click.
+
 ## API
 
 {/* props-check: DatePickerProps @ components/ui/DatePicker/DatePicker.tsx */}

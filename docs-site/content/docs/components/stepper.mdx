@@ -71,6 +71,26 @@ const [count, setCount] = useState(1);
 - The buttons carry `aria-label="Decrease"` / `aria-label="Increase"`.
 - Keyboard: `Tab` reaches the decrease button, the value, then the increase button. On the value, `ArrowUp` / `ArrowDown` change it by `step`, `PageUp` / `PageDown` by `step × 10`, `Home` jumps to `min`, and `End` jumps to `max` (ignored when `max` is unbounded). Every change is clamped to [`min`, `max`]. A disabled stepper takes no focus and ignores keys.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<div class="bds-stepper bds-stepper--size-md" role="group" aria-label="Stepper">
+  <button type="button" class="bds-stepper__button" aria-label="Decrease"><!-- minus icon --></button>
+  <span class="bds-stepper__value" role="spinbutton" aria-label="Value"
+    aria-valuenow="1" aria-valuemin="0" tabindex="0">1</span>
+  <button type="button" class="bds-stepper__button" aria-label="Increase"><!-- plus icon --></button>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-stepper--size-{size}` | `sm`, `md` (React default), `lg` |
+| Modifiers | `bds-stepper__button--disabled` (also set `disabled`), `bds-stepper__value--disabled` (also `aria-disabled="true"`) |
+
+The buttons and spinbutton do nothing on their own. Script must change the value, clamp it to min and max, disable the buttons at the limits, and handle Arrow, Page, Home and End keys.
+
 ## API
 
 {/* props-check: StepperProps @ components/ui/Stepper/Stepper.tsx */}

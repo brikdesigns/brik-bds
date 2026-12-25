@@ -83,6 +83,22 @@ Use `max` to cap the displayed value. Anything over renders as `{max}+`.
 - Renders a `<span>` with the count as text content — read naturally by screen readers.
 - For Counters used as notification badges on icons, pair with an `aria-label` on the parent button: `<button aria-label="Inbox, 5 unread"><Inbox /><Counter count={5} /></button>`.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<span class="bds-counter bds-counter--size-sm bds-counter--tone-positive" aria-label="Count: 3">03</span>
+```
+
+| Class | Values |
+|---|---|
+| `bds-counter--size-{size}` | `xs`, `sm` (React default), `md`, `lg` |
+| `bds-counter--tone-{tone}` | `positive` (React default), `negative`, `warning`, `neutral`, `info` |
+| Modifier | `bds-counter--emphasis-brand` |
+
+The classes do not format the number. Write the zero-padded value (`03`), or `99+` past a maximum, and keep `aria-label` in step with the real count.
+
 ## API
 
 {/* props-check: CounterProps @ components/ui/Counter/Counter.tsx */}

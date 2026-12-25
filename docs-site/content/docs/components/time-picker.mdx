@@ -100,6 +100,30 @@ Now displays "09:00" / "21:30". The `value` exchange format is unchanged — it'
 - Hour/minute selection in the popover uses arrow keys + type-to-find.
 - Selected time announces via `aria-live` on the trigger.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. The classes style the label, trigger and helper only.
+
+```html
+<div class="bds-time-picker bds-time-picker--size-md">
+  <label for="start-time" class="bds-time-picker__label">Start time</label>
+  <button id="start-time" type="button" class="bds-time-picker__trigger" aria-describedby="start-time-helper">
+    <span class="bds-time-picker__placeholder">Select a time</span>
+    <span class="bds-time-picker__icon" aria-hidden="true"><!-- clock icon --></span>
+  </button>
+  <span id="start-time-helper" class="bds-time-picker__helper">Optional.</span>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-time-picker--size-{size}` | `sm`, `md` (React default), `lg` |
+| Root modifier | `bds-time-picker--full-width` |
+| Trigger modifiers | `bds-time-picker__trigger--tone-negative`, `--disabled`, `--open` |
+| Tone parts | `bds-time-picker__label--tone-negative`, `bds-time-picker__helper--tone-negative` |
+
+The hour, minute and AM/PM columns, scrolling, selection and keyboard behaviour depend on Radix Popover and need the React component. In HTML you get a styled trigger that does nothing on click.
+
 ## API
 
 {/* props-check: TimePickerProps @ components/ui/TimePicker/TimePicker.tsx */}
