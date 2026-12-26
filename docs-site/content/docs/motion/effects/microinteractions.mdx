@@ -1,0 +1,96 @@
+---
+title: Microinteractions
+description: Press, toggle, success, and loading feedback for product UI — which BDS class or component to use for each.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+import { TierBadge } from '@/components/mdx/motion/tier-badge';
+
+A microinteraction is a short response to something the user just did: pressing a button, flipping a switch, finishing a save, waiting on a load. All four are Lightweight <TierBadge tier="lightweight" /> — CSS only, no JS. This page maps each one to the BDS class or component that already ships it.
+
+The duration and easing for each row come from the [pairing table](/docs/foundation/motion#pairing). Hover classes live on [Hover](/docs/motion/effects/hover).
+
+## Pick the feedback
+
+| The user… | Feedback | Reach for |
+|---|---|---|
+| Presses a control | Scale down while held | `.click-press` |
+| Flips a switch | Track colour and thumb slide | [`ToggleSwitch`](/docs/components/toggle-switch) |
+| Completes or triggers something | Pop in, shake, or pulse | `.bds-badge--motion-*`, `.bds-enter-pop` |
+| Waits on a result | Spinner or shimmer | [`Button`](/docs/components/button) `loading`, [`Spinner`](/docs/components/spinner), [`Skeleton`](/docs/components/skeleton) |
+
+## Press
+
+`.click-press` scales an element to `0.97` on `:active`. It ships in `css/animations.css` and pairs with `.hover-lift` on buttons; the class table is on [Hover](/docs/motion/effects/hover).
+
+`Button` already shows a pressed state through its `:active` colours. Add `.click-press` only when you also want the scale.
+
+```html
+<a href="/book" class="hover-lift click-press">Book Now</a>
+```
+
+## Toggle
+
+`ToggleSwitch` animates its track colour and thumb position over `--bds-duration-200` with `--bds-ease-out`. Nothing to add — use the component and the timing comes with it.
+
+For a custom control, copy the same pair:
+
+```css
+.my-toggle-thumb {
+  transition: transform var(--bds-duration-200) var(--bds-ease-out);
+}
+```
+
+## Success and attention
+
+Three Badge modifiers cover notification feedback. Each reads a keyframe from `tokens/animations.css`.
+
+| Class | Effect | Use |
+|---|---|---|
+| `.bds-badge--motion-enter` | Pops in with a small overshoot | A new count appears |
+| `.bds-badge--motion-shake` | Rotates side to side once | A bell ring or a nudge |
+| `.bds-badge--motion-pulse` | Pops in, then breathes on a loop | A persistent unread signal |
+
+For anything that is not a Badge, the utility classes in `tokens/motion-classes.css` do the same job.
+
+| Class | Effect |
+|---|---|
+| `.bds-enter-pop` | One-shot bounce scale entrance |
+| `.bds-anim-shake` | One-shot attention shake |
+| `.bds-anim-pulse` | Looping attention pulse |
+
+```tsx
+<Badge tone="negative" className="bds-badge--motion-pulse">3</Badge>
+<Dot status="error" className="bds-anim-pulse" />
+```
+
+<Callout type="warn">
+  Loop only what stays true. A pulse on a badge that is no longer unread is noise, so remove the class when the state clears.
+</Callout>
+
+## Loading
+
+Pick by how long the wait is and whether the layout is known.
+
+| Situation | Use |
+|---|---|
+| A button is submitting | `<Button loading>` — spinner replaces the label, width is kept, clicks are blocked |
+| A short inline fetch | `<Spinner size="sm" />` |
+| A panel or page load | `<Spinner size="lg" />` |
+| The layout is known and the wait is long | `<Skeleton>` — shimmer placeholders |
+
+The utility classes `.bds-anim-spin` and `.bds-anim-shimmer` exist for markup that is not a BDS component.
+
+## Reduced motion
+
+`css/animations.css` and `tokens/animations.css` each ship a `prefers-reduced-motion: reduce` block that cuts animation and transition duration to near zero and stops loops after one iteration. Some components add their own override, such as Toast, which drops its entrance entirely.
+
+<Callout type="info">
+  A spinner under reduced motion still needs to say "loading". Pair it with a visible label or an `aria-busy` region rather than relying on the rotation.
+</Callout>
+
+## Related
+
+- [Motion tokens](/docs/foundation/motion) — the duration and easing pairing for every interaction
+- [Interaction states](/docs/foundation/interaction-states) — the states these responses animate between
+- [Lightweight tier](/docs/motion/tiers/lightweight) — what to load for CSS-only motion
