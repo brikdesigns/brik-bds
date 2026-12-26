@@ -45,7 +45,7 @@ Buttons and cards read the same `--bds-border-radius-{sm,md,lg}` tokens, so sett
 - Bounded (Round ramp): Card, Modal, MediaTabs, media frames, TextArea (a multi-line field reads as a lozenge at 999px), and everything else.
 - To add a control, append its class to `scopedModes.pill.controlSelectors` in `scripts/generate-modes-css.mjs` and regenerate; do not hand-edit `tokens/modes-borderradius.css`.
 
-See the live pair in Storybook: Containers / card, `PillRadiusMode`.
+The Card story file asserts the pair in `InteractionTestPillRadius` (Containers / card, `interaction-test`): the Button computes to 999px, the Card does not.
 
 ## Border width
 

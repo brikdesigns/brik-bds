@@ -114,11 +114,13 @@ export const Default: Story = {
  * Pill radius mode (`data-mode-radius="pill"`) scopes the full 999px round to
  * controls only — the Button here is a pill, the Card keeps the bounded `round`
  * ramp instead of becoming a stadium. The attribute is set on the wrapper; in a
- * product it sits on `<html>`.
+ * product it sits on `<html>`. Radius mode is an environmental axis (ADR-010
+ * Q1), so this is an assertion, not a sidebar story.
  *
- * @summary data-mode-radius="pill" — round Button beside a bounded Card
+ * @summary Verifies pill mode rounds the Button but not the Card
  */
-export const PillRadiusMode: Story = {
+export const InteractionTestPillRadius: Story = {
+  tags: ['!manifest', 'interaction-test'],
   args: Default.args,
   decorators: [
     (Story) => (
@@ -127,6 +129,13 @@ export const PillRadiusMode: Story = {
       </div>
     ),
   ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole('button', { name: 'Action' });
+    const card = canvasElement.querySelector('.bds-card') as HTMLElement;
+    await expect(getComputedStyle(button).borderTopLeftRadius).toBe('999px');
+    await expect(getComputedStyle(card).borderTopLeftRadius).not.toBe('999px');
+  },
 };
 
 /**
@@ -210,12 +219,11 @@ const controlArgTypes: Story['argTypes'] = {
  * `preset="control"`). Leading `media` (logo) + `title` / `description` on the
  * left; a trailing `connectionStatus` indicator + `action` on the right.
  *
- * This story is the **Synced** row of the source-card lifecycle; the other
- * rows follow as `ControlNotConfigured`, `ControlConnected`, `ControlError`,
- * `ControlDisabled` and `ControlReadOnly` (brik-bds#3159). `connectionStatus`,
- * `stamp`, and `actionAlign` are also **Controls**.
+ * Every row of the source-card lifecycle is a **Control** on this story:
+ * `connectionStatus`, `stamp`, `readOnly` and `actionAlign`. What each status
+ * renders is asserted in `Card.control.test.ts` (brik-bds#3159).
  *
- * @summary layout="control" — settings / integration row (Synced)
+ * @summary layout="control" — settings / integration row
  */
 export const Control: Story = {
   args: {
@@ -233,10 +241,9 @@ export const Control: Story = {
     actionAlign: 'top',
   },
   argTypes: {
-    variant: { table: { disable: true } },
-    padding: { table: { disable: true } },
-    interactive: { table: { disable: true } },
-    href: { table: { disable: true } },
+    ...controlArgTypes,
+    serviceLine: { table: { disable: true } },
+    serviceLineInverse: { table: { disable: true } },
     actionAlign: {
       control: 'radio',
       options: ['center', 'top'],
@@ -258,12 +265,17 @@ export const Control: Story = {
       control: 'object',
       description:
         'Typed stamp `{ kind, at (ISO 8601), actor? }` below the status indicator, rendered through `DateTime`. Hidden for `not-configured`.',
+      if: { arg: 'connectionStatus', neq: 'not-configured' },
     },
     readOnly: {
       control: 'boolean',
       description: 'Replaces every action with one "Manage on profile" link to `manageHref`.',
     },
-    manageHref: { control: 'text', description: 'Destination of the read-only "Manage on profile" link.' },
+    manageHref: {
+      control: 'text',
+      description: 'Destination of the read-only "Manage on profile" link.',
+      if: { arg: 'readOnly', truthy: true },
+    },
     onSetup: { action: 'setup', description: 'Renders the "Setup" button for `not-configured`.' },
     onRetry: { action: 'retry', description: 'Renders "Retry" before `action` for `failed`.' },
     onEnable: { action: 'enable', description: 'Renders "Enable" for `disabled`.' },
@@ -271,126 +283,12 @@ export const Control: Story = {
   decorators: [controlDecorator],
 };
 
-const controlBase = {
-  layout: 'control',
-  media: <Logo set="integration" name="notion" size="sm" />,
-  title: 'Notion Meetings Database',
-  description: 'Discovery-call meeting notes for proposal generation.',
-  actionAlign: 'top',
-} as const;
-
-const configureAction = (
-  <Button variant="outline" size="sm">
-    Configure
-  </Button>
-);
-
-/**
- * Source card, **Not configured** — one "Setup" button, no stamp.
- *
- * @summary layout="control" — Not configured
- */
-export const ControlNotConfigured: Story = {
-  args: { ...controlBase, connectionStatus: 'not-configured', onSetup: () => {} },
-  argTypes: controlArgTypes,
-  decorators: [controlDecorator],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getAllByRole('button')).toHaveLength(1);
-    await expect(canvas.getByRole('button', { name: 'Setup' })).toBeVisible();
-  },
-};
-
-/**
- * Source card, **Connected** — linked, no data read yet. Stamp records who connected it.
- *
- * @summary layout="control" — Connected
- */
-export const ControlConnected: Story = {
-  args: {
-    ...controlBase,
-    connectionStatus: 'connected',
-    stamp: { kind: 'connected', at: '2026-11-06T20:30:00.000Z', actor: 'Nick' },
-    action: { primary: configureAction },
-  },
-  argTypes: controlArgTypes,
-  decorators: [controlDecorator],
-};
-
-/**
- * Source card, **Error** — Retry first, then the card's own action.
- *
- * @summary layout="control" — Error
- */
-export const ControlError: Story = {
-  args: {
-    ...controlBase,
-    connectionStatus: 'failed',
-    stamp: { kind: 'failed', at: '2026-11-06T20:30:00.000Z' },
-    onRetry: () => {},
-    action: { primary: configureAction },
-  },
-  argTypes: controlArgTypes,
-  decorators: [controlDecorator],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const buttons = canvas.getAllByRole('button');
-    await expect(buttons[0]).toHaveTextContent('Retry');
-    await expect(buttons[1]).toHaveTextContent('Configure');
-  },
-};
-
-/**
- * Source card, **Disabled** — Brik switched this source off. Muted, with one "Enable" action.
- *
- * @summary layout="control" — Disabled
- */
-export const ControlDisabled: Story = {
-  args: {
-    ...controlBase,
-    connectionStatus: 'disabled',
-    stamp: { kind: 'disabled', at: '2026-11-06T20:30:00.000Z', actor: 'Brik' },
-    onEnable: () => {},
-    action: { primary: configureAction },
-  },
-  argTypes: controlArgTypes,
-  decorators: [controlDecorator],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getAllByRole('button')).toHaveLength(1);
-    await expect(canvas.getByRole('button', { name: 'Enable' })).toBeVisible();
-  },
-};
-
-/**
- * Source card, **engagement read-only** — one "Manage on profile" link, no status actions.
- *
- * @summary layout="control" — read-only
- */
-export const ControlReadOnly: Story = {
-  args: {
-    ...controlBase,
-    connectionStatus: 'synced',
-    stamp: { kind: 'synced', at: '2026-11-06T20:30:00.000Z' },
-    readOnly: true,
-    manageHref: '/admin/companies/acme',
-  },
-  argTypes: controlArgTypes,
-  decorators: [controlDecorator],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole('link', { name: 'Manage on profile' })).toHaveAttribute(
-      'href',
-      '/admin/companies/acme',
-    );
-  },
-};
-
 /**
  * `layout="metric"` — compact stat card: `overline` label above a large
- * `title` value, optional `action` (ADR-038; replaces `preset="summary"`).
- * Context-neutral — finance is only one use. Pre-format the value; no numeric
- * formatting is applied by the card.
+ * `title` value, optional `trend` and `action` (ADR-038; replaces
+ * `preset="summary"`). Context-neutral — finance is only one use. Pre-format the
+ * value; no numeric formatting is applied by the card. `trend` is a Control: set
+ * `direction` to `up`, `down` or `flat`.
  *
  * @summary layout="metric" — compact stat card
  */
@@ -399,17 +297,32 @@ export const Metric: Story = {
     layout: 'metric',
     overline: 'Q1 revenue',
     title: '$48,250.75',
-    action: { primary: (
-      <Button variant="outline" size="sm">
-        Details
-      </Button>
-    ) },
+    detail: 'Across 14 invoices',
+    trend: { direction: 'up', delta: '+12.4%' },
+    action: { primary: <TextLink href="#" size="sm">View details</TextLink> },
   },
   argTypes: {
     variant: { table: { disable: true } },
     padding: { table: { disable: true } },
     interactive: { table: { disable: true } },
     href: { table: { disable: true } },
+    serviceLine: { table: { disable: true } },
+    serviceLineInverse: { table: { disable: true } },
+    badge: { table: { disable: true } },
+    status: { table: { disable: true } },
+    meta: { table: { disable: true } },
+    trend: {
+      control: 'object',
+      description: '`{ direction: up | down | flat, delta }` — an arrow plus the pre-formatted change against a prior period.',
+    },
+    detail: {
+      control: 'text',
+      description: 'One line under the value, at most one figure. Use it or `description`, not both.',
+    },
+    supplementary: {
+      control: false,
+      description: 'One Sparkline, ProgressBar or Meter under the figure.',
+    },
   },
   decorators: [
     (Story) => (
@@ -418,28 +331,6 @@ export const Metric: Story = {
       </div>
     ),
   ],
-};
-
-/**
- * `layout="metric"` with `trend` — the delta against a prior period: an arrow
- * plus the pre-formatted change, toned by `direction` (`up` / `down` / `flat`).
- *
- * @summary layout="metric" — with a trend delta
- */
-export const MetricWithTrend: Story = {
-  args: {
-    layout: 'metric',
-    overline: 'Q1 revenue',
-    title: '$48,250.75',
-    trend: { direction: 'up', delta: '+12.4%' },
-    description: 'Against the previous quarter.',
-  },
-  argTypes: Metric.argTypes,
-  decorators: Metric.decorators,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByText('+12.4%')).toBeInTheDocument();
-  },
 };
 
 /**
@@ -473,10 +364,11 @@ export const MetricWithSparkline: Story = {
 };
 
 /**
- * A row of `layout="metric"` cards with uneven content, stretched to equal
- * height by a grid (the dashboard KPI row). Short cards keep their label at the
- * top; the trailing `action` sizes to its content, so the label and detail do
- * not wrap against it.
+ * A row of `layout="metric"` cards stretched to equal height by a grid (the
+ * dashboard KPI row). Every card carries the same slots — overline, value,
+ * detail — and only the first adds an `action`, so the row still shows that the
+ * trailing `action` sizes to its content and the label and detail do not wrap
+ * against it.
  *
  * @summary layout="metric" — uneven row (stretched, top-aligned)
  */
@@ -488,12 +380,10 @@ export const MetricUnevenRow: Story = {
         overline="Collected this month"
         title="$12,400"
         detail="Across 14 invoices"
-        action={{ primary: <TextLink href="#" size="sm">
-            View billing
-          </TextLink> }}
+        action={{ primary: <TextLink href="#" size="sm">View billing</TextLink> }}
       />
-      <Card layout="metric" overline="Open projects" title="3" />
-      <Card layout="metric" overline="Active clients" title="27" />
+      <Card layout="metric" overline="Open projects" title="3" detail="1 due this week" />
+      <Card layout="metric" overline="Active clients" title="27" detail="3 onboarding" />
     </div>
   ),
   parameters: { controls: { disable: true } },
@@ -514,6 +404,24 @@ export const MaxActions: Story = {
       secondary: <Button variant="secondary">Share</Button>,
       destructive: <Button variant="negative">Delete</Button>,
     },
+  },
+};
+
+/* `status` / `meta` are slot-presence Controls: the radio picks a key and the
+   mapping hands the card the element (ADR-010 Q2). Shared by `stack` and `row`. */
+const statusMetaArgTypes: Story['argTypes'] = {
+  status: {
+    control: 'inline-radio',
+    options: ['none', 'badge'],
+    mapping: { none: undefined, badge: <Badge status="positive">Active</Badge> },
+    description:
+      'Trailing indicator (Badge / Tag / Dot) — an indicator goes here, never in `action`. Default = none.',
+  },
+  meta: {
+    control: 'inline-radio',
+    options: ['none', 'date'],
+    mapping: { none: undefined, date: <DateTime mode="relative" value="2026-11-01T12:00:00Z" /> },
+    description: 'One fact line under the body — a `DateTime` (`mode="relative"`). Default = none.',
   },
 };
 
@@ -587,7 +495,9 @@ export const Stack: Story = {
       options: ['huge', 'lg'],
       description:
         'Inset padding scale when `mediaTreatment="inset"`. `huge` (default) = `--bds-padding-huge` (48px) + `--bds-gap-xl`; `lg` = `--bds-padding-lg` (24px) + `--bds-gap-lg` for the tighter image-top card. Ignored for `flush`.',
+      if: { arg: 'mediaTreatment', eq: 'inset' },
     },
+    ...statusMetaArgTypes,
     padding: { table: { disable: true } },
     interactive: { table: { disable: true } },
   },
@@ -664,6 +574,7 @@ export const Row: Story = {
       description:
         'Heading element for the title (default `h3`). Keeps the document outline correct; visual size is token-driven.',
     },
+    ...statusMetaArgTypes,
   },
   decorators: [
     (Story) => (
@@ -674,65 +585,6 @@ export const Row: Story = {
   ],
 };
 
-
-/**
- * `layout="row"` with the trailing `status` indicator and the `meta` fact line.
- * An indicator (Badge / Tag / Dot) goes in `status`, never in `action`; a date
- * goes in `meta` through `DateTime`.
- *
- * @summary layout="row" — status Badge and DateTime meta
- */
-export const RowStatusMeta: Story = {
-  args: {
-    layout: 'row',
-    overline: <Tag>Marketing</Tag>,
-    title: 'Web Design Retainer',
-    children: <CardDescription>Ongoing design partnership for marketing pages.</CardDescription>,
-    status: <Badge status="positive">Active</Badge>,
-    meta: <DateTime mode="relative" value="2026-11-01T12:00:00Z" />,
-    action: { primary: (
-      <Button variant="secondary" size="sm">
-        View
-      </Button>
-    ) },
-  },
-  decorators: [
-    (Story) => (
-      <div style={{ width: 720, display: 'flex' }}>
-        <Story />
-      </div>
-    ),
-  ],
-};
-
-/**
- * `layout="stack"` with the `status` indicator and the `meta` fact line;
- * `badge` remains the media-corner overlay.
- *
- * @summary layout="stack" — status Badge and DateTime meta
- */
-export const StackStatusMeta: Story = {
-  args: {
-    layout: 'stack',
-    overline: <Tag>Marketing</Tag>,
-    title: 'Web Design Retainer',
-    children: <CardDescription>Ongoing design partnership for marketing pages.</CardDescription>,
-    status: <Badge status="positive">Active</Badge>,
-    meta: <DateTime mode="relative" value="2026-11-01T12:00:00Z" />,
-    action: { primary: (
-      <Button variant="secondary" size="sm">
-        View
-      </Button>
-    ) },
-  },
-  decorators: [
-    (Story) => (
-      <div style={{ width: 320, display: 'flex' }}>
-        <Story />
-      </div>
-    ),
-  ],
-};
 
 const TINT_LINES = ['brand', 'marketing', 'information', 'product', 'back-office'] as const;
 /* Explicit token names so canonical-check can resolve each one. */
@@ -759,25 +611,18 @@ const TINT_SURFACES = {
   },
 } as const;
 
-/**
- * Both `serviceLineInverse` values for every service line. Switch the toolbar theme to
- * dark to see `inverse` flip from white to the deep hue while `light` stays a
- * tint wash.
- *
- * @summary serviceLineInverse — light wash vs theme-flipping inverse
- */
-export const TintTones: Story = {
-  parameters: { layout: 'padded' },
-  render: () => (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 240px)', gap: 16 }}>
-      {TINT_LINES.flatMap((line) =>
-        (['light', 'inverse'] as const).map((tone) => (
-          <Card key={`${line}-${tone}`} layout="stack" serviceLine={line} serviceLineInverse={tone === 'inverse'} title={`${line} · ${tone}`} />
-        )),
-      )}
-    </div>
-  ),
-};
+/* The serviceLine × serviceLineInverse gallery — an axis comparison, so it is a
+   docs-local demo in Card.mdx and a Control on Stack, never a story (rule 5). The
+   assertion below renders the same grid so the table in #2294 stays checked. */
+const renderTintTones: Story['render'] = () => (
+  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 240px)', gap: 16 }}>
+    {TINT_LINES.flatMap((line) =>
+      (['light', 'inverse'] as const).map((tone) => (
+        <Card key={`${line}-${tone}`} layout="stack" serviceLine={line} serviceLineInverse={tone === 'inverse'} title={`${line} · ${tone}`} />
+      )),
+    )}
+  </div>
+);
 
 /**
  * Asserts each card's fill resolves to `--bds-surface-service-{line}-{tone}`
@@ -787,7 +632,8 @@ export const TintTones: Story = {
  */
 export const InteractionTestTintTones: Story = {
   tags: ['!manifest', 'interaction-test'],
-  render: TintTones.render,
+  parameters: { layout: 'padded' },
+  render: renderTintTones,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const root = document.documentElement;

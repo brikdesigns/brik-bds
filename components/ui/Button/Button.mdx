@@ -24,7 +24,7 @@ Triggers an event or action. A single unified component covering four render sha
 
 ## Variants
 
-One prop picks the style: `variant`, from a curated list of ten ([ADR-033 § Amendments](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-033-naming-canon-one-word-per-concept.md#amendments), #3275). Every value is a complete style. The class is `bds-button--variant-{value}`. Switch it from the Playground's Controls rather than per-value stories (ADR-010 §components-without-a-variant-axis).
+One prop picks the style: `variant`, from a curated list of ten ([ADR-033 § Amendments](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-033-naming-canon-one-word-per-concept.md#amendments), #3275). Every value is a complete style with the class `bds-button--variant-{value}`. Switch it from the Playground's Controls rather than per-value stories (ADR-010 §components-without-a-variant-axis).
 
 <Canvas of={Stories.Default} />
 
@@ -51,7 +51,7 @@ State props (`disabled`, `loading`, `fullWidth`, `selected`) and the `iconPurpos
 
 A text button never takes an arbitrary icon. `iconPurpose` names one of a fixed list (`edit`, `delete`, `add`, `upload`, `download`, `previous`, `next`, `menu`), each tied to one glyph and side. A link that leaves the app uses the anchor `external` prop instead, so the glyph and `target="_blank"` never disagree.
 
-Icons are a theme decision, held with the other button-style attributes such as border radius. Each theme declares the purposes it allows (ThemeProvider's `buttonIconPurposes`, or `ButtonIconPurposesContext` directly); the Brik theme allows only external link. A purpose the theme does not allow renders the label only and warns once in development. Icon-only buttons are not gated.
+Icons are a theme decision, held with the other button-style attributes such as border radius. Each theme declares the purposes it allows (ThemeProvider's `buttonIconPurposes`, or `ButtonIconPurposesContext` directly); the Brik theme allows only external link. A purpose the theme does not allow renders the label only and warns once in development, and icon-only buttons are not gated.
 
 `iconBefore` / `iconAfter` are retired: the type rejects them at once and they render for one minor with a warning.
 

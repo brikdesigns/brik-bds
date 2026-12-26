@@ -24,7 +24,15 @@ The irreducible composition is a single-select image grid — one tile pinned at
 
 ### Pick one
 
-Selection semantics follow cardinality (ADR-045). A **single** stand-alone tile is a toggle. When tiles are a **pick-one** set, put them inside a [`RadioGroup`](/?path=/docs/components-radio-group--docs) and give each a `value`: the tile renders as a `<label>` around a visually hidden native radio, the group is one Tab stop, the arrow keys move focus and selection together, and assistive tech announces "radio, checked". Selection comes from the group — drop `selected` and `onClick`. For pick-many, use a `CheckboxGroup` the same way.
+Selection semantics follow cardinality (ADR-045):
+
+| Tiles | Use |
+|---|---|
+| A **single** stand-alone tile | A toggle |
+| A **pick-one** set | Inside a [`RadioGroup`](/?path=/docs/components-radio-group--docs) |
+| A **pick-many** set | Inside a `CheckboxGroup`, the same way |
+
+In a group, give each tile a `value`. A pick-one tile renders as a `<label>` around a visually hidden native radio, the group is one Tab stop, the arrow keys move focus and selection together, and assistive tech announces "radio, checked". Selection comes from the group — drop `selected` and `onClick`.
 
 <Canvas of={Stories.PickOneGallery} />
 
