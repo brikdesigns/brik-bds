@@ -10,12 +10,11 @@
  * - --bds-padding-sm, --bds-padding-md
  * - --bds-gap-sm, --bds-gap-md
  * - --bds-text-primary, --bds-text-secondary
- * - --bds-size-1400 (fixed preview height)
+ * - --bds-size-1400 (minimum preview height)
  *
  * Preview aspect-ratio is owned by <Frame> (the `--aspect-*` family), not here.
- * Image/svg previews render through <Image>, which wraps that Frame in a
- * <figure>; the open-in-new-tab affordance is a <Button variant="secondary"
- * size="sm">, which owns its own styling. The Replace / Delete action row is a
+ * Image/svg previews render <Image> inside that Frame; the open-in-new-tab
+ * affordance is a <Button variant="secondary" size="sm">, which owns its own styling. The Replace / Delete action row is a
  * <ButtonGroup> of <Button variant="secondary" | "negative" size="sm"> — layout
  * and every button state come from those primitives, not from this file.
  */
@@ -55,35 +54,41 @@
 }
 
 /* ─── Preview thumbnail ───────────────────────────────────────── */
-/* The preview renders through `<Frame anchor="height">`, which owns the
-   ratio→--aspect-* mapping and the object-fit of image/svg previews. FileCard
-   supplies only the fixed height, the muted backdrop, and icon centering.
-   Fixed-height (rather than Frame's default width-anchored sizing) keeps the
-   vertical rhythm constant across ratios so wide slugs (16-9, 21-9) stay tall
-   enough to read instead of collapsing to a thin band. */
+/* The preview is a `<Frame anchor="height">`, which owns the ratio→--aspect-*
+   mapping. FileCard.tsx sets --bds-file-card-preview-height to the body's
+   natural height, so the preview is flush with the card's top and bottom edges
+   and its width follows from the ratio. (Flex can't derive a width from a
+   height that is only fixed by stretching, so the height is explicit.) The
+   body sits at its natural height (`align-self: flex-start`) so it, not the
+   preview, drives the card. `min-height` is the first-paint / no-JS floor. */
 
 .bds-file-card__preview-link {
-  display: block;
+  display: flex;
   text-decoration: none;
   flex: 0 0 auto;
 }
 
-/* Scoped under __card so it wins over `.bds-frame`'s (icon preview) and
-   `.bds-image`'s (image/svg preview) block/width base. */
+/* Scoped under __card so it wins over `.bds-frame`'s block/width base. */
 .bds-file-card__card .bds-file-card__preview {
-  height: var(--bds-size-1400);
   flex: 0 0 auto;
+  height: var(--bds-file-card-preview-height, var(--bds-size-1400));
   display: flex;
   align-items: center;
   justify-content: center;
   background-color: var(--bds-surface-muted);
 }
 
-/* Image/svg previews render as <figure class="bds-image"> wrapping the Frame.
-   The figure carries the fixed height above; hand it down to the inner Frame so
-   its `anchor="height"` derives the width from the aspect ratio. */
-.bds-file-card__card .bds-file-card__preview.bds-image .bds-image__media {
+/* Image/svg previews render <figure class="bds-image"><img> inside the Frame —
+   fill the Frame and crop to it. */
+.bds-file-card__preview > .bds-image {
+  width: 100%;
   height: 100%;
+}
+
+.bds-file-card__preview .bds-image__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .bds-file-card__preview-icon {
@@ -98,6 +103,7 @@
      open link, each of which carries its own type tokens; no direct text
      child here */
   flex: 1 1 auto;
+  align-self: flex-start;
   display: flex;
   align-items: center;
   justify-content: space-between;
