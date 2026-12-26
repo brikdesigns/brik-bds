@@ -1,14 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 import { Image } from './Image';
+import { placeholderImage } from '../../../stories/_components/placeholderImage';
 
-/* ─── Story-only placeholders (data URI, no network) ─── */
-
-const landscape =
-  'data:image/svg+xml;utf8,' +
-  encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><rect width="800" height="450" fill="#e4b596"/><text x="400" y="235" text-anchor="middle" font-family="sans-serif" font-size="32" fill="#5a3a28">800 × 450</text></svg>',
-  );
+/* Default `src` — swapped for a placeholder at the selected `ratio` in the Default render. */
+const DEFAULT_SRC = placeholderImage('16-9');
 
 const meta: Meta<typeof Image> = {
   title: 'Assets/image',
@@ -43,14 +39,15 @@ type Story = StoryObj<typeof Image>;
 /** @summary Interactive playground */
 export const Default: Story = {
   args: {
-    src: landscape,
+    src: DEFAULT_SRC,
     alt: 'Team collaborating at a whiteboard',
     ratio: '16-9',
     fit: 'cover',
   },
+  // Placeholder is regenerated at the selected `ratio` unless `src` is overridden.
   render: (args) => (
     <div style={{ maxWidth: 520 }}>
-      <Image {...args} />
+      <Image {...args} src={args.src === DEFAULT_SRC ? placeholderImage(args.ratio) : args.src} />
     </div>
   ),
 };
@@ -72,7 +69,7 @@ export const Default: Story = {
 export const InteractionTestEagerHints: Story = {
   tags: ['!manifest', 'interaction-test'],
   args: {
-    src: landscape,
+    src: placeholderImage('21-9'),
     alt: 'Above-the-fold hero image',
     ratio: '21-9',
     eager: true,

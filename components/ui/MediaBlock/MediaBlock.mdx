@@ -6,21 +6,16 @@ import { Grid } from '../Grid';
 import { Split } from '../Split';
 import { Image } from '../Image';
 import { ContentBlock } from '../ContentBlock';
+import { placeholderImage } from '../../../stories/_components/placeholderImage';
 
 <Meta of={Stories} />
-
-export const placeholder =
-  'data:image/svg+xml;utf8,' +
-  encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#e4b596"/></svg>',
-  );
 
 export const TeamGrid = () => (
   <Grid columns={3} gap="lg">
     {['First', 'Second', 'Third'].map((n) => (
       <MediaBlock
         key={n}
-        media={<Image src={placeholder} alt="" ratio="4-3" />}
+        media={<Image src={placeholderImage('4-3')} alt="" ratio="4-3" />}
         title={`${n} team member`}
         subtitle="Role"
       />
@@ -30,7 +25,7 @@ export const TeamGrid = () => (
 
 export const SideBySide = () => (
   <Split ratio="40-60" gap="lg">
-    <Image src={placeholder} alt="" ratio="4-3" />
+    <Image src={placeholderImage('4-3')} alt="" ratio="4-3" />
     <ContentBlock title="Case study" description="Media beside copy is a Split, not a MediaBlock variant." />
   </Split>
 );
