@@ -1,0 +1,77 @@
+---
+title: 3-Column Card Grid
+description: When to use card_grid, the card fields it reads, the columns axis and where the block differs from its library spec.
+---
+
+`card_grid` is a services section of cards: a header, then a grid of cards. Each card has an optional image, an optional category pill, a title, a description and an optional link.
+
+## Use it for
+
+The 3-Column Card Grid suits a services overview where each service has its own page. Its library entry tags it `approachable`, `professional`, `modern` and `warm`, for universal, SaaS, ecommerce and corporate sites. Its atmospheres are `none` and `warm-soft`.
+
+Pick [Two-Column Detail Grid](/docs/theming/blueprints/two-column-detail) for a text-only list. Pick [Collection Index](/docs/theming/blueprints/collection-index) for articles.
+
+## Content
+
+The block reads these fields. It needs no client facts. The headline is an `h2`.
+
+| Field | Renders as | Required |
+|---|---|---|
+| `section.subtitle` | eyebrow above the headline | no |
+| `section.title` | `h2` headline | yes |
+| `section.body` | lead paragraph under the headline | no |
+| `section.items[].title` | card title, an `h3` | yes |
+| `section.items[].description` | card description | no |
+| `section.items[].imageUrl`, `imageAlt` | 3:2 image at the top of the card | no |
+| `section.items[].category` | category pill; with no image, also a text placeholder in the image area | no |
+| `section.items[].hasOptions` | a "Has Options" badge on the image area | no |
+| `section.items[].href` | a "Learn more" link at the foot of the card | no |
+
+<Callout type="warn">
+  The library entry's `layout_spec` describes a ServiceTag icon, a ghost-variant "Learn more" link-button and cards with no border at rest. The block renders a text category pill, a plain "Learn more" link and a bordered card. The link label is fixed at "Learn more".
+</Callout>
+
+## Axes
+
+The 3-Column Card Grid takes one structure axis:
+
+- `columns`: the column count at the widest breakpoint. Omitted, the grid ramps one column, two, then three. Astro only.
+
+Defaults are on [Blueprint Coverage](/docs/build-standards/blueprint-coverage).
+
+## Example
+
+The section below dispatches to `<CardGrid>` with `layout="card-grid"`. It shows the fields the block reads; the full type is `BlueprintSection`.
+
+```ts
+const section = {
+  visualNotes: { blueprintKey: 'card_grid' /* … */ },
+  subtitle: 'Services',
+  title: 'What we can do for you',
+  items: [
+    {
+      title: 'Brand identity',
+      description: 'A logo, palette and voice that hold together.',
+      category: 'brand',
+      imageUrl: '/images/brand.jpg',
+      imageAlt: 'A brand guide open on a desk',
+      href: '/services/brand',
+    },
+  ],
+};
+```
+
+See it rendered in Storybook: [astro-card-grid, Default](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-card-grid--default).
+
+## Rails
+
+Astro is the canonical rail; React is supported. Both dispatch `card_grid` to `CardGrid` with `layout="card-grid"` and render `data-blueprint-key="card_grid"`.
+
+- **Columns.** Astro reads `columns`. The React `CardGrid` composes children, so a consumer sets the count on its own `<Grid columns>`.
+
+## Related
+
+- [Blueprints](/docs/theming/blueprints): the catalog, taxonomies and authoring rules
+- [Two-Column Detail Grid](/docs/theming/blueprints/two-column-detail): the text-only layout of the same block
+- [Collection Index](/docs/theming/blueprints/collection-index): cards for articles and entries
+- [Blueprint Coverage](/docs/build-standards/blueprint-coverage): which blocks take which axes

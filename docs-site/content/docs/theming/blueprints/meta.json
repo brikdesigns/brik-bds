@@ -24,6 +24,11 @@
     "features-alternating-split",
     "features-bento-asymmetric",
     "process-steps-numbered",
-    "story-split"
+    "story-split",
+    "---Services and Pricing---",
+    "two-column-detail",
+    "card-grid",
+    "ticket-card",
+    "tier-cards"
   ]
 }
