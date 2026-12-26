@@ -1,0 +1,72 @@
+---
+title: Callout Panel
+description: When to use callout_split, the content it reads, how it behaves with and without media, and how the two rails differ.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+`callout_split` presents one plan or offer as a card. A centred section header sits above, and the card can sit beside a media slot.
+
+## Use it for
+
+The Callout Panel suits a cross-sell at the foot of a service page, such as a monthly support plan under a one-off service. Its library entry tags it `approachable`, `warm`, `professional` and `trustworthy`, for universal, SaaS, e-commerce and corporate sites. Its atmospheres are `warm-soft` and `none`, and its spacing modes `spacious` and `comfortable`.
+
+Pick [Centered CTA](/docs/theming/blueprints/cta-centered) when there is no plan to describe, only an action to take.
+
+## Content
+
+The Callout Panel reads these fields. The card shows the first entry of `section.items`; later entries are ignored.
+
+| Field | Renders as | Required |
+|---|---|---|
+| `section.title` | `h2` section headline | yes |
+| `section.subtitle` | eyebrow above the headline | no |
+| `section.body` | lead paragraph under the headline | no |
+| `section.items[0].title` | `h3` plan name in the card | yes |
+| `section.items[0].description` | plan description in the card | no |
+| `section.cta` | primary button in the card, `md` size | no |
+
+On Astro the button renders only for a link call to action (`url`). The block needs no client facts.
+
+## Media
+
+The media region is optional. With media, the two columns sit side by side from 992px up and stack below it, media above the card. Without media, `data-has-media="false"` centres the card in a column at most 720px wide.
+
+<Callout type="warn">
+  The library entry's `layout_spec` asks for a real client photo or video, an accepted Recraft asset, or the `bds-blueprint-section__missing` placeholder in the media slot. Neither dispatcher fills that slot: a dispatched Callout Panel always renders the media-omitted variant. Astro fills it through a named `media` slot and React through a `media` prop, so a site that wants the split composes `<CalloutPanel>` directly.
+</Callout>
+
+## Axes
+
+The Callout Panel takes no axis yet: `align`, `columns`, `ratio` and the motion axes do not apply. [Blueprint Coverage](/docs/build-standards/blueprint-coverage) lists it under "No axis yet".
+
+## Example
+
+The section below dispatches to `<CalloutPanel>`. It shows the fields the block reads; the full type is `BlueprintSection`.
+
+```ts
+const section = {
+  visualNotes: { blueprintKey: 'callout_split' /* … */ },
+  title: 'Keep your site healthy',
+  body: 'Ongoing care after launch.',
+  items: [
+    { title: 'Monthly support', description: 'Updates, backups and edits, handled for you.' },
+  ],
+  cta: { label: 'Learn more', url: '/support' },
+};
+```
+
+See it rendered in Storybook: [astro-callout-panel, Default](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-callout-panel--default).
+
+## Rails
+
+Astro is the canonical rail; React is supported. Both dispatch `callout_split` to `CalloutPanel` and map `section.*` the same way, taking the first item as the plan.
+
+- **Media.** Astro takes a named `media` slot. React takes a `media` prop.
+- **Call to action.** Astro renders a link button only. React's card also takes the composed button forms.
+
+## Related
+
+- [Blueprints](/docs/theming/blueprints): the catalog, taxonomies and authoring rules
+- [Centered CTA](/docs/theming/blueprints/cta-centered): a closing action with no plan card
+- [Blueprint Coverage](/docs/build-standards/blueprint-coverage): which blocks take which axes

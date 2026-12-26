@@ -7,6 +7,10 @@
     "hero-centered",
     "hero-statement",
     "hero-interior-minimal",
-    "hero-split-image-card-overlay"
+    "hero-split-image-card-overlay",
+    "---CTA---",
+    "cta-centered",
+    "cta-split-contact",
+    "callout-split"
   ]
 }

@@ -1,0 +1,60 @@
+---
+title: Centered CTA
+description: When to close a page with cta_centered, the content it reads, the axes it takes, and how the two rails differ.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+`cta_centered` closes a page with one centred column on the inverse surface: a headline, an optional supporting line and one large button. It is the workhorse closing call to action.
+
+## Use it for
+
+The Centered CTA suits the last section of a home, service or landing page, where the visitor should take one action. Its library entry tags it `professional`, `bold`, `modern`, `trustworthy` and `corporate`, for universal sites. Its atmospheres are `cinematic-dramatic` and `editorial-luxury`.
+
+Pick [Split CTA With Contact](/docs/theming/blueprints/cta-split-contact) when the visitor may prefer to call or email, and [Callout Panel](/docs/theming/blueprints/callout-split) when the closing section sells one named plan.
+
+## Content
+
+The Centered CTA reads these fields. The headline is an `h2`, so the hero keeps the page's only `h1`. It needs no client facts.
+
+| Field | Renders as | Required |
+|---|---|---|
+| `section.title` | `h2` headline | yes |
+| `section.body` | supporting paragraph | no |
+| `section.cta` | one large primary button | no |
+
+<Callout type="warn">
+  The library entry's `layout_spec` describes an uppercase eyebrow label, a radial accent glow behind the content, and a second ghost button beside the primary. Neither rail renders the eyebrow or the glow from the dispatched section. Both rails render a secondary button only when `<Cta>` is composed with `secondaryCta`; the dispatched path passes the primary only.
+</Callout>
+
+## Axes
+
+The Centered CTA takes `align` only: `center` by default, or `left`, which adds `bds-cta--align-left`. The media, two-column and motion axes do not apply. Defaults are on [Blueprint Coverage](/docs/build-standards/blueprint-coverage).
+
+## Example
+
+The section below dispatches to `<Cta layout="default">`. It shows the fields the block reads; the full type is `BlueprintSection`.
+
+```ts
+const section = {
+  visualNotes: { blueprintKey: 'cta_centered' /* … */ },
+  title: 'Ready to book your visit?',
+  body: 'New patients are seen within the week.',
+  cta: { label: 'Book now', url: '/contact' },
+};
+```
+
+See it rendered in Storybook: [astro-cta, Default](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-cta--default).
+
+## Rails
+
+Astro is the canonical rail; React is supported. Both dispatch `cta_centered` to `Cta` with `layout="default"`.
+
+- **Alignment.** Both rails take an `align` prop when `<Cta>` is composed. The dispatched path does not read it, so a dispatched Centered CTA is always centred.
+- **Secondary button.** React's composed `<Cta>` takes `secondaryCta`. Astro's block has no secondary button.
+
+## Related
+
+- [Blueprints](/docs/theming/blueprints): the catalog, taxonomies and authoring rules
+- [Blueprint Implementation](/docs/theming/blueprint-implementation): the Astro package and dispatcher
+- [Blueprint Coverage](/docs/build-standards/blueprint-coverage): which blocks take which axes
