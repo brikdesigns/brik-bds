@@ -12,7 +12,7 @@ const meta: Meta = {
     docs: {
       description: {
         component:
-          'The on-color family over fills it does not own — brand fills, dark sections, photos. Each solid step (`--bds-text-on-color-*`, `--bds-border-on-color-*`) has one muted step composed from it with `color-mix()` (ADR-046): muted text at 70%, hairlines at 12%. Muted text is not for the brand fill — white is already 3.78:1 there, so use solid white.',
+          'The on-color family over fills it does not own — brand fills, dark sections, photos — where each solid step (`--bds-text-on-color-*`, `--bds-border-on-color-*`) has one muted step composed from it with `color-mix()` (70% for text, 12% for hairlines). Muted text is not for the brand fill; use solid white there.',
       },
     },
   },

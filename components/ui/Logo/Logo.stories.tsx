@@ -13,7 +13,7 @@ const meta: Meta<typeof Logo> = {
     docs: {
       description: {
         component:
-          'Full-color third-party / client brand mark from a bundled registry. Resolves offline (no runtime fetch) like `<Icon>`, but renders multi-fill brand art **exactly as authored** — never recolored. `set` (`credit-card` / `integration` / `client`) constrains the allowed `name`. Drops into any square media slot at the shared size scale — Card `media`, `TableLogoCell`, or the Card `logo` slot.',
+          'Full-color third-party or client brand mark from a bundled registry. Resolves offline like `<Icon>` but renders multi-fill art **exactly as authored**, never recolored; `set` (`credit-card` / `integration` / `client`) constrains the allowed `name`.',
       },
     },
   },

@@ -19,7 +19,7 @@ const meta: Meta<typeof Image> = {
     docs: {
       description: {
         component:
-          'SEO- and CLS-aware `<img>` wrapper. Renders a semantic `<figure>` + `<img>` (+ optional `<figcaption>`); lazy loads and async-decodes by default. Set `ratio` to lock the shape to the `--aspect-*` token family (reserves layout space before load); set `eager` for the above-the-fold LCP image.',
+          'SEO- and CLS-aware `<img>` wrapper that renders a semantic `<figure>` + `<img>` (+ optional `<figcaption>`), lazy loaded and async-decoded by default. Set `ratio` to reserve layout space from the `--aspect-*` tokens, or `eager` for the above-the-fold LCP image.',
       },
     },
   },

@@ -22,7 +22,7 @@ const meta: Meta<typeof CardGrid> = {
     docs: {
       description: {
         component:
-          'Generic section wrapper for any "header + grid of cards" layout. Content-agnostic by design — serves services, blog posts, customer stories, property listings, team bios, support plans. Consumers compose `<Grid>` + `<Card layout="stack">` (or any item shape) inside. Token pairs: subtitle uses `--bds-font-family-subtitle` + `--bds-subtitle-lg` + `--bds-text-transform-subtitle`; title uses `--bds-font-family-heading` + clamp heading scale; description uses `--bds-font-family-body` + `--bds-body-md`.',
+          'Generic section wrapper for any header-plus-grid-of-cards layout, content-agnostic by design (services, blog posts, customer stories, listings, team bios, support plans). Consumers compose `<Grid>` + `<Card layout="stack">`, or any item shape, inside.',
       },
     },
   },

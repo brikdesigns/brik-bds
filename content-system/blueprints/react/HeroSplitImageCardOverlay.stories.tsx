@@ -70,7 +70,7 @@ const meta: Meta<typeof HeroSplitImageCardOverlay> = {
     docs: {
       description: {
         component:
-          'Interior-page hero blueprint. 58/42 split: left column carries the page trail (breadcrumb, eyebrow, h1, optional body, single dark CTA) on a soft audience-tinted background; right column shows a white image card with optional price overlay. Drives `/services/{cat}/{slug}` style pages — the failure zone where agents previously improvised layouts because no canonical block covered the shape. Service-line tinting is a `data-service-line` cascade that `Hero.css` owns: it sets the hero, breadcrumb and inverse-button Tier 4 hooks from the canonical `--*-service-{line}` tokens, so a consumer site sets only the attribute. The Default fixture mirrors `brikdesigns.com/service/layout-design`.',
+          'Interior-page hero blueprint for `/services/{cat}/{slug}` pages, with a 58/42 split: the left column carries the page trail (breadcrumb, eyebrow, h1, optional body, single dark CTA) on a soft audience-tinted background, and the right shows a white image card with optional price overlay. Service-line tinting is a `data-service-line` cascade that `Hero.css` owns, so a consumer site sets only the attribute.',
       },
     },
   },
