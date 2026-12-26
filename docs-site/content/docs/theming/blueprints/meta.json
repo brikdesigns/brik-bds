@@ -18,6 +18,12 @@
     "stats-bar",
     "---Collections---",
     "collection-index",
-    "collection-entry"
+    "collection-entry",
+    "---Features---",
+    "feature-grid",
+    "features-alternating-split",
+    "features-bento-asymmetric",
+    "process-steps-numbered",
+    "story-split"
   ]
 }

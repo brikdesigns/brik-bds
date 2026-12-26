@@ -1,0 +1,75 @@
+---
+title: Alternating Content Splits
+description: When to use features_alternating_split, the row fields, how the media side alternates and why it ships on the Astro rail only.
+---
+
+`features_alternating_split` is a column of rows, one per item. Each row has a text side and a media side, and the sides swap on every other row.
+
+## Use it for
+
+The Alternating Content Splits block suits a few features or services that each deserve a paragraph and a picture: treatments, steps of care, property features. Its library entry tags it `approachable`, `warm`, `professional` and `trustworthy`, for universal, healthcare, real estate, legal, beauty and salon sites. Its atmospheres are `warm-soft` and `none`.
+
+Pick the [Feature Card Grid](/docs/theming/blueprints/feature-grid) for equal cards in a dark grid, and [Story Split](/docs/theming/blueprints/story-split) for one narrative with a pull-quote rather than repeated rows.
+
+## Content
+
+The block reads these fields. It needs no client facts. The headline is an `h2`.
+
+| Field | Renders as | Required |
+|---|---|---|
+| `section.subtitle` | eyebrow above the headline | no |
+| `section.title` | `h2` headline | yes |
+| `section.body` | lead paragraph under the headline | no |
+| `section.items[].title` | row heading | yes |
+| `section.items[].description` | short row description | no |
+| `section.items[].href` | the row's link with an arrow; no link is drawn without it | no |
+| `section.items[].imageUrl` | image in the media side, cropped to 4:3 | no |
+| `section.items[].imageAlt` | the image's `alt`; empty, so decorative, when omitted | no |
+
+A row with no `imageUrl` shows the labelled `bds-blueprint-section__missing` placeholder, so a missing image is visible on the page. The block never draws or generates art.
+
+## Axes
+
+The block takes one axis, `mediaPosition`, read from the section on both rails. `end` (default) puts the media after the text on the first row; `start` puts it first. The sides swap on every row from the tablet width up. Defaults are on [Blueprint Coverage](/docs/build-standards/blueprint-coverage).
+
+DOM order is always text first. Below the tablet width every row stacks text, then media, with no alternation, so a screen reader and a phone reader get the same order.
+
+## Example
+
+The section below dispatches to `<Features layout="alternating-split">`. It shows the fields the block reads; the full type is `BlueprintSection`.
+
+```ts
+const section = {
+  visualNotes: { blueprintKey: 'features_alternating_split' /* … */ },
+  mediaPosition: 'end',
+  title: 'How we care for you',
+  items: [
+    {
+      title: 'A calm first visit',
+      description: 'We start with a conversation, not a chair.',
+      href: '/first-visit',
+      imageUrl: '/images/first-visit.jpg',
+      imageAlt: 'A dentist talking with a patient',
+    },
+    {
+      title: 'Plans that fit',
+      description: 'Clear options and clear costs before any work begins.',
+    },
+  ],
+};
+```
+
+See it rendered in Storybook: [astro-features, Alternating split](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-features--alternating-split), [with images](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-features--alternating-split-images) and [media start](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-features--alternating-split-media-start).
+
+## Rails
+
+The Alternating Content Splits block ships on Astro, the canonical rail, only. Its library entry declares `rails: ["astro"]`.
+
+The React dispatcher has no entry for `features_alternating_split`, so a React page that names the key renders the unknown-key fallback with a `data-blueprint-unknown-key` attribute. A React site can compose `<Features layout="alternating-split">` directly; it takes the same `layout` and `mediaPosition` props.
+
+## Related
+
+- [Blueprints](/docs/theming/blueprints): the catalog, taxonomies and authoring rules
+- [Feature Card Grid](/docs/theming/blueprints/feature-grid): equal cards, no alternation
+- [Story Split](/docs/theming/blueprints/story-split): one narrative with a pull-quote
+- [Blueprint Coverage](/docs/build-standards/blueprint-coverage): which blocks take which axes
