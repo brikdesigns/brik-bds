@@ -164,6 +164,6 @@ Cycle `connectionStatus` in the Controls panel to see each state: **not-configur
 
 ## Notes
 
-> **Decision record** — the anatomy-over-preset design is [ADR-038](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-038-card-anatomy-over-preset-union.md). The web-only `PricingCard` is deprecated as a standalone surface, and `layout="pricing"` is its successor ([#2571](https://github.com/brikdesigns/brik-bds/issues/2571)).
+> **Decision record** — the anatomy-over-preset design is [ADR-038](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-038-card-anatomy-over-preset-union.md). The web-only `PricingCard` was removed, and `layout="pricing"` is its successor ([#2571](https://github.com/brikdesigns/brik-bds/issues/2571)).
 
 > **Removed** — the `preset` discriminator (`control` / `summary` / `display` / `display-row`) has been replaced by `layout`. Old→new mapping: `display`→`stack`, `display-row`→`row`, `summary`→`metric`, `control`→`control`.

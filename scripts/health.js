@@ -51,7 +51,6 @@ const CONSUMERS = [
 const WEBSITE_ONLY = new Set([
   'Footer',
   'TopNavigation',
-  'PricingCard',
   'CardFeature',
   'CardTestimonial',
   'CardDisplay',
