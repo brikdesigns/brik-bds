@@ -11,6 +11,10 @@
     "---CTA---",
     "cta-centered",
     "cta-split-contact",
-    "callout-split"
+    "callout-split",
+    "---Testimonials and Stats---",
+    "testimonials-featured-large",
+    "testimonials-card-grid",
+    "stats-bar"
   ]
 }

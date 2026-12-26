@@ -1,0 +1,68 @@
+---
+title: Stats Bar
+description: When to use stats_bar, the content it reads, the count-up motion axis, and how the two rails differ.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+`stats_bar` is a dark strip of proof points: a row of large numbers, each with a short caption. It has no heading, so the numbers speak.
+
+## Use it for
+
+The Stats Bar suits the line right after a hero, where a few hard numbers earn trust before the page explains anything. Its library entry tags it `bold`, `professional`, `trustworthy` and `corporate`, for universal, real estate, legal, finance and healthcare sites. Its atmosphere is `none`, and its animation tiers are `moderate` and `expressive`.
+
+Pair it with [Centered Hero](/docs/theming/blueprints/hero-centered), which leaves the proof out. Pick [Featured Large Testimonial](/docs/theming/blueprints/testimonials-featured-large) when the proof is a person's words, not a number.
+
+## Content
+
+The block reads these fields. It needs no client facts.
+
+| Field | Renders as | Required |
+|---|---|---|
+| `section.title` | visually hidden `h2` that names the region; without it the region is labelled "Key stats" | no |
+| `section.items[].title` | the large number or string, such as `12+` or `98%` | yes |
+| `section.items[].description` | the caption under the number | yes |
+
+The items render as a list. The numbers are real text, so screen readers read them.
+
+<Callout type="warn">
+  The library entry's `layout_spec` describes exactly four metrics, a coloured accent suffix on each number (`+`, `%`, `B`, `yr`), a 13px caption capped at two lines, and a counter animation on scroll. The block renders any number of items in equal columns, shows the number as one plain string with no accent suffix, and counts up only when `section.contentMotion` is `count-up`.
+</Callout>
+
+## Axes
+
+The Stats Bar takes one axis, the `count-up` content motion, set on the section as `section.contentMotion`. Omitted, the numbers are static. With it, each number counts up as it scrolls into view. Defaults are on [Blueprint Coverage](/docs/build-standards/blueprint-coverage).
+
+The strip sits on `--bds-surface-inverse`. A site can change it with `--bds-stats-bar-background` and the rule colour with `--bds-stats-bar-divider`.
+
+## Example
+
+The section below dispatches to `<StatsBar>`. It shows the fields the block reads; the full type is `BlueprintSection`.
+
+```ts
+const section = {
+  visualNotes: { blueprintKey: 'stats_bar' /* … */ },
+  contentMotion: 'count-up',
+  items: [
+    { title: '15+', description: 'Years in practice' },
+    { title: '4,000', description: 'Patients treated' },
+    { title: '98%', description: 'Would recommend us' },
+  ],
+};
+```
+
+See it rendered in Storybook: [astro-stats-bar, Default](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-stats-bar--default) and [Count up](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-stats-bar--count-up).
+
+## Rails
+
+Astro is the canonical rail; React is supported. Both dispatch `stats_bar` to `StatsBar`, map the same two item fields, and honour `contentMotion: 'count-up'`.
+
+- **Count-up.** Astro sweeps the number through its shared count-up partial. React wraps it in the content-motion primitive.
+- **Layout.** From the breakpoint up the items sit in equal columns with a rule before each; below it they stack, with a rule above each. Astro breaks at 640px. React breaks at the tablet width.
+
+## Related
+
+- [Blueprints](/docs/theming/blueprints): the catalog, taxonomies and authoring rules
+- [Centered Hero](/docs/theming/blueprints/hero-centered): the opening it usually follows
+- [Featured Large Testimonial](/docs/theming/blueprints/testimonials-featured-large): proof as a quote
+- [Blueprint Coverage](/docs/build-standards/blueprint-coverage): which blocks take which axes

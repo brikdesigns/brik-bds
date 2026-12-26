@@ -1,0 +1,69 @@
+---
+title: Featured Large Testimonial
+description: When to use testimonials_featured_large, the content it reads, and how the two rails differ.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+`testimonials_featured_large` gives one client quote the whole section: a large quote, centred, with the attribution under it and an optional video above.
+
+## Use it for
+
+The Featured Large Testimonial suits a single story that carries real weight, such as an anchor case study or a lead client in the industry. Its library entry tags it `luxury`, `bold`, `professional` and `trustworthy`, for universal, luxury, real estate and legal sites. Its atmosphere is `editorial-luxury`.
+
+Pick [Testimonial Card Grid](/docs/theming/blueprints/testimonials-card-grid) when several short quotes together make the case.
+
+## Content
+
+The block reads these fields. It needs no client facts. The headline is an `h2`, visually hidden, so the quote leads.
+
+| Field | Renders as | Required |
+|---|---|---|
+| `section.title` | visually hidden `h2` that names the region; falls back to "Featured testimonial" | no |
+| `section.items[0].description` | the quote, in a `blockquote` | yes |
+| `section.items[0].title` | the attribution line in a `cite`, written as `name · role · company` | yes |
+| `section.items[0].videoUrl` | a user-controlled video player above the quote | no |
+| `section.items[0].videoPoster` | the poster still for the video; falls back to `imageUrl` | no |
+
+Only the first item is read. Any later item is ignored.
+
+<Callout type="warn">
+  The library entry's `layout_spec` describes a dark or accent-tinted background, a 60px author avatar, and two or three smaller secondary quotes under the featured one. Neither rail renders any of them: the background is `--bds-surface-primary` unless a site sets `--bds-testimonials-featured-background`, the attribution is text only, and a second item never appears.
+</Callout>
+
+## Axes
+
+The Featured Large Testimonial takes no layout, `align` or `columns` axis. Its one media option is the video above, which appears when the first item carries a `videoUrl`: the player has no autoplay and loads metadata only. [Blueprint Coverage](/docs/build-standards/blueprint-coverage) lists it under "No axis yet".
+
+## Example
+
+The section below dispatches to `<TestimonialsFeaturedLarge>`. It shows the fields the block reads; the full type is `BlueprintSection`.
+
+```ts
+const section = {
+  visualNotes: { blueprintKey: 'testimonials_featured_large' /* … */ },
+  title: 'What clients say',
+  items: [
+    {
+      title: 'Dana Reyes · Owner · Reyes Family Dental',
+      description: 'They rebuilt our site in a month, and new patient calls doubled.',
+    },
+  ],
+};
+```
+
+See it rendered in Storybook: [astro-testimonials-featured-large, Default](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-testimonials-featured-large--default) and [With video](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-testimonials-featured-large--with-video).
+
+## Rails
+
+Astro is the canonical rail; React is supported. Both dispatch `testimonials_featured_large` to `TestimonialsFeaturedLarge` and both play the optional video through the shared media primitive.
+
+- **Quote markup.** Astro draws the decorative quote mark, the `blockquote` and the `cite` itself. React's adapter composes the `<Testimonial>` primitive with the whole attribution line as the author name.
+- **New React work.** The React adapter is a legacy bridge for the section-data contract. A React site composes `<Testimonial>` directly.
+
+## Related
+
+- [Blueprints](/docs/theming/blueprints): the catalog, taxonomies and authoring rules
+- [Testimonial Card Grid](/docs/theming/blueprints/testimonials-card-grid): several quotes in cards, not one
+- [Stats Bar](/docs/theming/blueprints/stats-bar): numbers as proof, no quote
+- [Blueprint Coverage](/docs/build-standards/blueprint-coverage): which blocks take which axes
