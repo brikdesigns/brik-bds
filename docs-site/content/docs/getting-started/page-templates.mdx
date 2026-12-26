@@ -5,7 +5,7 @@ description: The standard shape for every docs page. Read before authoring or mi
 
 import { Callout } from 'fumadocs-ui/components/callout';
 
-Every page in this site follows one of three templates depending on what it documents. Templates are not arbitrary — they exist so agents and humans can find what they need at the same place on every page, and so cross-page navigation feels coherent.
+Every page in this site follows one of four templates depending on what it documents. Templates are not arbitrary — they exist so agents and humans can find what they need at the same place on every page, and so cross-page navigation feels coherent.
 
 <Callout type="warn">
   **Don't invent new page shapes.** If your page doesn't fit a template here, propose a template change in `docs-site/content/docs/getting-started/page-templates.mdx` and update *every* page using that template in the same PR. The cost of two ad-hoc structures is a lot more than the cost of one rigid one.
@@ -77,6 +77,22 @@ For pages under `/docs/content-system/industries/`, `/voices/`, `/atmospheres/`.
 
 [Industries → Dental](/docs/content-system/industries/dental) is the reference. Numbering the sections is intentional — it lets section-2 tables of contents read as a checklist.
 
+### Blueprint page
+
+For pages under `/docs/theming/blueprints/`, one per key in `blueprints/blueprint-library.json`. The file name is the key with `_` as `-`. The shape:
+
+```text
+1. One-line summary (no heading — opens the page): what the blueprint opens or holds
+2. ## Use it for   — the page it suits, then its library moods, industries, atmospheres; point to the sibling to pick instead
+3. ## Content      — table of the section fields and client facts it reads: Field | Renders as | Required
+4. ## Axes         — the axes this blueprint takes; defaults link to Blueprint Coverage, never restated
+5. ## Example      — a `ts` section object with the fields it reads, then the Storybook story link
+6. ## Rails        — Astro (canonical) vs React (supported): dispatch target and every difference
+7. ## Related      — the Blueprints overview, then siblings
+```
+
+[Split Hero](/docs/theming/blueprints/hero-split) is the reference. A blueprint page documents what the block renders today; where the library `layout_spec` describes something neither rail renders, say so in a warn `<Callout>` under Content.
+
 ## Building blocks
 
 Components registered in `lib/mdx-components.tsx` are available in any `.mdx` without an explicit import.
@@ -127,7 +143,7 @@ The [split between this site and Storybook](/docs/getting-started#how-this-site-
 
 ## Adding a new page
 
-1. Pick the template (component, primitive, content-system).
+1. Pick the template (component, primitive, content-system, blueprint).
 2. Drop a new `.mdx` file in the right folder under `content/docs/`.
 3. Add the slug to the parent folder's `meta.json` `pages` array.
 4. Run `npm run build` from `docs-site/` to verify it compiles.

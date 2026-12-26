@@ -1,0 +1,59 @@
+---
+title: Statement Hero
+description: When to open a page with hero_statement, the content it needs, its optional decoration column, and why it ships on the Astro rail only.
+---
+
+`hero_statement` opens a page with a short, left-aligned headline and one call to action. It is built to stand without a lead paragraph or an image.
+
+## Use it for
+
+The Statement Hero suits a firm whose first message is a short claim, such as a law or finance practice. Its library entry tags it `corporate`, `minimal`, `trustworthy` and `professional`, for universal, legal, finance and corporate sites. Its atmospheres are `cinematic-dramatic` and `none`.
+
+Pick [Interior Minimal Hero](/docs/theming/blueprints/hero-interior-minimal) for an inner page with no call to action, and [Split Hero](/docs/theming/blueprints/hero-split) when a photograph should lead.
+
+## Content
+
+The Statement Hero reads these fields. The headline is the page's only `h1`. It needs no client facts.
+
+| Field | Renders as | Required |
+|---|---|---|
+| `section.title` | `h1` headline, three to five words | yes |
+| `section.subtitle` | eyebrow, preceded by a short rule | no |
+| `section.body` | lead paragraph | no |
+| `section.cta` | one primary button | no, but the layout is built around it |
+| `decoration` | a right column holding one abstract shape | no |
+
+The decoration column is hidden from assistive tech. Without it, the content column keeps the full width. The surface and text colours follow the active theme mode, so the same markup renders light or dark.
+
+## Axes
+
+The Statement Hero reads `reveal` from the section, for the entrance of the content column. It renders no media, so the media and two-column axes do not apply. Values are on [Blueprint Axes](/docs/build-standards/blueprint-axes).
+
+## Example
+
+The section below dispatches to `<Hero layout="statement">`. It shows the fields the hero reads; the full type is `BlueprintSection`.
+
+```ts
+const section = {
+  visualNotes: { blueprintKey: 'hero_statement' /* … */ },
+  subtitle: 'Estate planning',
+  title: 'Plan once, plainly',
+  body: null,
+  cta: { label: 'Schedule a call', url: '/contact' },
+};
+```
+
+See it rendered in Storybook: [astro-hero, Statement](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-hero--statement), with Statement Light and Statement Dark beside it.
+
+## Rails
+
+The Statement Hero ships on Astro, the canonical rail, only. Its library entry declares `rails: ["astro"]`.
+
+- **Decoration.** Astro takes a `decoration` slot, on direct composition only: the dispatcher passes no slots, so a dispatched Statement Hero never has one. React's `<Hero>` takes a `decoration` prop.
+- **Dispatch.** The React dispatcher has no entry for `hero_statement`. A React site composes `<Hero layout="statement">` directly.
+
+## Related
+
+- [Blueprints](/docs/theming/blueprints): the catalog, taxonomies and authoring rules
+- [Centered Hero](/docs/theming/blueprints/hero-centered): the centred single-message hero
+- [Theme Mode Resolution](/docs/theming/theme-mode-resolution): how the light or dark surface is chosen
