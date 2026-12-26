@@ -69,20 +69,31 @@ Service lines: `marketing` (green), `back-office` (orange).
 
 The two blog heroes in `examples/` are Recraft vector scenes finished by
 `engine/finish.mjs`: it snaps fills within a small RGB distance to the service
-ramp (skin, hair and warm accents stay), clips the brick motif into the blob
-(the first path after the background, which is where Recraft draws it) and
-centres the art on a 1600×900 canvas. A person reviews the result in Figma
+ramp, maps greys (desks, chairs) to the ramp stop of nearest luminance (skin,
+hair and warm accents stay), draws a few open-line brick clusters
+on the blob (the first path after the background, which is where Recraft draws
+it) one shade off the blob colour, and scales the art onto a 1600×900 canvas
+in the scene's own background colour. A person reviews the result in Figma
 before it is published.
 
+The motif and layout follow the Brand Kit hero (Figma `❖ Brik Brand Kit`, node
+`24857:120`): a dark blob on a bright canvas, light objects against it, and two
+or three small brick clusters in open wall space — never a full brick tile.
+Cluster positions are top-left corners in Recraft's 2048×2048 space; pick them
+by eye so they sit inside the blob and clear of objects.
+
 ```bash
-node engine/finish.mjs <recraft.svg> back-office > examples/ai-readiness.svg
-node engine/finish.mjs <recraft.svg> marketing   > examples/marketing-foundation.svg
+node engine/finish.mjs <recraft.svg> back-office --zoom 1.45 --bricks '717,594;1076,670,flip' > examples/ai-readiness.svg
+node engine/finish.mjs <recraft.svg> marketing   --zoom 1.45 --bricks '358,640;845,671;1395,563,flip' > examples/marketing-foundation.svg
 ```
 
 The scenes came from the Brik vector style (`recraftv4_styles`, style id in
 brik-client-portal `docs/reports/illustration-alignment-2026-11.html` §4) at
-1024×1024, the only size tried that V4 Styles accepts. The `compose.mjs`
-concepts remain the fallback lane for scenes whose people fail.
+1024×1024, the only size tried that V4 Styles accepts. Ask Recraft for the
+Brand Kit structure in the prompt and colour controls: the canvas colour as
+`background_color`, "one large dark organic blob", "few objects, bold clear
+silhouettes", "light objects stand out against the dark blob", "no brick wall".
+The `compose.mjs` concepts remain the fallback lane for scenes whose people fail.
 
 ## Extending
 
