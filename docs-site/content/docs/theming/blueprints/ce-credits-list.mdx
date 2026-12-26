@@ -1,0 +1,60 @@
+---
+title: Continuing Education Credits List
+description: When to use ce_credits_list, the session and credit fields it reads and why it ships on the Astro rail only.
+---
+
+`ce_credits_list` is a credits section: a centred header, then a single-column list of sessions, each with its credit amount on the trailing edge.
+
+## Use it for
+
+The Continuing Education Credits List suits a conference or course page where attendees earn credit per session. Its library entry tags it `professional`, `trustworthy`, `corporate` and `modern`, for universal, healthcare, legal, finance and corporate sites. Its atmosphere is `none`. The list is held to a readable measure and has no images or icons.
+
+Pick [Speaker Card Grid](/docs/theming/blueprints/speaker-card-grid) for the people giving the sessions.
+
+## Content
+
+The block reads these fields. It needs no client facts. The headline is an `h2`, and defaults to "Continuing education credits" when `section.title` is empty.
+
+| Field | Renders as | Required |
+|---|---|---|
+| `section.subtitle` | eyebrow above the headline | no |
+| `section.title` | `h2` headline | yes |
+| `section.body` | lead paragraph under the headline | no |
+| `section.items[].title` | the session name, an `h3` | yes |
+| `section.items[].href` | links the session name | no |
+| `section.items[].description` | muted detail line under the name | no |
+| `section.items[].stat` | the credit amount, such as `1.5 CE`, on the trailing edge | no |
+
+The credit is authored text. The block never computes or totals it. A row with no `stat` omits the credit and keeps its divider. On a narrow screen the credit wraps beneath the text.
+
+## Axes
+
+The Continuing Education Credits List takes no axis. The row count is `items.length`. Defaults are on [Blueprint Coverage](/docs/build-standards/blueprint-coverage).
+
+## Example
+
+The section below dispatches to `<CeCreditsList>`. It shows the fields the block reads; the full type is `BlueprintSection`.
+
+```ts
+const section = {
+  visualNotes: { blueprintKey: 'ce_credits_list' /* … */ },
+  subtitle: 'Credits',
+  title: 'Earn while you learn',
+  items: [
+    { title: 'Managing complex cases', description: 'Friday, 9:00 AM · Main hall', stat: '1.5 CE', href: '/sessions/complex-cases' },
+    { title: 'Ethics in practice', description: 'Friday, 1:00 PM · Room B', stat: '1.0 CE' },
+  ],
+};
+```
+
+See it rendered in Storybook: [astro-ce-credits-list, Default](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-ce-credits-list--default).
+
+## Rails
+
+Astro only. The library entry declares `rails: ["astro"]`, so there is no React twin and the React dispatcher has no `ce_credits_list` key. A React site renders it by composing its own list.
+
+## Related
+
+- [Blueprints](/docs/theming/blueprints): the catalog, taxonomies and authoring rules
+- [Speaker Card Grid](/docs/theming/blueprints/speaker-card-grid): the presenters behind the sessions
+- [Blueprint Coverage](/docs/build-standards/blueprint-coverage): which blocks take which axes

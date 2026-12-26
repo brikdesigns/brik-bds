@@ -1,0 +1,69 @@
+---
+title: Logo Wall
+description: When to use logo_wall, the logo fields it reads, the marquee motion mode and where the Astro block differs from the React one.
+---
+
+`logo_wall` is a trust strip: an optional heading above a row of client or partner logos. It runs as a centred wrapped row, or as a scrolling marquee.
+
+## Use it for
+
+The Logo Wall suits a "trusted by" strip, a partner row or a press-and-awards line. Its library entry tags it `trustworthy`, `professional`, `corporate` and `modern`, for universal, real estate, SaaS, corporate and legal sites. Its atmosphere is `none`.
+
+Pick [Ticker Strip](/docs/theming/blueprints/ticker-strip) for scrolling text, not logos. Pick [Stats Bar](/docs/theming/blueprints/stats-bar) for figures.
+
+## Content
+
+The block reads these fields. It needs no client facts. The headline is an `h2` and is optional: with no title the section is labelled "Trusted by" instead.
+
+| Field | Renders as | Required |
+|---|---|---|
+| `section.title` | `h2` heading above the strip | no |
+| `section.description` | description under the heading (React only) | no |
+| `section.items[].imageUrl` | the logo | yes |
+| `section.items[].imageAlt` | the logo's alt text; falls back to `title` | no |
+| `section.items[].title` | alt text when `imageAlt` is empty | yes |
+| `section.items[].href` | links the logo | no |
+| `section.items[].external` | opens the link in a new tab (React only) | no |
+
+The consumer supplies each logo already reduced to one colour, as an SVG or PNG. The block does not recolour it.
+
+<Callout type="warn">
+  The library entry's `layout_spec` describes `section.logoSize: 'lg'`, `section.description` and `external: true`. The React block renders all three. The Astro block reads none of them: logos stay at the default size, the description is dropped and every link opens in the same tab.
+</Callout>
+
+## Axes
+
+The Logo Wall takes one motion axis:
+
+- `contentMotion`: omitted or `none`, the logos wrap in a centred row. `marquee` scrolls the strip in a seamless loop through the Marquee primitive. Under `prefers-reduced-motion` the track stops and the logos wrap, by construction.
+
+Both values come from the section, not a dispatcher prop. Defaults are on [Blueprint Coverage](/docs/build-standards/blueprint-coverage).
+
+## Example
+
+The section below dispatches to `<LogoWall>`. It shows the fields the block reads; the full type is `BlueprintSection`.
+
+```ts
+const section = {
+  visualNotes: { blueprintKey: 'logo_wall' /* … */ },
+  title: 'Trusted by teams everywhere',
+  contentMotion: 'marquee',
+  items: [
+    { title: 'Northwind', imageUrl: '/logos/northwind.svg', imageAlt: 'Northwind', href: 'https://northwind.example' },
+    { title: 'Fabrikam', imageUrl: '/logos/fabrikam.svg' },
+  ],
+};
+```
+
+See it rendered in Storybook: [astro-logo-wall, Default](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-logo-wall--default) and [astro-logo-wall, Marquee](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-logo-wall--marquee).
+
+## Rails
+
+Astro is the canonical rail; React is supported. Both dispatch `logo_wall` to `LogoWall` and render `data-blueprint-key="logo_wall"`. Both read `contentMotion`; the logo size, description and new-tab link are React-only today, as the callout under Content says.
+
+## Related
+
+- [Blueprints](/docs/theming/blueprints): the catalog, taxonomies and authoring rules
+- [Ticker Strip](/docs/theming/blueprints/ticker-strip): scrolling text items on the same primitive
+- [Stats Bar](/docs/theming/blueprints/stats-bar): a row of headline figures
+- [Blueprint Coverage](/docs/build-standards/blueprint-coverage): which blocks take which axes

@@ -1,0 +1,69 @@
+---
+title: Speaker Card Grid
+description: When to use speaker_card_grid, the speaker fields it reads, the columns axis and why it ships on the Astro rail only.
+---
+
+`speaker_card_grid` is a speaker section: a centred header, then a grid of bordered cards. Each card has an optional round headshot, a name and one role line.
+
+## Use it for
+
+The Speaker Card Grid suits an event or conference page that lists presenters. Its library entry tags it `professional`, `approachable`, `trustworthy` and `modern`, for universal, healthcare, SaaS and corporate sites. Its atmosphere is `none`.
+
+Pick [Team Cards Centered](/docs/theming/blueprints/centered-profile-grid) for a team that needs a bio and an organisation line, without card borders. Pick [Continuing Education Credits List](/docs/theming/blueprints/ce-credits-list) for the sessions the speakers give.
+
+## Content
+
+The block reads these fields. It needs no client facts. The headline is an `h2`, and defaults to "Speakers" when `section.title` is empty.
+
+| Field | Renders as | Required |
+|---|---|---|
+| `section.subtitle` | eyebrow above the headline | no |
+| `section.title` | `h2` headline | yes |
+| `section.body` | lead paragraph under the headline | no |
+| `section.items[].title` | the speaker's name, an `h3` | yes |
+| `section.items[].description` | one muted role-and-affiliation line | no |
+| `section.items[].imageUrl` | round headshot | no |
+| `section.items[].href` | links the name to a profile | no |
+
+The headshot renders only when `imageUrl` is supplied; there is no generated or third-party fallback avatar. Its `alt` is empty, because the name beside it is the accessible name, so `imageAlt` is not read. A speaker with no headshot renders as text.
+
+## Axes
+
+The Speaker Card Grid takes one structure axis:
+
+- `columns`: the column count at the widest breakpoint, `2`, `3` or `4`. Omitted, it is `4`. Tablet is two columns and mobile is one at every value.
+
+Defaults are on [Blueprint Coverage](/docs/build-standards/blueprint-coverage).
+
+## Example
+
+The section below dispatches to `<SpeakerCardGrid>`. It shows the fields the block reads; the full type is `BlueprintSection`.
+
+```ts
+const section = {
+  visualNotes: { blueprintKey: 'speaker_card_grid' /* … */ },
+  subtitle: 'Speakers',
+  title: 'Hear from the field',
+  items: [
+    {
+      title: 'Dr. Ada Okafor',
+      description: 'Chief of Surgery, Riverside Hospital',
+      imageUrl: '/images/okafor.jpg',
+      href: '/speakers/okafor',
+    },
+  ],
+};
+```
+
+See it rendered in Storybook: [astro-speaker-card-grid, Default](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-speaker-card-grid--default).
+
+## Rails
+
+Astro only. The library entry declares `rails: ["astro"]`, so there is no React twin and the React dispatcher has no `speaker_card_grid` key. A React site renders it by composing its own cards.
+
+## Related
+
+- [Blueprints](/docs/theming/blueprints): the catalog, taxonomies and authoring rules
+- [Team Cards Centered](/docs/theming/blueprints/centered-profile-grid): a borderless team grid with a bio
+- [Continuing Education Credits List](/docs/theming/blueprints/ce-credits-list): sessions with their credit amounts
+- [Blueprint Coverage](/docs/build-standards/blueprint-coverage): which blocks take which axes
