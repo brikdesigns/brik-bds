@@ -8,7 +8,7 @@ import * as Stories from './RadioGroup.stories';
 
 <ComponentLinks slug="radio-group" />
 
-Single-select group of [`Radio`](/?path=/docs/components-radio--docs) options in a native `<fieldset>`. The wrapper owns the shared `name`, the controlled `value`, and the group's `orientation`; the browser owns single-select exclusivity and roving arrow-key focus, because the children are native radios sharing that `name` — no JavaScript keyboard handling. `Radio` stays the standalone item for the rare solo case. Pass `options` for plain radios, or `children` to put group-aware items inside the same fieldset.
+Single-select group of [`Radio`](/?path=/docs/components-radio--docs) options in a native `<fieldset>`, where the wrapper owns the shared `name`, the controlled `value` and the `orientation`, and the browser owns single-select exclusivity and roving arrow-key focus with no JavaScript keyboard handling. Pass `options` for plain radios or `children` for group-aware items; `Radio` stays the standalone item for the rare solo case.
 
 ## Playground
 

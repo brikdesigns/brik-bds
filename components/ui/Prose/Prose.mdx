@@ -8,7 +8,7 @@ import * as Stories from './Prose.stories';
 
 <ComponentLinks slug="prose" />
 
-Free-form CMS-HTML Block. Formalizes brikdesigns' `.rich-content`: renders already-sanitized markup and owns the vertical rhythm BETWEEN its elements (element-adjacency rhythm, not named-slot rhythm — `ContentBlock` owns that case). A heading directly followed by a paragraph gets the medium gap; two consecutive paragraphs get the wide gap (ADR-023 §3). A heading after a paragraph or list (heading-lead) gets the largest step (`--gap-xl`); a list after a paragraph or heading gets the medium gap; list items sit at the small gap; `hr` takes `--gap-xl` above and below.
+Free-form CMS-HTML Block that formalizes brikdesigns' `.rich-content`, rendering already-sanitized markup. It owns the vertical rhythm between its elements by adjacency rather than named slots (`ContentBlock` owns that case), set out in the table under Rich content.
 
 `Prose` does not sanitize. Pass `html` that the caller already sanitized (mirrors brikdesigns' `RichContentBlock`, which sanitizes server-side at ISR time before handing markup to `.rich-content`) — never raw user or CMS input.
 
@@ -18,7 +18,16 @@ Free-form CMS-HTML Block. Formalizes brikdesigns' `.rich-content`: renders alrea
 
 ## Rich content
 
-Headings, paragraphs, lists, and `hr` together.
+Headings, paragraphs, lists, and `hr` together, spaced by adjacency:
+
+| Adjacent elements | Gap |
+|---|---|
+| Heading, then paragraph | Medium |
+| Paragraph, then paragraph | Wide ([ADR-023](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-023-content-blocks-and-prose-rhythm.md) §3) |
+| Heading after a paragraph or list | Largest step (`--bds-gap-xl`) |
+| List after a paragraph or heading | Medium |
+| Between list items | Small |
+| `hr` | `--bds-gap-xl` above and below |
 
 <Canvas of={Stories.RichContent} />
 

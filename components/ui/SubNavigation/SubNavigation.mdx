@@ -8,7 +8,7 @@ import * as Stories from './SubNavigation.stories';
 
 <ComponentLinks slug="sub-navigation" />
 
-Second-column nav for app shells that pair a collapsed primary `SidebarNavigation` with a section-specific sub-nav. Internally renders `NavItem` per entry. For a single-sidebar shell, use `SidebarNavigation` directly. For the full two-column layout (collapsed primary + sub-nav + main), see **Layouts / app-shell**.
+Second-column nav for app shells that pair a collapsed primary `SidebarNavigation` with a section-specific sub-nav, rendering `NavItem` per entry. For a single-sidebar shell use `SidebarNavigation` directly, and for the full two-column layout see **Layouts / app-shell**.
 
 **Don't nest SubNavigation inside SubNavigation, or stack two on one route.** One section-nav column per shell — further drill-down is PageHeader's `tabs` (TabBar) or inline sections in the content column.
 

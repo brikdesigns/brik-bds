@@ -8,7 +8,7 @@ import * as Stories from './TimePicker.stories';
 
 <ComponentLinks slug="time-picker" />
 
-Themed time picker for forms — a trigger button that opens a popover with hour / minute / period scroll columns. Built on [Radix Popover](https://www.radix-ui.com/primitives/docs/components/popover) for portal + focus-management behavior; BDS owns the visual layer (trigger styling, scroll columns, selected-cell state). Fully controlled — the consumer manages the `value` externally and receives updates via `onChange`.
+Themed time picker for forms: a trigger button that opens a popover with hour / minute / period scroll columns, built on [Radix Popover](https://www.radix-ui.com/primitives/docs/components/popover) for portal and focus management while BDS owns the visual layer. It is fully controlled: the consumer manages `value` and receives updates via `onChange`.
 
 Values are exchanged in **24-hour `HH:mm` format** (e.g. `"14:30"`) regardless of whether the picker displays 12-hour or 24-hour. The `use24Hour` prop only changes the display + column rendering.
 
