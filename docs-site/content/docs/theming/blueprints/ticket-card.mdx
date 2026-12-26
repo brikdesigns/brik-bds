@@ -1,0 +1,64 @@
+---
+title: Ticket Card
+description: When to use ticket_card, the price and action fields, and why it ships on the Astro rail only.
+---
+
+`ticket_card` is a row of ticket or pricing-tier cards: a header, then cards that each hold a name, a price, a line on what is included and one action.
+
+## Use it for
+
+The Ticket Card suits an event with ticket types, or a short price list where each option is a name, a price and a sentence. Its library entry tags it `energetic`, `approachable`, `bold` and `modern`, for universal, SaaS, ecommerce, healthcare and hospitality sites. Its atmosphere is `none`.
+
+Pick [Tier Cards](/docs/theming/blueprints/tier-cards) when each tier lists features. The key names the card, not a price word: `pricing` is a banned domain word in blueprint keys.
+
+## Content
+
+The block reads these fields. It needs no client facts. The headline is an `h2`, and defaults to "Tickets" when `section.title` is empty.
+
+| Field | Renders as | Required |
+|---|---|---|
+| `section.subtitle` | eyebrow above the headline | no |
+| `section.title` | `h2` headline | yes |
+| `section.body` | lead paragraph under the headline | no |
+| `section.cta.label` | the button label, shared by every card | no |
+| `section.cta.url` | the fallback link for a card with no `href` | no |
+| `section.items[].title` | ticket or tier name, an `h3` | yes |
+| `section.items[].stat` | the price, as display text | no |
+| `section.items[].description` | what is included | no |
+| `section.items[].href` | this card's purchase link | no |
+
+The price is authored text, such as `$499`. The block never computes currency or period. A card with neither an `href` nor a `section.cta.url`, or a section with no `cta`, renders without a button. Each button's accessible name is the shared label plus the card name, such as "Get tickets: General admission".
+
+## Axes
+
+The Ticket Card takes no structure axis. The card count is `items.length`; the grid is one column, two from 768px and three from 992px, and wraps. Defaults are on [Blueprint Coverage](/docs/build-standards/blueprint-coverage).
+
+## Example
+
+The section below dispatches to `<TicketCard>`. It shows the fields the block reads; the full type is `BlueprintSection`.
+
+```ts
+const section = {
+  visualNotes: { blueprintKey: 'ticket_card' /* … */ },
+  subtitle: 'Tickets',
+  title: 'Choose your pass',
+  cta: { label: 'Get tickets', url: '/tickets' },
+  items: [
+    { title: 'General admission', stat: '$49', description: 'Entry to all sessions.', href: '/tickets/general' },
+    { title: 'VIP', stat: '$149', description: 'Front-row seats and the after-party.' },
+  ],
+};
+```
+
+See it rendered in Storybook: [astro-ticket-card, Default](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-ticket-card--default).
+
+## Rails
+
+Astro only. The library entry declares `rails: ["astro"]`, so there is no React twin and the React dispatcher has no `ticket_card` key. A React site renders it by composing its own cards.
+
+## Related
+
+- [Blueprints](/docs/theming/blueprints): the catalog, taxonomies and authoring rules
+- [Tier Cards](/docs/theming/blueprints/tier-cards): pricing tiers with a feature list
+- [Centered CTA](/docs/theming/blueprints/cta-centered): a single action as the whole section
+- [Blueprint Coverage](/docs/build-standards/blueprint-coverage): which blocks take which axes
