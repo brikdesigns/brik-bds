@@ -18,7 +18,9 @@ Multi-select group of [`Checkbox`](/?path=/docs/components-checkbox--docs) optio
 
 ### Children mode
 
-With `children`, the group provides its selected array, toggle handler, optional `name` and `disabled` to [`InteractiveListItem`](/?path=/docs/containers-interactive-list-item--docs) and [`SelectableMediaTile`](/?path=/docs/components-selectable-media-tile--docs) through one shared hook (`useSelectionGroup`, internal). Each item then renders a `<label>` around a visually hidden native checkbox instead of an `aria-pressed` button. Give each item a `value`. See the live pick-many list on [`InteractiveListItem`](/?path=/docs/containers-interactive-list-item--docs#pick-many) (ADR-045). Select-all is an `options`-mode feature; it is not rendered with `children`.
+With `children`, the group provides its selected array, toggle handler, optional `name` and `disabled` to [`InteractiveListItem`](/?path=/docs/containers-interactive-list-item--docs) and [`SelectableMediaTile`](/?path=/docs/components-selectable-media-tile--docs) through one shared hook (`useSelectionGroup`, internal). Give each item a `value`; each then renders a `<label>` around a visually hidden native checkbox instead of an `aria-pressed` button.
+
+Select-all is an `options`-mode feature; it is not rendered with `children`. See the live pick-many list on [`InteractiveListItem`](/?path=/docs/containers-interactive-list-item--docs#pick-many) (ADR-045).
 
 <Canvas of={Stories.ChildrenMode} />
 

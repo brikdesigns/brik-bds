@@ -25,7 +25,7 @@ A FilterBar **heads a collection and narrows it**. It names the collection, show
 
 ## Relationship to CalendarToolbar
 
-[`CalendarToolbar`](/?path=/docs/containers-calendar-toolbar--docs) is the same family with a date axis instead of a count: `[‹] [Today] [›] [title] ... [filters] [view switch]`. It shares the bar's `sm` control height, spacing, and own-width collapse. Reach for FilterBar when the thing below is a list or table; reach for CalendarToolbar when it is a calendar. [`PeriodNav`](/?path=/docs/navigation-period-nav--docs) is the minimal period stepper with no filters.
+[`CalendarToolbar`](/?path=/docs/containers-calendar-toolbar--docs) is the same family with a date axis instead of a count: `[‹] [Today] [›] [title] ... [filters] [view switch]`. It shares the bar's `sm` control height, spacing, and own-width collapse. Reach for FilterBar when the thing below is a list or table, and for CalendarToolbar when it is a calendar; [`PeriodNav`](/?path=/docs/navigation-period-nav--docs) is the minimal period stepper with no filters.
 
 ## Playground
 
@@ -35,7 +35,11 @@ A FilterBar **heads a collection and narrows it**. It names the collection, show
 
 <Canvas of={Stories.WithActions} />
 
-`actions` is a typed slot, `{ secondary }` only, max 2 (a `primary` or a third `secondary` fails typecheck), rendered flush-right, after the filter controls and clear button. It is intentionally **exempt from the narrow-own-width collapse** (ADR-019): shrink the bar below ~600px of its own width and the filter controls fold into the `Filters (N)` popover, but `actions` stays visible outside it — an action like "Assign service" must never hide behind a popover trigger. Filter-bar buttons are **never primary** and default to `sm` (`size` prop) — one step below the `md` page-header buttons, so the bar sits lower in the page hierarchy; every `actions` button without its own `size` inherits it. The view switch is its own slot (`views` / `view` / `onViewChange`), after search and before `actions`; see Toolbar anatomy in the docs-site Filter bar page.
+`actions` is a typed slot, `{ secondary }` only, max 2 (a `primary` or a third `secondary` fails typecheck), rendered flush-right, after the filter controls and clear button:
+
+- It is intentionally **exempt from the narrow-own-width collapse** (ADR-019): below ~600px of the bar's own width the filter controls fold into the `Filters (N)` popover, but `actions` stays visible outside it — an action like "Assign service" must never hide behind a popover trigger.
+- Filter-bar buttons are **never primary** and default to `sm` (`size` prop) — one step below the `md` page-header buttons, so the bar sits lower in the page hierarchy. Every `actions` button without its own `size` inherits it.
+- The view switch is its own slot (`views` / `view` / `onViewChange`), after search and before `actions`; see Toolbar anatomy in the docs-site Filter bar page.
 
 ## Search slot
 

@@ -18,7 +18,19 @@ The component renders whatever `events` sequence it's given — edit the `events
 
 ## Content
 
-An event's optional `content` slot renders below `detail`, above `timestamp`, and holds a closed allowlist: at most one `Tag`, at most one `Badge`, short body text, at most one `TextLink`, and a `TagGroup` only for changed fields. Never a list or container (`StatusList`, `InteractiveListItem`, `Card`, `Table`, nested `ActivityTimeline`). A phase completing is a `Badge`, a detail line and a `TextLink`. A record's feed shows only that record's events. Full rules: [Entry anatomy](https://design.brikdesigns.com/docs/components/activity-timeline#entry-anatomy). ActivityTimeline stays a pure display component.
+An event's optional `content` slot renders below `detail` and above `timestamp`, and holds a closed allowlist:
+
+- At most one `Tag`, one `Badge` and one `TextLink`.
+- Short body text.
+- A `TagGroup`, only for changed fields.
+
+Never put a list or container in it (`StatusList`, `InteractiveListItem`, `Card`, `Table`, nested `ActivityTimeline`). A phase completing is a `Badge`, a detail line and a `TextLink`, and a record's feed shows only that record's events. `ActivityTimeline` stays a pure display component; the full rules are in [Entry anatomy](https://design.brikdesigns.com/docs/components/activity-timeline#entry-anatomy).
+
+- At most one `Tag`, one `Badge` and one `TextLink`.
+- Short body text.
+- A `TagGroup`, only for changed fields.
+
+Never put a list or container in it (`StatusList`, `InteractiveListItem`, `Card`, `Table`, nested `ActivityTimeline`). A phase completing is a `Badge`, a detail line and a `TextLink`, and a record's feed shows only that record's events. `ActivityTimeline` stays a pure display component; the full rules are in [Entry anatomy](https://design.brikdesigns.com/docs/components/activity-timeline#entry-anatomy).
 
 <Canvas of={Stories.WithContent} />
 

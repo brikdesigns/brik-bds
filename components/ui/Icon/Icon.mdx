@@ -10,7 +10,9 @@ import * as Stories from './Icon.stories';
 
 Offline-first Iconify wrapper and drop-in replacement for `@iconify/react`'s `Icon`. Phosphor (`ph:*`) icons render from a subset bundled into the BDS package, so first paint never waits on, or silently fails against, the Iconify CDN.
 
-`ph:*` icons render at **`outline-bold`** weight by default — BDS's standard line density. Set the `weight` prop (`outline` for Phosphor's thin regular, or `outline-light`/`outline-thin`/`fill`/`duotone`) to change it; a name that already encodes a weight is left as-is. For the full form × stroke vocabulary and when to reach for each weight, see the [Icon weight table](/docs/components/icons) — the single source of truth. To flip the default for a whole app or one client theme without touching call sites, set `ThemeProvider`'s `defaultIconWeight` — an explicit `weight` prop still wins per-icon (see Patterns). The offline guarantee covers only `outline`/`outline-bold`; other weights fetch from the CDN (see Notes).
+`ph:*` icons render at **`outline-bold`** weight by default — BDS's standard line density. Set the `weight` prop (`outline` for Phosphor's thin regular, or `outline-light`/`outline-thin`/`fill`/`duotone`) to change it; a name that already encodes a weight is left as-is. For the full form × stroke vocabulary and when to reach for each weight, see the [Icon weight table](/docs/components/icons) — the single source of truth.
+
+To flip the default for a whole app or one client theme without touching call sites, set `ThemeProvider`'s `defaultIconWeight`; an explicit `weight` prop still wins per-icon (see Patterns). The offline guarantee covers only `outline`/`outline-bold`; other weights fetch from the CDN (see Notes).
 
 ## Default
 
@@ -34,4 +36,8 @@ Offline-first Iconify wrapper and drop-in replacement for `@iconify/react`'s `Ic
 
 **What is bundled.** The subset is generated from the `ph:*` icons used across shipped BDS source (`npm run gen:icons`, CI-gated). To see which glyphs it covers, read the [icon catalog](?path=/docs/assets-icon-catalog--docs) — each card flags its glyph `offline` or `CDN`, which is where the standalone `Bundled set` gallery went (#2628).
 
-**Offline weights.** The offline guarantee covers **`outline` and `outline-bold` only**. The bundled subset (`npm run gen:icons`) ships each `ph:*` reference plus its `-bold` twin, so those two weights resolve with the network blocked; other weights (`outline-thin`/`outline-light`/`fill`/`duotone`) carry glyphs only where shipped source already uses them (today just `star-fill`). A `weight`/`defaultIconWeight` of one of those therefore renders most icons via a runtime Iconify CDN fetch — and fails closed with no network. `ThemeProvider` warns in dev when its `defaultIconWeight` has no matching bundled glyphs; to make a non-outline default fully offline, bundle its variants (extend `gen-icon-collection.mjs`) or register a per-client fill subset via `addBrikIcons()`.
+**Offline weights.** The offline guarantee covers **`outline` and `outline-bold` only**. The bundled subset (`npm run gen:icons`) ships each `ph:*` reference plus its `-bold` twin, so those two weights resolve with the network blocked.
+
+- Other weights (`outline-thin`/`outline-light`/`fill`/`duotone`) carry glyphs only where shipped source already uses them (today just `star-fill`), so a `weight`/`defaultIconWeight` of one of those renders most icons via a runtime Iconify CDN fetch — and fails closed with no network.
+- `ThemeProvider` warns in dev when its `defaultIconWeight` has no matching bundled glyphs.
+- To make a non-outline default fully offline, bundle its variants (extend `gen-icon-collection.mjs`) or register a per-client fill subset via `addBrikIcons()`.

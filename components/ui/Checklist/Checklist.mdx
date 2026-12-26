@@ -12,7 +12,12 @@ Row-style completion control that combines `CompletionToggle`'s circular visual 
 
 When checked, the label gets `text-decoration: line-through` and a muted color, and the row gains a subtle completion background.
 
-**Distinct from `Checkbox`.** Same shape (label + box + click handler), different visual + semantics. Use `Checklist` for completion-state on units of work — task checklists, clinical procedures, compliance checks. Use `Checkbox` for form selections — multi-select filters, "I agree to terms," settings toggles. The visual difference (circle vs. square) matches the semantic difference.
+**Distinct from `Checkbox`.** The shape is the same (label + box + click handler); the visual and the semantics differ.
+
+| Component | Use for | Box |
+|---|---|---|
+| `Checklist` | Completion-state on units of work — task checklists, clinical procedures, compliance checks | Circle |
+| `Checkbox` | Form selections — multi-select filters, "I agree to terms," settings toggles | Square |
 
 For card chrome where the toggle stands alone (the rest of the card is a different click target), use `CompletionToggle` instead — `Checklist` is specifically the row composition.
 
