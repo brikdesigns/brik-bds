@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Sparkline } from './Sparkline';
-import { Stat } from '../Stat';
 import { Card } from '../Card';
 
 /* ─── Sample data ─────────────────────────────────────────────── */
@@ -78,32 +77,30 @@ export const Default: Story = {
   },
 };
 
-/* ─── Pattern — inside a Stat ─────────────────────────────────── */
+/* ─── Pattern — inside a metric Card ─────────────────────────────────── */
 
-/** @summary Sparkline in a Stat's supplementary slot */
+/** @summary Sparkline in a metric Card's supplementary slot */
 export const SparklineInStat: Story = {
   render: () => (
-    <Card>
-      <Stat
-        label="Weekly visits"
-        value="4,100"
-        order="label-first"
-        trend={{ direction: 'up', delta: '+6% vs last week' }}
-        supplementary={
-          <Sparkline
-            data={weeklyTotals}
-            pointLabels={weekLabels}
-            label="Weekly visits, last 8 weeks"
-          />
-        }
-      />
-    </Card>
+    <Card
+      layout="metric"
+      overline="Weekly visits"
+      title="4,100"
+      trend={{ direction: 'up', delta: '+6% vs last week' }}
+      supplementary={
+        <Sparkline
+          data={weeklyTotals}
+          pointLabels={weekLabels}
+          label="Weekly visits, last 8 weeks"
+        />
+      }
+    />
   ),
 };
 
 /* ─── Dark theme ──────────────────────────────────────────────── */
 
-/** @summary Sparkline in a Stat, dark theme */
+/** @summary Sparkline in a metric Card, dark theme */
 export const SparklineDark: Story = {
   ...SparklineInStat,
   globals: { themeNumber: 'brik-dark' },
