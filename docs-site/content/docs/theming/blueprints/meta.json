@@ -15,6 +15,9 @@
     "---Testimonials and Stats---",
     "testimonials-featured-large",
     "testimonials-card-grid",
-    "stats-bar"
+    "stats-bar",
+    "---Collections---",
+    "collection-index",
+    "collection-entry"
   ]
 }
