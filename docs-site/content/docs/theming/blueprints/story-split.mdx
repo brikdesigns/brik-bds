@@ -1,0 +1,74 @@
+---
+title: Story Split
+description: When to use story_split, the narrative and pull-quote fields, the axes it takes and where the block differs from its library spec.
+---
+
+`story_split` is an About or story section: an eyebrow, a headline and a narrative on one side, and an optional pull-quote in an outlined card on the other.
+
+## Use it for
+
+The Story Split suits an About page, a founder's note or a practice story. Its library entry tags it `warm`, `trustworthy`, `approachable` and `professional`, for universal, healthcare, legal, dental, veterinary, real estate and finance sites. Its atmospheres are `warm-soft` and `organic-textured`.
+
+Pick [Alternating Content Splits](/docs/theming/blueprints/features-alternating-split) for repeated text-and-image rows rather than one story.
+
+## Content
+
+The block reads these fields. It needs no client facts. The headline is an `h2`.
+
+| Field | Renders as | Required |
+|---|---|---|
+| `section.subtitle` | eyebrow above the headline | no |
+| `section.title` | `h2` headline | yes |
+| `section.body` | the narrative, as the lead paragraph | yes |
+| `section.items[0].description` | the pull-quote text, in a `blockquote` | no |
+| `section.items[0].title` | the attribution, in a `cite` | no |
+
+Only the first item is read, and only as the pull-quote. With no item, the narrative takes the full width.
+
+<Callout type="warn">
+  The library entry's `layout_spec` describes a 55/45 split, two or three paragraphs, a values list of icon and label rows, a tall portrait photo and an overlapping stat chip. The block renders the eyebrow, headline and one lead paragraph beside a pull-quote card, in a 3fr 2fr split. It has no photo, values list or stat chip. Put a portrait in an adjacent block, or compose it yourself.
+</Callout>
+
+## Axes
+
+The Story Split takes three structure axes:
+
+- `align`: `left` (default) or `center`, the placement of the narrative column. A prop on a composed `<Narrative>`.
+- `mediaPosition`: `end` (default) keeps the pull-quote after the narrative; `start` places it first from 768px up. Read from the section on both rails.
+- `orientation`: `horizontal` (default) sits the two columns side by side from 768px up; `vertical` stacks them at every width. Read from the section on both rails.
+
+Defaults are on [Blueprint Coverage](/docs/build-standards/blueprint-coverage). A site can change the surface with `--bds-narrative-background`.
+
+## Example
+
+The section below dispatches to `<Narrative>`. It shows the fields the block reads; the full type is `BlueprintSection`.
+
+```ts
+const section = {
+  visualNotes: { blueprintKey: 'story_split' /* … */ },
+  subtitle: 'Our story',
+  title: 'A practice built on listening',
+  body: 'We opened the practice to give every family a dentist who takes the time.',
+  items: [
+    {
+      title: 'A longtime patient',
+      description: 'They remembered my name on the very first visit.',
+    },
+  ],
+};
+```
+
+See it rendered in Storybook: [astro-narrative, Default](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-narrative--default), [Media start](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-narrative--media-start) and [Vertical](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-narrative--vertical).
+
+## Rails
+
+Astro is the canonical rail; React is supported. Both dispatch `story_split` to `Narrative` and take the same `align`, `mediaPosition` and `orientation` axes.
+
+- **Pull-quote.** Astro draws it as a blueprint-owned `bds-narrative__callout` figure styled to match the outlined card. React renders a `CardTestimonial`.
+
+## Related
+
+- [Blueprints](/docs/theming/blueprints): the catalog, taxonomies and authoring rules
+- [Alternating Content Splits](/docs/theming/blueprints/features-alternating-split): repeated text-and-image rows
+- [Featured Large Testimonial](/docs/theming/blueprints/testimonials-featured-large): a quote as the whole section
+- [Blueprint Coverage](/docs/build-standards/blueprint-coverage): which blocks take which axes

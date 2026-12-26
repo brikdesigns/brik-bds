@@ -1,0 +1,71 @@
+---
+title: Asymmetric Bento Grid
+description: When to use features_bento_asymmetric, the featured and stat cells, how the grid reflows and why it ships on the Astro rail only.
+---
+
+`features_bento_asymmetric` is an asymmetric card grid. The first item is a featured cell that spans two rows; the others are equal cards. An item with a headline figure becomes a stat cell.
+
+## Use it for
+
+The Asymmetric Bento Grid suits a set of capabilities where one leads and the rest support it, with room for one or two numbers. Its library entry tags it `bold`, `modern`, `energetic` and `luxury`, for universal, SaaS, ecommerce, real estate and hospitality sites. Its atmosphere is `none`.
+
+Put the lead item first. Pick the [Feature Card Grid](/docs/theming/blueprints/feature-grid) when every item has equal weight, and [Alternating Content Splits](/docs/theming/blueprints/features-alternating-split) for one row per item.
+
+## Content
+
+The block reads these fields. It needs no client facts. The headline is an `h2`.
+
+| Field | Renders as | Required |
+|---|---|---|
+| `section.subtitle` | eyebrow above the headline | no |
+| `section.title` | `h2` headline | yes |
+| `section.body` | lead paragraph under the headline | no |
+| `section.items[0]` | the featured cell, spanning two rows from 992px | yes |
+| `section.items[].title` | cell heading; the descriptor under the figure in a stat cell | yes |
+| `section.items[].description` | short cell description | no |
+| `section.items[].href` | the cell's link with an arrow | no |
+| `section.items[].imageUrl` | image in the media box, cropped to 4:3 | no |
+| `section.items[].imageAlt` | the image's `alt`; empty, so decorative, when omitted | no |
+| `section.items[].stat` | headline figure, such as `98%`; makes the item a stat cell | no |
+
+A stat cell shows the figure large on the brand fill, with the title and description beneath and no media. A media cell with no `imageUrl` shows the labelled `bds-blueprint-section__missing` placeholder. The block never draws or generates art.
+
+## Axes
+
+The Asymmetric Bento Grid takes no axes; `columns` and `mediaPosition` are ignored. From 992px the grid is three columns sized 2fr 1fr 1fr over two rows. From 768px it is two columns and the featured cell spans the full row. Below that every cell stacks in one column. Defaults are on [Blueprint Coverage](/docs/build-standards/blueprint-coverage).
+
+## Example
+
+The section below dispatches to `<Features layout="bento">`. It shows the fields the block reads; the full type is `BlueprintSection`.
+
+```ts
+const section = {
+  visualNotes: { blueprintKey: 'features_bento_asymmetric' /* … */ },
+  title: 'Built for busy teams',
+  items: [
+    {
+      title: 'One place for every project',
+      description: 'Plans, files and sign-off together.',
+      imageUrl: '/images/workspace.jpg',
+      imageAlt: 'A project board on a laptop',
+    },
+    { title: 'Faster launches', stat: '3x', description: 'Than the old way.' },
+    { title: 'Always in sync', description: 'Everyone sees the same page.' },
+  ],
+};
+```
+
+See it rendered in Storybook: [astro-features, Bento](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-features--bento) and [Bento with images](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-features--bento-images).
+
+## Rails
+
+The Asymmetric Bento Grid ships on Astro, the canonical rail, only. Its library entry declares `rails: ["astro"]`.
+
+The React dispatcher has no entry for `features_bento_asymmetric`, so a React page that names the key renders the unknown-key fallback with a `data-blueprint-unknown-key` attribute. A React site can compose `<Features layout="bento">` directly.
+
+## Related
+
+- [Blueprints](/docs/theming/blueprints): the catalog, taxonomies and authoring rules
+- [Feature Card Grid](/docs/theming/blueprints/feature-grid): equal brand-coloured cards
+- [Alternating Content Splits](/docs/theming/blueprints/features-alternating-split): one text-and-image row per item
+- [Blueprint Coverage](/docs/build-standards/blueprint-coverage): which blocks take which axes

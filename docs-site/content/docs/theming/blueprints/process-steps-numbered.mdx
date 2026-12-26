@@ -1,0 +1,62 @@
+---
+title: Numbered Process Steps
+description: When to use process_steps_numbered, the step fields, how the column count follows the step count and why it ships on the Astro rail only.
+---
+
+`process_steps_numbered` is an ordered row of steps under one section header. Each step has a rule on top, a large number, a short title and a short description. It has no images; the numbers carry the weight.
+
+## Use it for
+
+The Numbered Process Steps block suits a transaction, an onboarding or any sequence that builds trust by showing what happens next: "how it works", "how we work with you". Its library entry tags it `professional`, `trustworthy`, `corporate` and `modern`, for universal, real estate, legal, corporate and finance sites. Its atmosphere is `none`.
+
+It shows unordered offers poorly. Use the [Feature Card Grid](/docs/theming/blueprints/feature-grid) for those.
+
+## Content
+
+The block reads these fields. It needs no client facts. The headline is an `h2` and each step title is an `h3`.
+
+| Field | Renders as | Required |
+|---|---|---|
+| `section.subtitle` | eyebrow above the headline | no |
+| `section.title` | `h2` headline | yes |
+| `section.body` | lead paragraph under the headline | no |
+| `section.items[].title` | step title, an `h3` | yes |
+| `section.items[].description` | short step description | no |
+
+The step number is the item's position, starting at 1. Do not write numbers into the titles. The steps are an ordered list, which already announces position, so the visible numeral is hidden from screen readers.
+
+## Axes
+
+The block takes no axes. The step count is the number of items, not part of the key. Three, four or five steps fill one row from 992px; two steps fill two columns; one step or six or more use three columns and wrap. At 768px the grid is two columns, and below it one. Defaults are on [Blueprint Coverage](/docs/build-standards/blueprint-coverage).
+
+## Example
+
+The section below dispatches to `<ProcessStepsNumbered>`. It shows the fields the block reads; the full type is `BlueprintSection`.
+
+```ts
+const section = {
+  visualNotes: { blueprintKey: 'process_steps_numbered' /* … */ },
+  subtitle: 'How it works',
+  title: 'From first call to keys in hand',
+  items: [
+    { title: 'Talk it through', description: 'A free call to learn what you need.' },
+    { title: 'Get a plan', description: 'A clear scope, timeline and cost.' },
+    { title: 'We get to work', description: 'Regular updates until it is done.' },
+  ],
+};
+```
+
+See it rendered in Storybook: [astro-process-steps-numbered, Default](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-process-steps-numbered--default), [Three steps](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-process-steps-numbered--three-steps) and [Five steps](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-process-steps-numbered--five-steps).
+
+## Rails
+
+The Numbered Process Steps block ships on Astro, the canonical rail, only. Its library entry declares `rails: ["astro"]`, and there is no React twin: a process is an ordered list of title and description with no media, so it is its own block rather than a layout of `Features`.
+
+The React dispatcher has no entry for `process_steps_numbered`, so a React page that names the key renders the unknown-key fallback with a `data-blueprint-unknown-key` attribute. A React site composes its own ordered list.
+
+## Related
+
+- [Blueprints](/docs/theming/blueprints): the catalog, taxonomies and authoring rules
+- [Feature Card Grid](/docs/theming/blueprints/feature-grid): unordered offers
+- [Centered CTA](/docs/theming/blueprints/cta-centered): the close that usually follows
+- [Blueprint Coverage](/docs/build-standards/blueprint-coverage): which blocks take which axes
