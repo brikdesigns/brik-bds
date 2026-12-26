@@ -1,4 +1,4 @@
-import { type HTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useRef, type HTMLAttributes } from 'react';
 import { Icon } from '../Icon';
 import { Button } from '../Button';
 import { ButtonGroup } from '../ButtonGroup';
@@ -101,47 +101,56 @@ export function FileCard({
     `bds-file-card__preview--${preview}`,
   );
 
-  // Renderable previews (image / svg) route through the BDS Image primitive so
-  // FileCard doesn't hand-roll an <img> — Image owns the Frame, lazy loading,
-  // async decode, and object-fit. `icon` has no src, so it keeps a bare Frame
-  // holding the generic file placeholder.
-  let previewBox: ReactNode;
-  if ((preview === 'image' || preview === 'svg') && src) {
-    previewBox = (
-      <Image
-        src={src}
-        alt={altText}
-        ratio={aspectRatio}
-        anchor="height"
-        fit="cover"
-        className={previewClassName}
-      />
-    );
-  } else {
-    previewBox = (
-      <Frame
-        as="span"
-        ratio={aspectRatio}
-        anchor="height"
-        fit="cover"
-        className={previewClassName}
-        aria-hidden={preview === 'icon' ? true : undefined}
-      >
-        {preview === 'icon' && (
+  // The preview is a <Frame anchor="height"> that owns the ratio and stretches to
+  // the card's height (flush top and bottom; the card body sets that height).
+  // Renderable previews (image / svg) put the BDS Image primitive inside it so
+  // FileCard doesn't hand-roll an <img> — Image owns lazy loading and async
+  // decode; FileCard.css fits it to the Frame. `icon` has no src, so it holds
+  // the generic file placeholder instead.
+  //
+  // Flex can't derive a width from a height that is only fixed by stretching, so
+  // the preview's height is set explicitly (px) from the body's natural height;
+  // the Frame's aspect-ratio then yields the width in every engine.
+  const cardRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const card = cardRef.current;
+    const body = bodyRef.current;
+    if (!card || !body) return;
+    const sync = () => card.style.setProperty('--bds-file-card-preview-height', `${body.getBoundingClientRect().height}px`);
+    sync();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(sync);
+    ro.observe(body);
+    return () => ro.disconnect();
+  }, []);
+
+  const previewBox = (
+    <Frame
+      ratio={aspectRatio}
+      anchor="height"
+      fit="cover"
+      className={previewClassName}
+      aria-hidden={preview === 'icon' ? true : undefined}
+    >
+      {(preview === 'image' || preview === 'svg') && src ? (
+        <Image src={src} alt={altText} />
+      ) : (
+        preview === 'icon' && (
           <span className="bds-file-card__preview-icon">
             <Icon icon={FileIcon} />
           </span>
-        )}
-      </Frame>
-    );
-  }
+        )
+      )}
+    </Frame>
+  );
 
   return (
     <div
       className={bdsClass('bds-file-card', disabled ? 'bds-file-card--disabled' : undefined, className)}
       {...props}
     >
-      <div className="bds-file-card__card">
+      <div className="bds-file-card__card" ref={cardRef}>
         {href ? (
           <a
             className="bds-file-card__preview-link"
@@ -155,7 +164,7 @@ export function FileCard({
         ) : (
           previewBox
         )}
-        <div className="bds-file-card__body">
+        <div className="bds-file-card__body" ref={bodyRef}>
           <div className="bds-file-card__meta">
             <p className="bds-file-card__name">{name}</p>
             {meta && <p className="bds-file-card__metadata">{meta}</p>}
