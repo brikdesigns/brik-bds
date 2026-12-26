@@ -1,0 +1,64 @@
+---
+title: Two-Column Detail Grid
+description: When to use two_column_detail, the fields the block reads, and where it differs from its library spec.
+---
+
+`two_column_detail` is a services or offerings section: a header, then a two-column list of items. Each item is a title and a description.
+
+## Use it for
+
+The Two-Column Detail Grid suits a short list of services or offerings where the words carry the section, with no image per item. Its library entry tags it `professional`, `trustworthy`, `modern` and `corporate`, for universal, healthcare, dental, legal, finance, real estate, SaaS and corporate sites. Its atmosphere is `none`.
+
+Pick [3-Column Card Grid](/docs/theming/blueprints/card-grid) when each item needs an image and a link.
+
+## Content
+
+The block reads these fields. It needs no client facts. The headline is an `h2`.
+
+| Field | Renders as | Required |
+|---|---|---|
+| `section.subtitle` | eyebrow above the headline | no |
+| `section.title` | `h2` headline | yes |
+| `section.body` | lead paragraph under the headline | no |
+| `section.items[].title` | item title, an `h3` | yes |
+| `section.items[].description` | item description | yes |
+
+<Callout type="warn">
+  The library entry's `layout_spec` describes bordered cards with a 32px icon, an optional price or tier badge, a "Learn more" link and a hover shadow. The block renders each item as a plain title and description row in a two-column list, with no card surface, icon, badge, link or hover. Use [3-Column Card Grid](/docs/theming/blueprints/card-grid) for a link, or compose the cards yourself.
+</Callout>
+
+## Axes
+
+The Two-Column Detail Grid takes no structure axis. It is the `two-column-list` layout of `CardGrid`; the column count is fixed at one below 768px and two from 768px up. Defaults are on [Blueprint Coverage](/docs/build-standards/blueprint-coverage).
+
+## Example
+
+The section below dispatches to `<CardGrid>` with `layout="two-column-list"`. It shows the fields the block reads; the full type is `BlueprintSection`.
+
+```ts
+const section = {
+  visualNotes: { blueprintKey: 'two_column_detail' /* … */ },
+  subtitle: 'What we do',
+  title: 'Care for the whole family',
+  body: 'Everything a family needs, under one roof.',
+  items: [
+    { title: 'Preventive care', description: 'Cleanings, exams and X-rays on a schedule that suits you.' },
+    { title: 'Restorative care', description: 'Fillings, crowns and bridges that look and feel natural.' },
+  ],
+};
+```
+
+See it rendered in Storybook: [astro-card-grid, Two column list](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-card-grid--two-column-list).
+
+## Rails
+
+Astro is the canonical rail; React is supported. Both dispatch `two_column_detail` to `CardGrid` with `layout="two-column-list"`.
+
+- **Marker.** Both rails render `data-blueprint-key="card_grid"`, the block's own marker, not `two_column_detail`.
+
+## Related
+
+- [Blueprints](/docs/theming/blueprints): the catalog, taxonomies and authoring rules
+- [3-Column Card Grid](/docs/theming/blueprints/card-grid): the card layout of the same block
+- [Feature Card Grid](/docs/theming/blueprints/feature-grid): icon-led feature cards
+- [Blueprint Coverage](/docs/build-standards/blueprint-coverage): which blocks take which axes
