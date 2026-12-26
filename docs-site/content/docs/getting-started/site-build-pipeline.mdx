@@ -1,0 +1,55 @@
+---
+title: Site Build Pipeline
+description: The six stages a client site passes through, from brand inputs to a released BDS version, and which page owns each stage.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+A client site is built in six stages. This page names the order and links to the page that owns each stage. It does not restate them.
+
+| Stage | You produce | Owned by |
+| --- | --- | --- |
+| 1. Brand inputs | A client theme and its industry defaults | [Client Themes](/docs/theming/client-themes), [Content System](/docs/content-system) |
+| 2. Wire the consumer | A site that meets the adoption contract | [Installation](/docs/getting-started/installation), [Adoption Contract](/docs/getting-started/adoption-contract) |
+| 3. Pick blueprints | The sections each page is made of | [Blueprints](/docs/theming/blueprints) |
+| 4. Compose pages | Pages rendered through the dispatcher | [Blueprint Implementation](/docs/theming/blueprint-implementation), [Page Structure](/docs/build-standards/page-structure) |
+| 5. Validate | A theme and pages that pass the gates | [Validation](/docs/theming#validation), [Adoption Contract gates](/docs/getting-started/adoption-contract#where-the-cascade-is-enforced) |
+| 6. Release | A published BDS version the site bumps to | [Upgrading](/docs/getting-started/upgrading) |
+
+## Brand inputs
+
+Start from the client's brand, not from components. Client themes are generated: the portal builds each theme from the client profile, and the client site fetches it at build ([Adding a custom client brand](/docs/theming/client-themes#adding-a-custom-client-brand)).
+
+The client's industry sets defaults before any override. An industry pack carries one atmosphere and one navigation archetype, and the client profile overrides each independently ([How Content feeds Theming](/docs/theming#how-content-feeds-theming)). Pick the atmosphere last, from the [Atmospheres](/docs/theming/atmospheres#how-to-pick) guidance.
+
+## Wire the consumer
+
+Install the package and wire the cascade through the [setup path for your framework](/docs/getting-started/framework-guides). A standard client site is Astro: follow [Astro Setup](/docs/getting-started/astro-setup). A site backed by a CMS or database uses [Next.js Setup](/docs/getting-started/nextjs-setup).
+
+Both paths end at the same four requirements in the [Adoption Contract](/docs/getting-started/adoption-contract#the-four-requirements): declare the layer order, set the mode switches, import each file into its layer, and redefine no token.
+
+## Pick blueprints
+
+A blueprint is a named layout pattern, and its key describes layout only. Choose sections from the [Blueprints](/docs/theming/blueprints) catalog by the page's job. Each blueprint is then tuned with prop axes for structure, media and motion.
+
+The renderer follows the site class ([Two rails, one canonical](/docs/theming/blueprints#two-rails-one-canonical)). A standard client site uses the Astro rail, and a CMS-backed site or `brikdesigns.com` uses React.
+
+## Compose pages
+
+Render each page's sections through `BlueprintDispatcher`, with `SiteHeader` for the navigation archetype. The exports and the shared props contract are on [Blueprint Implementation](/docs/theming/blueprint-implementation#package-exports).
+
+Every page keeps the one `header`, `main` and `footer` shell from [Page Skeleton](/docs/build-standards/page-structure#page-skeleton). Decide which layer you are touching with [Composition Layers](/docs/build-standards/composition-layers) before you write any CSS.
+
+## Validate
+
+Check the theme in Storybook for contrast, font-family correctness and interaction states ([Validation](/docs/theming#validation)). Then run the consumer gates, `./scripts/token-audit.sh --canonical-only`, which the [Adoption Contract](/docs/getting-started/adoption-contract#where-the-cascade-is-enforced) lists beside the cascade checks.
+
+## Release
+
+A site follows BDS releases through the bump PR it receives after each tag. Review it with the checks in [Upgrading](/docs/getting-started/upgrading#before-you-bump). How a version is cut and published is in [`docs/RELEASE.md`](https://github.com/brikdesigns/brik-bds/blob/main/docs/RELEASE.md), and how tokens reach the cascade is in [`tokens/CASCADE.md`](https://github.com/brikdesigns/brik-bds/blob/main/tokens/CASCADE.md).
+
+{/* UNSOURCED: hosting and the staging to main promotion of a client site are defined outside brik-bds, so this page does not describe them. */}
+
+<Callout type="info">
+  Agents tag the work in each stage with a `workflow_type` from [Workflow Types](/docs/getting-started/workflow-types): `bds-theming` for stages 1 and 5, `bds-patterns` for stages 3 and 4.
+</Callout>
