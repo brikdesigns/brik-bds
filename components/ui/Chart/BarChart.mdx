@@ -3,17 +3,17 @@ import { ComponentLinks } from '../../../.storybook/blocks/ComponentLinks';
 import * as Stories from './BarChart.stories';
 import { BarChart } from './BarChart';
 import { DonutChart } from './DonutChart';
-import { Card } from '../Card';
+import { Metric } from './Metric';
 import { Grid } from '../Grid';
 import { Stack } from '../Stack';
 
 export const BorderedDashboardDemo = () => (
   <Stack gap="lg">
     <Grid columns="auto-fit" minColumnWidth="160px" gap="lg">
-      <Card layout="metric" overline="Revenue" title="$143,800" detail="Last 6 months" />
-      <Card layout="metric" overline="Hours logged" title="1,240" detail="Last 90 days" />
-      <Card layout="metric" overline="Active engagements" title="14" detail="3 of 12 clients" />
-      <Card layout="metric" overline="Overdue invoices" title="4" detail="Of 57 this period" />
+      <Metric label="Revenue" value="$143,800" detail="Last 6 months" />
+      <Metric label="Hours logged" value="1,240" detail="Last 90 days" />
+      <Metric label="Active engagements" value="14" detail="3 of 12 clients" />
+      <Metric label="Overdue invoices" value="4" detail="Of 57 this period" />
     </Grid>
     <BarChart {...Stories.Default.args} bordered />
     <Grid columns="auto-fit" minColumnWidth="320px" gap="lg">
@@ -85,7 +85,7 @@ The width is the block's own, not the viewport's, so it follows the panel it sit
 
 ### Bordered
 
-`bordered` frames the chart as a panel with the fill, border, radius and padding of `Card layout="metric"`, so a chart and the KPI cards beside it share one edge; every chart in the family takes it, because it lives on `ChartFrame`. Set it on a dashboard; leave it off inside a `Card` or panel that already has a surface. Below: a KPI row of metric cards with one slot shape, a full-width bordered chart, and a grid of two bordered secondary charts.
+`bordered` frames the chart as a panel with the fill, border, radius and padding of `Metric`, so a chart and the KPI tiles beside it share one edge; every chart in the family takes it, because it lives on `ChartFrame`. Set it on a dashboard; leave it off inside a `Card` or panel that already has a surface. Below: a KPI row of metrics with one slot shape, a full-width bordered chart, and a grid of two bordered secondary charts.
 
 <Unstyled>
   <BorderedDashboardDemo />

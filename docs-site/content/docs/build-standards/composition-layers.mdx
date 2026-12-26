@@ -84,17 +84,17 @@ This keeps `CardImageLeft`, `CardStacked`, `CardHorizontal` from existing — th
 
 ## A stat is a block
 
-A stat (value + label, two slots, no border styling) is a **block**, not a container. The bare stat ships as the [`Stat`](/docs/components/stat) block. The bordered "stat tile" look is a Card holding the stat, which ships as `Card layout="metric"`.
+A stat (value + label, two slots, no border styling) is a **block**, not a container. The bare stat ships as the [`Stat`](/docs/components/stat) block. The bordered "stat tile" is a container holding that block, and it ships as the Charts [`Metric`](/docs/components/chart) component.
 
 ```tsx
 // Bare stat — the block
 <Stat value="75%" label="Of website credibility comes from design" />
 
-// Bordered stat tile
-<Card layout="metric" overline="Of website credibility comes from design" title="75%" />
+// Bordered stat tile — the container around the block
+<Metric label="Of website credibility comes from design" value="75%" />
 ```
 
-If you find yourself reaching for a `StatCard`, you're conflating block and container — compose a Card around the stat instead.
+The border belongs to the container, never to the block: `Stat` stays unframed, and `Metric` adds the surface.
 
 ## Control vs block and container
 

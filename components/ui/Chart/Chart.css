@@ -17,14 +17,51 @@
   color: var(--bds-text-primary);
 }
 
-/* Bordered panel (#3566) — the frame of `Card layout="metric"`: Card.css
-   `.bds-card--layout-metric` (fill, border), `.bds-card` (radius) and
-   `.bds-card__metric-inner` (padding), so a chart and a KPI card share one edge. */
+/* Bordered panel (#3566) — the frame of `Metric` (below): the same fill, border,
+   radius and padding, so a chart and a KPI tile share one edge. */
 .bds-chart--bordered {
   padding: var(--bds-padding-lg);
   background-color: var(--bds-surface-primary);
   border: var(--bds-border-width-md) solid var(--bds-border-muted);
   border-radius: var(--bds-border-radius-md);
+}
+
+/* Metric — the framed dashboard tile around one Stat. Surface values match
+   `.bds-chart--bordered` above; the tile is one flex row (content + action).
+   Top-aligned: a grid row stretches every tile to the tallest, and the
+   shorter tiles' content must sit at the top, not float centred. */
+.bds-metric {
+  display: flex;
+  gap: var(--bds-gap-md);
+  align-items: flex-start;
+  padding: var(--bds-padding-lg);
+  background-color: var(--bds-surface-primary);
+  border: var(--bds-border-width-md) solid var(--bds-border-muted);
+  border-radius: var(--bds-border-radius-md);
+  min-width: 0;
+}
+
+.bds-metric__content {
+  flex: 1 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bds-gap-sm);
+  min-width: 0;
+}
+
+/* Label / value / detail are Stat's slots (ADR-033); the tile only sets the
+   label to the larger tile-scale size. */
+.bds-metric .bds-stat__label {
+  font-size: var(--bds-body-lg);
+}
+
+.bds-metric__action {
+  /* Sizes to its content — the content slot takes the rest of the row. */
+  flex: 0 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 0;
 }
 
 /* Headline, KPI strip, aside + split (#3511). The split block is the size

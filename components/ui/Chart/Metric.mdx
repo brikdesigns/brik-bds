@@ -1,0 +1,53 @@
+import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks';
+import { ComponentLinks } from '../../../.storybook/blocks/ComponentLinks';
+import * as Stories from './Metric.stories';
+
+<Meta of={Stories} />
+
+# Metric
+
+<ComponentLinks slug="chart" name="Chart" />
+
+Metric is the framed dashboard tile for one big number: a `Stat` inside a bordered surface, with an optional trailing action. `Stat` is the unframed figure; use `Metric` when the number needs a tile of its own. See the [chart-selection guide](/?path=/docs/charts-overview--overview).
+
+## Default
+
+<Canvas of={Stories.Default} />
+
+## Patterns
+
+### With a trend
+
+`trend` takes `{ direction, delta }`: an arrow plus the pre-formatted change against a prior period.
+
+<Canvas of={Stories.WithTrend} />
+
+### With a Sparkline
+
+A Sparkline in `supplementary` is a glance at the recent trend behind the figure, never the period's only view. A number over a period that people need to read is a chart.
+
+<Canvas of={Stories.WithSparkline} />
+
+### With an action
+
+`action` takes one `primary` plus one `secondary`, or two `secondary`. It sizes to its content, so the label and detail do not wrap against it.
+
+<Canvas of={Stories.WithAction} />
+
+### KPI row
+
+Put tiles in a `Grid`. The grid stretches every tile to the tallest, and each tile keeps its content at the top.
+
+<Canvas of={Stories.KpiRow} />
+
+## Rules
+
+- Pre-format the value. The tile applies no numeric formatting.
+- Use `detail` or `description`, not both.
+- A tile holds no Badge. Stat's `meta` is not exposed.
+- There is no `media` slot. A tile with a leading glyph is a labelled selection, not a metric.
+- Inside a container that already has a surface, use `Stat`, not `Metric`. It would draw a double border.
+
+## Props
+
+<ArgTypes of={Stories} />

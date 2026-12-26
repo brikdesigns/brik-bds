@@ -4,10 +4,8 @@ import { Card, CardTitle, CardDescription, CardFooter } from './Card';
 import { Image } from '../Image';
 import { Logo } from '../Logo';
 import { Button } from '../Button';
-import { TextLink } from '../TextLink';
 import { Badge } from '../Badge';
 import { Tag } from '../Tag';
-import { Sparkline } from '../Chart';
 import { DateTime } from '../DateTime';
 import '../../../tokens/modes-borderradius.css';
 import { placeholderImage } from '../../../stories/_components/placeholderImage';
@@ -269,112 +267,6 @@ export const Control: Story = {
     onEnable: { action: 'enable', description: 'Renders "Enable" for `disabled`.' },
   },
   decorators: [controlDecorator],
-};
-
-/**
- * `layout="metric"` — compact stat card: `overline` label above a large
- * `title` value, optional `trend` and `action` (ADR-038; replaces
- * `preset="summary"`). Context-neutral — finance is only one use. Pre-format the
- * value; no numeric formatting is applied by the card. `trend` is a Control: set
- * `direction` to `up`, `down` or `flat`.
- *
- * @summary layout="metric" — compact stat card
- */
-export const Metric: Story = {
-  args: {
-    layout: 'metric',
-    overline: 'Q1 revenue',
-    title: '$48,250.75',
-    detail: 'Across 14 invoices',
-    trend: { direction: 'up', delta: '+12.4%' },
-    action: { primary: <TextLink href="#" size="sm">View details</TextLink> },
-  },
-  argTypes: {
-    variant: { table: { disable: true } },
-    padding: { table: { disable: true } },
-    interactive: { table: { disable: true } },
-    href: { table: { disable: true } },
-    serviceLine: { table: { disable: true } },
-    serviceLineInverse: { table: { disable: true } },
-    badge: { table: { disable: true } },
-    status: { table: { disable: true } },
-    meta: { table: { disable: true } },
-    trend: {
-      control: 'object',
-      description: '`{ direction: up | down | flat, delta }` — an arrow plus the pre-formatted change against a prior period.',
-    },
-    detail: {
-      control: 'text',
-      description: 'One line under the value, at most one figure. Use it or `description`, not both.',
-    },
-    supplementary: {
-      control: false,
-      description: 'One Sparkline, ProgressBar or Meter under the figure.',
-    },
-  },
-  decorators: [
-    (Story) => (
-      <div style={{ width: 320 }}>
-        <Story />
-      </div>
-    ),
-  ],
-};
-
-/**
- * `layout="metric"` with a `Sparkline` in `supplementary` — the dashboard KPI
- * tile (value, delta, trend line). The Sparkline fills the card's width and
- * needs an accessible `label`.
- *
- * @summary layout="metric" — with a Sparkline in supplementary
- */
-export const MetricWithSparkline: Story = {
-  args: {
-    layout: 'metric',
-    overline: 'Monthly recurring revenue',
-    title: '$48,250',
-    trend: { direction: 'up', delta: '+12.4%' },
-    supplementary: (
-      <Sparkline
-        label="Monthly recurring revenue, last 8 weeks"
-        data={[31, 34, 33, 38, 41, 40, 45, 48]}
-      />
-    ),
-  },
-  argTypes: Metric.argTypes,
-  decorators: Metric.decorators,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByRole('img', { name: 'Monthly recurring revenue, last 8 weeks' }),
-    ).toBeInTheDocument();
-  },
-};
-
-/**
- * A row of `layout="metric"` cards stretched to equal height by a grid (the
- * dashboard KPI row). Every card carries the same slots — overline, value,
- * detail — and only the first adds an `action`, so the row still shows that the
- * trailing `action` sizes to its content and the label and detail do not wrap
- * against it.
- *
- * @summary layout="metric" — uneven row (stretched, top-aligned)
- */
-export const MetricUnevenRow: Story = {
-  render: () => (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, width: 720 }}>
-      <Card
-        layout="metric"
-        overline="Collected this month"
-        title="$12,400"
-        detail="Across 14 invoices"
-        action={{ primary: <TextLink href="#" size="sm">View billing</TextLink> }}
-      />
-      <Card layout="metric" overline="Open projects" title="3" detail="1 due this week" />
-      <Card layout="metric" overline="Active clients" title="27" detail="3 onboarding" />
-    </div>
-  ),
-  parameters: { controls: { disable: true } },
 };
 
 /**

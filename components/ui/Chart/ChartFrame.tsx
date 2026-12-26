@@ -67,7 +67,7 @@ export interface ChartFrameProps
   tableMode?: ChartTableMode;
   /**
    * Paints the frame as a panel — the fill, border, radius and padding of
-   * `Card layout="metric"` — so a chart sits level with the KPI cards beside it.
+   * `Metric` — so a chart sits level with the KPI tiles beside it.
    * Default `false`. Leave it off inside a container that already has a surface.
    */
   bordered?: boolean;
