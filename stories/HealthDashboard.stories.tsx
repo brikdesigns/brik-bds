@@ -1,5 +1,6 @@
 import { useState, useEffect, type CSSProperties } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Card } from '../components/ui/Card';
 import { DashboardFrame, DashboardSection } from './_components/DashboardFrame';
 
 // ─── Types ──────────────────────────────────────────────────────────
@@ -77,10 +78,7 @@ const badge = (pass: boolean): CSSProperties => ({
 function MetricCard({ value, label, status }: { value: string; label: string; status?: 'good' | 'warn' | 'bad' }) {
   const color = status === 'good' ? 'var(--bds-color-system-green-500)' : status === 'bad' ? 'var(--bds-color-system-red-500)' : 'var(--bds-text-primary)';
   return (
-    <div style={card}>
-      <div style={{ ...metric, color }}>{value}</div>
-      <div style={metricLabel}>{label}</div>
-    </div>
+    <Card layout="metric" overline={label} title={<span style={{ color }}>{value}</span>} />
   );
 }
 
