@@ -7,7 +7,7 @@ import { Badge } from '../Badge/Badge';
 
 {/* Axis comparisons — appearance / color / size / density. Docs-local, not story
     exports: each axis is a Control on Default, and a side-by-side gallery is
-    an MDX concern (#1489). Same rationale as BadgeTagAlignmentDemo below. */}
+    an MDX concern. Same rationale as BadgeTagAlignmentDemo below. */}
 export const AxisRow = ({ children }) => (
   <div style={{ display: 'flex', gap: 'var(--bds-gap-md)', flexWrap: 'wrap', alignItems: 'center' }}>{children}</div>
 );
@@ -103,7 +103,7 @@ Tags are an indicator used to express types and categories (nouns) — industry,
 
 **Breaking in 0.222.** The old `subtle` (transparent + border) is now `outline`, and the old `muted` (quiet neutral fill) is now `subtle`. `muted` is removed. Migrate with `scripts/codemod-tag-appearance.mjs`; run it once, never twice.
 
-**Service color:** Tag has no service-color axis. A Brik service-line category, or any glyph that should sit on a service fill, is a `ServiceTag`, using its `icon` prop for a custom glyph (#2417).
+**Service color:** Tag has no service-color axis. A Brik service-line category, or any glyph that should sit on a service fill, is a `ServiceTag`, using its `icon` prop for a custom glyph.
 
 Below: appearance, color, sizes, and density — axes where a side-by-side comparison is clearer than toggling Controls.
 
@@ -153,3 +153,6 @@ An indicator is one line and never wider than its container. A label that does n
 
 <ArgTypes of={Stories} />
 
+## Notes
+
+> **Note** — Service-colored glyphs belong to `ServiceTag` — [brik-bds#2417](https://github.com/brikdesigns/brik-bds/issues/2417).

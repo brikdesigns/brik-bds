@@ -23,7 +23,7 @@ Headings, paragraphs, lists, and `hr` together, spaced by adjacency:
 | Adjacent elements | Gap |
 |---|---|
 | Heading, then paragraph | Medium |
-| Paragraph, then paragraph | Wide ([ADR-023](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-023-content-blocks-and-prose-rhythm.md) §3) |
+| Paragraph, then paragraph | Wide |
 | Heading after a paragraph or list | Largest step (`--bds-gap-xl`) |
 | List after a paragraph or heading | Medium |
 | Between list items | Small |
@@ -44,3 +44,7 @@ The medium heading→paragraph gap and the wide paragraph→paragraph gap keep t
 ## Props
 
 <ArgTypes of={Stories} />
+
+## Notes
+
+> **Note** — The width per rhythm follows [ADR-023 §3](../../../docs/adrs/ADR-023-content-blocks-and-prose-rhythm.md).

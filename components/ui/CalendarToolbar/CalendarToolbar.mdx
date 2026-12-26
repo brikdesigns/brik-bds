@@ -26,7 +26,7 @@ A calendar toolbar steps through time and narrows what the calendar shows. It ow
 - **Inputs are exactly as tall as the buttons.** Every control takes the toolbar's `size` (default `sm`, 32px): the icon buttons, Today, each `Select`, and the segmented view switch. Children without a `size` of their own inherit it.
 - **Navigation is secondary, not ghost.** Previous and Next are icon-only secondary buttons with `aria-label`s; Today is a secondary text button.
 - **The view switch is a `SegmentedControl`** (Month / Week), on the right after the filters.
-- **Same collapse as FilterBar.** Below ~600px of its own width (ADR-019) the filters fold into a `Filters (N)` popover; navigation, title and the view switch stay.
+- **Same collapse as FilterBar.** Below ~600px of its own width the filters fold into a `Filters (N)` popover; navigation, title and the view switch stay.
 
 <Canvas of={Stories.Collapsed} />
 
@@ -59,3 +59,5 @@ With no filter children the view switch takes the flush-right slot.
 > **Note** — The title carries `aria-live="polite"`, so stepping to a new period is announced. Previous and Next are named by `prevLabel` / `nextLabel` ("Previous period" is a good override); the view switch is a labelled radiogroup (`viewLabel`).
 
 > **Note** — Heights are asserted in the `InteractionTestOneRowSameHeight` story by measuring the rendered controls, not by reading CSS. `SegmentedControl`'s own height is content-driven, so the toolbar pins it to the control height.
+
+> **Note** — The own-width collapse follows [ADR-019](../../../docs/adrs/ADR-019-own-width-responsive-primitives.md).

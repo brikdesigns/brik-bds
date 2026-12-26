@@ -18,7 +18,7 @@ For mutually-exclusive option toolbars (Day / Week / Month), use [`SegmentedCont
 
 ## Variants
 
-ButtonGroup has no semantic-variant prop — composition shapes are demonstrated via children + the `align` Control. See [ADR-010 §components without a variant axis](../../../docs/adrs/ADR-010-storybook-axes-of-information.md) for the framework.
+ButtonGroup has no semantic-variant prop — composition shapes are demonstrated via children + the `align` Control.
 
 ### Default
 
@@ -53,7 +53,7 @@ A group shows at most **3 buttons, primary included** (`maxVisible`, default 3).
 
 <Canvas of={Stories.ActionBar} />
 
-Modal and sheet bottom rows follow the platform convention: **primary action far right, secondary action to its left**. `align="end"` with `[Cancel, Save]` order achieves this — matches macOS HIG, Material, Carbon, and Brik's design library. **Closes [#617](https://github.com/brikdesigns/brik-bds/issues/617).**
+Modal and sheet bottom rows follow the platform convention: **primary action far right, secondary action to its left**. `align="end"` with `[Cancel, Save]` order achieves this — matches macOS HIG, Material, Carbon, and Brik's design library.
 
 ## Props
 

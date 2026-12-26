@@ -16,7 +16,7 @@ Lottie-react wrapper for animated UI icon states. Consumers source Lottie JSON f
 
 ## Variants
 
-AnimatedIcon has no semantic-variant axis — every prop (`trigger`, `size`, `loop`, `label`) is a Control on the canvas above. Per [ADR-010 §components without a variant axis](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-010-storybook-axes-of-information.md), the `trigger` enum (`loop` / `hover` / `click` / `once`) lives in Controls rather than as separate stories because at-rest snapshots are visually identical across modes — trigger differences only manifest in motion.
+AnimatedIcon has no semantic-variant axis — every prop (`trigger`, `size`, `loop`, `label`) is a Control on the canvas above. The `trigger` enum (`loop` / `hover` / `click` / `once`) lives in Controls rather than as separate stories because at-rest snapshots are visually identical across modes — trigger differences only manifest in motion.
 
 <Canvas of={Stories.Default} />
 
