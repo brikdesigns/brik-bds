@@ -1,6 +1,7 @@
 import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks';
 import { ComponentLinks } from '../../../.storybook/blocks/ComponentLinks';
 import * as Stories from './Card.stories';
+import { Card } from './Card';
 
 <Meta of={Stories} />
 
@@ -31,6 +32,16 @@ Cycle `variant` in the Controls panel on the story above — it is a fill/border
 - `borderless` — transparent fill, no border, no shadow. Use for cards placed on a colored surface (service-tier or brand-image background) where the `outlined` border ring reads as visual noise. The card inherits the parent surface rather than forcing its own.
 
 The default shape takes `serviceLine` / `serviceLineInverse` too, exactly as the `stack`, `row`, and `pricing` layouts do: `serviceLine` sets the `--bds-surface-service-{line}-light` tint wash, and `serviceLineInverse` swaps it for the theme-flipping `-inverse` surface. Both set only the fill, so the `variant` border stays — never hand-set `backgroundColor` for either.
+
+Both `serviceLineInverse` values for every service line — switch the toolbar theme to dark to see `inverse` flip from white to the deep hue while `light` stays a tint wash. Set the pair live in the Controls panel on the `Stack` story.
+
+<div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 240px)', gap: 16, margin: '16px 0' }}>
+  {['brand', 'marketing', 'information', 'product', 'back-office'].flatMap((line) =>
+    ['light', 'inverse'].map((tone) => (
+      <Card key={`${line}-${tone}`} layout="stack" serviceLine={line} serviceLineInverse={tone === 'inverse'} title={`${line} · ${tone}`} />
+    )),
+  )}
+</div>
 
 ### Leading media (avatar / image / logo)
 
@@ -81,9 +92,7 @@ Cycle it in the Controls panel on the story above.
 
 **Indicators vs actions** — an indicator goes in `status`, never in `action`. `action` is for a button or link the user can press; a Badge there reads as a control.
 
-<Canvas of={Stories.RowStatusMeta} />
-
-<Canvas of={Stories.StackStatusMeta} />
+Set `status` and `meta` with the radios in the Controls panel on the `Row` story above and on the `Stack` story.
 
 ### Button emphasis on a card
 
@@ -110,15 +119,13 @@ The classification the portal applies before any card is written. It composes di
 
 ### Metric layout
 
-`layout="metric"` — compact stat card: an `overline` label above a large `title` value, with an optional trailing `action`. Context-neutral — a revenue figure, an active-user count, a storage total. Pre-format the value; the card applies no numeric formatting.
+`layout="metric"` — compact stat card: an `overline` label above a large `title` value, with an optional trailing `action`. Context-neutral — a revenue figure, an active-user count, a storage total. Pre-format the value; the card applies no numeric formatting. Set `trend` in the Controls panel — `direction` is `up`, `down` or `flat`.
 
 <Canvas of={Stories.Metric} />
 
 Two optional slots extend `metric` for a labelled selection (the shape the removed `ProductSummaryCard` component folded into, ADR-038 §4): `media` renders a leading glyph (e.g. a `<ServiceTag>`) beside the stat, and `detail` renders a secondary line below the value (e.g. `price • frequency`). Both are additive — a plain stat omits them.
 
 Inside, `metric` renders a Stat (`order="label-first"`): `overline` is its label, `title` its value, `detail` its detail line. Three more optional slots pass straight through to Stat: `trend` (`{ direction, delta }` — an arrow plus the pre-formatted change against a prior period), `supplementary` (a slot under the figure, e.g. a `Sparkline`) and `description` (context for the figure, clamped to two lines). Stat's `meta` is not exposed: a stat card holds no Badge (see the Stat card standard in the Card docs).
-
-<Canvas of={Stories.MetricWithTrend} />
 
 <Canvas of={Stories.MetricWithSparkline} />
 
@@ -148,25 +155,7 @@ Actions render in a `ButtonGroup`, driven by status:
 
 <Canvas of={Stories.Control} />
 
-**Not configured** — one "Setup" button, no stamp.
-
-<Canvas of={Stories.ControlNotConfigured} />
-
-**Connected** — linked, no data read yet; the stamp records who connected it.
-
-<Canvas of={Stories.ControlConnected} />
-
-**Error** — Retry first.
-
-<Canvas of={Stories.ControlError} />
-
-**Disabled** — muted, one "Enable" action.
-
-<Canvas of={Stories.ControlDisabled} />
-
-**Read-only** — one "Manage on profile" link.
-
-<Canvas of={Stories.ControlReadOnly} />
+Cycle `connectionStatus` in the Controls panel to see each state: **not-configured** shows one "Setup" button and no stamp, **connected** records who connected it, **failed** puts "Retry" first, **disabled** mutes the card with one "Enable" action. Turn on `readOnly` for the single "Manage on profile" link.
 
 ## Props
 
