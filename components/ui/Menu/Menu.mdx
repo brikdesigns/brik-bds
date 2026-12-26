@@ -32,7 +32,7 @@ Set `content` on a `MenuItemData` to render a custom node — e.g. a line-colore
 
 ### Search
 
-Pass `search` to add a lookup field to a long list (ADR-049 lookup mode). The field appears once the item count is greater than `search.threshold` (default `8`; `0` always shows it), so a short list never shows it. It leads the panel, takes focus when the menu opens, and matches the item `label` case-insensitively — not the `description` — and a group with no matching items is dropped.
+Pass `search` to add a lookup field to a long list. The field appears once the item count is greater than `search.threshold` (default `8`; `0` always shows it), so a short list never shows it. It leads the panel, takes focus when the menu opens, and matches the item `label` case-insensitively — not the `description` — and a group with no matching items is dropped.
 
 <Canvas of={Stories.WithSearch} />
 
@@ -85,3 +85,7 @@ Pass `description?: string` on a `MenuItemData` to render a second-line descript
 ## Props
 
 <ArgTypes of={Stories} />
+
+## Notes
+
+> **Note** — `search` is the lookup mode of [ADR-049](../../../docs/adrs/ADR-049-search-modes-filter-lookup-global.md).

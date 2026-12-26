@@ -74,9 +74,9 @@ export const FixedWidthAlignment = () => (
 
 <ComponentLinks slug="icons" />
 
-A browsable **catalog** of the BDS icon vocabulary, not a component — this page exports nothing (`components/ui/Icons/index.ts` is `export {}`). Every grid below is *derived* from the exports of `components/icons.ts` and rendered through the [`Icon`](/docs/components/icons) atom, so it shows the default `outline-bold` weight a consumer actually gets and cannot drift out of date (#2628).
+A browsable **catalog** of the BDS icon vocabulary, not a component — this page exports nothing (`components/ui/Icons/index.ts` is `export {}`). Every grid below is *derived* from the exports of `components/icons.ts` and rendered through the [`Icon`](/docs/components/icons) atom, so it shows the default `outline-bold` weight a consumer actually gets and cannot drift out of date.
 
-**Which import you reach for depends on where you are.** The flat name constants are internal to BDS source — `components/index.ts` re-exports only the semantic `ACTION_ICONS` set, deliberately ([#1127](https://github.com/brikdesigns/brik-bds/issues/1127)). Inside this repo, `import { House } from '../../icons'`; from a consuming app, pass the `ph:*` string to `<Icon>` or import `ACTION_ICONS` from `@brikdesigns/bds`. There is no `@brikdesigns/bds/icons` subpath.
+**Which import you reach for depends on where you are.** The flat name constants are internal to BDS source — `components/index.ts` re-exports only the semantic `ACTION_ICONS` set, deliberately. Inside this repo, `import { House } from '../../icons'`; from a consuming app, pass the `ph:*` string to `<Icon>` or import `ACTION_ICONS` from `@brikdesigns/bds`. There is no `@brikdesigns/bds/icons` subpath.
 
 Each card names the constant, the `ph:*` string behind it, and whether the glyph resolves **offline** — present in the bundled subset (`npm run gen:icons`) at the weight the atom paints — or falls through to a runtime Iconify **CDN** fetch.
 
@@ -120,7 +120,7 @@ The drift bucket. A constant in `icons.ts` with no home in `ICON_SECTIONS` rende
 
 ### Sizing
 
-`fontSize` drives the glyph — the scale below is the same axis a Control would expose, shown side by side because comparing sizes is the point (rule 5, #1489).
+`fontSize` drives the glyph — the scale below is the same axis a Control would expose, shown side by side because comparing sizes is the point.
 
 <Canvas>
   <SizeScale />
@@ -139,3 +139,7 @@ Pass an explicit `width` (not `fontSize`) when icons head a vertical list: a fix
 ## Props
 
 <ArgTypes of={Stories} />
+
+## Notes
+
+> **Note** — The flat name constants stay internal by decision in [brik-bds#1127](https://github.com/brikdesigns/brik-bds/issues/1127); the catalog replaced the standalone `Bundled set` gallery in [brik-bds#2628](https://github.com/brikdesigns/brik-bds/issues/2628).

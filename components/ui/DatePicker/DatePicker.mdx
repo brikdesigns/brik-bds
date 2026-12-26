@@ -22,7 +22,7 @@ Themed date picker for forms: a trigger button that opens a calendar popover for
 
 `precision="month"` (default `'day'`) swaps the day grid for a 12-month grid with year navigation — no day-of-week header, no day grid. Selecting a month calls `onChange` with a `Date` snapped to the first of that month (day `1`, time zeroed); the trigger label formats as `"<Month> <Year>"`. `minDate`/`maxDate` gate at month granularity — a month is disabled only when its entire span falls outside the range.
 
-All other variation (size, label, helper text, error, disabled state) is exposed via Controls on the canvas above rather than a dedicated story. See [ADR-010 §components without a variant axis](../../../docs/adrs/ADR-010-storybook-axes-of-information.md) for the framework.
+All other variation (size, label, helper text, error, disabled state) is exposed via Controls on the canvas above rather than a dedicated story.
 
 - **`sm`** — 32px trigger height, 14px body
 - **`md`** — 40px trigger height, 16px body (default)

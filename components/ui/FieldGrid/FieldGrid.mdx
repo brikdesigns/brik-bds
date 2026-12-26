@@ -16,7 +16,7 @@ Equal-column grid for laying out `Field` components side by side. Accepts any ch
 
 ## Variants
 
-FieldGrid has no semantic-variant axis — all variation (column count, gap size) is exposed via Controls on the canvas above. See [ADR-010 §components without a variant axis](../../../docs/adrs/ADR-010-storybook-axes-of-information.md) for the framework.
+FieldGrid has no semantic-variant axis — all variation (column count, gap size) is exposed via Controls on the canvas above.
 
 <Canvas of={Stories.Default} />
 
@@ -64,3 +64,7 @@ A `Field` with `span="full"` takes every column at every width. Use it for a lon
 ## Props
 
 <ArgTypes of={Stories} />
+
+## Notes
+
+> **Note** — Variation without a semantic axis lives in Controls, not stories — see [ADR-010 § components without a variant axis](../../../docs/adrs/ADR-010-storybook-axes-of-information.md).

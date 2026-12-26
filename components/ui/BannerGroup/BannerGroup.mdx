@@ -6,7 +6,7 @@ import { Banner } from '../Banner';
 import { Button } from '../Button';
 
 {/* Gap comparison — docs-local, not a story export: `gap` is a Control on
-    Default, and side-by-side galleries are an MDX concern (#1489). */}
+    Default, and side-by-side galleries are an MDX concern. */}
 export const GapScale = () => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--bds-gap-xl)' }}>
     <BannerGroup gap="sm">
@@ -25,7 +25,7 @@ export const GapScale = () => (
 );
 
 {/* Usage compositions — caller conventions (severity order, per-entity alert
-    lists), not BannerGroup API exercises. Docs-local per #2499 / Rule 4. */}
+    lists), not BannerGroup API exercises. Docs-local by the story-shape rule. */}
 export const SeverityOrderDemo = () => (
   <BannerGroup>
     <Banner

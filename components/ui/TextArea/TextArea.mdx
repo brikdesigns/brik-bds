@@ -16,7 +16,7 @@ Themed multi-line text input with optional label, helper text, error state, and 
 
 ## Variants
 
-TextArea has no semantic-variant axis — all variation (size, rows, resize mode, error, disabled, helper text) is exposed via Controls on the canvas above. See [ADR-010 §components without a variant axis](../../../docs/adrs/ADR-010-storybook-axes-of-information.md) for the framework.
+TextArea has no semantic-variant axis — all variation (size, rows, resize mode, error, disabled, helper text) is exposed via Controls on the canvas above.
 
 <Canvas of={Stories.Default} />
 
@@ -38,3 +38,5 @@ Resize modes:
 ## Notes
 
 > **Note** — An accessible name is required and type-enforced: pass `label` (visible), `aria-label`, or `aria-labelledby`. Omitting all three is a type error. The name is applied to the textarea.
+
+> **Note** — Variation without a semantic axis lives in Controls, not stories — see [ADR-010 § components without a variant axis](../../../docs/adrs/ADR-010-storybook-axes-of-information.md).
