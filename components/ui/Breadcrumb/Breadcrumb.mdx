@@ -109,12 +109,7 @@ and [accessibility](https://www.carbondesignsystem.com/components/breadcrumb/acc
 
 ### Sibling-record switcher
 
-Pass two or more `options` (plus a `switchLabel`) to render a caret after the
-trail. It opens a menu of sibling records — another service in the same line,
-another project on the same client — so users jump between them without
-navigating back to an index. Fewer than two options renders no caret, and the
-trail stays a plain breadcrumb. `onNavigate` routes the selection client-side;
-without it BDS does a full-page navigation.
+Pass two or more `options` (plus a `switchLabel`) to render a caret after the trail. It opens a menu of sibling records — another service in the same line, another project on the same client — so users jump between them without navigating back to an index. Fewer than two options renders a plain trail with no caret, and `onNavigate` routes the selection client-side (without it BDS does a full-page navigation).
 
 <Canvas of={Stories.WithSwitcher} />
 
@@ -141,9 +136,9 @@ per-crumb `switcher` alike:
   next step.
 - **Filters** — pass `filters` (`{ id, label, facet, value }`) to render
   `FilterToggle`s, off by default. Turning one on keeps only options whose
-  `facets[facet] === value`; the `current` option always stays visible. Give
-  options a `facets` record to match against. Filtering is client-side — BDS
-  fetches nothing.
+  `facets[facet] === value`, so give options a `facets` record to match
+  against; the `current` option always stays visible. Filtering is
+  client-side — BDS fetches nothing.
 - **Scope label** — `scopeLabel` names the list above it, e.g. "Clients with
   Online Business Listings".
 
@@ -173,11 +168,7 @@ separators take the matching service color through the
 
 ### Derive the trail from the nav
 
-Declare the nav once as a `NavSection`, then derive both the `SubNavigation`
-items and the breadcrumb from it. The trail is `Section / Item`; the item is
-picked by longest path-prefix, so a detail page under `/settings/services/42`
-still resolves to `Settings / Services`. Pass `trailing` for a record crumb on a
-detail page. When nothing matches it returns `[]`.
+Declare the nav once as a `NavSection`, then derive both the `SubNavigation` items and the breadcrumb from it. The trail is `Section / Item`; the item is picked by longest path-prefix, so a detail page under `/settings/services/42` still resolves to `Settings / Services`. Pass `trailing` for a record crumb on a detail page; when nothing matches, the derived trail is `[]`.
 
 ```tsx
 import {

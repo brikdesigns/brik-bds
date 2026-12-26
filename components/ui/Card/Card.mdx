@@ -34,17 +34,32 @@ The default shape takes `serviceLine` / `serviceLineInverse` too, exactly as the
 
 ### Leading media (avatar / image / logo)
 
-The default shape takes an optional `media` prop that turns the card into a horizontal "media object" — an `Avatar`, a square 1:1 `Image`, or a bundled `Logo` on the left, with `children` stacked to the right. Pass exactly one of `media={{ avatar: {…} }}`, `media={{ image: {…} }}`, or `media={{ logo: { set, name } }}`. All size to the shared Avatar scale (`sm` 32px, `md` 40px, `lg` 48px, `xl` 64px) so they read at the same footprint. The avatar falls back to initials from `name` and can carry a presence `status`; the image takes `fit` (`contain` for artwork, `cover` for photos); the logo renders a full-color third-party / client brand mark. Mirrors the `TableAvatarCell` / `TableImageCell` / `TableLogoCell` media cells.
+The default shape takes an optional `media` prop that turns the card into a horizontal "media object" — an `Avatar`, a square 1:1 `Image`, or a bundled `Logo` on the left, with `children` stacked to the right. Pass exactly one of `media={{ avatar: {…} }}`, `media={{ image: {…} }}`, or `media={{ logo: { set, name } }}`.
+
+All three size to the shared Avatar scale (`sm` 32px, `md` 40px, `lg` 48px, `xl` 64px) so they read at the same footprint:
+
+- The avatar falls back to initials from `name` and can carry a presence `status`.
+- The image takes `fit` (`contain` for artwork, `cover` for photos).
+- The logo renders a full-color third-party / client brand mark.
+
+They mirror the `TableAvatarCell` / `TableImageCell` / `TableLogoCell` media cells.
 
 Which of the three renders is content, not a semantic axis — set `media` in the Controls panel on the story above rather than reaching for a per-media story.
 
 ### Stack layout
 
-`layout="stack"` — vertical content card and the malleable `CardGrid` cell. Optional top `media`, an `overline` eyebrow, `title`, a `children` body, and a bottom-anchored `action`. All slots are optional so one arrangement serves any content type — service, blog post, customer story, property listing, team bio. `variant` / `serviceLine` set the surface for a cell on a colored grid; `serviceLineInverse` swaps the tint `-light` wash for the theme-flipping `--bds-surface-service-{line}-inverse` surface (white in light, deep hue in dark) — never hand-set `backgroundColor` for it.
+`layout="stack"` — vertical content card and the malleable `CardGrid` cell. Optional top `media`, an `overline` eyebrow, `title`, a `children` body, and a bottom-anchored `action`. All slots are optional so one arrangement serves any content type — service, blog post, customer story, property listing, team bio.
+
+`variant` / `serviceLine` set the surface for a cell on a colored grid; `serviceLineInverse` swaps the tint `-light` wash for the theme-flipping `--bds-surface-service-{line}-inverse` surface (white in light, deep hue in dark) — never hand-set `backgroundColor` for it.
 
 <Canvas of={Stories.Stack} />
 
-The `mediaTreatment` prop controls how the `media` slot relates to the card edge. `flush` (default) bleeds the media to the edge and pads only the body (`--bds-padding-lg`) — the blog/story/product-grid look. `inset` frames the media and body together in a single `--bds-padding-huge` inset — the service-card "card-vertical" look. Cycle it in the Controls panel on the story above.
+The `mediaTreatment` prop controls how the `media` slot relates to the card edge:
+
+- `flush` (default) bleeds the media to the edge and pads only the body (`--bds-padding-lg`) — the blog/story/product-grid look.
+- `inset` frames the media and body together in a single `--bds-padding-huge` inset — the service-card "card-vertical" look.
+
+Cycle it in the Controls panel on the story above.
 
 ### Pricing layout
 
@@ -56,13 +71,13 @@ The `mediaTreatment` prop controls how the `media` slot relates to the card edge
 
 ### Row layout
 
-`layout="row"` — horizontal content card: `media` on the left, the text column (`overline`, `title`, `children` body, `action`) on the right. Use for single-row sections where a vertical layout wastes horizontal space: Related Customer Story, Recommended Add-On, featured plan. Toggle `imageWidth` between `sm` (25%), `md` (35%, default), and `lg` (50%) — or pass a CSS length / percentage. Collapses to a vertical stack at ≤ 640px.
+`layout="row"` — horizontal content card: `media` on the left, the text column (`overline`, `title`, `children` body, `action`) on the right. Use for single-row sections where a vertical layout wastes horizontal space: Related Customer Story, Recommended Add-On, featured plan. Toggle `imageWidth` between `sm` (25%), `md` (35%, default), and `lg` (50%) — or pass a CSS length / percentage; the card collapses to a vertical stack at ≤ 640px.
 
 <Canvas of={Stories.Row} />
 
 #### Status and meta (`stack` and `row`)
 
-`status` is a trailing indicator (a `Badge`, `Tag`, or `Dot`) and `meta` is a short fact line under the body (a `DateTime` or one fact). Neither renders an element when omitted. On `row`, `status` takes a trailing column (`bds-card__row-status`) and `meta` sits under the body (`bds-card__row-meta`); on `stack` they render as `bds-card__stack-status` / `bds-card__stack-meta`. `badge` stays the media-corner overlay on `stack`.
+`status` is a trailing indicator (a `Badge`, `Tag`, or `Dot`) and `meta` is a short fact line under the body (a `DateTime` or one fact); neither renders an element when omitted. On `row`, `status` takes a trailing column (`bds-card__row-status`) and `meta` sits under the body (`bds-card__row-meta`); on `stack` they render as `bds-card__stack-status` / `bds-card__stack-meta`. `badge` stays the media-corner overlay on `stack`.
 
 **Indicators vs actions** — an indicator goes in `status`, never in `action`. `action` is for a button or link the user can press; a Badge there reads as a control.
 
@@ -121,7 +136,15 @@ Inside, `metric` renders a Stat (`order="label-first"`): `overline` is its label
 
 `layout="control"` — settings / integration row. Leading `media` (logo) + `title` / `description` on the left, (`connectionStatus` indicator + `action`) on the right. Use `actionAlign="top"` for long descriptions where the action should anchor to the upper-right corner.
 
-`connectionStatus` accepts exactly `not-configured | connected | synced | failed | disabled` (`disabled` = Brik switched the source off: the card mutes and shows one "Enable" action). Retired `linked` / `syncing` / `negative` still map onto `connected` / `connected` / `failed` for one minor. `stamp` (`{ kind, at, actor? }`, `at` an ISO 8601 timestamp) replaces `lastSynced` and renders through `DateTime`. Actions render in a `ButtonGroup`, driven by status: `onSetup` → "Setup" (not-configured), `onRetry` → "Retry" before `action` (failed), `onEnable` → "Enable" (disabled). `readOnly` + `manageHref` replace every action with one "Manage on profile" link.
+`connectionStatus` accepts exactly `not-configured | connected | synced | failed | disabled` (`disabled` = Brik switched the source off: the card mutes and shows one "Enable" action). Retired `linked` / `syncing` / `negative` still map onto `connected` / `connected` / `failed` for one minor. `stamp` (`{ kind, at, actor? }`, `at` an ISO 8601 timestamp) replaces `lastSynced` and renders through `DateTime`.
+
+Actions render in a `ButtonGroup`, driven by status:
+
+- `onSetup` → "Setup" (not-configured)
+- `onRetry` → "Retry" before `action` (failed)
+- `onEnable` → "Enable" (disabled)
+
+`readOnly` + `manageHref` replace every action with one "Manage on profile" link.
 
 <Canvas of={Stories.Control} />
 
@@ -129,7 +152,7 @@ Inside, `metric` renders a Stat (`order="label-first"`): `overline` is its label
 
 <Canvas of={Stories.ControlNotConfigured} />
 
-**Connected**
+**Connected** — linked, no data read yet; the stamp records who connected it.
 
 <Canvas of={Stories.ControlConnected} />
 
