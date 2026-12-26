@@ -381,6 +381,7 @@ const DOC_NAME_ALLOWLIST = new Map([
   ['AlertBanner', 'retired: removed in #725, shown as the "Before" in the Banner migration'],
   ['ServiceBadge', 'retired: removed in #572, shown as the "Old" in the ServiceTag migration'],
   ['EmailInput', 'retired: removed per ADR-004, shown in the TextInput migration'],
+  ['CardControl', 'retired: removed in #3734, shown as the "Before" in the Card layout="control" migration'],
   // placeholder — a consumer's own component standing in for app content.
   ['App', 'placeholder: the consumer app root'],
   ['ClientBody', 'placeholder: consumer page body'],

@@ -24,7 +24,6 @@ export * from './Calendar';
 export * from './CalendarToolbar';
 export * from './ButtonGroup';
 export * from './Card';
-export * from './CardControl';
 export * from './AddableCatalogList';
 export * from './CardList';
 export * from './CardTestimonial';
