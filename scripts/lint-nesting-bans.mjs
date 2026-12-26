@@ -59,7 +59,7 @@ export const OUT_OF_SCOPE = [
   { doc: 'docs-site/content/docs/components/tooltip.mdx', phrase: "Don't nest interactive content in a Tooltip", why: 'the trigger is the child; content is a prop' },
   { doc: 'docs-site/content/docs/build-standards/page-archetypes/profile.mdx', phrase: "Don't nest a `TabBar` inside a tab panel", why: 'tab-panel membership is runtime' },
   { doc: 'docs-site/content/docs/build-standards/page-archetypes/section-hub.mdx', phrase: "Don't nest a second `TabBar` under the header tabs", why: 'header tabs are a PageHeader prop, not JSX nesting' },
-  { doc: 'docs-site/content/docs/build-standards/composition-layers.mdx', phrase: 'tabs never nest inside tabs', why: 'tab-panel membership is runtime' },
+  { doc: 'docs-site/content/docs/build-standards/page-chrome-placement.mdx', phrase: 'tabs never nest inside tabs', why: 'tab-panel membership is runtime' },
   { doc: 'docs-site/content/docs/build-standards/status-and-events.mdx', phrase: 'never nests a list component', why: 'entry content is a prop, not JSX nesting' },
   { doc: 'docs-site/content/docs/components/activity-timeline.mdx', phrase: 'an entry never nests a list', why: 'cross-reference to status-and-events (entry content is a prop)' },
   { doc: 'docs-site/content/docs/components/status-list.mdx', phrase: 'It never nests inside an `ActivityTimeline` entry', why: 'cross-reference to status-and-events (entry content is a prop)' },
