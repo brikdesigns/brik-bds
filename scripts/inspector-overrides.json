@@ -216,9 +216,6 @@
     "Popover": {
       "introduced_in": "0.1.3"
     },
-    "PricingCard": {
-      "introduced_in": "0.1.3"
-    },
     "ProgressBar": {
       "introduced_in": "0.1.3"
     },
