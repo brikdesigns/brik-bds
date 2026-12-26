@@ -523,6 +523,18 @@
         "components/ui/Sheet/Sheet.css"
       ]
     },
+    "--bds-file-card-preview-height": {
+      "kind": "runtime",
+      "readBy": [
+        "file-card"
+      ],
+      "readIn": [
+        "components/ui/FileCard/FileCard.css"
+      ],
+      "setIn": [
+        "components/ui/FileCard/FileCard.tsx"
+      ]
+    },
     "--bds-filter-bar-panel-min-width": {
       "kind": "knob",
       "readBy": [
