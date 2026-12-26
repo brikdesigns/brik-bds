@@ -95,13 +95,13 @@ export interface InteractiveListItemProps
  * Use for "row that drills into something" — clicking a member opens
  * their profile sheet, clicking an activity item opens the related
  * task, clicking a persona switches the dev session. Distinct from
- * `CardControl` (which is a settings card with a switch / button as
+ * `Card layout="control"` (which is a settings card with a switch / button as
  * its trailing action — the card itself is *not* the click target).
  *
  * Renders as `<button type="button">` for proper a11y — native focus
  * ring, native `Space` / `Enter` activation, native `disabled`. Don't
  * nest interactive elements inside the slots; if the trailing slot
- * needs to be its own click target, use `CardControl` instead.
+ * needs to be its own click target, use `Card layout="control"` instead.
  *
  * Inside a `RadioGroup` (pick one) or `CheckboxGroup` (pick many), give the
  * row a `value`: it renders as a `<label>` wrapping a visually hidden native

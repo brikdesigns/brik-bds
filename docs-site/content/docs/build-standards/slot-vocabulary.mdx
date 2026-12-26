@@ -69,7 +69,7 @@ When a design has a quoted testimonial, inline alert, or highlighted aside, **th
 | Pull-quote with attribution | `Testimonial` | `__quote` / `__quote-cite` / `__quote-text` |
 | Inline alert / status callout | `Banner tone="warning\|error\|information"` | `__alert` / `__notice` |
 | Decorative full-bleed callout | `Banner` | `__banner` / `__callout-strip` |
-| Highlighted plan or pricing tile | `Card`, `PricingCard` | `__plan-callout` / `__pricing-aside` |
+| Highlighted plan or pricing tile | `Card` (`layout="pricing"`) | `__plan-callout` / `__pricing-aside` |
 | Aspect-locked image | `Frame` | hardcoded `aspect-ratio` + bare `<img>` |
 
 There is no `Callout` component in BDS. If a design spec says "callout," map to one of the rows above.

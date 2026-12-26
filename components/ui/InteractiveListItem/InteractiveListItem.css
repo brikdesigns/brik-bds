@@ -6,7 +6,7 @@
      <label> wrapping a visually hidden native input instead (ADR-045); the
      same classes style both roots.
 
-     Distinct from CardControl (which is a settings card whose trailing
+     Distinct from Card layout="control" (which is a settings card whose trailing
      action is the click target, not the card). Use this when the row
      itself drills into something.
   ───────────────────────────────────────────────────────────────── */
