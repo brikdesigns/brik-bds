@@ -65,6 +65,25 @@ Concepts (see `engine/concepts.mjs`):
 
 Service lines: `marketing` (green), `back-office` (orange).
 
+## Finishing a Recraft scene
+
+The two blog heroes in `examples/` are Recraft vector scenes finished by
+`engine/finish.mjs`: it snaps fills within a small RGB distance to the service
+ramp (skin, hair and warm accents stay), clips the brick motif into the blob
+(the first path after the background, which is where Recraft draws it) and
+centres the art on a 1600×900 canvas. A person reviews the result in Figma
+before it is published.
+
+```bash
+node engine/finish.mjs <recraft.svg> back-office > examples/ai-readiness.svg
+node engine/finish.mjs <recraft.svg> marketing   > examples/marketing-foundation.svg
+```
+
+The scenes came from the Brik vector style (`recraftv4_styles`, style id in
+brik-client-portal `docs/reports/illustration-alignment-2026-11.html` §4) at
+1024×1024, the only size tried that V4 Styles accepts. The `compose.mjs`
+concepts remain the fallback lane for scenes whose people fail.
+
 ## Extending
 
 - **New concept** — add an entry to `CONCEPTS` in `engine/concepts.mjs`: a
@@ -104,9 +123,6 @@ composition, per-service palette swap, character mirroring, standing + seated
 hair overlay for the seated figure. The two blog heroes are composed
 (`ai-readiness`, `marketing-foundation`) and read as distinct ideas. Ahead:
 
-- More humaaans poses (at-printer, with-patient, on-tablet, thinking) and dental/
-  back-office industry equipment
-- More scenery/props (armchair, side table, window, mug, desk)
 - The topic→concept decision tree (roadmap P2) that authors `CONCEPTS` from a draft
 - A Storybook brand-standards page documenting the system
 - Wire the two heroes into CMS `featured_image_url`
