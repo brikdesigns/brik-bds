@@ -187,9 +187,10 @@
   color: var(--bds-text-on-color-light);
 }
 
+/* Neutral is the exception: its fill darkens in dark mode, so the label flips too. */
 .bds-badge--appearance-subtle.bds-badge--tone-neutral {
   background-color: var(--bds-background-neutral);
-  color: var(--bds-text-on-color-light);
+  color: var(--bds-text-primary);
 }
 
 /* ─── Tone × Outline (transparent fill, primary label, border only) ── */
