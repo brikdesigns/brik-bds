@@ -62,6 +62,7 @@ const steps = [
   // load-bearing. Exempts wip/!manifest placeholders, Tools/ dev utilities,
   // and Foundation galleries. Shipped with an empty violation set (#1495).
   { name: 'MDX Coverage', cmd: 'node scripts/lint-mdx-coverage.mjs' },
+  { name: 'Nesting Bans', cmd: 'node scripts/lint-nesting-bans.mjs' },
 
   // Every bash test below must unset the inherited git environment. A test run
   // from a hook gets GIT_DIR exported, and GIT_DIR beats directory discovery, so
