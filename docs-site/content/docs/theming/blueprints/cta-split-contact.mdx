@@ -1,0 +1,64 @@
+---
+title: Split CTA With Contact
+description: When to close a page with cta_split_contact, the content and client facts it needs, and how the two rails differ.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+`cta_split_contact` closes a page with two columns: the message and button on the left, the phone number and email on the right. It tells the visitor the business is reachable by people, not only by a form.
+
+## Use it for
+
+The Split CTA suits healthcare, legal, real estate and beauty sites, where visitors often want to call before they book. Its library entry tags it `approachable`, `warm`, `professional` and `trustworthy`, for universal, healthcare, legal, real estate and beauty sites. Its atmospheres are `warm-soft` and `none`.
+
+Pick [Centered CTA](/docs/theming/blueprints/cta-centered) when the client has no number or address worth showing.
+
+## Content
+
+The Split CTA reads these fields. The headline is an `h2`.
+
+| Field | Renders as | Required |
+|---|---|---|
+| `section.title` | `h2` headline | yes |
+| `section.body` | supporting paragraph | no |
+| `section.cta` | primary button, `md` size | no |
+| `clientFacts.phone` | a `tel:` link in the right column | yes, as `required_facts: phone` |
+| `clientFacts.email` | a `mailto:` link in the right column | yes, as `required_facts: email` |
+
+A missing phone or email renders a labelled stub with `data-content-needed="phone"` or `"email"`, which CI greps for in a client build, so the page cannot publish without both.
+
+<Callout type="warn">
+  The library entry's `layout_spec` describes a small icon beside each contact method and an optional address. Neither rail renders icons or an address: each method is a label over its value.
+</Callout>
+
+## Axes
+
+The Split CTA takes no axis: `align` is ignored on this layout, because it is always two columns with the message on the left. Defaults are on [Blueprint Coverage](/docs/build-standards/blueprint-coverage).
+
+## Example
+
+The section below dispatches to `<Cta layout="split">`. It shows the fields the block reads; the full type is `BlueprintSection`.
+
+```ts
+const section = {
+  visualNotes: { blueprintKey: 'cta_split_contact' /* … */ },
+  title: 'Talk to a real person',
+  body: 'Call or write and we will reply the same day.',
+  cta: { label: 'Request an appointment', url: '/contact' },
+};
+// clientFacts: { phone: '(555) 010-0199', email: 'hello@example.com' }
+```
+
+See it rendered in Storybook: [astro-cta, Split](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-cta--split).
+
+## Rails
+
+Astro is the canonical rail; React is supported. Both dispatch `cta_split_contact` to `Cta` with `layout="split"`, and both draw the divider as a left border on the contact column from 768px up. Below that width the columns stack and the divider becomes a top border.
+
+When composed, React's `<Cta>` takes any content in an `aside` prop for the right column; the dispatched path fills it with the two contact methods.
+
+## Related
+
+- [Blueprints](/docs/theming/blueprints): the catalog, taxonomies and authoring rules
+- [Centered CTA](/docs/theming/blueprints/cta-centered): a closing action with no contact column
+- [Blueprint Coverage](/docs/build-standards/blueprint-coverage): which blocks take which axes
