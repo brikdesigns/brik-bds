@@ -40,6 +40,10 @@ export type CardPadding = 'none' | 'sm' | 'md' | 'lg';
  *
  * A Card with no `layout` is the default flexible content card (compose
  * `<CardTitle>` / `<CardDescription>` / `<CardFooter>` in `children`).
+ *
+ * **Deprecated: `layout="metric"`** — use `<Metric>` from Charts. It stays
+ * working, unchanged, until consumers migrate. (No `@deprecated` tag on this
+ * type: it would strike through the four live layouts too.)
  */
 export type CardLayout = 'stack' | 'row' | 'metric' | 'control' | 'pricing';
 /** Heading level for a card's title — decouples document outline from the token-driven visual size. */
@@ -324,11 +328,20 @@ interface CardAnatomyProps extends CardBaseProps {
   onRetry?: () => void;
   /** Renders "Enable" when `connectionStatus="disabled"` (`control` only). */
   onEnable?: () => void;
-  /** Secondary detail line below the value (`metric` only) — e.g. a price • frequency, a delta, a unit. */
+  /**
+   * Secondary detail line below the value (`metric` only) — e.g. a price • frequency, a delta, a unit.
+   * @deprecated Use `<Metric>` from Charts.
+   */
   detail?: ReactNode;
-  /** Change against a prior period (`metric` only) — `{ direction, delta }`, an arrow plus the pre-formatted delta. Stat's `trend`. */
+  /**
+   * Change against a prior period (`metric` only) — `{ direction, delta }`, an arrow plus the pre-formatted delta. Stat's `trend`.
+   * @deprecated Use `<Metric>` from Charts.
+   */
   trend?: StatProps['trend'];
-  /** Slot under the figure (`metric` only) — a `Sparkline`, ProgressBar or Meter. Stat's `supplementary`. */
+  /**
+   * Slot under the figure (`metric` only) — a `Sparkline`, ProgressBar or Meter. Stat's `supplementary`.
+   * @deprecated Use `<Metric>` from Charts.
+   */
   supplementary?: StatProps['supplementary'];
   /** Price display (`pricing` only) — e.g. `"$49"`, `"Free"`. Pre-formatted; the card applies no numeric formatting. */
   price?: ReactNode;

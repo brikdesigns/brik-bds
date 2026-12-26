@@ -60,8 +60,8 @@ export interface StatProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
  *
  * The unit inside a stats band, a hero proof strip, or a dashboard row.
  * Stat owns the rhythm between its own slots and nothing else: arrange
- * several with `Grid` or `Cluster`, and wrap one in `Card` when it needs a
- * surface (`Card layout="metric"` is that bordered tile).
+ * several with `Grid` or `Cluster`, and use `Metric` (Charts) when it needs a
+ * framed dashboard tile.
  *
  * @example
  * ```tsx

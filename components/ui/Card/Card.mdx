@@ -106,7 +106,7 @@ The classification the portal applies before any card is written. It composes di
 | Peer entities, each with its own link or button | `Card layout="row"` (list) or `"stack"` (grid): overline Tag · title · body · meta DateTime · status Badge · one action | an inline `<h2 style={heading.card}>`; a Badge in `action` |
 | One record's own attributes | DataSection → FieldGrid → Field | a Card of label/value rows |
 | Rows you compare down a column | Table in TableView | a Card around a table |
-| One big number | `Card layout="metric"` (surfaced) / Stat (in a band) | a Field with a huge value |
+| One big number | `Metric` (framed tile) / Stat (in a band) | a Field with a huge value |
 | A number against a range or a fraction done | Meter (fraction text) / ProgressBar | "3 of 8" prose |
 | A source with connect/sync/configure | `Card layout="control"`: logo · title · description · status · stamp · status-driven actions | a hand-rolled status string, a free-form "Synced …" |
 | A wizard position | ProgressStepper | "Step 1 of 4" prose |
@@ -116,29 +116,11 @@ The classification the portal applies before any card is written. It composes di
 | Nothing yet | EmptyState in the view shell | a Card with "No X yet" |
 
 
-### Metric layout
+### Metric layout (deprecated)
 
-`layout="metric"` — compact stat card: an `overline` label above a large `title` value, with an optional trailing `action`. Context-neutral — a revenue figure, an active-user count, a storage total.
+`layout="metric"` is deprecated. Use [`Metric`](/?path=/docs/charts-metric--overview) from Charts: the framed dashboard tile for one big number. It takes `label`, `value`, `detail`, `trend`, `supplementary`, `description` and `action`, and renders the same tile.
 
-Pre-format the value; the card applies no numeric formatting. Set `trend` in the Controls panel — `direction` is `up`, `down` or `flat`.
-
-<Canvas of={Stories.Metric} />
-
-Two optional slots extend `metric` for a labelled selection (the shape the removed `ProductSummaryCard` component folded into): `media` renders a leading glyph (e.g. a `<ServiceTag>`) beside the stat, and `detail` renders a secondary line below the value (e.g. `price • frequency`). Both are additive — a plain stat omits them.
-
-Inside, `metric` renders a Stat (`order="label-first"`): `overline` is its label, `title` its value, `detail` its detail line. Three more optional slots pass straight through to Stat: `trend` (`{ direction, delta }` — an arrow plus the pre-formatted change against a prior period), `supplementary` (a slot under the figure, e.g. a `Sparkline`) and `description` (context for the figure, clamped to two lines). Stat's `meta` is not exposed: a stat card holds no Badge (see the Stat card standard in the Card docs).
-
-<Canvas of={Stories.MetricWithSparkline} />
-
-```tsx
-<Card
-  layout="metric"
-  media={<ServiceTag category="brand" variant="icon" size="lg" serviceName="Logo Design" />}
-  overline="Interested in"
-  title="Standard Logo Design"
-  detail="$650 • one time"
-/>
-```
+`Card layout="metric"` keeps working unchanged until consumers migrate. The `media` slot is not carried over to `Metric`.
 
 ### Control layout
 

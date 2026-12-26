@@ -26,7 +26,7 @@ export const StatsBand = () => (
 
 <ComponentLinks slug="stat" />
 
-Stat pairs a figure with what it counts, plus an optional detail line, as one unbordered Block. Arrange several with Grid or Cluster; wrap one in Card when it needs a surface.
+Stat pairs a figure with what it counts, plus an optional detail line, as one unbordered Block. Use it for one big number plus what it counts, unframed: stat bands and inside charts. For a framed dashboard tile, use [`Metric`](/?path=/docs/charts-metric--overview). Arrange several Stats with Grid or Cluster.
 
 ## Default
 
@@ -44,7 +44,7 @@ Top to bottom: label · value · detail · meta badge and trend · supplementary
 
 <Canvas of={Stories.SingleStat} />
 
-Use it for how a metric is performing right now. A Sparkline in `supplementary` is a glance at the recent trend behind the figure, never the period's only view: a number over a period that people need to read is a chart. A bordered stat is `Card layout="metric"`; its slot rules are the Card docs' Stat card standard.
+Use it for how a metric is performing right now. A Sparkline in `supplementary` is a glance at the recent trend behind the figure, never the period's only view: a number over a period that people need to read is a chart. A bordered stat is [`Metric`](/?path=/docs/charts-metric--overview).
 
 ### On color
 

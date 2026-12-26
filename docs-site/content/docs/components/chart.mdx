@@ -5,7 +5,7 @@ description: Column, bar, line, donut and sparkline charts on one ChartFrame, co
 
 <PlatformTag platform="product" />
 
-The Chart family draws data as SVG. `BarChart`, `LineChart`, `AreaChart`, `FunnelChart`, `StatusStripChart` and `DonutChart` share one `ChartFrame`: a title, an optional legend, axis labels, a tooltip and a "Show data table" toggle. `Sparkline` is the frameless trend that sits inside a [Stat](/docs/components/stat).
+The Chart family draws data as SVG. `BarChart`, `LineChart`, `AreaChart`, `FunnelChart`, `StatusStripChart` and `DonutChart` share one `ChartFrame`: a title, an optional legend, axis labels, a tooltip and a "Show data table" toggle. `Metric` is the framed dashboard tile for one big number: a [Stat](/docs/components/stat) in a bordered surface. `Sparkline` is the frameless trend that sits inside a Stat or a Metric.
 
 The rules come from ADR-050, the data-visualization layer.
 
@@ -18,13 +18,14 @@ The rules come from ADR-050, the data-visualization layer.
 | What share of the whole? | **Donut** (`DonutChart`), only at 5 categories or fewer. With 6 or more, use column. |
 | How many survive each stage? | **Funnel** (`FunnelChart`). Ordered stages; each shows its count and share of the first. |
 | When was it healthy, degraded or down? | **Status strip** (`StatusStripChart`). One tick per period, coloured by status, with a text legend. |
-| Which way is it trending, next to a number? | **Sparkline** inside `Stat`. |
+| What is the number right now? | **Metric**, a framed tile around one `Stat`. |
+| Which way is it trending, next to a number? | **Sparkline** inside `Metric` or `Stat`. |
 | Running total over time? | **Area** (`AreaChart`). One series fills to the axis; several stack. |
 
 ## Import
 
 ```tsx
-import { BarChart, LineChart, FunnelChart, StatusStripChart, DonutChart, Sparkline } from '@brikdesigns/bds';
+import { BarChart, LineChart, FunnelChart, StatusStripChart, DonutChart, Sparkline, Metric } from '@brikdesigns/bds';
 ```
 
 ## Column and bar
@@ -84,11 +85,24 @@ The total sits in the centre. A static legend lists each slice with its value an
 
 `label` is required. It names the image and captions a visually hidden table of every value.
 
+## Metric
+
+```tsx
+<Metric
+  label="Weekly visits"
+  value="4,100"
+  trend={{ direction: 'up', delta: '+6% vs last week' }}
+  supplementary={<Sparkline data={visits} label="Weekly visits, last 8 weeks" />}
+/>
+```
+
+`Metric` takes `label`, `value`, `detail`, `trend`, `supplementary`, `description` and `action`. Use `Stat` when the figure needs no frame. It replaces `Card layout="metric"`, which is deprecated.
+
 ## Bordered
 
-`bordered` on any chart paints the fill, border, radius and padding of `Card layout="metric"`.
+`bordered` on any chart paints the fill, border, radius and padding of `Metric`.
 
-- On a dashboard, always. Charts then share the metric cards' frame.
+- On a dashboard, always. Charts then share the metric tiles' frame.
 - Inside a container that already has a surface (a `Card` or a panel), never. It would draw a double border.
 
 ```tsx

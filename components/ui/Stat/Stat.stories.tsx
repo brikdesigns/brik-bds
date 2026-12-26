@@ -52,7 +52,7 @@ export const Default: Story = {
 
 /**
  * Label first, value under it — the dashboard tile shape (the same order
- * `Card layout="metric"` uses inside its bordered surface).
+ * `Metric` uses inside its bordered surface).
  * @summary Label over its value — dashboard shape
  */
 export const LabelFirst: Story = {

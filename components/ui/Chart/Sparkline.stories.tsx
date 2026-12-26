@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Sparkline } from './Sparkline';
-import { Card } from '../Card';
+import { Metric } from './Metric';
 
 /* ─── Sample data ─────────────────────────────────────────────── */
 
@@ -77,15 +77,14 @@ export const Default: Story = {
   },
 };
 
-/* ─── Pattern — inside a metric Card ─────────────────────────────────── */
+/* ─── Pattern — inside a Metric ─────────────────────────────────── */
 
-/** @summary Sparkline in a metric Card's supplementary slot */
+/** @summary Sparkline in a Metric's supplementary slot */
 export const SparklineInStat: Story = {
   render: () => (
-    <Card
-      layout="metric"
-      overline="Weekly visits"
-      title="4,100"
+    <Metric
+      label="Weekly visits"
+      value="4,100"
       trend={{ direction: 'up', delta: '+6% vs last week' }}
       supplementary={
         <Sparkline
@@ -100,7 +99,7 @@ export const SparklineInStat: Story = {
 
 /* ─── Dark theme ──────────────────────────────────────────────── */
 
-/** @summary Sparkline in a metric Card, dark theme */
+/** @summary Sparkline in a Metric, dark theme */
 export const SparklineDark: Story = {
   ...SparklineInStat,
   globals: { themeNumber: 'brik-dark' },
