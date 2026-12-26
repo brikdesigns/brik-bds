@@ -19,6 +19,33 @@ the publish, and consumers can run `class-hooks-gate consumer <dir>` in CI
 
 ## Unreleased
 
+**Breaking (consumer CSS):** `PricingCard` and `CardControl` are deleted; `Card layout="pricing"` and `Card layout="control"` replace them ([#3734](https://github.com/brikdesigns/brik-bds/issues/3734), [#2571](https://github.com/brikdesigns/brik-bds/issues/2571)). No alias ships. Rename the selector. The recommended pricing tier is `variant="raised"`, not a `highlighted` modifier.
+
+| Old class hook | New class hook |
+|---|---|
+| `.bds-pricing-card` | `.bds-card.bds-card--layout-pricing` |
+| `.bds-pricing-card--highlighted` | `.bds-card--variant-raised` |
+| `.bds-pricing-card__action` | `.bds-card__pricing-action` |
+| `.bds-pricing-card__badge` | `.bds-card__pricing-badge` |
+| `.bds-pricing-card__checkmark` | `.bds-card__pricing-check` |
+| `.bds-pricing-card__description` | none; the description is a `children` node the consumer styles |
+| `.bds-pricing-card__divider` | `.bds-card__pricing-divider` |
+| `.bds-pricing-card__feature` | `.bds-card__pricing-feature` |
+| `.bds-pricing-card__features` | `.bds-card__pricing-features` |
+| `.bds-pricing-card__header` | `.bds-card__pricing-header` |
+| `.bds-pricing-card__image` | `.bds-card__pricing-media` |
+| `.bds-pricing-card__period` | `.bds-card__pricing-period` |
+| `.bds-pricing-card__price` | `.bds-card__pricing-price` |
+| `.bds-pricing-card__price-block` | `.bds-card__pricing-price-block` |
+| `.bds-pricing-card__title` | `.bds-card__pricing-title` |
+| `.bds-card-control` | `.bds-card.bds-card--layout-control` |
+| `.bds-card-control--align-center` · `.bds-card-control--align-top` | the `actionAlign` prop on `Card layout="control"` |
+| `.bds-card-control__action` | `.bds-card__control-action` |
+| `.bds-card-control__content` | `.bds-card__control-content` |
+| `.bds-card-control__description` | `.bds-card__control-description` |
+| `.bds-card-control__text` | `.bds-card__control-text` |
+| `.bds-card-control__title` | `.bds-card__control-title` |
+
 **Breaking (consumer CSS + TS):** `ContactIcon` drops the `type` prop ([#3675](https://github.com/brikdesigns/brik-bds/issues/3675), the removal step #2481 scheduled). Glyph is the only rendering and lives on the base class; the `badge` rendering is gone. There were zero `type="badge"` consumers at retirement (inventory on #2481).
 
 | Old class hook | New class hook |
