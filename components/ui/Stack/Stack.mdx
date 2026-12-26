@@ -5,7 +5,7 @@ import { Stack } from './Stack';
 
 {/* Axis comparisons — orientation / gap / align. Docs-local, not story exports:
     each is a Control on Default, and side-by-side galleries are an MDX
-    concern (#1489). The Box/SectionLabel helpers are gallery scaffolding, which
+    concern. The Box/SectionLabel helpers are gallery scaffolding, which
     the story-shape standard says never belongs in a story file. */}
 export const Box = ({ children, w }) => (
   <div style={{ width: w ?? 'auto', padding: 'var(--bds-padding-md)', background: 'var(--bds-surface-secondary)', border: '1px dashed var(--bds-border-secondary)', borderRadius: 'var(--bds-border-radius-sm)', fontFamily: 'var(--bds-font-family-body)', fontSize: 'var(--bds-body-sm)', color: 'var(--bds-text-primary)' }}>

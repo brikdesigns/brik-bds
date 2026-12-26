@@ -11,7 +11,6 @@ import { Card } from './Card';
 
 Flexible content container: a default slot with no `layout`, plus five anatomy-driven arrangements via the `layout` prop — `stack` (vertical content card), `row` (horizontal content card), `metric` (compact stat), `control` (settings or integration row) and `pricing` (pricing tier). One flat slot set (`media` / `overline` / `title` / `children` / `action` / `badge`) serves all five, plus the extras each arrangement needs.
 
-> **Removed** — the `preset` discriminator (`control` / `summary` / `display` / `display-row`) has been replaced by `layout` (ADR-038 §5). Old→new mapping: `display`→`stack`, `display-row`→`row`, `summary`→`metric`, `control`→`control`.
 
 > **Note** — Multi-card compositions (service grids, feature grids, blog rolls) live in the [`Card Grid`](?path=/docs/theming-blueprints-card-grid--docs) blueprint, not on this page. This page documents the Card primitive itself.
 
@@ -25,9 +24,9 @@ The `layout` prop selects the arrangement. Default (no `layout`) gives a flexibl
 
 The default shape also takes a `variant`: `outlined` (default, secondary border), `brand` (primary-color border), `elevated` (surface fill, no border, no shadow), `raised` (surface fill, no border, `--bds-shadow-raised` drop shadow), `borderless`, and `filled` (neutral recessed panel).
 
-Cycle `variant` in the Controls panel on the story above — it is a fill/border treatment, not a distinct semantic variant, so it is a control rather than a story per [ADR-010](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-010-storybook-axes-of-information.md).
+Cycle `variant` in the Controls panel on the story above — it is a fill/border treatment, not a distinct semantic variant, so it is a control rather than a story.
 
-- `raised` — surface-primary fill, no border, with a cast `--bds-shadow-raised` drop shadow. The shadow-casting counterpart to the now-flat `elevated` (brik-bds#1146 / BACKLOG-493 removed `elevated`'s shadow so portal cards read flat). Use for a focal/lone card or a grid cell that needs a lifted, contained read.
+- `raised` — surface-primary fill, no border, with a cast `--bds-shadow-raised` drop shadow. The shadow-casting counterpart to the now-flat `elevated`. Use for a focal/lone card or a grid cell that needs a lifted, contained read.
 - `filled` (class `bds-card--variant-filled`) — neutral recessed panel: `--bds-surface-secondary` fill with a `--bds-border-muted` border. Use for a grouping container that should read as part of the page rather than a raised object. Not a service-line wash — for that use `serviceLine`.
 - `borderless` — transparent fill, no border, no shadow. Use for cards placed on a colored surface (service-tier or brand-image background) where the `outlined` border ring reads as visual noise. The card inherits the parent surface rather than forcing its own.
 
@@ -74,7 +73,7 @@ Cycle it in the Controls panel on the story above.
 
 ### Pricing layout
 
-`layout="pricing"` — a vertical pricing tier: optional top `media`, a `badge` + `title` header, the `price` / `period` block, a `children` body, a divider, the `features` checklist, and a bottom-anchored `action`. Supersedes the standalone [`PricingCard`](?path=/docs/deprecated-pricing-card--docs); see [ADR-038 § Amendment 2026-09-18](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-038-card-anatomy-over-preset-union.md) for why the pricing anatomy earns a layout rather than a `stack` recipe.
+`layout="pricing"` — a vertical pricing tier: optional top `media`, a `badge` + `title` header, the `price` / `period` block, a `children` body, a divider, the `features` checklist, and a bottom-anchored `action`. Supersedes the standalone [`PricingCard`](?path=/docs/deprecated-pricing-card--docs).
 
 `price`, `period` and `features` are this layout's own slots — the same shape as `control`'s `connectionStatus` / `stamp` / `actionAlign`. The recommended tier is **not** a `highlighted` prop: set `variant="raised"` (or a `serviceLine`) so it composes from the one shared surface set like every other layout.
 
@@ -119,11 +118,13 @@ The classification the portal applies before any card is written. It composes di
 
 ### Metric layout
 
-`layout="metric"` — compact stat card: an `overline` label above a large `title` value, with an optional trailing `action`. Context-neutral — a revenue figure, an active-user count, a storage total. Pre-format the value; the card applies no numeric formatting. Set `trend` in the Controls panel — `direction` is `up`, `down` or `flat`.
+`layout="metric"` — compact stat card: an `overline` label above a large `title` value, with an optional trailing `action`. Context-neutral — a revenue figure, an active-user count, a storage total.
+
+Pre-format the value; the card applies no numeric formatting. Set `trend` in the Controls panel — `direction` is `up`, `down` or `flat`.
 
 <Canvas of={Stories.Metric} />
 
-Two optional slots extend `metric` for a labelled selection (the shape the removed `ProductSummaryCard` component folded into, ADR-038 §4): `media` renders a leading glyph (e.g. a `<ServiceTag>`) beside the stat, and `detail` renders a secondary line below the value (e.g. `price • frequency`). Both are additive — a plain stat omits them.
+Two optional slots extend `metric` for a labelled selection (the shape the removed `ProductSummaryCard` component folded into): `media` renders a leading glyph (e.g. a `<ServiceTag>`) beside the stat, and `detail` renders a secondary line below the value (e.g. `price • frequency`). Both are additive — a plain stat omits them.
 
 Inside, `metric` renders a Stat (`order="label-first"`): `overline` is its label, `title` its value, `detail` its detail line. Three more optional slots pass straight through to Stat: `trend` (`{ direction, delta }` — an arrow plus the pre-formatted change against a prior period), `supplementary` (a slot under the figure, e.g. a `Sparkline`) and `description` (context for the figure, clamped to two lines). Stat's `meta` is not exposed: a stat card holds no Badge (see the Stat card standard in the Card docs).
 
@@ -164,3 +165,5 @@ Cycle `connectionStatus` in the Controls panel to see each state: **not-configur
 ## Notes
 
 > **Decision record** — the anatomy-over-preset design is [ADR-038](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-038-card-anatomy-over-preset-union.md). The web-only `PricingCard` is deprecated as a standalone surface, and `layout="pricing"` is its successor ([#2571](https://github.com/brikdesigns/brik-bds/issues/2571)).
+
+> **Removed** — the `preset` discriminator (`control` / `summary` / `display` / `display-row`) has been replaced by `layout`. Old→new mapping: `display`→`stack`, `display-row`→`row`, `summary`→`metric`, `control`→`control`.

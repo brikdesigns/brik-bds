@@ -64,7 +64,7 @@ Set `stickyStart` on the header and every cell of the first column — `TableHea
 
 The trailing `[View][Edit][⋯]` cluster composes with `<TableActionsCell>` — it owns alignment, shrink-to-content width, and the `--bds-gap-sm` rhythm, so consumers stop hand-rolling `style={{ textAlign: 'right' }}` on `<TableCell>`.
 
-The `[⋯]` is not its own cell component — per [ADR-027](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-027-table-cell-layer-ownership.md), a `Button` + `Menu` arrangement inside `TableActionsCell` owns no cell-level concern of its own, so it stays a documented composition rather than a published `Table*Cell`. Pair a `Button` (`icon={<Icon icon="ph:dots-three" />}`, `variant="secondary"`, `size="md"`, `label="More actions"`) with a `Menu` listing the tertiary actions that don't fit `[View][Edit]` — each row owns its own open state, and the trigger's wrapping `div` needs `position: relative` so the `Menu` anchors to that row's button rather than the table.
+The `[⋯]` is not its own cell component — a `Button` + `Menu` arrangement inside `TableActionsCell` owns no cell-level concern of its own, so it stays a documented composition rather than a published `Table*Cell`. Pair a `Button` (`icon={<Icon icon="ph:dots-three" />}`, `variant="secondary"`, `size="md"`, `label="More actions"`) with a `Menu` listing the tertiary actions that don't fit `[View][Edit]` — each row owns its own open state, and the trigger's wrapping `div` needs `position: relative` so the `Menu` anchors to that row's button rather than the table.
 
 <Canvas of={Stories.WithActionsCell} />
 
@@ -82,7 +82,7 @@ The canonical read/edit row has three click-target classes — **Name** (`<TextL
 
 ### Typed cells
 
-A cell earns a component when it renders the `<td>` itself *and* owns a cell-level concern — intrinsic width / alignment, an `aria` contract, or a row-density-coupled internal layout ([ADR-027](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-027-table-cell-layer-ownership.md)). Anything else is a primitive nested inside a plain `<TableCell>`.
+A cell earns a component when it renders the `<td>` itself *and* owns a cell-level concern — intrinsic width / alignment, an `aria` contract, or a row-density-coupled internal layout. Anything else is a primitive nested inside a plain `<TableCell>`.
 
 `<TableIconCell>` pairs a label with a fixed 24px leading icon box, so labels align down the column even when glyph widths differ. `<TableTextCell>` stacks a primary line over an optional secondary — the avatar-less counterpart to `<TableAvatarCell>`, sharing its type ramp. Both appear in the `CellTypes` story above.
 
@@ -105,3 +105,7 @@ A cell earns a component when it renders the `<td>` itself *and* owns a cell-lev
 ## Props
 
 <ArgTypes of={Stories} />
+
+## Notes
+
+> **Note** — Cell-layer ownership is [ADR-027](../../../docs/adrs/ADR-027-table-cell-layer-ownership.md).

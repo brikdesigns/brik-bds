@@ -22,7 +22,7 @@ To flip the default for a whole app or one client theme without touching call si
 
 ### Weight from provider
 
-`ThemeProvider`'s `defaultIconWeight` sets the ambient Phosphor weight for every descendant `<Icon>` that passes no `weight` — the per-client outline↔fill flip — while an explicit prop still overrides per-icon. Weight rides React context, not a `[data-mode-*]` token, because it selects a different SVG asset in JS (ADR-036).
+`ThemeProvider`'s `defaultIconWeight` sets the ambient Phosphor weight for every descendant `<Icon>` that passes no `weight` — the per-client outline↔fill flip — while an explicit prop still overrides per-icon. Weight rides React context, not a `[data-mode-*]` token, because it selects a different SVG asset in JS.
 
 <Canvas of={Stories.WeightFromProvider} />
 

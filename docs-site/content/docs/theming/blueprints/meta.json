@@ -1,0 +1,12 @@
+{
+  "title": "Blueprints",
+  "pages": [
+    "index",
+    "---Hero---",
+    "hero-split",
+    "hero-centered",
+    "hero-statement",
+    "hero-interior-minimal",
+    "hero-split-image-card-overlay"
+  ]
+}

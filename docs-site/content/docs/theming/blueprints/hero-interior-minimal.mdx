@@ -1,0 +1,61 @@
+---
+title: Interior Minimal Hero
+description: When to open an inner page with hero_interior_minimal, the content it needs, the axes it takes, and what the two rails render.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+`hero_interior_minimal` opens an inner page, such as About, Services or Contact, with a compact banner and no media. It names the page and gets out of the way.
+
+## Use it for
+
+The Interior Minimal Hero suits any page below the home page. Its library entry tags it `professional`, `minimal`, `trustworthy`, `modern` and `corporate`, for universal, healthcare, legal, finance, SaaS, corporate and dental sites. Its atmosphere is `none`, and its spacing modes `compact` and `comfortable`.
+
+The real estate industry pack lists it as a default blueprint.
+
+## Content
+
+The Interior Minimal Hero reads these fields. The headline is the page's only `h1`. It needs no client facts.
+
+| Field | Renders as | Required |
+|---|---|---|
+| `section.title` | `h1` headline | yes |
+| `section.subtitle` | eyebrow above the headline | no |
+| `section.body` | one-sentence lead | no |
+| `section.cta` | a primary button | leave it null: the spec calls for no call to action |
+
+<Callout type="warn">
+  The library entry's `layout_spec` describes a breadcrumb above the headline. Neither rail renders one on this layout: the breadcrumb trail belongs to [Split Hero With Price Card](/docs/theming/blueprints/hero-split-image-card-overlay).
+</Callout>
+
+## Axes
+
+The Interior Minimal Hero renders a narrow content column and no media. It takes `align` and `reveal`; the media and two-column axes do not apply. Defaults are on [Blueprint Coverage](/docs/build-standards/blueprint-coverage).
+
+## Example
+
+The section below dispatches to `<Hero layout="interior-minimal">`. It shows the fields the hero reads; the full type is `BlueprintSection`.
+
+```ts
+const section = {
+  visualNotes: { blueprintKey: 'hero_interior_minimal' /* … */ },
+  subtitle: 'About',
+  title: 'Our team',
+  body: 'The people behind every visit.',
+  cta: null,
+};
+```
+
+See it rendered in Storybook: [astro-hero, Interior Minimal](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-hero--interior-minimal).
+
+## Rails
+
+Astro is the canonical rail; React is supported. Both dispatch `hero_interior_minimal` to `Hero` with `layout="interior-minimal"`, and both render the same narrow content column.
+
+React's dispatched path reads `section.*` itself, like Astro's. The one difference is `reveal`: Astro reads `section.reveal`, and React reads it only as a prop on a composed `<Hero>`.
+
+## Related
+
+- [Blueprints](/docs/theming/blueprints): the catalog, taxonomies and authoring rules
+- [Statement Hero](/docs/theming/blueprints/hero-statement): a left-aligned hero that keeps a call to action
+- [Blueprint Coverage](/docs/build-standards/blueprint-coverage): which blocks take which axes

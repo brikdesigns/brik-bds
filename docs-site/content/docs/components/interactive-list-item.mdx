@@ -84,17 +84,17 @@ The `subtitle` slot accepts a `ReactNode`, so a row can carry multi-line metadat
 
 If a row needs both — drilling in *and* a switch in the trailing slot — that's a UX conflict; pick one click target.
 
-| | InteractiveListItem | CardControl |
+| | InteractiveListItem | Card `layout="control"` |
 |---|---|---|
 | Click target | The whole row | The trailing action only (Switch / Button / link) |
 | Trailing slot | Decorative — a Tag, Badge, progress block, caret | The interactive control itself |
 | Use for | Drilling into a profile, task, or record | A settings toggle or feature flag |
 
-See [Card control](/docs/components/card-control) for the settings-row shape.
+See [Card control layout](/docs/components/card-layouts#control-layout) for the settings-row shape.
 
 ## When *not* to use
 
-- **Don't add a switch or button to the trailing slot expecting it to be independently clickable.** The whole row is one `<button>` — a nested interactive element breaks the click target. Use [CardControl](/docs/components/card-control) instead.
+- **Don't add a switch or button to the trailing slot expecting it to be independently clickable.** The whole row is one `<button>` — a nested interactive element breaks the click target. Use [Card `layout="control"`](/docs/components/card-layouts#control-layout) instead.
 - **Don't use InteractiveListItem for an image-first grid.** Use [SelectableMediaTile](/docs/components/selectable-media-tile).
 
 ## Accessibility
