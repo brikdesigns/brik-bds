@@ -8,7 +8,7 @@ import * as Stories from './NumberInput.stories';
 
 <ComponentLinks slug="number-input" />
 
-Numeric input with BDS-styled increment / decrement steppers. Hides the native browser spinners and replaces them with caret buttons that respect `min`, `max`, and `step`. Wraps [`TextInput`](/?path=/docs/components-text-input--docs) and inherits all its props except `type` (forced to `"number"`) and `iconAfter` (reserved for the steppers).
+Numeric input with BDS-styled increment / decrement steppers in place of the native browser spinners, respecting `min`, `max` and `step`. It wraps [`TextInput`](/?path=/docs/components-text-input--docs) and inherits all its props except `type` (forced to `"number"`) and `iconAfter` (reserved for the steppers).
 
 ## Playground
 
@@ -16,7 +16,7 @@ Numeric input with BDS-styled increment / decrement steppers. Hides the native b
 
 ## Variants
 
-NumberInput has no semantic-variant axis — all variation (size, min/max/step, error, disabled, helper text, fullWidth) is exposed via Controls on the canvas above. See [ADR-010 §components without a variant axis](../../../docs/adrs/ADR-010-storybook-axes-of-information.md) for the framework.
+NumberInput has no semantic-variant axis — all variation (size, min/max/step, error, disabled, helper text, fullWidth) is exposed via Controls on the canvas above.
 
 <Canvas of={Stories.Default} />
 

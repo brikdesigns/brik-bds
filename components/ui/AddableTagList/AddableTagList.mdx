@@ -8,7 +8,7 @@ import * as Stories from './AddableTagList.stories';
 
 <ComponentLinks slug="addable-tag-list" />
 
-Reveal-on-click list of removable text tags. Without `suggestions`, it's a plain text input where Enter commits. With `suggestions`, it's a combobox — typing filters the list, and free-form entries are still accepted unless `strict` is set. Replaces `AddableTextList` and `AddableComboList` (ADR-003).
+Reveal-on-click list of removable text tags: a plain text input where Enter commits, or a combobox when `suggestions` is set, where free-form entries are still accepted unless `strict` is set. It replaces `AddableTextList` and `AddableComboList`.
 
 ## Default
 
@@ -25,3 +25,7 @@ Reveal-on-click list of removable text tags. Without `suggestions`, it's a plain
 ## Props
 
 <ArgTypes of={Stories} />
+
+## Notes
+
+> **Decision record** — [ADR-003](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-003-addable-list-family.md) covers this component replacing `AddableTextList` and `AddableComboList`.

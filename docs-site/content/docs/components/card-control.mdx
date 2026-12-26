@@ -1,12 +1,14 @@
 ---
-title: Card control
-description: DEPRECATED — use Card layout="control" instead.
+title: Card Control
+description: DEPRECATED — removed; use Card layout="control" instead.
 ---
+
+<PlatformTag platform="product" />
 
 import { Callout } from 'fumadocs-ui/components/callout';
 
 <Callout type="warn">
-  **CardControl is deprecated.** Migrate to [`Card layout="control"`](/docs/components/card#control-layout) ([#657](https://github.com/brikdesigns/brik-bds/issues/657)) — the layout carries the same layout, Badge slot, and action-alignment behavior. Per [ADR-004](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-004-component-bloat-guardrails.md), CardControl is kept during the migration window and removed in a future major version once the last consumer migrates.
+  **CardControl has been removed.** Migrate to [`Card layout="control"`](/docs/components/card-layouts#control-layout) ([#657](https://github.com/brikdesigns/brik-bds/issues/657)) — the layout carries the same layout, Badge slot, and action-alignment behavior. Per [ADR-004](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-004-component-bloat-guardrails.md), it was deleted after an audit found no code consumers across the seven consumer repos.
 </Callout>
 
 ## Migration
@@ -44,11 +46,11 @@ import { Card } from '@brikdesigns/bds';
 | `action` | `action` |
 | `actionAlign` | `actionAlign` |
 
-The layout adds slots CardControl never had — `media` (integration logomark), `connectionStatus`, and `stamp` for third-party service cards. See [Card control layout](/docs/components/card#control-layout).
+The layout adds slots CardControl never had — `media` (integration logomark), `connectionStatus`, and `stamp` for third-party service cards. See [Card control layout](/docs/components/card-layouts#control-layout).
 
 ---
 
-The reference below documents the frozen CardControl API for migration. New code should use [Card layout="control"](/docs/components/card#control-layout).
+The reference below documents the frozen CardControl API for migration. New code should use [Card layout="control"](/docs/components/card-layouts#control-layout).
 
 CardControl is a locked-down settings-row card. Leading badge or icon, title + description in the middle, action (Switch / Button / link) on the right. Use for notification toggles, feature flags, and any settings panel where each row's affordance matters.
 
@@ -59,7 +61,7 @@ CardControl is a locked-down settings-row card. Leading badge or icon, title + d
 - Status/state displays where a badge + name + value+action layout fits
 - Stacks of these in a [CardList](/docs/components/card-list) for full settings panels
 
-For a flexible-content card, use [Card](/docs/components/card) default mode. For stat tiles, use [Card layout="metric"](/docs/components/card#metric-layout).
+For a flexible-content card, use [Card](/docs/components/card) default mode. For stat tiles, use [Card layout="metric"](/docs/components/card-metric-layout#metric-layout).
 
 ## Import
 
@@ -147,21 +149,10 @@ Stack CardControls inside a [CardList](/docs/components/card-list) with `gap="sm
 
 ## API
 
-{/* props-check: CardControlProps @ components/ui/CardControl/CardControl.tsx */}
-
-| Prop | Type | Default |
-|---|---|---|
-| `title` | `string` *(required)* | — |
-| `description` | `string` | — |
-| `badge` | `ReactNode` | — |
-| `action` | `ReactNode` | — |
-| `actionAlign` | `'center' \| 'top'` | `'center'` |
-
-Plus standard `<div>` HTML attributes.
+The component no longer exists. Its props map one-to-one onto [`Card layout="control"`](/docs/components/card-layouts#control-layout).
 
 ## Related
 
 - [Card](/docs/components/card) — flexible-content sibling. `Card layout="control"` is API-equivalent to CardControl.
 - [CardList](/docs/components/card-list) — wrapper for stacking multiple CardControls
 - [Toggle Switch](/docs/components/toggle-switch) — most common `action` content
-- **[Storybook playground](https://storybook.brikdesigns.com/?path=/docs/deprecated-card-control--overview)**

@@ -2,7 +2,7 @@
   "schema": 1,
   "generated_by": "brikdesigns/brik-llm:scripts/reports/report-meta.py",
   "contract": "docs/reports/README.md#metadata-contract",
-  "count": 25,
+  "count": 26,
   "reports": [
     {
       "path": "docs/reports/2026-09-26-foundations-disconnect-assessment.html",
@@ -166,6 +166,25 @@
         "brik-bds#2871",
         "brik-client-portal#5771",
         "brik-bds#2393"
+      ]
+    },
+    {
+      "path": "docs/reports/card-usage-and-story-shape-audit.html",
+      "title": "Card Usage and Story Shape Audit",
+      "status": "active",
+      "type": "audit",
+      "themes": [
+        "design-system"
+      ],
+      "subject": "bds",
+      "owner": "nstaner",
+      "generated": "2026-12-25",
+      "supersedes": "none",
+      "cadence": "once",
+      "source": "manual",
+      "followups": [
+        "brikdesigns/brik-bds#3734",
+        "brikdesigns/brikdesigns#1690"
       ]
     },
     {

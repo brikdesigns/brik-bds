@@ -1,0 +1,129 @@
+---
+title: Blueprints
+description: Blueprints — named layout + interaction patterns that ground AI mockup generation with concrete structural constraints.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+Named layout + interaction patterns that ground AI mockup generation with concrete structural constraints. **BDS owns the canonical data**; portal `design_blueprints` is a downstream seed.
+
+See [`blueprints/ARCHITECTURE.md`](https://github.com/brikdesigns/brik-bds/blob/main/blueprints/ARCHITECTURE.md) for the two-taxonomy model, bridge rules, and v1 / v2 coexistence.
+
+<Callout type="info">
+  Beyond match tags, a blueprint is parameterized along curated closed-enum **prop axes** — structure (`layout`, `align`, `columns`, `ratio`), `media`, and motion (`reveal`, `contentMotion`, `scrollMotion`). Motion is an axis an agent selects, not the free-text `animationSuggestion` prose the section contract used to carry (retired). The Theming Dimensions on this page are the *style* axis; the rest are structure, media, and motion. See [ADR-039](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-039-blueprint-parameterization-axes.md).
+</Callout>
+
+## Two taxonomies
+
+Authors hand-write match tags (`moods`, `industries`). Client-axis projections (`personality`, `visual_style`, `industry_slugs`) are derived at load time via the bridges — never stored in source JSON, never authored by hand.
+
+### Mood to personality
+
+Derived by `MOOD_TO_PERSONALITY` in `content-system/blueprints/bridges.ts` — never hand-authored on blueprints.
+
+| Mood | Personality projection |
+|---|---|
+| `bold` | Bold |
+| `minimal` | Minimal |
+| `warm` | Warm |
+| `corporate` | Corporate |
+| `playful` | Playful |
+| `luxury` | Luxury · Refined |
+| `trustworthy` | Trustworthy |
+| `energetic` | Energetic |
+| `professional` | Professional |
+| `modern` | Modern |
+| `approachable` | Approachable |
+
+### Mood to visual style
+
+Derived by `MOOD_TO_VISUAL_STYLE` in `content-system/blueprints/bridges.ts`. Moods with no visual correlate (`warm`, `trustworthy`, `professional`, `approachable`) project to an empty set — explicit, not a gap.
+
+| Mood | Visual Style projection |
+|---|---|
+| `bold` | Bold |
+| `minimal` | Minimal |
+| `warm` | — |
+| `corporate` | Classic |
+| `playful` | Playful |
+| `luxury` | Luxurious |
+| `trustworthy` | — |
+| `energetic` | Colorful |
+| `professional` | — |
+| `modern` | Modern |
+| `approachable` | — |
+
+### Industry tag to pack slug
+
+| Tag | Pack slug |
+|---|---|
+| `dental` | `dental` |
+| `real_estate` | `real-estate-rv-mhc` |
+| `wellness` | `small-business` (until graduated) |
+| `legal` | `small-business` (until graduated) |
+| `universal` | *universal sentinel — no pack lookup* |
+
+## Catalog
+
+The full enumerated library — every blueprint with moods, industries, layout spec, CSS hints, version, last-reviewed dates — rendered live from `@brikdesigns/bds/blueprints/library.json`. Coverage matrix shows section type × mood density at a glance; cells with `·` are gaps to author.
+
+Every entry below is **renderable**: `is_active: true` asserts the key dispatches on at least one rail, and `validate:blueprints` enforces it. Designed-but-unbuilt layouts are not here — they live in `blueprints/blueprint-roadmap.json`, which carries no `is_active` flag so nothing can read it as an available-key set. A `·` in the coverage matrix is therefore a shipped-coverage gap, which the roadmap may already have a spec for.
+
+<BlueprintLibrary />
+
+## Blueprint pages
+
+Each blueprint has its own page. The hero, CTA, testimonials and stats, collections and features families are documented so far.
+
+| Family | Pages |
+|---|---|
+| Hero | [Split Hero](/docs/theming/blueprints/hero-split) · [Centered Hero](/docs/theming/blueprints/hero-centered) · [Statement Hero](/docs/theming/blueprints/hero-statement) · [Interior Minimal Hero](/docs/theming/blueprints/hero-interior-minimal) · [Split Hero With Price Card](/docs/theming/blueprints/hero-split-image-card-overlay) |
+| CTA | [Centered CTA](/docs/theming/blueprints/cta-centered) · [Split CTA With Contact](/docs/theming/blueprints/cta-split-contact) · [Callout Panel](/docs/theming/blueprints/callout-split) |
+| Testimonials and Stats | [Featured Large Testimonial](/docs/theming/blueprints/testimonials-featured-large) · [Testimonial Card Grid](/docs/theming/blueprints/testimonials-card-grid) · [Stats Bar](/docs/theming/blueprints/stats-bar) |
+| Collections | [Collection Index](/docs/theming/blueprints/collection-index) · [Collection Entry](/docs/theming/blueprints/collection-entry) |
+| Features | [Feature Card Grid](/docs/theming/blueprints/feature-grid) · [Alternating Content Splits](/docs/theming/blueprints/features-alternating-split) · [Asymmetric Bento Grid](/docs/theming/blueprints/features-bento-asymmetric) · [Numbered Process Steps](/docs/theming/blueprints/process-steps-numbered) · [Story Split](/docs/theming/blueprints/story-split) |
+
+## Two rails, one canonical
+
+Blueprints ship on **two** renderers, and they are not peers. [ADR-037](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-037-astro-is-the-canonical-blueprint-rail.md) §1 makes **Astro canonical**: it carries every published client site, so where the rails disagree, Astro's implementation is the reference and React is brought to it.
+
+| Site class | Rail | Content source | Entry point |
+|---|---|---|---|
+| Standard client site | **Astro** (canonical) | in-repo content | `@brikdesigns/bds/blueprints-astro` → `<BlueprintDispatcher>` |
+| Client site with a CMS or database; `brikdesigns.com` | React / Next.js | portal Supabase | `@brikdesigns/bds` (root entry) → `<BlueprintDispatcher>` |
+
+React is a **supported** rail, not a lesser one — and it is the source of the composition *API* both rails now share. React named files by block with the layout as a prop first; ADR-037's 2026-09-08 amendment brought Astro onto that shape, so today a component is a **block** on either rail and `layout` is a prop. The `HeroLayout` / `CtaLayout` / `CardGridLayout` / `FeaturesLayout` unions live in one framework-agnostic module (`astro/types.ts`) that both rails read, so a layout cannot be added to one rail only.
+
+<Callout type="info">
+  **Names carry layout, never content domain.** ADR-037 §4: a blueprint key describes layout shape only. `card_grid` is a key; a domain prefix naming the content it happens to hold is not, because the same grid renders team, blog and product collections. Industry and mood are metadata on the library entry; brand and atmosphere are tokens. Column counts and ratios are props. `scripts/lint-blueprint-naming.mjs` enforces this as `blueprint-key-context-word`, with no allowlist.
+</Callout>
+
+## Implementation
+
+The Astro package that renders these blueprints — its exports, the dispatcher, the shipped blocks, the props contract and how it is verified — is on [Blueprint Implementation](/docs/theming/blueprint-implementation).
+
+## Authoring
+
+Blueprint edits flow **through BDS**. Portal admin edits (if kept) are drafts — landed changes flow back through a BDS PR. Full rules in [Architecture](https://github.com/brikdesigns/brik-bds/blob/main/blueprints/ARCHITECTURE.md).
+
+Pick the file first — a layout with no component belongs in the roadmap, never the library:
+
+| You are adding | File |
+|---|---|
+| A blueprint you are shipping in this PR (component wired on a rail) | `blueprints/blueprint-library.json` |
+| A layout spec with nothing built yet | `blueprints/blueprint-roadmap.json` |
+
+1. Edit the file the table names, on a task branch. Graduating a roadmap candidate **moves** it into the library — the validator rejects a key present in both.
+2. Run `npm run validate:blueprints` (also runs as part of `npm run validate`). A library entry must dispatch on a rail; a roadmap candidate must not, and must not carry `is_active`.
+3. Bump `version` on the affected blueprint(s) and the library envelope if the set changes. Update `last_reviewed` on confirmed-accurate passes — `review_cadence` is enforced, so a lapsed window fails the build.
+4. Open a PR. Bridge edits, schema changes, and data additions stay separate.
+5. After merge: publish the new BDS version, then bring the portal's `design_blueprints` across in **a new numbered migration**. `npx tsx scripts/generate-blueprint-seed.mts` regenerates `00114` in place, and Supabase does not re-run an applied migration — so regenerating alone changes the repo and never the database. A rename or a removal needs its own migration (`brik-client-portal/supabase/migrations/00390_rename_blueprint_keys_context_free.sql` is the worked example, from #2303). Tracked at [brik-client-portal#3952](https://github.com/brikdesigns/brik-client-portal/issues/3952).
+
+## Related
+
+- [Theming Overview](/docs/theming) — the five Theming Dimensions; blueprints are section composition, not one of them
+- [Atmospheres](/docs/theming/atmospheres) — orthogonal CSS overlay layer
+- [Layout Archetypes](/docs/theming/layout-archetypes) — site-header and site-footer pattern vocabularies
+- [Blueprint Implementation](/docs/theming/blueprint-implementation) — the Astro package, dispatcher and shipped blocks
+- [Architecture (GitHub)](https://github.com/brikdesigns/brik-bds/blob/main/blueprints/ARCHITECTURE.md)
+- [Content System](/docs/content-system) — industry packs declare blueprint affinities

@@ -1,0 +1,35 @@
+import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks';
+import { ComponentLinks } from '../../../.storybook/blocks/ComponentLinks';
+import * as Stories from './IndustryTag.stories';
+
+<Meta of={Stories} />
+
+# IndustryTag
+
+<ComponentLinks slug="industry-tag" />
+
+IndustryTag names a customer's industry — SMB, Dental or Real Estate — with one canonical icon and label per industry. It is a [Tag](?path=/docs/components-tag--docs) with the glyph and label fixed, so every surface renders an industry the same way and no consumer picks an icon.
+
+## Default
+
+<Canvas of={Stories.Default} />
+
+## Variants
+
+Each industry is its own story, because each carries its own icon and label:
+
+- **`smb`** — `ph:storefront`, label "SMB"
+- **`dental`** — `ph:tooth`, label "Dental"
+- **`real-estate`** — `ph:house`, label "Real Estate"
+
+<Canvas of={Stories.Smb} />
+
+<Canvas of={Stories.Dental} />
+
+<Canvas of={Stories.RealEstate} />
+
+`size`, `appearance`, `color` and `density` pass through to Tag; see its page for those axes. To replace a hand-picked `ph:*` glyph beside an industry label, use `<IndustryTag industry="dental" />` — there is no `icon` or `children` prop. At `size="xs"` the tag is icon-only and the label becomes its accessible name.
+
+## Props
+
+<ArgTypes of={Stories} />

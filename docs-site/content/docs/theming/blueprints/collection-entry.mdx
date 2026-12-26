@@ -1,0 +1,72 @@
+---
+title: Collection Entry
+description: When to use collection_entry, how its plain-text body becomes headings, paragraphs and lists, and why it ships on the Astro rail only.
+---
+
+`collection_entry` is the page of one entry in a collection: a section header, then a single text-width column of long-form body. It carries the article itself, as real paragraphs, headings and lists.
+
+## Use it for
+
+The Collection Entry suits one blog post, resource or case study, reached from a [Collection Index](/docs/theming/blueprints/collection-index) card. Its library entry tags it `professional`, `trustworthy`, `minimal` and `modern`, for universal, SaaS, ecommerce, corporate, legal, finance and healthcare sites. Its atmosphere is `none`.
+
+The block has no image, because the item shape carries none per entry. Put the cover image in the page's hero.
+
+## Content
+
+The block reads these fields. It needs no client facts. The title is an `h2`, so the page's hero keeps the one `h1`.
+
+| Field | Renders as | Required |
+|---|---|---|
+| `section.subtitle` | eyebrow above the title | no |
+| `section.title` | the entry title, an `h2` | yes |
+| `section.body` | the article text, parsed as below | yes |
+
+The body is plain text with four conventions:
+
+| In the body | Renders as |
+|---|---|
+| a blank line | a paragraph break |
+| `## text` | an `h3` |
+| `### text` | an `h4`; an `h3` when no `## ` line came before it, so the outline never skips a level |
+| `- text` | a bulleted list; consecutive lines form one list |
+
+Any other line is a paragraph, and adjacent lines join with a space. The body is untrusted CMS text and renders as text nodes only, never as HTML, so no markup comes through.
+
+## Axes
+
+The Collection Entry takes no axes. The column is capped at the medium text width, `--bds-content-width-text-md`. Defaults are on [Blueprint Coverage](/docs/build-standards/blueprint-coverage).
+
+## Example
+
+The section below dispatches to `<CollectionEntry>`. It shows the fields the block reads; the full type is `BlueprintSection`.
+
+```ts
+const section = {
+  visualNotes: { blueprintKey: 'collection_entry' /* … */ },
+  subtitle: 'Journal',
+  title: 'What to expect at a first visit',
+  body: [
+    'Your first visit takes about an hour.',
+    '## Before you arrive',
+    '- Bring a photo ID',
+    '- Arrive ten minutes early',
+    '## At the desk',
+    'We will walk you through the forms.',
+  ].join('\n'),
+};
+```
+
+See it rendered in Storybook: [astro-collection-entry, Default](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-collection-entry--default).
+
+## Rails
+
+The Collection Entry ships on Astro, the canonical rail, only. Its library entry declares `rails: ["astro"]`, and there is no React twin.
+
+The React dispatcher has no entry for `collection_entry`, so a React page that names the key renders the unknown-key fallback with a `data-blueprint-unknown-key` attribute.
+
+## Related
+
+- [Blueprints](/docs/theming/blueprints): the catalog, taxonomies and authoring rules
+- [Collection Index](/docs/theming/blueprints/collection-index): the list that links here
+- [Blueprint Implementation](/docs/theming/blueprint-implementation): the Astro package and dispatcher
+- [Blueprint Coverage](/docs/build-standards/blueprint-coverage): which blocks take which axes

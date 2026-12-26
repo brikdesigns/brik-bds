@@ -1,11 +1,11 @@
 ---
 name: Storybook MDX recipe (BDS)
-description: Canonical recipe for components/ui/<Component>/<Component>.mdx pages. Six-section shape, banned sections, callouts, code-block language tags, ADR-006/007 same-words-different-layers reconciliation.
+description: Canonical recipe for components/ui/<Component>/<Component>.mdx pages, plus the writing and formatting rules and the guidance-page template for every Storybook docs surface. Six-section shape, banned sections, callouts, code-block language tags, history placement, ADR-006/007 same-words-different-layers reconciliation.
 type: reference
 scope: brik-bds
 applies-to: "**/components/ui/**/*.mdx, **/stories/**/*.mdx, **/content-system/**/*.mdx"
 retrieved-via: brik-rag query "storybook mdx recipe standard"
-last-verified: 2026-08-25
+last-verified: 2026-12-25
 ---
 
 # Storybook MDX recipe (BDS)
@@ -113,6 +113,54 @@ Carbon does the same split — `react.carbondesignsystem.com` (Storybook) vs `ca
 | Inline `<table>` HTML | Use markdown tables in MDX; use `docTable/docTh/docTd` helpers from `stories/foundation/_components/docTableStyles.ts` for TSX dashboards |
 | Bare triple-backtick code blocks | Always tag the language: `tsx`, `ts`, `js`, `bash`, `css`, `json`, `yaml`, `mdx`, `tree` |
 
+## Writing and formatting — every Storybook page
+
+These rules apply to every Storybook docs surface: component MDX, guidance MDX (below), and the `parameters.docs.description` strings in `*.stories.tsx`. A reader should find the answer on a page in under 30 seconds.
+
+The shared writing rules are single-sourced in [fumadocs-content § Writing](./fumadocs-content.md#writing--short-current-said-once) and bind Storybook too: lead with the rule, one idea per paragraph, name the subject in each section's first sentence, say it once, write the current rule rather than its history, and make counts match what they count. Storybook adds the rules below.
+
+### Structure
+
+| Rule | Do | Don't |
+|---|---|---|
+| Headings carry structure | `##` for sections, `###` for subsections | A bold line standing in for a heading |
+| Short paragraphs | 1–3 sentences | A paragraph mixing two concepts |
+| Lists for related points | Bullets for related items, numbers for steps | A comma-chained sentence of five items |
+| Tables for comparisons | A table when three or more items share attributes, and for every decision guide | The same comparison written as prose |
+| Distinctions stand alone | The key distinction gets its own bullet or table row | A rule buried in a parenthetical or a trailing clause |
+| Bold is for one key term | Bold the term the paragraph is about | Bold whole sentences for emphasis |
+
+### Headings
+
+- In-page `##` and `###` headings are sentence case, matching [fumadocs-content § Heading and title copy](./fumadocs-content.md#heading-and-title-copy--scannable-labels). The recipe's fixed H2s (`Default`, `Variants`, `Patterns`, `Props`, `CSS Override API`, `Notes`) keep their spelling.
+- A heading is a label, not a sentence. Move any qualifier after an em dash into the section's first sentence.
+
+### History, tickets, and renames
+
+History stays out of the reading flow. ADR numbers, issue numbers, renames, and retired names go in one place at the end of the page:
+
+| Page type | Where history goes |
+|---|---|
+| Component page | `## Notes`, three items or fewer |
+| Guidance page | `## History`, the last section |
+| Story description | Nowhere — link the ADR or issue from the MDX instead |
+
+A retired name appears in the body only where a reader might still meet it in code.
+
+### Code
+
+| Code shows | Use |
+|---|---|
+| A story's own markup | `<Canvas of={Stories.X} />` — its Show code panel already carries the source. Don't repeat it in a fence |
+| A story's source without the render | `<Source of={Stories.X} />` |
+| Anything not tied to a story (install, imports, CSS) | A fenced block with a language tag |
+
+Keep a fenced block short enough to read without scrolling: one idea per block, split install from usage.
+
+### Story descriptions
+
+`parameters.docs.description.component` and `.story` are one or two sentences saying what the story shows. Long explanation, rationale, and decision guidance go in the MDX page or on docs-site, never in a CSF string.
+
 ## H2 section names vs story export names — same words, different layers
 
 This is the highest-friction collision in the system. ADR-006 bans `Variants` / `Tones` / `Patterns` as **story export names**. ADR-007 (this recipe) treats both `## Variants` and `## Patterns` as **conditionally required** MDX H2 sections — present only when the component ships the matching story class.
@@ -207,6 +255,48 @@ TSX story pages that render dashboards (`HealthDashboard`, `TokenCoverage`, `Con
 
 These pages are exempt from the six-section recipe — they're dev tools, not component documentation. The visual contract still applies.
 
+## Guidance pages — non-component MDX
+
+A guidance page explains a concept or helps a reader choose, rather than documenting one component. The current guidance pages are `stories/Welcome.mdx`, `components/ui/Chart/ChartOverview.mdx`, and `components/ui/ReadModePage/ReadModePage.mdx`. The recipe lint does not check them, so the author holds this shape.
+
+```mdx
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+
+<Meta title="Section/Page name" />
+
+# {Specific title}
+
+One sentence: what this page is about and why it matters.
+
+## {Decision guide}
+
+| I want to… | Use |
+|---|---|
+
+## {Concept}
+
+{One concept per heading. Short definition, then a table or bullets.}
+
+<Canvas of={Stories.X} />
+
+## Related
+
+- [Docs-site page](https://design.brikdesigns.com/docs/…) — one-line summary
+
+## History
+```
+
+| Section | Required | Notes |
+|---|---|---|
+| H1 + one-sentence summary | Yes | The summary is one sentence, 25 words or fewer |
+| Decision guide | Yes, when the page helps a reader choose | Always a table. Name it for the reader's question (`Find what you need`, `Choose a chart`) |
+| Concept sections | Yes | One concept per `##`. A distinction between two easily confused terms gets its own `###` |
+| Live examples | When a story exists | `<Canvas>` or `<Source>`. Never invent a story to fill the slot |
+| Related | Optional | Links out, each with a one-line summary |
+| History | Optional | Always last. ADRs, renames, ticket numbers |
+
+**When to use a component** still lives on docs-site: a guidance page may carry a decision table, but never a `## When to use` section for one component. The `---` divider ban and the callout vocabulary apply here too.
+
 ## Stub pattern — content that has moved to docs-site
 
 When narrative content moves to docs-site, leave a one-page MDX with:
@@ -243,7 +333,7 @@ A page conforms when:
 
 Files outside `components/ui/` that exist as MDX in Storybook are classified by ADR-007 into three buckets:
 
-- **Keep** — `stories/Welcome.mdx` (already a docs-site router), dashboard tools (`HealthDashboard`, etc.), interactive playgrounds (`Atmospheres`, `NavigationArchetypes`)
+- **Keep** — `stories/Welcome.mdx` (a docs-site router, now shaped as a guidance page — see "Guidance pages"), dashboard tools (`HealthDashboard`, etc.), interactive playgrounds (`Atmospheres`, `NavigationArchetypes`)
 - **Stub** — the `content-system/*` narrative pages (`Overview`, `industries/*`, `voices/Overview`). **Migration complete** — these moved to `docs-site/content/docs/content-system/`; no Storybook MDX remains under `content-system/`.
 - **Defer** — `content-system/brand/Brik`, `content-system/compliance/Healthcare-ADA`, `content-system/vocabularies/ImageMood`. **Migration complete** — docs-site equivalents now exist (`content-system/brand/brik.mdx`, `content-system/compliance/healthcare-ada.mdx`, `content-system/vocabularies/image-mood.mdx`).
 

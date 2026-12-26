@@ -38,7 +38,9 @@
 
    solid   — solid fill + on-color label.
    subtle  — tint fill + the dark-ink label `--bds-text-on-color-light`
-             (theme-stable, never a theme-flipping `--bds-text-{role}`).
+             (theme-stable: the tints are light in both modes). The neutral
+             family is the exception — its fill darkens in dark mode, so its
+             label is `--bds-text-primary`, which flips with it.
    outline — transparent fill + `--bds-text-primary` label + a border only. */
 
 /* neutral · solid
@@ -53,7 +55,7 @@
 
 .bds-tag--appearance-subtle.bds-tag--color-neutral {
   background-color: var(--bds-background-neutral);
-  color: var(--bds-text-on-color-light);
+  color: var(--bds-text-primary);
 }
 
 .bds-tag--appearance-outline.bds-tag--color-neutral {

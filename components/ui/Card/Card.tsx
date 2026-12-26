@@ -250,12 +250,12 @@ interface CardDefaultProps extends CardBaseProps {
 
 /**
  * Flat, anatomy-driven Card (ADR-038). Selected by passing `layout`; every slot
- * is optional and the same slot set serves all four arrangements. Storybook
+ * is optional and the same slot set serves all five arrangements. Storybook
  * infers one flat, honest prop set and an argless `<Card layout="stack" />` is a
  * valid empty card, not the empty-outlined-box the old `preset` union produced.
  */
 interface CardAnatomyProps extends CardBaseProps {
-  /** Arrangement — `stack` / `row` / `metric` / `control`. Selects this flat API. */
+  /** Arrangement — `stack` / `row` / `metric` / `control` / `pricing`. Selects this flat API. */
   layout: CardLayout;
   /**
    * Leading media — a `<Frame>`-wrapped `<Image>`, `<Avatar>`, `<Logo>`, or any

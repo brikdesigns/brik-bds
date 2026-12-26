@@ -1021,16 +1021,6 @@
         "components/ui/Popover/Popover.css"
       ]
     },
-    "--bds-pricing-card-price-color": {
-      "kind": "knob",
-      "readBy": [
-        "pricing-card"
-      ],
-      "readIn": [
-        "components/ui/PricingCard/PricingCard.css"
-      ],
-      "setIn": []
-    },
     "--bds-scroll-motion-inset": {
       "kind": "runtime",
       "readBy": [

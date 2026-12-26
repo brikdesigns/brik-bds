@@ -1,7 +1,9 @@
 ---
-title: Close button
+title: Close Button
 description: The canonical icon-only dismiss affordance for overlays and panels.
 ---
+
+<PlatformTag platform="both" />
 
 CloseButton is the single dismiss control for anything that can be closed — Modal, Sheet, Toast, Banner, and any panel with an exit. It renders a fixed bold "X" glyph in a compact ghost box, so the mark reads as the dominant element of its container rather than a small icon lost in empty space. Centralizing the close glyph here means weight, size, and state tweaks land once and every overlay absorbs them.
 
@@ -57,6 +59,22 @@ Wire `onClick` to the host overlay's close callback. The glyph is `color: inheri
 - Icon-only, so `label` is always applied as `aria-label` (defaults to `"Close"`). Override it for context, e.g. `label="Dismiss notification"`.
 - Renders a native `<button type="button">` — full keyboard operation and focus-visible ring come for free.
 - The "X" glyph is `aria-hidden`; the accessible name comes entirely from `label`.
+
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<button type="button" class="bds-close-button" aria-label="Close">
+  <!-- X icon, aria-hidden="true" -->
+</button>
+```
+
+| Class | Values |
+|---|---|
+| Parts | `bds-close-button` is the only class. It has no size or variant modifiers |
+
+The button styles its hover, focus-visible and `:disabled` states itself. The classes carry no behaviour: wire the click handler yourself, and keep the `aria-label` because the button has no text.
 
 ## API
 

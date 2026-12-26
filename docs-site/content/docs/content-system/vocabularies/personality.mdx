@@ -1,0 +1,66 @@
+---
+title: Personality
+description: The 13 Personality traits a client picks, and what each one reaches through moods — the Visual Styles it pairs with and the blueprints that carry it.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+import {
+  PERSONALITY_VALUES,
+  MOOD_TO_PERSONALITY,
+  MOOD_TO_VISUAL_STYLE,
+} from '@brikdesigns/bds/content-system';
+import blueprintLibrary from '@brikdesigns/bds/blueprints/library.json';
+
+export const moodsFor = (trait) =>
+  Object.keys(MOOD_TO_PERSONALITY).filter((mood) => MOOD_TO_PERSONALITY[mood].includes(trait));
+
+export const stylesFor = (trait) => [
+  ...new Set(moodsFor(trait).flatMap((mood) => MOOD_TO_VISUAL_STYLE[mood])),
+];
+
+export const blueprintsFor = (trait) => {
+  const moods = moodsFor(trait);
+  return blueprintLibrary.blueprints.filter((bp) => bp.moods.some((m) => moods.includes(m)));
+};
+
+The brand's character, which drives voice and tone. A client picks up to 3 of the {PERSONALITY_VALUES.length} traits. Personality is a separate list from [Visual Style](/docs/content-system/vocabularies/visual-style); `Bold`, `Minimal`, `Modern` and `Playful` appear in both lists with different jobs.
+
+<Callout type="info">
+  **A Personality trait has no settings of its own.** Unlike a Visual Style, it carries no theme, atmosphere or motion preset. It reaches the rest of the system through blueprint **moods**: a blueprint author tags a mood, and `MOOD_TO_PERSONALITY` and `MOOD_TO_VISUAL_STYLE` project it. Clients never pick a mood.
+</Callout>
+
+## The traits
+
+<table>
+  <thead>
+    <tr>
+      <th>Trait</th>
+      <th>Moods that project to it</th>
+      <th>Visual Styles those moods reach</th>
+      <th>Blueprints</th>
+    </tr>
+  </thead>
+  <tbody>
+    {PERSONALITY_VALUES.map((trait) => {
+      const moods = moodsFor(trait);
+      const styles = stylesFor(trait);
+      const blueprints = blueprintsFor(trait);
+      return (
+        <tr key={trait}>
+          <td><strong>{trait}</strong></td>
+          <td>{moods.length ? moods.map((m, i) => <span key={m}>{i ? ', ' : ''}<code>{m}</code></span>) : 'None'}</td>
+          <td>{styles.length ? styles.join(', ') : 'None'}</td>
+          <td>{blueprints.length}</td>
+        </tr>
+      );
+    })}
+  </tbody>
+</table>
+
+## How it is weighted
+
+Personality, [Voice](/docs/content-system/voices) and Visual Style are three axes. A value that repeats across axes (for example `Approachable` in Personality and Voice) signals reinforced intent, and the resolver weights it higher.
+
+## Changing the list
+
+The list is a locked enum in `content-system/vocabularies/personality.ts`. Adding or removing a trait is a breaking change for the portal enum and every blueprint tag that references it. The mood bridge lives in `content-system/blueprints/bridges.ts`.

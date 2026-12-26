@@ -1,0 +1,78 @@
+---
+title: Collection Index
+description: When to use collection_index, the content it reads, the card fields, and why it ships on the Astro rail only.
+---
+
+`collection_index` lists the entries of a collection: a section header, then a grid of cards. Each card is one article with an optional image, an optional category label, a title and an excerpt.
+
+## Use it for
+
+The Collection Index suits the landing page of a blog, a resource library, a set of case studies or a news feed. Its library entry tags it `professional`, `modern`, `approachable` and `minimal`, for universal, SaaS, ecommerce, corporate, legal, finance and healthcare sites. Its atmosphere is `none`.
+
+Pick [Collection Entry](/docs/theming/blueprints/collection-entry) for the page of one entry. The index links to it.
+
+## Content
+
+The block reads these fields. It needs no client facts. The headline is an `h2`.
+
+| Field | Renders as | Required |
+|---|---|---|
+| `section.subtitle` | eyebrow above the headline | no |
+| `section.title` | `h2` headline | yes |
+| `section.body` | lead paragraph under the headline | no |
+| `section.items[].title` | entry title, an `h3`; a link when `href` is set | yes |
+| `section.items[].description` | the excerpt | no |
+| `section.items[].href` | the entry URL | no |
+| `section.items[].imageUrl` | card image at a 3:2 ratio | no |
+| `section.items[].imageAlt` | the image's `alt`; empty, so decorative, when omitted | no |
+| `section.items[].category` | service-line label above the title | no |
+
+The category is one of `brand`, `marketing`, `information`, `product`, `back-office` or `service`; `service` shows as "Back Office". The block shows no date, because the item shape carries none and the block never invents one.
+
+The whole card is clickable through one link: the title's link stretches over the card. A reader tabbing through the list stops once per entry, and no link text repeats.
+
+## Axes
+
+The Collection Index takes no axes. The grid is one column on mobile, two from 768px and three from 992px. Defaults are on [Blueprint Coverage](/docs/build-standards/blueprint-coverage).
+
+## Example
+
+The section below dispatches to `<CollectionIndex>`. It shows the fields the block reads; the full type is `BlueprintSection`.
+
+```ts
+const section = {
+  visualNotes: { blueprintKey: 'collection_index' /* … */ },
+  subtitle: 'Journal',
+  title: 'Latest from the blog',
+  body: 'Notes on care, craft and the work behind it.',
+  items: [
+    {
+      title: 'What to expect at a first visit',
+      description: 'A short walk through the first appointment.',
+      href: '/blog/first-visit',
+      imageUrl: '/images/first-visit.jpg',
+      imageAlt: 'A front desk with a bowl of fresh flowers',
+    },
+    {
+      title: 'Our year in review',
+      description: 'What we built, and what is next.',
+      href: '/blog/year-in-review',
+    },
+  ],
+};
+```
+
+See it rendered in Storybook: [astro-collection-index, Default](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-collection-index--default).
+
+## Rails
+
+The Collection Index ships on Astro, the canonical rail, only. Its library entry declares `rails: ["astro"]`, and there is no React twin.
+
+The React dispatcher has no entry for `collection_index`, so a React page that names the key renders the unknown-key fallback with a `data-blueprint-unknown-key` attribute. A React site composes its own list from the Card primitive.
+
+## Related
+
+- [Blueprints](/docs/theming/blueprints): the catalog, taxonomies and authoring rules
+- [Collection Entry](/docs/theming/blueprints/collection-entry): the page of one entry
+- [Blueprint Implementation](/docs/theming/blueprint-implementation): the Astro package and dispatcher
+- [Blueprint Coverage](/docs/build-standards/blueprint-coverage): which blocks take which axes

@@ -10,7 +10,7 @@ Spacing tokens control padding, margins, and gaps. Each token answers to exactly
 
 | Axis | Tokens | Varies with |
 |---|---|---|
-| **Density** | `--padding-*`, `--gap-*` | `[data-mode-spacing]` on `:root`. One value at every viewport unless the site opts into `[data-mode-spacing-mobile]` ([device map](/docs/getting-started/cascade#device-to-mode-map)) |
+| **Density** | `--padding-*`, `--gap-*` | `[data-mode-spacing]` on `:root`. One value at every viewport unless the site opts into `[data-mode-spacing-mobile]` ([device map](/docs/getting-started/modes#device-to-mode-map)) |
 | **Device** | `--bds-page-inset`, `--bds-section-padding-block` (the [layout tier](#layout-tier)) | Viewport width — fluid from mobile to desktop, never by density |
 
 No token takes a per-device value of its own, so density modes and device modes never multiply ([ADR-042](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-042-layout-tier-device-clamp.md)).
@@ -127,7 +127,7 @@ The raw spacing scale from 0 to 176px. Semantic tokens reference these steps.
 
 - [Content Rhythm](/docs/build-standards/content-rhythm) — **the standard these tokens serve**: which gap goes between which pair of elements, and where each step is set. This page is the catalog; that page is the rule.
 - [Page Grid](/docs/build-standards/page-grid) — the horizontal axis: the width-container recipe and `--page-inset`
-- [Screen breakpoints](/docs/foundation/size#screen-breakpoints) — the `--breakpoint-*` rungs the layout tier's endpoints sit on
+- [Screen breakpoints](/docs/foundation/size-breakpoints) — the `--breakpoint-*` rungs the layout tier's endpoints sit on
 - [Cascade rules](/docs/getting-started/cascade) — how layers interact
 - [Color tokens](/docs/foundation/color) — semantic surface tokens that pair with these spacings
 - [Typography tokens](/docs/foundation/typography) — type scale for content within these spaces

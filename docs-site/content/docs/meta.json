@@ -9,8 +9,6 @@
     "motion",
     "content-system",
     "components",
-    "web-elements",
-    "patterns",
-    "react-reference"
+    "patterns"
   ]
 }

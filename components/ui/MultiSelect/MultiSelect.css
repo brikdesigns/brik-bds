@@ -23,6 +23,20 @@
   gap: var(--bds-gap-sm);
 }
 
+/* Selected tags carry their dismiss control inside the pill, so both inline
+   edges sit at --bds-padding-tiny (8px) instead of the standalone Chip /
+   ServiceTag inset. Three-class selector outranks ServiceTag's own
+   `.bds-service-tag.bds-service-tag--has-icon` start-edge rule, so order does
+   not matter. The trailing edge of a ServiceTag already tightens to the same
+   token via `--has-trailing`. */
+.bds-multi-select__tags > .bds-chip {
+  padding-inline: var(--bds-padding-tiny);
+}
+
+.bds-multi-select__tags .bds-multi-select__item .bds-service-tag {
+  padding-inline-start: var(--bds-padding-tiny);
+}
+
 /* ─── Label ───────────────────────────────────────────── */
 
 .bds-multi-select__label {

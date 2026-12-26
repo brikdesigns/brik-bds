@@ -1,0 +1,110 @@
+---
+title: Breadcrumb Switching
+description: Per-crumb switchers, search and filters, and the service-line cascade for Breadcrumb.
+---
+
+## Switcher
+
+Pass two or more `options` (plus a `switchLabel`) to render a caret after the trail. It opens a menu of sibling records — another service in the same line, another project on the same client — so users jump between them without navigating back to an index page. Fewer than two options renders no caret and the trail stays a plain breadcrumb. The trailing crumb keeps `aria-current="page"`; the caret is a separate `aria-haspopup="menu"` control alongside it.
+
+`onNavigate` routes the selection client-side; without it BDS falls back to a full-page navigation (`window.location.href`).
+
+```tsx
+<Breadcrumb
+  items={[
+    { label: 'Home', href: '/' },
+    { label: 'Services', href: '/services' },
+    { label: 'Brand strategy' },
+  ]}
+  options={[
+    { label: 'Brand strategy', href: '/services/brand-strategy', current: true },
+    { label: 'Brand identity', href: '/services/brand-identity' },
+    { label: 'Brand guidelines', href: '/services/brand-guidelines' },
+  ]}
+  switchLabel="Switch service"
+  onNavigate={(href) => router.push(href)}
+/>
+```
+
+### Per-crumb switcher
+
+The switcher above is scoped to the *trailing* crumb. Any crumb — including a MIDDLE one — can carry its own, independent switcher by passing `switcher` on that item instead: e.g. the "client" crumb on an admin project page switching between clients, while a separate trailing switcher (or none) handles project-to-project. It renders inline right after that crumb's label/link, before the separator to the next crumb, using the same caret + menu, the same two-or-more-options floor, and the same `BreadcrumbSwitchOption` shape as the trailing switcher. A trail can have neither, either, or both — each switcher keeps its own open/close state, so one never affects the other.
+
+`switcher.switchLabel` is required (not optional, unlike the top-level `switchLabel`) — a trail can carry more than one per-crumb switcher, so each needs its own distinguishing accessible name rather than a shared generic fallback.
+
+```tsx
+<Breadcrumb
+  items={[
+    { label: 'Home', href: '/' },
+    { label: 'Clients', href: '/clients' },
+    {
+      label: 'Acme Holdings',
+      href: '/clients/acme-holdings',
+      switcher: {
+        options: [
+          { label: 'Acme Holdings', href: '/clients/acme-holdings', current: true },
+          { label: 'Beacon Group', href: '/clients/beacon-group' },
+          { label: 'Summit Partners', href: '/clients/summit-partners' },
+        ],
+        switchLabel: 'Switch client',
+        onNavigate: (href) => router.push(href),
+      },
+    },
+    { label: 'Projects', href: '/clients/acme-holdings/projects' },
+    { label: 'Brand Refresh' },
+  ]}
+/>
+```
+
+### Search, filters and scope label
+
+A long switcher menu — every client in a practice, say — can be narrowed in three ways. They work on the trailing `options` and on a per-crumb `switcher` alike.
+
+- **Search.** A labelled search box appears once the option count is greater than `searchThreshold` (default `8`; `0` always shows it). It matches the option `label`, case-insensitively, and clears when the menu closes.
+- **Filters.** Pass `filters` to render `FilterToggle`s, off by default. Turning one on keeps only options whose `facets[facet] === value`; the `current` option always stays visible. Filtering is client-side — BDS fetches nothing.
+- **Scope label.** `scopeLabel` names the list, rendered above it.
+
+Options can carry a `hint` — secondary text under the label — which is display only and not searched. Search takes focus when the menu opens; Escape closes the menu and returns focus to the caret.
+
+```tsx
+<Breadcrumb
+  items={[
+    { label: 'Home', href: '/' },
+    { label: 'Acme Dental', href: '/clients/acme-dental' },
+    { label: 'Listings' },
+  ]}
+  options={clients.map((c) => ({
+    label: c.name,
+    href: `/clients/${c.slug}/listings`,
+    current: c.slug === 'acme-dental',
+    hint: c.industry,
+    facets: { industry: c.industrySlug },
+  }))}
+  switchLabel="Switch client"
+  scopeLabel="Clients with Online Business Listings"
+  filters={[
+    { id: 'same-industry', label: 'Same industry', facet: 'industry', value: 'dental' },
+  ]}
+/>
+```
+
+## Service-line cascade
+
+When a breadcrumb sits inside a `[data-service-line='X']` subtree, the current-page label and separators take the matching `--text-service-{name}-on-light` value (`brand`, `marketing`, `information`, `product`, and `service` → back-office). The cascade sets the breadcrumb's own Component-tier hooks, never a Semantic token, so nothing else in the subtree changes colour:
+
+| Variable | Default | Controls |
+|---|---|---|
+| `--bds-breadcrumb-link-color` | `var(--bds-text-brand-primary)` | Ancestor crumb links. A service-line Hero sets it to the line's tint |
+| `--bds-breadcrumb-current-color` | `var(--bds-text-secondary)` | The current-page label |
+| `--bds-breadcrumb-separator-color` | `var(--bds-text-muted)` | The separators |
+
+The component itself stays scope-blind — only the cascade block in `Breadcrumb.css` knows about service lines. Consumers set `data-service-line` on any ancestor (page wrapper, hero card, sidebar column) and the breadcrumb inside picks up the hue. The legacy `data-audience` attribute still resolves during the deprecation window ([#788](https://github.com/brikdesigns/brik-bds/issues/788)).
+
+```tsx
+<div data-service-line="marketing">
+  <Breadcrumb items={[
+    { label: 'Services', href: '/services' },
+    { label: 'Website Design' },
+  ]} />
+</div>
+```

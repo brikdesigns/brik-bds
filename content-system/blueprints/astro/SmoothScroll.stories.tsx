@@ -32,7 +32,7 @@ const meta: Meta<typeof Page> = {
   title: 'Blueprints/astro-smooth-scroll',
   component: Page,
   tags: ['surface-web'],
-  parameters: { layout: 'fullscreen' },
+  parameters: { layout: 'fullscreen', canvas: 'section' },
 };
 
 export default meta;

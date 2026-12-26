@@ -1,0 +1,29 @@
+{
+  "title": "Blueprints",
+  "pages": [
+    "index",
+    "---Hero---",
+    "hero-split",
+    "hero-centered",
+    "hero-statement",
+    "hero-interior-minimal",
+    "hero-split-image-card-overlay",
+    "---CTA---",
+    "cta-centered",
+    "cta-split-contact",
+    "callout-split",
+    "---Testimonials and Stats---",
+    "testimonials-featured-large",
+    "testimonials-card-grid",
+    "stats-bar",
+    "---Collections---",
+    "collection-index",
+    "collection-entry",
+    "---Features---",
+    "feature-grid",
+    "features-alternating-split",
+    "features-bento-asymmetric",
+    "process-steps-numbered",
+    "story-split"
+  ]
+}

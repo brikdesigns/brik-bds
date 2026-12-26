@@ -159,4 +159,36 @@ describe('AmbientField reduced-motion ship gate (#2050)', () => {
     expect(field.getAttribute('aria-hidden')).toBe('true');
     expect(window.getComputedStyle(field).pointerEvents).toBe('none');
   });
+
+  // #3505: a blueprint section carrying `media: 'ambient'` scrolls past a viewer.
+  // The animated property is the canvas's painted pixels; under reduced motion they
+  // must read the same at the top and at the bottom of the scroll range, and be a
+  // real painted frame (a blank canvas would also read the same).
+  it('painted pixels are identical at the top and bottom of the scroll range under reduced motion', async () => {
+    restoreMatchMedia = stubReducedMotion(true);
+
+    const spacer = document.createElement('div');
+    spacer.style.height = '150vh';
+    document.body.appendChild(spacer);
+    try {
+      const mounted = await mount(
+        React.createElement(AmbientField, { mode: 'canvas', particleCount: 24 }),
+      );
+      const canvas = mounted.querySelector('canvas') as HTMLCanvasElement;
+      const readAt = async (y: number) => {
+        window.scrollTo(0, y);
+        await act(async () => {
+          await new Promise((resolve) => setTimeout(resolve, 150));
+        });
+        return canvas.toDataURL();
+      };
+      const top = await readAt(0);
+      const bottom = await readAt(document.documentElement.scrollHeight);
+      expect(bottom).toBe(top);
+      expect(top).not.toBe(document.createElement('canvas').toDataURL());
+      window.scrollTo(0, 0);
+    } finally {
+      spacer.remove();
+    }
+  });
 });

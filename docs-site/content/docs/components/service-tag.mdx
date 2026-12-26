@@ -1,7 +1,9 @@
 ---
-title: Service tag
+title: Service Tag
 description: Colored indicator identifying a Brik service category or individual service, in text, icon, or icon+text form.
 ---
+
+<PlatformTag platform="both" />
 
 ServiceTag renders a Brik service category — or an individual service within it — as a colored pill or icon badge. Each of the five service lines has a dedicated color palette used across the Brik ecosystem so a category reads the same everywhere it appears.
 
@@ -83,16 +85,16 @@ Each `category` maps to a dedicated color:
 
 ## Icon resolution
 
-The `serviceName` prop resolves to an SVG icon via two mechanisms:
+The `serviceName` prop resolves to a glyph key via two mechanisms:
 
-- **Explicit overrides** — common service names map directly to icon files (e.g. "Premium Logo Design" resolves to `brand-logo.svg`)
-- **Normalization** — service names are lowercased and hyphenated, then prefixed by category (e.g. "Brand Guidelines" resolves to `brand-guidelines.svg`)
+- **Explicit overrides** — common service names map directly to a key (e.g. "Premium Logo Design" resolves to `brand-logo`)
+- **Normalization** — service names are lowercased and hyphenated, then prefixed by category (e.g. "Brand Guidelines" resolves to `brand-guidelines`)
 
-Icons are bundled at build time from `components/ui/ServiceTag/icons/[category]/` (`service-icons.generated.ts`), so resolution always yields a glyph — a category tag with no `serviceName` falls back to the service-line default rather than rendering an empty box.
+Each key maps to a Phosphor icon in `components/ui/ServiceTag/service-glyphs.ts`, rendered through `<Icon>` from BDS's offline icon bundle, so resolution always yields a glyph — a category tag with no `serviceName` falls back to the service-line default rather than rendering an empty box.
 
 ### Coloring
 
-The glyph is an inline SVG painted with `fill="currentColor"`, so it inherits the tag's service text token (`--text-service-{name}`) and retones correctly in both `brik-light` and `brik-dark` — the icon always matches the label. To recolor an icon in a custom context, set `color` on the parent and the glyph follows.
+The glyph is a Phosphor icon painted in `currentColor`, so it inherits the tag's service text token (`--text-service-{name}`) and retones correctly in both `brik-light` and `brik-dark` — the icon always matches the label. To recolor an icon in a custom context, set `color` on the parent and the glyph follows.
 
 ### Custom glyph
 
@@ -107,6 +109,24 @@ Pass `icon` to replace the resolved glyph with any node, such as a plan-coverage
 - Renders a `<span>` — non-interactive by default.
 - `variant="icon"` sets a `title` attribute (the resolved service or category label) since there's no visible text.
 - Color is never the only signal — `text` and `icon-text` variants always carry a label.
+
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<span class="bds-service-tag bds-service-tag--size-md bds-service-tag--marketing">Marketing</span>
+```
+
+| Class | Values |
+|---|---|
+| `bds-service-tag--{category}` | `brand`, `marketing`, `information`, `product`, `back-office`, `service` |
+| `bds-service-tag--size-{size}` | `sm`, `md` (React default), `lg` |
+| `bds-service-tag--variant-icon` | Square badge with only a `bds-service-tag__icon` and a `title` |
+| `bds-service-tag--variant-dot` | Neutral pill; no category class on it, a `<span class="bds-service-tag__dot bds-service-tag__dot--size-{size} bds-service-tag--{category}" aria-hidden="true">` before the label |
+| Parts | `bds-service-tag--has-icon` with `bds-service-tag__icon`; `bds-service-tag--has-trailing` with `bds-service-tag__trailing` |
+
+React fills the label from the category and resolves the icon glyph from the service name. Write the label text and supply the icon SVG yourself.
 
 ## API
 

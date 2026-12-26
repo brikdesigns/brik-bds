@@ -53,6 +53,7 @@ const meta: Meta<typeof TestimonialsFeaturedLarge> = {
   },
   parameters: {
     layout: 'fullscreen',
+    canvas: 'section',
     docs: {
       description: {
         component:

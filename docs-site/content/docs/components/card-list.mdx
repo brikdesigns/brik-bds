@@ -1,17 +1,19 @@
 ---
-title: Card list
+title: Card List
 description: Layout wrapper for stacking cards vertically or horizontally. Locks gap and equal-column distribution.
 ---
 
-CardList is a thin layout primitive that wraps any card-shaped child ([Card](/docs/components/card), [CardControl](/docs/components/card-control), [CardTestimonial](/docs/components/card-testimonial), [CollapsibleCard](/docs/components/collapsible-card), [PricingCard](/docs/components/pricing-card)) in a column or row. Handles gap, equal-column distribution, and wrapping so the card components themselves stay layout-agnostic.
+<PlatformTag platform="both" />
+
+CardList is a thin layout primitive that wraps any card-shaped child ([Card](/docs/components/card), [Card layouts](/docs/components/card-layouts), [CardTestimonial](/docs/components/card-testimonial), [CollapsibleCard](/docs/components/collapsible-card)) in a column or row. Handles gap, equal-column distribution, and wrapping so the card components themselves stay layout-agnostic.
 
 For mixed equal-weight content (Cards + Tags + Fields side-by-side), use [FieldGrid](/docs/components/field-grid) instead — it's the same layout primitive but with stricter equal-cell semantics.
 
 ## Use it for
 
-- Settings panels stacking multiple [CardControl](/docs/components/card-control)s vertically
+- Settings panels stacking multiple [`layout="control"`](/docs/components/card-layouts#control-layout) Cards vertically
 - Feature/service grids using horizontal Card columns
-- Pricing-tier rows with [PricingCard](/docs/components/pricing-card)s side by side
+- Pricing-tier rows with [`layout="pricing"`](/docs/components/card-layouts#pricing-layout) Cards side by side
 - Testimonial walls with [CardTestimonial](/docs/components/card-testimonial)s
 
 ## Import
@@ -84,6 +86,26 @@ Four sizes — `sm`, `md` (default), `lg`, `xl`. Match the visual density of the
 - Renders a `<ul>` with each child wrapped in `<li>` automatically.
 - Screen readers announce the list and item count, which is appropriate semantics for grouped cards.
 
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<ul class="bds-card-list bds-card-list--orientation-vertical bds-card-list--gap-lg">
+  <li class="bds-card-list__item">
+    <div class="bds-card bds-card--variant-outlined bds-card--padding-md"><!-- card --></div>
+  </li>
+</ul>
+```
+
+| Class | Values |
+|---|---|
+| `bds-card-list--orientation-{orientation}` | `vertical` (React default), `horizontal` |
+| `bds-card-list--gap-{gap}` | `sm`, `md`, `lg` (React default), `xl` |
+| Modifiers | `bds-card-list--content-fit` (horizontal only) |
+
+React wraps each child in `bds-card-list__item` for you. Write the `<li>` around every card yourself.
+
 ## API
 
 {/* props-check: CardListProps @ components/ui/CardList/CardList.tsx */}
@@ -100,6 +122,6 @@ attributes.
 ## Related
 
 - [Card](/docs/components/card) — most common child
-- [CardControl](/docs/components/card-control), [CardTestimonial](/docs/components/card-testimonial), [CollapsibleCard](/docs/components/collapsible-card), [PricingCard](/docs/components/pricing-card) — other card-family children
+- [Card layouts](/docs/components/card-layouts), [CardTestimonial](/docs/components/card-testimonial), [CollapsibleCard](/docs/components/collapsible-card) — other card-family children
 - [FieldGrid](/docs/components/field-grid) — alternative for read-mode Field rows
 - **[Storybook playground](https://storybook.brikdesigns.com/?path=/docs/containers-card-list--overview)**

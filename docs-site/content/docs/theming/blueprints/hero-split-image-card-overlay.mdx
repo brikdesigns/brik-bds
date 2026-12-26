@@ -1,0 +1,75 @@
+---
+title: Split Hero With Price Card
+description: When to open a service page with hero_split_image_card_overlay, the content and price card it needs, and how the two rails build it.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+`hero_split_image_card_overlay` opens a page that lives under a category, such as a service detail page. A content trail with a breadcrumb sits beside a card holding an image and an optional price.
+
+## Use it for
+
+The Split Hero With Price Card suits interior service and plan pages. Its library entry tags it `approachable`, `modern`, `warm` and `trustworthy`, for universal use. Its atmospheres are `warm-soft` and `none`.
+
+The section sits on a soft, audience-tinted background. The consumer site declares the tint through a `[data-audience]` cascade; BDS ships the slot, not the values.
+
+## Content
+
+The Split Hero With Price Card reads these fields. The headline is the page's only `h1`.
+
+| Field | Renders as | Required |
+|---|---|---|
+| `section.title` | `h1` headline | yes |
+| `section.subtitle` | eyebrow above the headline | no |
+| `section.body` | lead paragraph, one to three lines | no |
+| `section.cta` | one inverse button | no |
+| `section.breadcrumb` | the trail above the eyebrow, last crumb marked current | no |
+| `section.serviceLine` | the service-line slug that tints the hero | no |
+| `section.iconUrl` | an eyebrow icon | no |
+| `section.priceCard` | the right-hand card: image, price label, price and its own button | yes |
+
+A missing `priceCard` renders a labelled stub with `data-content-needed`, which CI greps for in a client build.
+
+<Callout type="warn">
+  Render the price only when the client's own content states it. Otherwise omit the price from the card. Never invent, estimate or range a price.
+</Callout>
+
+The card image is a real client photo, an accepted Recraft asset or the labelled placeholder, never drawn or generated art.
+
+## Axes
+
+The Split Hero With Price Card takes `align` and `reveal`. The card image takes `ratio`, `square` by default. Values are on [Blueprint Coverage](/docs/build-standards/blueprint-coverage).
+
+## Example
+
+The section below dispatches to the price-card hero. It shows the fields the hero reads; the full type is `BlueprintSection`.
+
+```ts
+const section = {
+  visualNotes: { blueprintKey: 'hero_split_image_card_overlay' /* … */ },
+  breadcrumb: [
+    { label: 'Services', href: '/services' },
+    { label: 'Brand identity' },
+  ],
+  serviceLine: 'brand',
+  title: 'Brand identity',
+  body: 'A logo, palette and type system you can use everywhere.',
+  priceCard: { imageUrl: '/img/brand.jpg', imageAlt: '' },
+};
+```
+
+See it rendered in Storybook: [astro-hero, With Pricing Card](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-hero--with-pricing-card).
+
+## Rails
+
+Astro is the canonical rail; React is supported. The two rails reach the same `bds-hero--layout-with-pricing-card` markup by different routes.
+
+- **Astro** dispatches the key to `Hero` with `layout="with-pricing-card"`, which maps the section itself.
+- **React** dispatches the key to the `HeroSplitImageCardOverlay` adapter. It builds the breadcrumb, eyebrow icon and price card, then renders `<Hero layout="with-pricing-card">`.
+- **New React code** composes `<Hero layout="with-pricing-card">` directly rather than importing the adapter.
+
+## Related
+
+- [Blueprints](/docs/theming/blueprints): the catalog, taxonomies and authoring rules
+- [Split Hero](/docs/theming/blueprints/hero-split): the photograph-led hero for top-level pages
+- [Blueprint Implementation](/docs/theming/blueprint-implementation): the Astro package and dispatcher

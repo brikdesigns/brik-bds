@@ -1,0 +1,41 @@
+---
+title: Brand State Pairs
+description: The -hover and -pressed siblings of the brand fill and surface tokens — which ramp stops the Brik theme resolves them to, which direction they move, and why a Brand Kit override must pair them.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+A brand-coloured control — a filled primary button, a brand surface — hovers and presses with the same **solid state-pair Semantic tokens** as every other role. Each brand role has a `-hover` and a `-pressed` sibling, and they resolve to deeper stops of the [11-step ramp](/docs/foundation/color-scale#the-11-step-scale). The general state model is on [Interaction States](/docs/foundation/interaction-states).
+
+## What the Brik theme resolves to
+
+Under `.theme-brand-brik`, light and dark mode resolve every brand pair to the same stops (`tokens/theme-brand-brik.generated.css`):
+
+| Token | Stop |
+|---|---|
+| `--bds-background-brand-primary` | `--bds-color-poppy-500` |
+| `--bds-background-brand-primary-hover` | `--bds-color-poppy-700` |
+| `--bds-background-brand-primary-pressed` | `--bds-color-poppy-800` |
+| `--bds-surface-brand-primary` | `--bds-color-poppy-500` |
+| `--bds-surface-brand-primary-hover` | `--bds-color-poppy-700` |
+| `--bds-surface-brand-primary-pressed` | `--bds-color-poppy-800` |
+
+A page with no brand class falls back to neutral values in `tokens/gap-fills.css`: grayscale `950` → `800` → `black`.
+
+## Read the direction, not the step count
+
+- **The brand fill deepens on interaction.** Base `500` → hover `700` → pressed `800`: hover is two stops deeper, press three. Don't assume one stop per state.
+- **A Brand Kit picks its own stops.** The numbers above are Brik's. The contract is the direction and a visible change between states, not these stops.
+- **Count stops in the Figma-generated source.** Read `tokens/figma-tokens.css` and the generated theme file; `dist/tokens.css` is build output.
+
+## Overriding a brand colour
+
+<Callout type="warn">
+  **A Brand Kit that overrides `--background-brand-primary` or `--surface-brand-primary` must override its `-hover` and `-pressed` siblings too.** Override the base alone and the default leaks through on interaction. brik-bds#710 cleaned up exactly this bug.
+</Callout>
+
+## Related
+
+- [Interaction States](/docs/foundation/interaction-states) — the state model and the hover, press, focus and disabled tokens
+- [Color Scale](/docs/foundation/color-scale) — the 11-step ramp the pairs draw from
+- [Client Themes](/docs/theming/client-themes) — the Brand Kit override matrix

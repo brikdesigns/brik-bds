@@ -141,7 +141,9 @@ interface Props extends BlueprintProps {
   /**
    * Media the `--split` layout's media column carries (media axis, ADR-039).
    * `image` (default) renders the hero image; `video` a controllable player;
-   * `bg-video` an ambient reduced-motion-gated loop; `none` no media column.
+   * `bg-video` an ambient reduced-motion-gated loop; `ambient` an `AmbientField`
+   * layer (needs no asset; this rail renders its still state, ADR-039 § B2);
+   * `none` no media column.
    * `video`/`bg-video` read `clientFacts.heroVideoUrl`. Rendered through the
    * shared `<Media>` primitive; ignored by the other layouts.
    */
@@ -320,7 +322,7 @@ const ctaClass = isPricingCard
       </div>
     )}
 
-    {isSplit && media !== 'none' && (splitMediaSrc ? (
+    {isSplit && media !== 'none' && (splitMediaSrc || media === 'ambient' ? (
       <div
         class={scrollMotionOn ? 'bds-hero__media bds-scroll-motion' : 'bds-hero__media'}
         data-bds-scroll-motion={scrollMotionOn ? scrollMotion : undefined}

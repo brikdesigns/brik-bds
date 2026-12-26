@@ -168,7 +168,9 @@ jobs:
             'design-tokens/**' \
             'components/**' \
             'docs-site/content/docs/foundation/color-pairings.mdx' \
+            'docs-site/content/docs/foundation/contrast-matrix.mdx' \
             'docs-site/content/docs/foundation/token-anatomy.mdx' \
+            'docs-site/content/docs/foundation/non-color-token-anatomy.mdx' \
             'sd.config.tokens-studio.mjs' \
             'scripts/build-dist-tokens.js' \
             'scripts/generate-modes-css.mjs' \

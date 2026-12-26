@@ -53,10 +53,11 @@ const meta: Meta<typeof TierCards> = {
   },
   parameters: {
     layout: 'fullscreen',
+    canvas: 'section',
     docs: {
       description: {
         component:
-          'Renderer for the `tier_cards` blueprint key — a row of 2 to 4 tier cards: name, price label, feature list and one action. The price label is the author\'s text, never computed. Token pairs: name uses `--bds-font-family-label` + `--bds-label-lg`; price uses `--bds-font-family-heading` + `--bds-display-md`; tagline and features use `--bds-font-family-body` + `--bds-body-md`.',
+          "Renderer for the `tier_cards` blueprint key: a row of 2 to 4 tier cards, each with a name, price label, feature list and one action. The price label is the author's text, never computed.",
       },
     },
   },

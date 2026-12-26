@@ -1,7 +1,9 @@
 ---
-title: Multi-select
+title: Multi-Select
 description: Select dropdown that supports multiple selections, with picked items rendered as removable Tag chips.
 ---
+
+<PlatformTag platform="both" note="Styles only on the web: the dropdown behaviour needs the React component." />
 
 MultiSelect pairs a dropdown trigger with an ARIA multi-select listbox (a Radix Popover): pick as many options as you like without the list closing, and selected items render below as removable Chip pills. Options can carry an `icon` node, so a line-colored ServiceTag can show in the list itself. Use whenever a user can pick more than one option from a known set.
 
@@ -82,6 +84,29 @@ By default selected-item tags match the dropdown size. Override with `tagSize` f
 - Keyboard: ArrowDown / ArrowUp on the trigger opens the list; inside it, ArrowDown / ArrowUp / Home / End move, Enter or Space toggles the focused option, typing jumps by label prefix, and Esc closes and returns focus to the trigger.
 - Each selected Tag carries a `Remove {label}` accessible name on its dismiss button.
 - When `error` is present it is announced as an alert and linked to the trigger via `aria-describedby`.
+
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes. The classes style the label, trigger, helper and selected tags only.
+
+```html
+<div class="bds-multi-select bds-multi-select--size-md">
+  <label id="svc-label" for="svc" class="bds-multi-select__label">Services</label>
+  <button id="svc" type="button" class="bds-multi-select__trigger" aria-haspopup="listbox">
+    <span class="bds-multi-select__placeholder">Select options</span>
+    <span class="bds-multi-select__chevron" aria-hidden="true"><!-- caret icon --></span>
+  </button>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-multi-select--size-{size}` | `sm`, `md` (React default), `lg` |
+| Root modifier | `bds-multi-select--auto-width` (React default is full width, no class) |
+| Trigger modifiers | `bds-multi-select__trigger--tone-negative`, `--open` |
+| Parts | `bds-multi-select__tags` for selected [Chips](/docs/components/chip), `bds-multi-select__helper`, `__helper--tone-negative`, `__label--tone-negative` |
+
+The popover, listbox options, selection, tag removal and arrow-key navigation depend on Radix Popover and need the React component. In HTML you get a styled trigger that does nothing on click.
 
 ## API
 

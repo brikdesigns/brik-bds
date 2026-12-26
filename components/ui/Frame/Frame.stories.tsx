@@ -10,7 +10,7 @@ const meta: Meta<typeof Frame> = {
     docs: {
       description: {
         component:
-          'Aspect-ratio container for images, videos, and illustration slots. Pair with `<img>`/`<video>`/`<svg>` inside; the `fit` prop controls how content fills the frame. Use named presets (`square`, `wide`, etc.) for the common Brik shapes; pass `customRatio` for arbitrary values.',
+          'Aspect-ratio container for images, videos, and illustration slots; the `fit` prop controls how content fills the frame. Use a named preset (`square`, `wide`, etc.) for the common Brik shapes, or `customRatio` for an arbitrary value.',
       },
     },
   },

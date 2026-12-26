@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- report-meta: contract in docs/reports/README.md (ADR-046) -->
+<meta name="report-status" content="active">
+<meta name="report-type" content="audit">
+<meta name="report-themes" content="design-system">
+<meta name="report-subject" content="bds">
+<meta name="report-owner" content="nstaner">
+<meta name="report-generated" content="2026-12-25">
+<meta name="report-supersedes" content="none">
+<meta name="report-cadence" content="once">
+<meta name="report-source" content="manual">
+<meta name="report-follow-up" content="brikdesigns/brik-bds#3734">
+<meta name="report-follow-up" content="brikdesigns/brikdesigns#1690">
+<!-- /report-meta -->
+<title>Card Usage and Story Shape Audit</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font: 15px/1.55 -apple-system, "Segoe UI", sans-serif; max-width: 72rem; margin: 2rem auto; padding: 0 1rem; color: #222; background: #fff; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.2rem; margin-top: 2.25rem; border-bottom: 1px solid #ddd; padding-bottom: .25rem; }
+  table { border-collapse: collapse; width: 100%; margin: .75rem 0; font-size: 14px; }
+  th, td { border: 1px solid #ccc; padding: .35rem .5rem; text-align: left; vertical-align: top; }
+  th { background: #f4f4f4; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: .92em; background: #f3f3f3; padding: 0 .2em; overflow-wrap: anywhere; }
+  pre { background: #f6f6f6; padding: .75rem 1rem; overflow-x: auto; font-size: 13px; line-height: 1.45; }
+  pre code { background: none; padding: 0; }
+  .answer { background: #eef6ff; border-left: 4px solid #2b6cb0; padding: .75rem 1rem; margin: 1rem 0; }
+  .quote { background: #fff4e5; border-left: 4px solid #dd6b20; padding: .5rem 1rem; margin: .75rem 0; }
+  .wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+
+<h1>Card Usage and Story Shape Audit — 2026-12-25</h1>
+<p>brik-bds <code>main</code> @ <code>51f53ebb</code>. Consumer checkouts read locally: brik-client-portal <code>staging</code> @ <code>833f4f65b</code>, brikdesigns <code>staging</code> @ <code>d07bbeb5</code>, and the five <code>web/*</code> sites in <code>NPM_CONSUMERS</code> (<code>scripts/propagate.sh:95-105</code>).</p>
+
+<div class="quote">
+<p>OPERATOR SAID 2026-12-25 (chat, <code>0aba164d-153f-4dad-972c-22351d8fbe58.jsonl:5</code>): a pasted audit brief, "You are auditing Card usage and Storybook story shape for the Brik Design System (BDS)", asking for every Card violation, minimal diffs, Controls over combinatorial stories, and the output in five sections.</p>
+</div>
+
+<div class="answer">
+<p><strong>Health: yellow.</strong> No code anywhere uses <code>preset=</code> on Card or imports <code>CardControl</code>. The debt is <code>PricingCard</code> (still live in brikdesigns, and its own docs still tell readers to use it), 19 sidebar stories where 9 would do, and a docs page that gives the wrong <code>connectionStatus</code> value. Confidence: high. Every row below has a file:line, and every "none found" has a positive control.</p>
+<ol>
+<li><strong><code>PricingCard</code> still renders on brikdesigns</strong> at 3 call sites. That migration is already filed as brikdesigns/brikdesigns#1690 (open).</li>
+<li><strong><code>PricingCard</code> is deprecated in name only.</strong> <code>PricingCard.tsx</code> has 0 <code>@deprecated</code> tags (<code>CardControl.tsx</code> has 3), and <code>PricingCard.mdx:11</code> says it "is still the component to use for a pricing tier".</li>
+<li><strong>The canonical stories break the stat-card standard.</strong> <code>MetricUnevenRow</code> mixes card shapes in one row. <code>Metric</code> puts a <code>Button</code> in <code>action</code>, where the standard allows only a link. <code>Sparkline.stories.tsx</code> ships the banned <code>&lt;Card&gt;&lt;Stat/&gt;&lt;/Card&gt;</code>.</li>
+<li><strong>Card has 21 story exports, 19 of them in the sidebar.</strong> Five are lifecycle rows of <code>layout="control"</code> whose <code>play</code> checks repeat <code>Card.control.test.ts:86-111</code>.</li>
+<li><strong><code>card-layouts.mdx:62</code> gives <code>connectionStatus</code> as <code>error</code></strong>, with retired <code>failed</code> → <code>error</code>. The code is the reverse: <code>failed</code> is the current value and retired <code>negative</code> maps to it (<code>Card.tsx:68-79</code>). Code copied from the docs fails to type-check.</li>
+</ol>
+</div>
+
+<h2>1. Method</h2>
+<table>
+<tr><th>Step</th><th>What it read</th><th>Positive control</th></tr>
+<tr><td>Deprecated siblings</td><td><code>rg '\bCardControl\b'</code>, <code>'\bPricingCard\b'</code>, <code>'&lt;Card[^&gt;]*preset='</code> across brik-bds and each consumer checkout (excluding <code>node_modules</code>, build output, <code>*.md</code>)</td><td>The same <code>CardControl</code> search finds 8 files in <code>brik-bds/components</code>, and the <code>PricingCard</code> search finds 11 in brikdesigns, so a 0 is a real 0</td></tr>
+<tr><td>Stat-card patterns</td><td><code>&lt;Stat</code> outside <code>Stat/</code>; <code>layout="metric"</code> outside <code>Card/</code>; <code>StatTile|MetricCard|KpiTile|SummaryCard|stat-card</code></td><td>Matched <code>stories/HealthDashboard.stories.tsx:77</code> and the 4 <code>ChartFrame</code> / <code>BarChart</code> sites</td></tr>
+<tr><td>Portal product usage</td><td>Not redone. <a href="stat-card-audit-2026-12-14.html">stat-card-audit-2026-12-14</a> counted 165 sites: 68 <code>StatTile</code> (brikdesigns/brik-client-portal#8206) and 7 slot misuses (#8330–#8333)</td><td>That report's own controls</td></tr>
+<tr><td>Story shape</td><td>Every export in <code>components/ui/Card/Card.stories.tsx</code>, compared with <code>.claude/standards/storybook-story-shape.md</code> (ADR-006 two-shape rule, ADR-010 Q1–Q5, rules 1–5)</td><td>—</td></tr>
+<tr><td>Slots per layout</td><td>The renderers in <code>Card.tsx:608-830</code>: what each <code>layout</code> branch actually reads</td><td>—</td></tr>
+<tr><td>Storybook <code>argTypes.if</code></td><td>storybook.js.org/docs/api/arg-types, fetched this session. Keys are <code>arg</code>/<code>global</code> plus <code>truthy</code>/<code>exists</code>/<code>eq</code>/<code>neq</code>. The page does not say how <code>if</code> reads a <code>mapping</code>ped arg</td><td>The repo uses <code>if:</code> nowhere, so this would be its first use</td></tr>
+</table>
+
+<h2>2. Inventory</h2>
+<p>Severity: <strong>high</strong> means it teaches or ships the wrong API. <strong>Medium</strong> means it is debt or drift that misleads. <strong>Low</strong> means wording.</p>
+<div class="wrap"><table>
+<tr><th>#</th><th>Location</th><th>Kind</th><th>Violation</th><th>Sev.</th><th>Recommended fix</th></tr>
+
+<tr><td>1</td><td>brikdesigns <code>src/app/(marketing)/services/[serviceLineSlug]/[serviceSlug]/page.tsx:445</code>, <code>src/app/(marketing)/plans/PlansPathsSection.tsx:113</code>, <code>src/components/homepage/HomePricingBand.tsx:80</code></td><td>usage</td><td>Standalone <code>&lt;PricingCard&gt;</code></td><td>high</td><td>brikdesigns/brikdesigns#1690 (open). Use the slot mapping in <code>card-layouts.mdx:104</code>: <code>image</code> → <code>media</code>, <code>description</code> → <code>children</code>, <code>highlighted</code> → <code>variant="raised"</code></td></tr>
+<tr><td>2</td><td><code>components/ui/PricingCard/PricingCard.tsx</code> (whole file)</td><td>usage</td><td>No <code>@deprecated</code> JSDoc, so consumers get no IDE strikethrough. <code>scripts/lint-mdx-deprecations.mjs</code> still catches it through the <code>Deprecated/</code> story title, but it checks only the docs-site page, never <code>PricingCard.mdx</code> (row 3)</td><td>high</td><td>Add <code>/** @deprecated Use &lt;Card layout="pricing"&gt; — see #2571. */</code> to <code>PricingCard</code> and <code>PricingCardProps</code>, as <code>CardControl.tsx:5-25</code> does</td></tr>
+<tr><td>3</td><td><code>components/ui/PricingCard/PricingCard.mdx:11</code></td><td>doc</td><td>"still the component to use for a pricing tier — the stories below are live"</td><td>high</td><td>Replace it with the <code>CardControl.mdx:11</code> banner pattern: "Deprecated — use <code>Card layout="pricing"</code>…"</td></tr>
+<tr><td>4</td><td><code>components/ui/CardControl/</code> and <code>index.ts:27</code></td><td>usage</td><td>Kept "once the one consumer (brik-client-portal) migrates" (<code>CardControl.tsx:23-25</code>). The portal has migrated: 0 code files, with the only hits in a report and a SQL comment. All 7 checked consumers have 0</td><td>medium</td><td>Delete the component, its story, its export and <code>docs-site/.../card-control.mdx</code>'s live examples (keep the page as a redirect / migration note). Removing an export is breaking, so label it <code>release:minor</code> (0.x)</td></tr>
+<tr><td>5</td><td><code>components/ui/Chart/Sparkline.stories.tsx:84-100</code> <code>SparklineInStat</code></td><td>story</td><td><code>&lt;Card&gt;&lt;Stat … supplementary={&lt;Sparkline/&gt;}/&gt;&lt;/Card&gt;</code>, the hand-built second pattern that <code>card-metric-layout.mdx:45</code> bans</td><td>high</td><td>Rewrite it as <code>&lt;Card layout="metric" overline="Weekly visits" title="4,100" trend={…} supplementary={&lt;Sparkline…/&gt;} /&gt;</code> and rename it <code>SparklineInMetricCard</code></td></tr>
+<tr><td>6</td><td><code>stories/HealthDashboard.stories.tsx:77-85</code>, used at <code>:147-166</code></td><td>usage</td><td>A local <code>MetricCard</code>: a hand-built tile, red/green status colour on the figure, two figures in one value (<code>`${errors}/${warnings}`</code>, <code>:153</code>), and figures inside the label (<code>(x/y)</code>). Internal and <code>!manifest</code>, but it is BDS's own dashboard</td><td>medium</td><td>Use <code>&lt;Card layout="metric" overline="Completeness" title={`${pct}%`} detail={`${complete} of ${total} components`} /&gt;</code> and split lint into two cards. Drop <code>status</code>: the standard has no status colour on the figure</td></tr>
+<tr><td>7</td><td><code>content-system/blueprints/astro/CardGrid.astro:306</code>, <code>__generated__/CardGrid.css:111</code></td><td>doc</td><td>A comment cites <code>&lt;Card preset="display"&gt;</code></td><td>low</td><td>Change it to <code>&lt;Card layout="stack"&gt;</code> in the <code>.astro</code> source and regenerate</td></tr>
+<tr><td>—</td><td><code>components/ui/Chart/ChartFrame.tsx:206,213</code>, <code>BarChart.stories.tsx:208-209</code></td><td>usage</td><td>Bare <code>Stat</code> inside a framed chart. <strong>Not a violation</strong>: the standard allows a bare Stat "inside a section that already has a surface"</td><td>—</td><td>None</td></tr>
+
+<tr><td>8</td><td><code>Card.stories.tsx:293-387</code> <code>ControlNotConfigured</code>, <code>ControlConnected</code>, <code>ControlError</code>, <code>ControlDisabled</code>, <code>ControlReadOnly</code></td><td>story</td><td>Five values of one axis (<code>connectionStatus</code> / <code>readOnly</code>). Their <code>play</code> checks repeat <code>Card.control.test.ts:86-111</code> (Setup-only, Retry-before-action, Enable-only, Manage-on-profile)</td><td>high</td><td>Delete all five. <code>Control</code> already exposes <code>connectionStatus</code>, <code>stamp</code> and <code>readOnly</code> as Controls (<code>:251-266</code>)</td></tr>
+<tr><td>9</td><td><code>Card.stories.tsx:483-500</code> <code>MetricUnevenRow</code></td><td>story</td><td>Card 1 has <code>detail</code> + <code>action</code> and cards 2–3 are bare, which breaks "metric cards in one row use the same slots" (<code>card-metric-layout.mdx</code> § Stat card standard)</td><td>high</td><td>Keep it as the equal-height anchor, but give all three a <code>detail</code> line. The uneven <code>action</code> on card 1 still tests action width</td></tr>
+<tr><td>10</td><td><code>Card.stories.tsx:402-406</code> <code>Metric</code></td><td>story</td><td><code>action</code> is <code>&lt;Button variant="outline"&gt;Details&lt;/Button&gt;</code>. The standard allows a <code>TextLink size="sm"</code> / <code>LinkButton</code>, navigation only</td><td>medium</td><td><code>action: { primary: &lt;TextLink href="#" size="sm"&gt;View details&lt;/TextLink&gt; }</code></td></tr>
+<tr><td>11</td><td><code>Card.stories.tsx:429-443</code> <code>MetricWithTrend</code></td><td>story</td><td><code>trend</code> is a serialisable object prop, so it is a Control, not a story. Its <code>play</code> repeats <code>Card.metric.test.ts:19-28</code></td><td>medium</td><td>Fold it into <code>Metric</code> args and delete it</td></tr>
+<tr><td>12</td><td><code>Card.stories.tsx:685-735</code> <code>RowStatusMeta</code>, <code>StackStatusMeta</code></td><td>story</td><td>Slot-presence variants (<code>status</code>, <code>meta</code>). Q2: a slot variation is a Control</td><td>medium</td><td>Add <code>status</code> / <code>meta</code> <code>mapping</code> Controls to <code>Stack</code> and <code>Row</code>, then delete both</td></tr>
+<tr><td>13</td><td><code>Card.stories.tsx:769-780</code> <code>TintTones</code></td><td>story</td><td>An axis gallery (<code>serviceLine</code> × <code>serviceLineInverse</code>). Rule 5 says this goes in MDX, and the <a href="storybook-audit-2026-12-14.html">storybook audit</a> already flagged it</td><td>medium</td><td>Move <code>render</code> to a <code>const</code> that <code>InteractionTestTintTones</code> keeps using, delete the export, and put the gallery in <code>Card.mdx</code> <code>## Variants</code></td></tr>
+<tr><td>14</td><td><code>Card.stories.tsx:121-130</code> <code>PillRadiusMode</code></td><td>story</td><td>Radius mode is an environmental axis (Q1, toolbar global, never a story). <code>.storybook/preview.tsx</code> has no radius global, only the CSS import at <code>:38</code></td><td>low</td><td>Convert it to <code>InteractionTestPillRadius</code> (tagged <code>!manifest</code>, <code>interaction-test</code>), asserting the Card's computed <code>border-radius</code> is not <code>999px</code> while the Button's is. That keeps the guard and drops it from the sidebar</td></tr>
+<tr><td>15</td><td><code>Card.stories.tsx:59-70</code> (meta <code>serviceLine</code>, <code>serviceLineInverse</code>)</td><td>story</td><td>Shown on <code>Metric</code> and <code>Control</code>, which ignore them. The metric branch (<code>Card.tsx:681-700</code>) and control branch never read <code>serviceLine</code></td><td>medium</td><td>Add both to the metric and control argTypes with <code>table: { disable: true }</code></td></tr>
+<tr><td>16</td><td><code>Card.stories.tsx:201-206</code> vs <code>:235-239</code></td><td>story</td><td><code>Control.argTypes</code> retypes <code>controlArgTypes</code></td><td>low</td><td>Use <code>argTypes: { ...controlArgTypes, actionAlign: …, … }</code>. This falls out of #8</td></tr>
+<tr><td>17</td><td><code>Card.stories.tsx</code> (all)</td><td>story</td><td>No <code>argTypes.if</code>, so <code>insetPadding</code> shows when <code>mediaTreatment="flush"</code>, <code>manageHref</code> without <code>readOnly</code>, and <code>stamp</code> on <code>not-configured</code> (where <code>Card.tsx:317</code> hides it)</td><td>low</td><td>See § 3. Only use <code>if</code> on args without a <code>mapping</code>, because the vendor doc does not say how the two combine</td></tr>
+<tr><td>—</td><td><code>Card.stories.tsx</code></td><td>story</td><td>Banned <code>Variants</code>/<code>Patterns</code>/<code>Examples</code> exports: <strong>none</strong> (full export list read)</td><td>—</td><td>None</td></tr>
+<tr><td>18</td><td><code>.claude/standards/storybook-story-shape.md:225-233</code></td><td>doc</td><td>The "Card as the canonical reference" table still lists <code>preset="control"</code>, <code>Summary</code>, <code>Display</code> and <code>PricingCard</code>, directly under the note at <code>:208</code> saying Card is no longer the exemplar. Agents read this file</td><td>medium</td><td>Delete the table, and point <code>:208</code> at the § 3 shape below</td></tr>
+
+<tr><td>19</td><td><code>docs-site/content/docs/components/card-layouts.mdx:62</code></td><td>doc</td><td><code>connectionStatus</code> listed as <code>… | error | disabled</code>, with retired <code>failed</code> → <code>error</code>. The code: <code>failed</code> is current, and retired <code>linked</code>/<code>syncing</code>/<code>negative</code> map to <code>connected</code>/<code>connected</code>/<code>failed</code> (<code>Card.tsx:68-79</code>)</td><td>high</td><td>Change the line to <code>not-configured | connected | synced | failed | disabled</code> and "Retired <code>linked</code> / <code>syncing</code> / <code>negative</code> still map onto <code>connected</code> / <code>connected</code> / <code>failed</code>"</td></tr>
+<tr><td>20</td><td><code>card-layouts.mdx:117-149</code></td><td>doc</td><td>The props table has no rows for <code>status</code>, <code>meta</code>, <code>serviceLineInverse</code>, <code>insetPadding</code>, <code>trend</code>, <code>supplementary</code>, <code>price</code>, <code>period</code> or <code>features</code>. The slots-by-layout table has no <code>pricing</code> row, <code>stack</code>/<code>row</code> omit <code>status</code>/<code>meta</code>, and <code>control</code> omits <code>badge</code>, which <code>Card.tsx:638</code> renders</td><td>medium</td><td>Add the nine rows and a <code>pricing</code> row (<code>media, badge, title, price, period, children, features, action, variant, serviceLine</code>, per <code>Card.tsx:702-748</code>)</td></tr>
+<tr><td>21</td><td><code>card.mdx:3,10,19</code>; <code>card-layouts.mdx:115</code>; <code>Card.tsx:253,258</code></td><td>doc</td><td>"four arrangements" next to a list of five. <code>Card.tsx:258</code>'s <code>layout</code> JSDoc omits <code>pricing</code></td><td>low</td><td>Say "five" and add <code>pricing</code></td></tr>
+<tr><td>22</td><td><code>card.mdx:170</code>; <code>card-list.mdx:8,14,16,105</code>; <code>catalog-structure.mdx:35</code>; <code>slot-vocabulary.mdx:72,116</code>; <code>interactive-list-item.mdx:87-90</code>; <code>components/ui/InteractiveListItem/InteractiveListItem.tsx:98-104</code>; <code>components/index.mdx:16</code></td><td>doc</td><td>Still push <code>CardControl</code> / <code>PricingCard</code> as the API. <code>catalog-structure.mdx:35</code> calls CardControl a "standalone alternative to Card preset='control'", a prop that no longer exists. <code>slot-vocabulary.mdx:116</code> describes <code>Card preset="summary"</code></td><td>medium</td><td>Re-point each one to <code>Card layout="control"</code> / <code>layout="pricing"</code> / <code>layout="metric"</code>. Mark the <code>card.mdx:170</code> PricingCard link "deprecated; see <code>layout="pricing"</code>"</td></tr>
+<tr><td>23</td><td><code>pricing-card.mdx:3</code></td><td>doc</td><td>The frontmatter description has no deprecation. <code>card-control.mdx:3</code> leads with "DEPRECATED —"</td><td>low</td><td><code>description: DEPRECATED — use Card layout="pricing" instead.</code></td></tr>
+<tr><td>24</td><td><code>card.mdx:172</code></td><td>doc</td><td>"FieldGrid — equal-column wrapper for stat tiles". The archetypes put stat tiles in <code>Grid</code> (<code>page-archetypes/collection.mdx:112</code>, <code>patterns/dashboards.mdx:46</code>), and the stat-card standard sends record facts to FieldGrid</td><td>low</td><td>"Grid — the row that holds <code>layout="metric"</code> cards"</td></tr>
+</table></div>
+<p>The migration tables were spot-checked and are accurate: <code>card-layouts.mdx:97-110</code> (preset → layout, PricingCard, ProductSummaryCard) and <code>card-control.mdx</code> § Migration.</p>
+
+<h2>3. Proposed <code>Card.stories.tsx</code> shape</h2>
+<p>ADR-010 Q3 gives each <code>layout</code> value its own story, because a layout is a starting template with its own anatomy. So this is <strong>not</strong> one mega-Playground with a <code>layout</code> select: the default shape and the anatomy shape are different prop interfaces (<code>Card.tsx:217-341</code>), and one story cannot type both. Inside each layout story, every state is a Control.</p>
+<table>
+<tr><th>Story</th><th>Sidebar</th><th>Owns (Controls)</th><th>Why it survives</th></tr>
+<tr><td><code>Default</code></td><td>yes</td><td><code>variant</code>, <code>padding</code>, <code>interactive</code>, <code>href</code>, <code>serviceLine</code>, <code>serviceLineInverse</code>; <code>media</code>/<code>children</code> <code>control: false</code></td><td>Default shape</td></tr>
+<tr><td><code>Stack</code></td><td>yes</td><td><code>variant</code>, <code>serviceLine(+Inverse)</code>, <code>titleAs</code>, <code>mediaTreatment</code>, <code>insetPadding</code> (if inset), <code>status</code>/<code>meta</code> (mapping)</td><td>Q3 layout</td></tr>
+<tr><td><code>Row</code></td><td>yes</td><td><code>imageWidth</code>, <code>serviceLine(+Inverse)</code>, <code>titleAs</code>, <code>status</code>/<code>meta</code> (mapping)</td><td>Q3 layout</td></tr>
+<tr><td><code>Metric</code></td><td>yes</td><td><code>overline</code>, <code>title</code>, <code>detail</code>, <code>description</code>, <code>trend</code> (object); <code>supplementary</code>/<code>media</code>/<code>action</code> <code>control: false</code></td><td>Q3 layout</td></tr>
+<tr><td><code>MetricWithSparkline</code></td><td>yes</td><td>inherits <code>Metric</code></td><td>Q4 recipe: real Sparkline data in a ReactNode slot</td></tr>
+<tr><td><code>MetricUnevenRow</code></td><td>yes</td><td>none (<code>controls.disable</code>)</td><td>Q4 / visual anchor: equal-height row, fixed to one shape (#9)</td></tr>
+<tr><td><code>Control</code></td><td>yes</td><td><code>connectionStatus</code>, <code>stamp</code> (if not <code>not-configured</code>), <code>actionAlign</code>, <code>readOnly</code>, <code>manageHref</code> (if <code>readOnly</code>), <code>onSetup</code>/<code>onRetry</code>/<code>onEnable</code> actions</td><td>Q3 layout. Absorbs the 5 lifecycle stories</td></tr>
+<tr><td><code>Pricing</code></td><td>yes</td><td><code>price</code>, <code>period</code>, <code>features</code>, <code>variant</code>, <code>serviceLine(+Inverse)</code></td><td>Q3 layout</td></tr>
+<tr><td><code>MaxActions</code></td><td>yes</td><td>none beyond meta</td><td>Recipe: the 1 + 1 + destructive ceiling that the type enforces</td></tr>
+<tr><td><code>InteractionTestTintTones</code>, <code>InteractionTestTintAcrossShapes</code>, <code>InteractionTestPillRadius</code></td><td>no</td><td>—</td><td>Q5 <code>play</code> assertions</td></tr>
+</table>
+<p>Result: 19 → 9 sidebar stories, and 2 → 3 hidden interaction tests. Deleted: <code>PillRadiusMode</code> (becomes a test), <code>ControlNotConfigured</code>, <code>ControlConnected</code>, <code>ControlError</code>, <code>ControlDisabled</code>, <code>ControlReadOnly</code>, <code>MetricWithTrend</code>, <code>RowStatusMeta</code>, <code>StackStatusMeta</code>, <code>TintTones</code>.</p>
+
+<pre><code>// Shared: hide what a layout ignores (Card.tsx:608-830 is the source)
+const hide = { table: { disable: true } } as const;
+const SLOT_STATUS = { none: undefined, badge: &lt;Badge status="positive"&gt;Active&lt;/Badge&gt; };
+const SLOT_META   = { none: undefined, date: &lt;DateTime mode="relative" value="2026-11-01T12:00:00Z" /&gt; };
+
+const statusMetaArgTypes = {
+  status: { control: 'inline-radio', options: ['none', 'badge'], mapping: SLOT_STATUS,
+            description: 'Trailing indicator (Badge / Tag / Dot) — never in `action`.' },
+  meta:   { control: 'inline-radio', options: ['none', 'date'], mapping: SLOT_META,
+            description: 'One fact line under the body — a `DateTime`.' },
+};
+
+export const Stack: Story = {
+  args: { /* unchanged */ },
+  argTypes: {
+    /* unchanged entries … */
+    ...statusMetaArgTypes,
+    insetPadding: { /* unchanged */, if: { arg: 'mediaTreatment', eq: 'inset' } },
+  },
+};
+
+export const Metric: Story = {
+  args: {
+    layout: 'metric',
+    overline: 'Q1 revenue',
+    title: '$48,250',
+    detail: 'Across 14 invoices',
+    trend: { direction: 'up', delta: '+12.4%' },
+    action: { primary: &lt;TextLink href="#" size="sm"&gt;View details&lt;/TextLink&gt; },
+  },
+  argTypes: {
+    variant: hide, padding: hide, interactive: hide, href: hide,
+    serviceLine: hide, serviceLineInverse: hide, badge: hide, status: hide, meta: hide,
+    trend: { control: 'object', description: '`{ direction: up | down | flat, delta }` — pre-formatted delta.' },
+    detail: { control: 'text', description: 'One line, at most one figure. Use it or `description`, not both.' },
+    supplementary: { control: false, description: 'One Sparkline, ProgressBar or Meter.' },
+  },
+  decorators: [/* 320px, unchanged */],
+};
+
+export const Control: Story = {
+  args: { /* unchanged: synced + stamp + Configure */ },
+  argTypes: {
+    ...controlArgTypes,                       // variant/padding/interactive/href hidden
+    serviceLine: hide, serviceLineInverse: hide,
+    connectionStatus: { /* unchanged select */ },
+    stamp:      { /* unchanged */, if: { arg: 'connectionStatus', neq: 'not-configured' } },
+    readOnly:   { control: 'boolean' },
+    manageHref: { control: 'text', if: { arg: 'readOnly', truthy: true } },
+    /* actionAlign, media, onSetup/onRetry/onEnable unchanged */
+  },
+  decorators: [controlDecorator],
+};
+
+export const MetricUnevenRow: Story = {
+  render: () =&gt; (
+    &lt;div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, width: 720 }}&gt;
+      &lt;Card layout="metric" overline="Collected this month" title="$12,400" detail="Across 14 invoices"
+            action={{ primary: &lt;TextLink href="#" size="sm"&gt;View billing&lt;/TextLink&gt; }} /&gt;
+      &lt;Card layout="metric" overline="Open projects" title="3" detail="1 due this week" /&gt;
+      &lt;Card layout="metric" overline="Active clients" title="27" detail="3 onboarding" /&gt;
+    &lt;/div&gt;
+  ),
+  parameters: { controls: { disable: true } },
+};</code></pre>
+<p><code>if</code> is used only on args with no <code>mapping</code> (<code>mediaTreatment</code>, <code>connectionStatus</code>, <code>readOnly</code>). Gating <code>serviceLineInverse</code> on the mapped <code>serviceLine</code> is left out because the Storybook doc does not say how the two interact. That stays unverified until a story proves it.</p>
+
+<h2>4. Change list, in order</h2>
+<table>
+<tr><th>#</th><th>Repo</th><th>Change</th><th>Rows</th><th>Release / gate</th></tr>
+<tr><td>1</td><td>brikdesigns</td><td>Migrate the 3 <code>PricingCard</code> sites to <code>Card layout="pricing"</code>. Already filed</td><td>1</td><td>brikdesigns/brikdesigns#1690. Visual parity on <code>/</code>, <code>/plans</code> and a service page</td></tr>
+<tr><td>2</td><td>brik-bds</td><td>Finish the <code>PricingCard</code> deprecation: <code>@deprecated</code> JSDoc, the <code>PricingCard.mdx:11</code> banner, the <code>pricing-card.mdx:3</code> frontmatter</td><td>2, 3, 23</td><td><code>release:patch</code></td></tr>
+<tr><td>3</td><td>brik-bds</td><td>Delete <code>CardControl</code> (0 consumers)</td><td>4</td><td><code>release:minor</code>. <code>propagate.sh</code> opens the bumps</td></tr>
+<tr><td>4</td><td>brik-bds</td><td>Remove the second stat-card patterns: <code>SparklineInStat</code> → metric card; <code>HealthDashboard</code> <code>MetricCard</code> → <code>Card layout="metric"</code></td><td>5, 6</td><td><code>visual:rebaseline</code> label (every story is a baseline, <code>tests/visual/README.md:3</code>)</td></tr>
+<tr><td>5</td><td>brik-bds</td><td>Reshape <code>Card.stories.tsx</code> to § 3</td><td>8–17</td><td><code>visual:rebaseline</code>; run <code>npm run chromatic</code> after</td></tr>
+<tr><td>6</td><td>brik-bds</td><td>Docs accuracy: the <code>card-layouts.mdx:62</code> status values, the props and slots tables, "five arrangements", deprecated cross-links, the <code>CardGrid</code> comment, the stale story-shape table</td><td>7, 18–22, 24</td><td>No release. Run <code>(cd docs-site &amp;&amp; npm run build)</code></td></tr>
+<tr><td>7</td><td>brik-bds</td><td>Delete <code>PricingCard</code> once #1 lands</td><td>—</td><td><code>release:minor</code></td></tr>
+</table>
+<p>PRs 2–7 are tracked in brikdesigns/brik-bds#3734, and PR 1 in brikdesigns/brikdesigns#1690. Row 19 ships wrong code today, so PR 6's status-value fix can land first, alone, if PR 2–5 wait.</p>
+
+<h2>5. Do-not-fix rules to add (text in the story-shape standard, no new gate)</h2>
+<ul>
+<li><strong>One story per <code>layout</code>.</strong> A second story for the same layout needs a render that args cannot express: real chart data, or a multi-card row.</li>
+<li><strong>A status value is a Control, and status behaviour is a unit test.</strong> <code>connectionStatus</code>, <code>readOnly</code> and <code>trend</code> never get their own story. What each value renders is tested in <code>Card.*.test.ts</code>.</li>
+<li><strong>A slot's presence is a <code>mapping</code> Control.</strong> <code>status</code>, <code>meta</code>, <code>badge</code> and <code>trend</code> never get a <code>With…</code> story.</li>
+<li><strong>A layout story hides the props its layout ignores</strong> (<code>table: { disable: true }</code>), checked against the renderer, not the type.</li>
+<li><strong>Metric story args obey the stat-card standard:</strong> one shape per row, a link-only <code>action</code>, and no Badge/Tag/Dot.</li>
+<li><strong>Deprecation is four parts:</strong> <code>@deprecated</code> JSDoc, a <code>Deprecated/</code> title, the <code>!manifest</code> tag and a docs banner. PricingCard shows what goes wrong when one is missing.</li>
+<li><strong>No new Card layout or variant value comes from a story.</strong> A new layout needs an ADR-038 amendment (ADR-004).</li>
+</ul>
+<p>These rules are text, not lint: the house rule is that a new gate needs the operator to name the class it stops. <a href="storybook-audit-2026-12-14.html">storybook-audit-2026-12-14</a> already notes the lint misses "state stories that should be Controls".</p>
+
+</body>
+</html>

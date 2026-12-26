@@ -40,13 +40,13 @@ const meta: Meta<typeof Banner> = {
       description:
         '`brand` = brand-primary surface, `role="banner"`. Default when neither `tone` nor `emphasis` is set.',
     },
-    action: { primary: {
-      control: false,
+    action: {
+      control: 'object',
       description:
-        'Optional ReactNode aligned right (typically a Button). Use `emphasis="on-color"` on a brand banner; default variants for status tones.',
-    } },
+        'Actions aligned right as slots — max 1 `primary` + 1 `secondary` (`{ label, onClick }`).',
+    },
     onDismiss: {
-      action: { primary: 'dismissed' },
+      action: 'dismissed',
       description:
         'Optional close handler. When provided, renders a CloseButton at the trailing edge, ' +
         'labelled `aria-label="Dismiss banner"`. Caller owns the visibility state.',

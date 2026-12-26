@@ -36,7 +36,7 @@ const meta: Meta<typeof BlockMedia> = {
     docs: {
       description: {
         component:
-          'The shared media-axis primitive (ADR-039 §Media axis, brik-bds#2493). Renders `image` / `video` / `bg-video` / `none` through `<Frame>`, so a blueprint never hand-rolls a `<video>` tag or an `aspect-ratio`. `bg-video` is reduced-motion-gated by construction. Twin of the Astro rail\'s `_Media.astro`.',
+          'The shared media-axis primitive: renders `image` / `video` / `bg-video` / `none` through `<Frame>`, so a blueprint never hand-rolls a `<video>` tag or an `aspect-ratio`. `bg-video` is reduced-motion-gated by construction.',
       },
     },
   },

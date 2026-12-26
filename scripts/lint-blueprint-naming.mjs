@@ -405,7 +405,7 @@ function checkSectionShellRedeclaration(file, errors) {
 // design candidates, not contracts — a candidate becomes a contract when it
 // graduates into the library, which is exactly when this rule bites.
 //
-// COMPONENT NAMES (#2793) — ADR-037 §4 and naming-principles.mdx apply the
+// COMPONENT NAMES (#2793) — ADR-037 §4 and blueprint-naming.mdx apply the
 // same rule to the component that renders a key, so the same word sets also
 // judge, on both rails:
 //   3. blueprint component filenames — `react/*.tsx`, `astro/*.astro`

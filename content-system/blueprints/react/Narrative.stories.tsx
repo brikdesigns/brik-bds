@@ -20,10 +20,11 @@ const meta: Meta<typeof Narrative> = {
   },
   parameters: {
     layout: 'fullscreen',
+    canvas: 'section',
     docs: {
       description: {
         component:
-          'The `bds-narrative` narrative section primitive (brik-bds#1198) — the last Phase D family consolidation, retiring `bp-about-story-split`. A single-member family, so there is no layout modifier: the block is the narrative section. An optional `testimonial` renders as a composed `<CardTestimonial>` aside (the ADR-008 pull-quote primitive) and flips the layout to two columns via `:has()`; without one it is a single narrative column.',
+          'The `bds-narrative` narrative section primitive: a single narrative column, or two columns when an optional `testimonial` renders as a composed `<CardTestimonial>` aside (the layout flips via `:has()`). There is no layout modifier: the block is the narrative section.',
       },
     },
   },

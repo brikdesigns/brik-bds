@@ -1,0 +1,89 @@
+name: Release On Merge
+
+# Tags each commit that lands on `main` with a new version from a PR labelled
+# `release:patch` or `release:minor`; the tag push runs release.yml, which
+# validates and publishes (brik-bds#3667). No release PR, no hand-pushed tag.
+#
+# Why tag instead of publishing here: release.yml stays the ONE publish path,
+# for this and for a hand-pushed tag alike, so the old path keeps working
+# unchanged. The tag is pushed with the brik-ci-bot App token because a tag
+# pushed with GITHUB_TOKEN starts no workflow run, so release.yml would never fire.
+#
+# Walks every first-parent commit in the push, oldest first: the merge queue
+# lands up to two entries in one push (max_entries_to_merge 2), and each can
+# carry its own version. A commit is tagged only when its version differs from
+# its parent's, has no tag yet, and its PR carries a release label. A version
+# changed by an unlabelled PR is left to the hand-tag path, unchanged.
+
+on:
+  push:
+    branches: [main]
+
+# One tagger at a time, nothing evicted: two pushes back to back must each tag.
+# `queue: max` keeps the pending run, which the default `queue: single` would
+# cancel (see base-freshness-check.yml).
+concurrency:
+  group: release-on-merge
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  tag:
+    runs-on: ubuntu-slim
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Mint push token (brik-ci-bot App)
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.BRIK_CI_BOT_APP_ID }}
+          private-key: ${{ secrets.BRIK_CI_BOT_PRIVATE_KEY }}
+          permission-contents: write
+
+      - name: Checkout (full history, tags)
+        uses: actions/checkout@v6
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          fetch-depth: 0
+
+      - name: Tag each released version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+        run: |
+          set -euo pipefail
+          ver_at() { git show "$1:package.json" | node -p 'JSON.parse(require("fs").readFileSync(0)).version'; }
+          # A new branch or a force-push has no usable `before`; take the tip alone.
+          if [ -z "$BEFORE" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null \
+             || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            BEFORE="$AFTER^"
+          fi
+          git config user.name "brik-ci-bot[bot]"
+          git config user.email "290376200+brik-ci-bot[bot]@users.noreply.github.com"
+          tagged=0
+          for c in $(git rev-list --first-parent --reverse "$BEFORE..$AFTER"); do
+            new="$(ver_at "$c")"; old="$(ver_at "$c^")"
+            [ "$new" = "$old" ] && continue
+            if ! [[ "$new" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "$c: $old → $new is not x.y.z — skipped."; continue
+            fi
+            if git rev-parse -q --verify "refs/tags/v$new" >/dev/null; then
+              echo "$c: v$new already tagged — skipped."; continue
+            fi
+            labels="$(gh api "repos/$GITHUB_REPOSITORY/commits/$c/pulls" --jq '.[0].labels[].name' || true)"
+            # shellcheck disable=SC2086 # one arg per label
+            level="$(bash scripts/lib/release-version.sh level $labels)"
+            if [ -z "$level" ]; then
+              echo "$c: $old → $new from a PR without a release label — left to the hand-tag path."
+              continue
+            fi
+            git tag -a "v$new" "$c" -m "v$new"
+            git push origin "v$new"
+            echo "$c: tagged v$new ($level) — release.yml publishes it."
+            echo "- v$new ($level) at \`${c:0:12}\`" >> "$GITHUB_STEP_SUMMARY"
+            tagged=$((tagged + 1))
+          done
+          echo "tagged $tagged version(s)"

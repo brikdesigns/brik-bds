@@ -3,6 +3,8 @@ title: Radio
 description: Single selection from mutually exclusive options. Group by shared name.
 ---
 
+<PlatformTag platform="both" />
+
 Radio is a themed radio button with required label text. Group radios by their shared `name` prop — only one radio per group can be selected. Use for "pick exactly one" decisions among a small fixed set.
 
 ## Use it for
@@ -74,6 +76,25 @@ const [selected, setSelected] = useState('pro');
 - Renders a real `<input type="radio">` — keyboard arrow keys move focus and selection within a group, `Tab` moves between groups.
 - The `label` prop auto-wires the `<label>` so clicking the label selects the radio.
 - Wrap a Radio group in a `<fieldset>` with a `<legend>` to surface the group's purpose ("Choose a plan").
+
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<label class="bds-radio">
+  <input type="radio" class="bds-radio__input" name="plan" value="basic" />
+  <span class="bds-radio__indicator" aria-hidden="true"></span>
+  <span class="bds-radio__text">Basic plan</span>
+</label>
+```
+
+| Class | Values |
+|---|---|
+| Modifiers | `bds-radio--disabled` (also set `disabled` on the input) |
+| Parts | `bds-radio__input`, `bds-radio__indicator`, `bds-radio__text` |
+
+Radios that share a `name` group natively, so no script is needed. The classes add no group wrapper, label or arrow-key handling beyond the browser's own; see RadioGroup for that.
 
 ## API
 

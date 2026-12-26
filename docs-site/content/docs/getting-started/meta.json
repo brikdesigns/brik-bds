@@ -1,4 +1,25 @@
 {
   "title": "Getting Started",
-  "pages": ["index", "glossary", "installation", "cascade", "figma-library-architecture", "framework-guides", "react-composition", "troubleshooting", "upgrading","documentation-system", "workflow-types", "page-templates"]
+  "pages": [
+    "index",
+    "---Set Up---",
+    "installation",
+    "site-build-pipeline",
+    "framework-guides",
+    "nextjs-setup",
+    "astro-setup",
+    "react-composition",
+    "upgrading",
+    "troubleshooting",
+    "---How Tokens Flow---",
+    "cascade",
+    "modes",
+    "adoption-contract",
+    "figma-library-architecture",
+    "---About These Docs---",
+    "glossary",
+    "documentation-system",
+    "page-templates",
+    "workflow-types"
+  ]
 }

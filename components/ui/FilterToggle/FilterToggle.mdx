@@ -8,7 +8,7 @@ import * as Stories from './FilterToggle.stories';
 
 <ComponentLinks slug="filter-toggle" />
 
-Binary on / off filter pill. Visually cohesive with [`FilterButton`](/?path=/docs/components-filter-button--docs) but without a dropdown — clicking flips between active (brand) and inactive (secondary) states. Fully controlled; the consumer manages the boolean externally.
+Binary on/off filter pill, visually cohesive with [`FilterButton`](/?path=/docs/components-filter-button--docs) but without a dropdown: clicking flips it between active (brand) and inactive (secondary). It is fully controlled; the consumer manages the boolean externally.
 
 ## Playground
 
@@ -16,7 +16,7 @@ Binary on / off filter pill. Visually cohesive with [`FilterButton`](/?path=/doc
 
 ## Variants
 
-FilterToggle has no semantic-variant axis — all variation (size, label, active state) is exposed via Controls on the canvas above. See [ADR-010 §components without a variant axis](../../../docs/adrs/ADR-010-storybook-axes-of-information.md) for the framework.
+FilterToggle has no semantic-variant axis — all variation (size, label, active state) is exposed via Controls on the canvas above.
 
 <Canvas of={Stories.Default} />
 
@@ -33,3 +33,5 @@ FilterToggle has no semantic-variant axis — all variation (size, label, active
 > **Note** — FilterToggle is fully controlled (no internal state). Consumers track the boolean externally (\`useState\`, store, URL param, etc.) and pass \`active\` + \`onToggle\` to receive update events.
 
 > **Note** — For a row composing multiple FilterButtons and FilterToggles together, use [`FilterBar`](/?path=/docs/containers-filter-bar--docs). It bundles the title, clear-all affordance, and consistent spacing.
+
+> **Note** — Variation without a semantic axis lives in Controls, not stories — see [ADR-010 § components without a variant axis](../../../docs/adrs/ADR-010-storybook-axes-of-information.md).

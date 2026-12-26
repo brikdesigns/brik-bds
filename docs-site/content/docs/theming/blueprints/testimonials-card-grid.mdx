@@ -1,0 +1,73 @@
+---
+title: Testimonial Card Grid
+description: When to use testimonials_card_grid, the content it reads, the columns axis, and why it ships on the Astro rail only.
+---
+
+`testimonials_card_grid` shows several client quotes at once: a section header, then one bordered card per quote. Each card holds an optional star rating, the quote and the author.
+
+## Use it for
+
+The Testimonial Card Grid suits a page that wants breadth: many short, believable voices, not one story. Its library entry tags it `approachable`, `warm`, `trustworthy` and `professional`, for universal sites. Its atmosphere is `none`.
+
+Pick [Featured Large Testimonial](/docs/theming/blueprints/testimonials-featured-large) when one quote deserves the whole section.
+
+## Content
+
+The block reads these fields. It needs no client facts. The headline is an `h2`.
+
+| Field | Renders as | Required |
+|---|---|---|
+| `section.subtitle` | eyebrow above the headline | no |
+| `section.title` | `h2` headline | yes |
+| `section.body` | lead paragraph under the headline | no |
+| `section.items[].description` | the quote, in italic | yes |
+| `section.items[].title` | attribution, written as `name · role · company`: the first part is the name, the rest the muted role line | yes |
+| `section.items[].rating` | 1 to 5 stars above the quote; announced once as "Rated N out of 5" | no |
+| `section.items[].avatarUrl` | author photo beside the name | no |
+
+A card shows stars or a photo only when its item supplies one. The block never generates an avatar and never calls an avatar service. The photo is decorative, with an empty `alt`, because the name sits beside it.
+
+## Axes
+
+The Testimonial Card Grid takes `columns`, set to `2`, `3` or `4`. Without it the grid is one column on mobile, two at the tablet width and three from the desktop width up. The dispatcher does not pass `columns`, so a dispatched grid always uses that ramp; a site that wants another count composes `<TestimonialsCardGrid>` directly. Defaults are on [Blueprint Coverage](/docs/build-standards/blueprint-coverage).
+
+Cards lift slightly on hover, only for visitors who have not asked for reduced motion.
+
+## Example
+
+The section below dispatches to `<TestimonialsCardGrid>`. It shows the fields the block reads; the full type is `BlueprintSection`.
+
+```ts
+const section = {
+  visualNotes: { blueprintKey: 'testimonials_card_grid' /* … */ },
+  subtitle: 'Reviews',
+  title: 'Families who trust us',
+  body: 'A few words from the people we care for.',
+  items: [
+    {
+      title: 'Dana Reyes · Parent',
+      description: 'Friendly from the first call to the last visit.',
+      rating: 5,
+    },
+    {
+      title: 'Sam Ortiz · Patient · Ortiz Landscaping',
+      description: 'Booking online took two minutes.',
+    },
+  ],
+};
+```
+
+See it rendered in Storybook: [astro-testimonials-card-grid, Default](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-testimonials-card-grid--default).
+
+## Rails
+
+The Testimonial Card Grid ships on Astro, the canonical rail, only. Its library entry declares `rails: ["astro"]`, and there is no React twin.
+
+The React dispatcher has no entry for `testimonials_card_grid`, so a React page that names the key renders the unknown-key fallback with a `data-blueprint-unknown-key` attribute. A React site uses [Featured Large Testimonial](/docs/theming/blueprints/testimonials-featured-large) or composes the `<Testimonial>` primitive.
+
+## Related
+
+- [Blueprints](/docs/theming/blueprints): the catalog, taxonomies and authoring rules
+- [Featured Large Testimonial](/docs/theming/blueprints/testimonials-featured-large): one quote, large
+- [Blueprint Implementation](/docs/theming/blueprint-implementation): the Astro package and dispatcher
+- [Blueprint Coverage](/docs/build-standards/blueprint-coverage): which blocks take which axes

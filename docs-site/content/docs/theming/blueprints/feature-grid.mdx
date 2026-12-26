@@ -1,0 +1,91 @@
+---
+title: Feature Card Grid
+description: When to use feature_grid, the card fields, the service-line colour binding, the axes it takes and how the two rails differ.
+---
+
+`feature_grid` is a grid of cards under one section header. Each card has an image on top, then a title, a one-sentence description and a "Learn more" link. Each card can take its own brand colour from a service line.
+
+## Use it for
+
+The Feature Card Grid suits a short set of parallel offers: a cross-sell of service lines, a capability list, a set of product pillars. Its library entry tags it `bold`, `modern`, `luxury` and `energetic`, for universal, SaaS, ecommerce and corporate sites. Its atmospheres are `none` and `cinematic-dramatic`.
+
+Pick [Alternating Content Splits](/docs/theming/blueprints/features-alternating-split) when each item needs room for a paragraph and a larger image. Pick [Asymmetric Bento Grid](/docs/theming/blueprints/features-bento-asymmetric) when one item leads the rest.
+
+## Content
+
+The block reads these fields. It needs no client facts. The headline is an `h2` and each card title is an `h3`.
+
+| Field | Renders as | Required |
+|---|---|---|
+| `section.subtitle` | uppercase eyebrow above the headline | no |
+| `section.title` | `h2` headline | yes |
+| `section.body` | one-line lead under the headline | no |
+| `section.items[].title` | card title, an `h3` | yes |
+| `section.items[].description` | one-sentence card body | no |
+| `section.items[].href` | target of the whole card; `#` when omitted | no |
+| `section.items[].imageUrl` | image at the top of the card | no |
+| `section.items[].imageAlt` | the image's `alt`; empty, so decorative, when omitted | no |
+| `section.items[].serviceLine` | service line that re-binds the card's brand colour | no |
+
+Three cards fit the layout best; two to four work. The whole card is one link, so a reader tabbing through the grid stops once per card.
+
+## Service-line colour
+
+Each card carries `data-service-line` set from `item.serviceLine`. Inside that card the brand colour re-binds to the service line's, so each card shows its own fill. The consumer site defines the `[data-service-line='…']` rules; the block ships none.
+
+<Callout type="warn">
+  The library entry's `layout_spec` says a card with no image renders the labelled `bds-blueprint-section__missing` placeholder, and that the media slot is 1:1. The Astro block renders a blank brand-coloured block when `imageUrl` is omitted, with no label, so a missing image is not flagged on the page. Supply an image for every card.
+</Callout>
+
+## Axes
+
+The Feature Card Grid takes two structure axes, set as props on a composed `<Features>`:
+
+- `align`: `center` (default) or `left`, the placement of the section header.
+- `columns`: the column count at the widest breakpoint. Omitted, the grid is one column, two from 768px and three from 992px.
+
+It also takes the `animated-svg` content motion on the React rail only; see Rails. Defaults are on [Blueprint Coverage](/docs/build-standards/blueprint-coverage).
+
+The dark section surface is the default of `--bds-features-background`. A site can change it, the card gap with `--bds-features-gap`, the card corner with `--bds-features-card-radius` and the image padding with `--bds-features-image-pad`.
+
+## Example
+
+The section below dispatches to `<Features>`. It shows the fields the block reads; the full type is `BlueprintSection`.
+
+```ts
+const section = {
+  visualNotes: { blueprintKey: 'feature_grid' /* … */ },
+  subtitle: 'Our services',
+  title: 'Everything your practice needs',
+  items: [
+    {
+      title: 'Brand',
+      description: 'A name, a look and a voice patients remember.',
+      href: '/brand',
+      serviceLine: 'brand',
+    },
+    {
+      title: 'Marketing',
+      description: 'Campaigns that bring in the right patients.',
+      href: '/marketing',
+      serviceLine: 'marketing',
+    },
+  ],
+};
+```
+
+See it rendered in Storybook: [astro-features, Default](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-features--default).
+
+## Rails
+
+Astro is the canonical rail; React is supported. Both dispatch `feature_grid` to `Features` and emit the same `bds-features__*` slots and `data-service-line` attributes.
+
+- **Animated icons.** `contentMotion: animated-svg` animates each card's icon on React. Astro shows the static `imageUrl` poster, which is also the reduced-motion and no-JS state, and ignores `animationUrl`.
+- **Other layouts.** `alternating-split` and `bento` are separate Astro-only keys; React's dispatched path does not read `layout`.
+
+## Related
+
+- [Blueprints](/docs/theming/blueprints): the catalog, taxonomies and authoring rules
+- [Alternating Content Splits](/docs/theming/blueprints/features-alternating-split): one text-and-image row per item
+- [Asymmetric Bento Grid](/docs/theming/blueprints/features-bento-asymmetric): a featured cell and equal cards
+- [Blueprint Coverage](/docs/build-standards/blueprint-coverage): which blocks take which axes

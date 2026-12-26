@@ -3,30 +3,42 @@ import * as Stories from './ReadModePage.stories';
 
 <Meta of={Stories} />
 
-# Read-Mode Page
+# Read-mode page
 
-A page layout archetype for surfaces that **primarily display read-only data** with per-section edit affordances. Client profile Overview, engagement detail, company settings, onboarding summaries — anywhere the default user task is *looking at data*, and editing is a secondary action.
+The page layout for surfaces that mainly display read-only data, with an edit affordance per section.
 
-This is one of five product page archetypes. The index — and the rule for picking between them — lives at [Build Standards → Page Archetypes](https://design.brikdesigns.com/docs/build-standards/page-archetypes); the decision page for this one is [Record Read](https://design.brikdesigns.com/docs/build-standards/page-archetypes/record-read). **This page owns the live canvases and the two section-level edit conventions below**; the docs-site page owns which archetype a surface gets.
+## Find what you need
 
-This page pattern composes four BDS components:
+| I want to… | Go to |
+|---|---|
+| See the full composition | Canonical composition |
+| Show a skeleton while data loads | Loading state |
+| Split the whole record into a read route and an edit route | Page-level read/edit split |
+| Edit one section in an overlay | Convention A: sheet overlay |
+| Edit one section in place | Convention B: inline edit |
 
-1. **`PageHeader`** — page-level `<h1>`, breadcrumbs, metadata.
-2. **`DataSection`** — one per logical group (Identity, Location, Contact, …). Title + actions slot + body.
-3. **`FieldGrid`** — grid wrapper inside each section. 2/3/4 columns.
-4. **`Field`** — one label + value pair. Value can be text, a `<BulletList>`, a paragraph, or any `ReactNode`.
+## What it is
 
----
+Use it where the default task is looking at data and editing is secondary: client profile overview, engagement detail, company settings, onboarding summaries.
+
+It is one of five product page archetypes. The index and the rule for picking between them live at [Build Standards → Page Archetypes](https://design.brikdesigns.com/docs/build-standards/page-archetypes), and the decision page for this one is [Record Read](https://design.brikdesigns.com/docs/build-standards/page-archetypes/record-read). This page owns the live canvases and the two section-level edit conventions; the docs-site page owns which archetype a surface gets.
+
+The pattern composes four BDS components:
+
+1. `PageHeader` — page-level `<h1>`, breadcrumbs, metadata.
+2. `DataSection` — one per logical group (Identity, Location, Contact, …), with a title, an actions slot and a body.
+3. `FieldGrid` — the 2, 3 or 4 column grid inside each section.
+4. `Field` — one label and value pair. The value can be text, a `<BulletList>`, a paragraph, or any `ReactNode`.
 
 ## Canonical composition
 
 <Canvas of={Stories.Default} />
 
----
-
 ## Loading state
 
-Before data resolves — first navigation to a detail page, SSR still in flight — pass `loading` to each `DataSection` instead of inventing a page-local skeleton. It swaps the body for `Skeleton` field rows shaped to match the `FieldGrid` the section would otherwise render (same `columns`, same cell count), keeps the section `title` real, and suppresses `actions`.
+Before data resolves, pass `loading` to each `DataSection` instead of inventing a page-local skeleton. That covers the first navigation to a detail page and SSR still in flight.
+
+`loading` swaps the body for `Skeleton` field rows shaped like the `FieldGrid` the section would otherwise render (same `columns`, same cell count). The section `title` stays real and `actions` are suppressed.
 
 <Canvas of={Stories.Loading} />
 
@@ -41,16 +53,16 @@ Before data resolves — first navigation to a detail page, SSR still in flight 
 </DataSection>
 ```
 
-`children` stays the same `FieldGrid` + `Field` composition consumers already write — `loading` only changes what renders, not what's passed in. No separate skeleton component to keep in sync with the real shape.
-
----
+`children` stays the same `FieldGrid` and `Field` composition consumers already write. `loading` changes what renders, not what is passed in, so there is no separate skeleton component to keep in sync with the real shape.
 
 ## Page-level read/edit split
 
-When the read page itself is bimodal (the whole record toggles between view and edit, e.g. a catalog admin's full edit form), use the route-split pattern:
+When the whole record toggles between view and edit (a catalog admin's full edit form, for example), use the route-split pattern:
 
-- `/{table}/[slug]` — **read page**. `PageHeader` renders with `mode="read"` and `onEdit` → navigates to `/edit`.
-- `/{table}/[slug]/edit` — **edit page**. `PageHeader` renders with `mode="edit"` + `onSave` / `onCancel`. The same `Form` + `FieldGrid` + `Field` composition that drives sheet edits also drives the page form — only the surrounding chrome differs.
+- `/{table}/[slug]` is the read page. `PageHeader` renders with `mode="read"`, and `onEdit` navigates to `/edit`.
+- `/{table}/[slug]/edit` is the edit page. `PageHeader` renders with `mode="edit"` plus `onSave` and `onCancel`.
+
+The same `Form`, `FieldGrid` and `Field` composition that drives sheet edits also drives the page form. Only the surrounding chrome differs.
 
 ```tsx
 // Read page: /settings/services/[slug]
@@ -71,27 +83,28 @@ When the read page itself is bimodal (the whole record toggles between view and 
 />
 ```
 
-`PageHeader.mode` is symmetric with [`Sheet.mode`](?path=/docs/containers-sheet--docs) — see [`PageHeader`](?path=/docs/sections-page-header--docs) for the full API. Pair this with the [footer-driven navigation](https://design.brikdesigns.com/docs/components/sheet#footer-driven-navigation) convention (`Sheet.viewDetailsAction` + `editTarget="page"`) when a table row opens a snapshot sheet that links to the read/edit pages.
+`PageHeader.mode` is symmetric with [`Sheet.mode`](?path=/docs/containers-sheet--docs); see [`PageHeader`](?path=/docs/sections-page-header--docs) for the full API. When a table row opens a snapshot sheet that links to the read and edit pages, pair this with the [footer-driven navigation](https://design.brikdesigns.com/docs/components/sheet#footer-driven-navigation) convention (`Sheet.viewDetailsAction` and `editTarget="page"`).
 
 ## Two section-level edit conventions
 
-For per-section edits (one `DataSection` at a time, while the rest of the page stays in read mode), BDS supports two distinct conventions. **Neither is wrong — they solve different problems.** Pick one per feature with intent; don't mix them on the same page.
+For per-section edits, one `DataSection` at a time while the rest of the page stays in read mode, BDS supports two conventions. They solve different problems, so pick one per feature and don't mix them on the same page.
 
-### Convention A — Sheet overlay
+### Convention A: sheet overlay
 
-Clicking an action opens a `Sheet` overlay; editing happens in the sheet. The page stays in read-mode.
+Clicking an action opens a `Sheet` overlay, and editing happens there. The page stays in read mode.
 
-**Use when:**
-- The page is the user's primary navigation context and interrupting it with form state would lose their place.
-- A single section touches many fields (>6–8), or the edit form is tall enough that modal focus is a feature.
-- Data is contextual to a parent record (client profile, engagement) and users drill into one section at a time.
+Use it when:
 
-**How the toggle works:**
+- The page is the user's primary navigation context, and interrupting it with form state would lose their place.
+- A single section touches many fields (more than 6–8), or the edit form is tall enough that modal focus is a feature.
+- The data belongs to a parent record (client profile, engagement) and users drill into one section at a time.
+
+The toggle works like this:
+
 - On the `DataSection`, render a `<ButtonGroup>` with `[View]` and `[Edit]` in the `actions` slot.
-- `[View]` opens the sheet in view mode. `[Edit]` opens the sheet in edit mode.
-- Inside the sheet, a **second** `<ButtonGroup>` in the sheet header toggles between view and edit. The user can flip modes without closing the sheet.
-- The sheet header renders the same `[View]`/`[Edit]` `ButtonGroup`, preserving the vocabulary.
-- Footer buttons follow the mode: `[Close]` in view, `[Cancel]` / `[Save]` in edit.
+- `[View]` opens the sheet in view mode. `[Edit]` opens it in edit mode.
+- The sheet header renders a second `[View]`/`[Edit]` `ButtonGroup`, so the user can flip modes without closing the sheet.
+- Footer buttons follow the mode: `[Close]` in view, `[Cancel]` and `[Save]` in edit.
 
 ```tsx
 <DataSection
@@ -131,20 +144,22 @@ return (
 );
 ```
 
-### Convention B — Inline edit
+### Convention B: inline edit
 
-Clicking `[Edit]` swaps the `DataSection` body in place. The fields become form inputs in the same grid. The page retains focus.
+Clicking `[Edit]` swaps the `DataSection` body in place. The fields become form inputs in the same grid, and the page keeps focus.
 
-**Use when:**
-- A section is short (≤4–6 fields) and the user is likely to edit many sections in a single session.
-- The parent page has no side-panel real estate (narrow layout) or opening a sheet would feel heavier than the edit warrants.
+Use it when:
+
+- A section is short (4–6 fields or fewer) and the user is likely to edit many sections in one session.
+- The parent page has no side-panel room (narrow layout), or opening a sheet would feel heavier than the edit warrants.
 - The content is inherently inline (toggles, selects, single-line strings) and form state is trivial.
 
-**How the toggle works:**
+The toggle works like this:
+
 - On the `DataSection`, render a `<ButtonGroup>` with `[View]` and `[Edit]` in `actions`.
-- `[Edit]` swaps the section body from `<FieldGrid>` + `<Field>` to the same grid of form inputs.
-- In edit mode, the `actions` slot replaces the `[View]`/`[Edit]` toggle with `[Cancel]` / `[Save]`.
-- Section title and subtitle do not change — only the body and the actions slot.
+- `[Edit]` swaps the section body from `<FieldGrid>` and `<Field>` to the same grid of form inputs.
+- In edit mode, the `actions` slot replaces the `[View]`/`[Edit]` toggle with `[Cancel]` and `[Save]`.
+- Section title and subtitle do not change. Only the body and the actions slot do.
 
 ```tsx
 const [mode, setMode] = useState<'view' | 'edit'>('view');
@@ -177,25 +192,21 @@ const [mode, setMode] = useState<'view' | 'edit'>('view');
 </DataSection>
 ```
 
----
-
 ## Dos
 
-- **Stack `DataSection`s vertically** on the page. Spacing between them is owned by the component (`spacing="md"` or `"lg"`). Don't wrap them in flex columns with ad-hoc gaps.
-- **Use `FieldGrid` inside every section.** Even a single pair should live in a `FieldGrid` — the baseline alignment and column template are the point.
-- **Let `Field` handle empty values.** Passing `null` or an empty string renders the "Not set" fallback; don't hand-roll placeholder text.
-- **Use `Field` for paragraphs and lists.** A "paragraph-label" is a usage of `Field` with a `<p>` or `<BulletList>` as its value. Do not build `ParagraphField` / `ListField` — they're redundant.
-- **Match title tier to outline position.** `<h2>` is the default. A nested `DataSection` (rare) uses `titleAs="h3"`.
+- **Stack `DataSection`s vertically** on the page. The component owns the spacing between them (`spacing="md"` or `"lg"`), so don't wrap them in flex columns with ad-hoc gaps.
+- **Use `FieldGrid` in every section.** Even a single pair belongs in one, because the baseline alignment and column template are the point.
+- **Let `Field` handle empty values.** `null` or an empty string renders the "Not set" fallback, so don't hand-roll placeholder text.
+- **Use `Field` for paragraphs and lists.** Give it a `<p>` or `<BulletList>` as its value. Don't build `ParagraphField` or `ListField`.
+- **Match the title tier to the outline position.** `<h2>` is the default, and a nested `DataSection` (rare) uses `titleAs="h3"`.
 
 ## Don'ts
 
-- **Don't mix both conventions on the same page.** Pick A or B per feature; inconsistency is worse than either pure choice.
-- **Don't use `SheetSection` on a page.** `SheetSection` has an uppercase label heading appropriate inside a sheet — on a page, use `DataSection`.
+- **Don't mix both conventions on the same page.** Inconsistency is worse than either one alone.
+- **Don't use `SheetSection` on a page.** Its uppercase label heading suits a sheet. On a page, use `DataSection`.
 - **Don't put a raw `<h2>` with inline styles in place of `DataSection`.** That reintroduces the pattern this component replaces.
-- **Don't add a "Save" button to a sheet-overlay page.** In Convention A, the page never edits — the sheet does. The page's `ButtonGroup` only routes to modes.
-- **Don't rename the actions slot.** It's always `actions` — even when its only contents are routing buttons, not literal actions.
-
----
+- **Don't add a "Save" button to a sheet-overlay page.** In Convention A the sheet edits and the page never does. The page's `ButtonGroup` only routes to modes.
+- **Don't rename the actions slot.** It is always `actions`, even when it holds only routing buttons.
 
 ## Related
 

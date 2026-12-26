@@ -7,7 +7,7 @@ import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
 import { Callout } from 'fumadocs-ui/components/callout';
 
 <Callout type="info">
-  **[The cascade](/docs/getting-started/cascade) is the adoption contract of record.** This page is the quick setup path; the four binding requirements every consumer must satisfy — layer order, mode switches, importing `tokens.css`, and **zero token redefinitions** — live there. Read the [adoption contract](/docs/getting-started/cascade#the-adoption-contract) before wiring a new consumer.
+  **The [adoption contract](/docs/getting-started/adoption-contract) is the contract of record.** This page is the quick setup path; the four binding requirements every consumer must satisfy — layer order, mode switches, importing `tokens.css`, and **zero token redefinitions** — live there. Read it before wiring a new consumer.
 </Callout>
 
 ## Install the package
@@ -52,7 +52,7 @@ In your global stylesheet (`globals.css`, `app.css`, etc.) declare the `@layer` 
 @import './styles/theme-{client}.css'  layer(client-theme); /* your client's brand overrides */
 ```
 
-The `layer()` clause is load-bearing — `tokens.css` ships **unlayered**, so without it the file wins the cascade and the client theme can never override. The same rule covers your own reset: put it in `@layer bds-reset`, never unlayered, or it strips BDS component padding and fill. The full reason, what each file contains, and the rule against redefining BDS tokens live in [The cascade](/docs/getting-started/cascade#the-adoption-contract).
+The `layer()` clause is load-bearing — `tokens.css` ships **unlayered**, so without it the file wins the cascade and the client theme can never override. The same rule covers your own reset: put it in `@layer bds-reset`, never unlayered, or it strips BDS component padding and fill. The full reason, what each file contains, and the rule against redefining BDS tokens live in the [adoption contract](/docs/getting-started/adoption-contract).
 
 ## Theme + mode switches
 

@@ -1,5 +1,5 @@
 ---
-title: React composition layer
+title: React Composition Layer
 description: How Next.js consumers wrap BDS tokens with typed primitives, style presets, and a shared markdown renderer.
 ---
 
@@ -23,7 +23,7 @@ Reference implementation: [`brik-client-portal`](https://github.com/brikdesigns/
 
 ## 1. Typed primitives
 
-Maps Figma style names to CSS-custom-property references. **One leaf = one `var()`.** These reference the property (not the resolved value), so they work correctly with [Mode](/docs/getting-started/cascade#modes) switches and per-client Brand Kit overrides emitted into `@layer client-theme`.
+Maps Figma style names to CSS-custom-property references. **One leaf = one `var()`.** These reference the property (not the resolved value), so they work correctly with [Mode](/docs/getting-started/modes) switches and per-client Brand Kit overrides emitted into `@layer client-theme`.
 
 ```ts title="src/lib/tokens.ts"
 export const font = {
@@ -181,4 +181,4 @@ import { Prose } from '@/components/prose';
 - [The cascade](/docs/getting-started/cascade) — two-tier × four-layer × modes architecture {/* cascade-vocab-ok: four named CSS @layers, not the retired theming "layers" */}
 - [Framework guides](/docs/getting-started/framework-guides) — Next.js / Astro / Webflow setup notes
 - [Primitives → Color](/docs/foundation/color) — semantic color vocabulary
-- [Utilities](/docs/react-reference/utilities) — BDS-side tooling (Style Dictionary build pipeline, `bds-find` CLI, Adopt / Extend / Graduate cascade)
+- [Utilities](/docs/build-standards/utilities) — BDS-side tooling (Style Dictionary build pipeline, `bds-find` CLI, Adopt / Extend / Graduate cascade)

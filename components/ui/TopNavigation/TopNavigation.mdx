@@ -8,7 +8,7 @@ import * as Stories from './TopNavigation.stories';
 
 <ComponentLinks slug="top-navigation" />
 
-Top-level navigation bar with logo, links, and action buttons. Supports sticky positioning for scroll-persistent navigation. `TopNavigation` is the marketing navbar; `AppBar` is the product app-shell bar.
+Top-level navigation bar with logo, links and action buttons, with optional sticky positioning for scroll-persistent navigation. `TopNavigation` is the marketing navbar; `AppBar` is the product app-shell bar.
 
 ## Default
 
@@ -24,7 +24,7 @@ Toggle `sticky`, edit `links`, or swap the `actions` slot in Controls to explore
 
 ### With Link Component
 
-Pass `linkComponent` (e.g. `next/link`) so nav links route client-side instead of triggering a full-page reload. See [framework guides → client-side routing](/docs/getting-started/framework-guides). The rendered output is identical to **Default** — the injected element is the only difference — so the wiring is asserted by the `InteractionTestLinkComponent` play test rather than shown as a snapshot.
+Pass `linkComponent` (e.g. `next/link`) so nav links route client-side instead of triggering a full-page reload. See [Next.js Setup → client-side routing](/docs/getting-started/nextjs-setup#7-client-side-routing). The rendered output is identical to **Default** — the injected element is the only difference — so the wiring is asserted by the `InteractionTestLinkComponent` play test rather than shown as a snapshot.
 
 ## Props
 

@@ -67,11 +67,7 @@ only the marker carries the service color, unlike the fully-colored `text` /
 
 ### Custom glyph
 
-`icon` swaps the resolved service glyph for any node — a plan-coverage check, a
-social mark — on the service fill, in the service text color. It renders in
-`icon` and `icon-text` only. The icon square is 20 / 28 / 40px (`sm` / `md` /
-`lg`), the same as Figma's `brik-tag-service-*` squares. There is no 32px step:
-use `md` for Figma's 32px `brik-tag-subscription` (#2417).
+`icon` swaps the resolved service glyph for any node — a plan-coverage check, a social mark — on the service fill, in the service text color; it renders in `icon` and `icon-text` only. The icon square is 20 / 28 / 40px (`sm` / `md` / `lg`), the same as Figma's `brik-tag-service-*` squares. There is no 32px step: use `md` for Figma's 32px `brik-tag-subscription`.
 
 <Canvas>
   <CustomGlyphBySize />
@@ -84,3 +80,5 @@ use `md` for Figma's 32px `brik-tag-subscription` (#2417).
 ## Notes
 
 > **Note** — Migrating from the removed `ServiceBadge`, or need icon-resolution / recoloring details? See [design.brikdesigns.com/docs/components/service-tag](https://design.brikdesigns.com/docs/components/service-tag).
+
+> **Note** — The 20 / 28 / 40px icon squares and the custom-glyph `icon` prop come from [brik-bds#2417](https://github.com/brikdesigns/brik-bds/issues/2417).

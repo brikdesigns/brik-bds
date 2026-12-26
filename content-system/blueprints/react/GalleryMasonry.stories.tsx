@@ -63,10 +63,11 @@ const meta: Meta<typeof GalleryMasonry> = {
   },
   parameters: {
     layout: 'fullscreen',
+    canvas: 'section',
     docs: {
       description: {
         component:
-          'Renderer for the `masonry_gallery` blueprint key — a three-column masonry photo gallery. Each item carries an image, alt text (falls back to the title) and an optional caption. The section renders 3 to 12 photos: extras are dropped, and a set under three renders nothing. Token pairs: title uses `--bds-font-family-heading` + a clamp heading scale; caption uses `--bds-font-family-body` + `--bds-body-sm`.',
+          'Renderer for the `masonry_gallery` blueprint key: a three-column masonry photo gallery where each item carries an image, alt text (falls back to the title) and an optional caption. The section renders 3 to 12 photos: extras are dropped, and a set under three renders nothing.',
       },
     },
   },

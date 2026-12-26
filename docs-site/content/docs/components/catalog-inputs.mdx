@@ -1,0 +1,99 @@
+---
+title: Action, Form, and Control Components
+description: Every Action, Indicator, Form, Feedback, Control, and Addable component, with a one-line summary and a link.
+---
+
+import { Cards, Card } from 'fumadocs-ui/components/card';
+
+## Action
+
+<Cards>
+  <Card title="Button" href="/docs/components/button" description="Trigger an action. Twelve variants, five sizes; LinkButton + IconButton sub-components." />
+  <Card title="Button group" href="/docs/components/button-group" description="Group related buttons into a connected cluster. Horizontal or vertical stacking." />
+  <Card title="Filter bar" href="/docs/components/filter-bar" description="Heading + counter + filter controls row for list and table views." />
+  <Card title="Filter button" href="/docs/components/filter-button" description="Pill-shaped dropdown filter trigger. Single-select with click-to-clear." />
+  <Card title="Filter toggle" href="/docs/components/filter-toggle" description="Boolean filter trigger — on/off, no dropdown." />
+  <Card title="Text link" href="/docs/components/text-link" description="Styled anchor for inline navigation and footer links." />
+</Cards>
+
+## Indicator
+
+The indicator family — read-only state communication. For interactive pills, use [Chip](/docs/components/chip) (Action group sibling).
+
+<Cards>
+  <Card title="Badge" href="/docs/components/badge" description="Status indicators with semantic colors. Read-only, six statuses, four sizes." />
+  <Card title="Badge group" href="/docs/components/badge-group" description="Horizontal cluster of Badge elements with locked spacing." />
+  <Card title="Chip" href="/docs/components/chip" description="Interactive pill for filtering, selection, removable tokens. Always wired up." />
+  <Card title="Counter" href="/docs/components/counter" description="Numeric count with status colors. Notification badges, item quantities." />
+  <Card title="Dot" href="/docs/components/dot" description="Minimal status circles. Six statuses, three sizes, optional pulse." />
+  <Card title="Service tag" href="/docs/components/service-tag" description="Icon, text, or icon+text indicator for Brik service categories." />
+  <Card title="Skeleton" href="/docs/components/skeleton" description="Loading-state placeholder shapes. Text, circular, rectangular." />
+  <Card title="Spinner" href="/docs/components/spinner" description="Circular loading indicator. Inline and container sizes." />
+  <Card title="Tag" href="/docs/components/tag" description="Neutral categorization labels. Read-only, four sizes, two appearances." />
+  <Card title="Tag group" href="/docs/components/tag-group" description="Horizontal cluster of Tag elements with locked spacing." />
+</Cards>
+
+## Form inputs
+
+The 10 input controls of the Form group.
+
+<Cards>
+  <Card title="Text input" href="/docs/components/text-input" description="Single-line input. Labels, helpers, errors, icons, sizes, any input type." />
+  <Card title="Text area" href="/docs/components/text-area" description="Multi-line input with configurable rows and resize behavior." />
+  <Card title="Password input" href="/docs/components/password-input" description="Text input with show/hide visibility toggle." />
+  <Card title="Address input" href="/docs/components/address-input" description="Location input with leading icon and autocomplete suggestions." />
+  <Card title="Select" href="/docs/components/select" description="Single-select dropdown. Flat or grouped options, optional leading icon." />
+  <Card title="Multi-select" href="/docs/components/multi-select" description="Multi-pick dropdown — selected items render as removable Tag chips." />
+  <Card title="Date picker" href="/docs/components/date-picker" description="Calendar popover for date selection. Returns a real Date object." />
+  <Card title="Time picker" href="/docs/components/time-picker" description="Hour/minute popover. AM/PM or 24-hour display, value always HH:mm." />
+  <Card title="Checkbox" href="/docs/components/checkbox" description="Boolean selection with a label. Controlled or uncontrolled." />
+  <Card title="Radio" href="/docs/components/radio" description="Single-select from a mutually exclusive group. Group by shared name." />
+</Cards>
+
+## Form structure
+
+The container, layout, and curated-multi-pick layer of the Form group. Closes out Form.
+
+<Cards>
+  <Card title="Field" href="/docs/components/field" description="Label + value pair for read-mode display. One API covers text, tags, links, lists, and empty states." />
+  <Card title="Field grid" href="/docs/components/field-grid" description="Equal-column grid (2/3/4) for laying Fields side by side. Replaces ad-hoc inline grids." />
+  <Card title="Form" href="/docs/components/form" description="Editable container with title/description/error/success/footer. Vertical or horizontal layout." />
+  <Card title="Addable catalog list" href="/docs/components/addable-catalog-list" description="Industry-aware multi-pick with source attribution (catalog vs custom)." />
+</Cards>
+
+## Feedback
+
+User feedback surfaces — banners, toasts, tooltips, empty states, progress bars.
+
+<Cards>
+  <Card title="Banner" href="/docs/components/banner" description="Full-width contextual banner. Announcement (brand surface) or status tones (warning / error / information)." />
+  <Card title="Alert banner" href="/docs/components/banner" description="DEPRECATED — migrate to Banner with tone." />
+  <Card title="Toast" href="/docs/components/toast" description="Ephemeral white-surface notification. Optional colored Badge for status." />
+  <Card title="Tooltip" href="/docs/components/tooltip" description="Hover/focus contextual help. Four placements with arrow indicator." />
+  <Card title="Empty state" href="/docs/components/empty-state" description="No-data placeholder with title, description, optional action." />
+  <Card title="Progress bar" href="/docs/components/progress-bar" description="Visual indicator of measurable completion. Use for uploads, multi-step forms, batch jobs." />
+</Cards>
+
+## Control
+
+Toggles, sliders, steppers, paginators, and the file uploader.
+
+<Cards>
+  <Card title="Toggle Switch" href="/docs/components/toggle-switch" description="Binary on/off toggle. Three sizes, controlled or uncontrolled." />
+  <Card title="Slider" href="/docs/components/slider" description="Continuous-range input. Drag-to-select numeric values." />
+  <Card title="Stepper" href="/docs/components/stepper" description="Numeric input with +/− buttons. Discrete steps, exact values." />
+  <Card title="Progress stepper" href="/docs/components/progress-stepper" description="Multi-step flow indicator. Steps (labeled) or dots (compact) variant." />
+  <Card title="Pagination" href="/docs/components/pagination" description="Page navigation with prev/next + numbers + ellipsis." />
+  <Card title="Segmented control" href="/docs/components/segmented-control" description="Pill-shaped switcher for 2-5 mutually exclusive views." />
+  <Card title="File uploader" href="/docs/components/file-uploader" description="Drag-and-drop file upload zone with click-to-browse fallback." />
+</Cards>
+
+## Addable
+
+Add / remove list primitives. Pick by row shape — single string, vocabulary-backed string, primary+secondary, or arbitrary multi-field rows.
+
+<Cards>
+  <Card title="Addable tag list" href="/docs/components/addable-tag-list" description="Single string per row. Plain text input, or a filtering combobox when given a suggestions vocabulary." />
+  <Card title="Addable entry list" href="/docs/components/addable-entry-list" description="Primary + secondary per row. Plain inline-edit, suggestion-mode, or read-mode." />
+  <Card title="Addable field row list" href="/docs/components/addable-field-row-list" description="Multi-field row with type-safe data via render-prop. 2+ structured fields per row." />
+</Cards>

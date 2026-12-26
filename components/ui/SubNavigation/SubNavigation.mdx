@@ -8,11 +8,11 @@ import * as Stories from './SubNavigation.stories';
 
 <ComponentLinks slug="sub-navigation" />
 
-Second-column nav for app shells that pair a collapsed primary `SidebarNavigation` with a section-specific sub-nav. Internally renders `NavItem` per entry. For a single-sidebar shell, use `SidebarNavigation` directly. For the full two-column layout (collapsed primary + sub-nav + main), see **Layouts / app-shell**.
+Second-column nav for app shells that pair a collapsed primary `SidebarNavigation` with a section-specific sub-nav, rendering `NavItem` per entry. For a single-sidebar shell use `SidebarNavigation` directly, and for the full two-column layout see **Layouts / app-shell**.
 
 **Don't nest SubNavigation inside SubNavigation, or stack two on one route.** One section-nav column per shell — further drill-down is PageHeader's `tabs` (TabBar) or inline sections in the content column.
 
-**Don't nest SubNavigation inside `PageContent`.** It is a **full-height sibling column of `Page`** — top flush to the content area, `bordered` divider running the entire height — not page content. Put it beside `Page`, with `PageHeader` + `PageContent` to its right; see the composed shell in **Layouts / app-shell → With Page**. Nesting it inside `PageContent` drops the rail below the header and breaks the two-column shell (brik-client-portal#3162).
+**Don't nest SubNavigation inside `PageContent`.** It is a **full-height sibling column of `Page`** — top flush to the content area, `bordered` divider running the entire height — not page content. Put it beside `Page`, with `PageHeader` + `PageContent` to its right; see the composed shell in **Layouts / app-shell → With Page**. Nesting it inside `PageContent` drops the rail below the header and breaks the two-column shell.
 
 ## Sticky rail behaviour
 
@@ -25,13 +25,13 @@ At tablet width and up the rail is `position: sticky` and fills the viewport bel
 
 ## Groups and dots
 
-Give items a `group` string to render group headers; consecutive items sharing a `group` render under one header (`role="group"`). Items with no `group` render with no header, so flat `items` lists are unchanged. Set `dot` (`true` or a `Dot` tone) on an item for an attention cue. See **GroupedWithDots**.
+Give items a `group` string to render group headers; consecutive items sharing a `group` render under one header (`role="group"`). Items with no `group` render with no header, so flat `items` lists are unchanged. Set `dot` (`true` or a `Dot` tone) on an item for an attention cue (see **GroupedWithDots**).
 
 <Canvas of={Stories.GroupedWithDots} />
 
 ## Routing
 
-Pass `linkComponent` (Next.js `Link`, Remix `Link`) to render each item with a router-aware link (ADR-012), and/or `onSelect(item, event)` to handle a click yourself, for example `event.preventDefault()` then `router.push(item.href)`. `onSelect` does not fire for `disabled` items.
+Pass `linkComponent` (Next.js `Link`, Remix `Link`) to render each item with a router-aware link, and/or `onSelect(item, event)` to handle a click yourself, for example `event.preventDefault()` then `router.push(item.href)`. `onSelect` does not fire for `disabled` items.
 
 <Canvas of={Stories.Mobile} />
 
@@ -44,3 +44,7 @@ Toggle `showHeader`, `showFooter`, `bordered` (set `false` when the shell suppli
 ## Props
 
 <ArgTypes of={Stories} />
+
+## Notes
+
+> **Note** — Sibling-of-`Page` placement comes from [brik-client-portal#3162](https://github.com/brikdesigns/brik-client-portal/issues/3162); `linkComponent` follows [ADR-012](../../../docs/adrs/ADR-012-link-component-escape-hatch.md).

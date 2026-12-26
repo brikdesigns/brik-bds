@@ -1,0 +1,70 @@
+---
+title: Status Colors
+description: Positive, negative, warning and info tokens, which lifecycle state takes which valence, and the neutral intent family.
+---
+
+Canonical Figma tokens for positive, negative, and warning states. Background variants use the base step; surface variants use the tint.
+
+<ColorGrid
+  colors={[
+    { name: 'background-positive', cssVar: '--bds-background-positive' },
+    { name: 'background-negative', cssVar: '--bds-background-negative' },
+    { name: 'background-warning', cssVar: '--bds-background-warning' },
+    { name: 'surface-positive', cssVar: '--bds-surface-positive' },
+    { name: 'surface-negative', cssVar: '--bds-surface-negative' },
+    { name: 'surface-warning', cssVar: '--bds-surface-warning' },
+    { name: 'text-positive', cssVar: '--bds-text-positive', isText: true },
+    { name: 'text-negative', cssVar: '--bds-text-negative', isText: true },
+    { name: 'text-warning', cssVar: '--bds-text-warning', isText: true },
+    { name: 'border-positive', cssVar: '--bds-border-positive' },
+    { name: 'border-negative', cssVar: '--bds-border-negative' },
+    { name: 'border-warning', cssVar: '--bds-border-warning' },
+  ]}
+  columns={3}
+/>
+
+**Which state takes which valence** — the tokens above say what each valence looks like, not which lifecycle state earns it. One table decides, and every status badge, dot and row resolves through it rather than choosing a colour of its own. [StatusList](/docs/components/status-list) renders the first six rows as one list.
+
+| Lifecycle state | Valence | Example label |
+| --- | --- | --- |
+| Complete, active | `positive` | Complete, Active |
+| In progress | `info` | In Progress |
+| On hold | `info` | On Hold |
+| Not started, inactive, cancelled | `neutral` | Not Started, Inactive, Cancelled |
+| Needs an action before it can proceed (pending, blocked on someone) | `warning` | Needs Attention, Blocked |
+| Failed, overdue | `negative` | Failed, Overdue |
+| Elevated tier | `brand` | Premium |
+
+**The `info` signal** — blue, and one of the five valence values. [#1959](https://github.com/brikdesigns/brik-bds/issues/1959) freed the name: the gray family that used to hold `--*-info` is now `--*-neutral`, so `info` means blue and only blue. It is Figma-sourced across all four purposes, the same as the other valence families ([#3239](https://github.com/brikdesigns/brik-bds/issues/3239) added text and border). `--text-info` is the one that flips with the theme — blue.800 on light, blue.200 on dark — so blue text stays readable on both. `--border-info` is the blue edge of an `outline` Badge.
+
+<ColorGrid
+  colors={[
+    { name: 'background-info', cssVar: '--bds-background-info' },
+    { name: 'surface-info', cssVar: '--bds-surface-info' },
+    { name: 'text-info', cssVar: '--bds-text-info', isText: true },
+    { name: 'border-info', cssVar: '--bds-border-info' },
+  ]}
+  columns={4}
+/>
+
+**The `neutral` intent family** — gray, Figma-sourced across all four purposes since [#1959](https://github.com/brikdesigns/brik-bds/issues/1959). `--background-neutral` and `--surface-neutral` hold the same value today (grayscale `200` in light, `800` in dark); pick by purpose ([the rule](/docs/foundation/color-token-anatomy)), never by value. A solid gray Badge or the default Tag reads `--background-neutral` with `--text-primary`.
+
+<ColorGrid
+  colors={[
+    { name: 'background-neutral', cssVar: '--bds-background-neutral' },
+    { name: 'surface-neutral', cssVar: '--bds-surface-neutral' },
+    { name: 'text-neutral', cssVar: '--bds-text-neutral', isText: true },
+    { name: 'border-neutral', cssVar: '--bds-border-neutral' },
+  ]}
+  columns={4}
+/>
+
+**Hues with no valence** — `purple` and `orange` are hue names, not valence values, so ADR-033 § 1's five words have no slot for them. They belong to the hue-source scope documented under [Accent Colors](/docs/foundation/color-accent) and are Figma-sourced there, so [#1958](https://github.com/brikdesigns/brik-bds/issues/1958) retired the `--background-status-{purple,orange}` spellings into it rather than amending the ADR.
+
+<ColorGrid
+  colors={[
+    { name: 'background-accent-purple', cssVar: '--bds-background-accent-purple' },
+    { name: 'background-accent-orange', cssVar: '--bds-background-accent-orange' },
+  ]}
+  columns={2}
+/>

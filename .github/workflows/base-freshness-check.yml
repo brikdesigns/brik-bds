@@ -47,6 +47,7 @@ jobs:
     runs-on: ubuntu-slim
     permissions:
       contents: read
+      pull-requests: read # the release-version step reads the queued PR's labels
     steps:
       # Default ref for a pull_request event is refs/pull/N/merge (base merged with
       # head). Do NOT pin `ref: head.sha`: a branch cut before this lib landed does
@@ -78,3 +79,39 @@ jobs:
             bash scripts/lib/base-freshness.sh --local \
               "origin/${{ github.base_ref }}" "${{ github.event.pull_request.head.sha }}"
           fi
+
+      # A second kind of "already on base" (#3667): two release-labelled PRs that
+      # both bumped 0.287.2 → 0.287.3 apply cleanly on top of each other, so the
+      # second lands with no version change and publishes nothing. On a merge group
+      # only, a `release:*` entry must move the version past the entry below it and
+      # past the newest tag; refused, it leaves the queue and release-bump.yml
+      # re-bumps it on `dequeued`. Rules: scripts/lib/release-version.sh.
+      #
+      # The queue squashes each entry onto the one ahead of it, so `head_sha^1` is
+      # the entry below (or `main`) — not `base_sha`, which is `main` for every
+      # entry in the group. Unverified against a live two-entry group until the
+      # first back-to-back release; the release-on-merge tagger skips a commit
+      # whose version did not move, so a miss here costs a version, not a bad publish.
+      - name: Release entry takes a new version
+        if: github.event_name == 'merge_group'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.event.merge_group.head_ref }}
+          HEAD_SHA: ${{ github.event.merge_group.head_sha }}
+        run: |
+          set -uo pipefail
+          lib=scripts/lib/release-version.sh
+          [ -f "$lib" ] || { echo "no $lib on this base — skipped"; exit 0; }
+          pr="$(sed -nE 's#.*/pr-([0-9]+)-.*#\1#p' <<<"$HEAD_REF")"
+          [ -n "$pr" ] || { echo "::warning::no PR number in $HEAD_REF — release check skipped"; exit 0; }
+          # Fail open on an API miss: a flaky read must not wedge the queue, and
+          # the tagger downstream never publishes an unmoved version.
+          if ! labels="$(gh api "repos/$GITHUB_REPOSITORY/issues/$pr/labels" --jq '.[].name')"; then
+            echo "::warning::could not read labels on #$pr — release check skipped"; exit 0
+          fi
+          # shellcheck disable=SC2086 # one arg per label
+          level="$(bash "$lib" level $labels)"
+          ver_at() { git show "$1:package.json" | node -p 'JSON.parse(require("fs").readFileSync(0)).version'; }
+          # shellcheck disable=SC2046 # one arg per tag
+          tag="$(bash "$lib" max $(git tag -l 'v*'))"
+          bash "$lib" check-queue "$level" "$(ver_at "$HEAD_SHA^1")" "$(ver_at "$HEAD_SHA")" "$tag"

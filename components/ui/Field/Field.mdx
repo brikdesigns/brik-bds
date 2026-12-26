@@ -18,7 +18,7 @@ The label's density is **derived from the container**: page-density (`--bds-labe
 
 ## Variants
 
-Field has no semantic-variant axis — all variation (label, value content, orientation, empty fallback) is exposed via Controls on the canvas above. See [ADR-010 §components without a variant axis](../../../docs/adrs/ADR-010-storybook-axes-of-information.md) for the framework.
+Field has no semantic-variant axis — all variation (label, value content, orientation, empty fallback) is exposed via Controls on the canvas above.
 
 <Canvas of={Stories.Default} />
 
@@ -29,7 +29,7 @@ Field has no semantic-variant axis — all variation (label, value content, orie
 
 ### Full-width in a FieldGrid
 
-`span="full"` makes a Field span every column of its parent [`FieldGrid`](?path=/docs/containers-field-grid--docs) at every width, which stays correct as the grid steps between 4, 3 and 2 columns. Without it a Field takes one cell. It has no effect outside a grid. See the `FullSpan` story on `FieldGrid`.
+`span="full"` makes a Field span every column of its parent [`FieldGrid`](?path=/docs/containers-field-grid--docs) at every width, which stays correct as the grid steps between 4, 3 and 2 columns. Without `span`, a Field takes one cell, and the prop has no effect outside a grid. See the `FullSpan` story on `FieldGrid`.
 
 ### Composite empty
 
@@ -63,3 +63,4 @@ A status indicator (`Badge`) and a `TextLink` never share the value slot. Put th
 
 - **Pass `density` only to pin against the container.** A component that renders in both a page and a Sheet body — the case this derivation exists for ([#1383](https://github.com/brikdesigns/brik-bds/issues/1383)) — has no correct value to hardcode, because the right density is only knowable at render time.
 - The sheet-tier rendering is captured by the `Containers/sheet` `ReadMode` story, whose `play` opens the sheet so the body lands in the visual baseline.
+- Variation without a semantic axis lives in Controls, not stories — see [ADR-010 § components without a variant axis](../../../docs/adrs/ADR-010-storybook-axes-of-information.md).

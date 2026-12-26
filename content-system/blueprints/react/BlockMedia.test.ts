@@ -67,4 +67,13 @@ describe('BlockMedia media axis (#2493)', () => {
     expect(markup({ media: 'image', src: null })).toBe('');
     expect(markup({ media: 'bg-video', src: undefined })).toBe('');
   });
+
+  it('ambient renders the existing AmbientField in a Frame, with no asset (#3505)', () => {
+    const html = markup({ media: 'ambient', ratio: '21-9' });
+    expect(html).toContain('bds-block-media--ambient');
+    expect(html).toContain('bds-frame--ratio-21-9');
+    expect(html).toContain('bds-ambient-field');
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).not.toContain('<video');
+  });
 });

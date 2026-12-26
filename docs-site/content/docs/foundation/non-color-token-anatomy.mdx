@@ -1,0 +1,47 @@
+---
+title: Non-Color Token Anatomy
+description: How BDS names a length, duration or type token — the Primitive scales named for the CSS property they feed, the Semantic roles, and the named exceptions.
+---
+
+Non-colour tokens are a second legitimate formula, not drift: a length or duration has no hue, so the property it feeds and a step name it. The first slot may be hyphenated (`font-line-height`).
+
+## Primitive tier scales
+
+Each scale is named for the CSS property it feeds.
+
+| Slot | Steps |
+|---|---|
+| `--font-size-*` · `--space-*` | numeric (`100` = 16px, `400` = 16px) |
+| `--font-weight-*` · `--font-line-height-*` · `--font-casing-*` · `--letter-spacing-*` | word (`semibold`, `snug`, `uppercase`, `wide`) |
+| `--font-family-*` | role (`body`, `heading`) |
+| `--size-*` | numeric + `pill` / `circle` |
+| `--border-radius-*` · `--border-width-*` | numeric + t-shirt |
+| `--shadow-blur-*` · `--shadow-offset-*` · `--shadow-spread-*` · `--duration-*` · `--delay-*` · `--iteration-*` | numeric |
+| `--breakpoint-*` | word (`desktop`) — [below](#named-exceptions) |
+| `--aspect-*` | ratio (`16-9`) |
+
+## Semantic tier roles
+
+| Slot | Steps | Names |
+|---|---|---|
+| `--gap-*` · `--padding-*` | t-shirt | spacing by intent |
+| `--heading-*` · `--display-*` · `--body-*` · `--label-*` · `--subtitle-*` · `--icon-*` | t-shirt | the type ramp per text role; icons align to it |
+| `--shadow-*` · `--ease-*` · `--z-*` · `--shell-*` | word (`raised`, `spring`, `modal`, `top-bar-height`) | elevation, easing, [stacking](/docs/foundation/stacking), app-shell size |
+| `--content-width-*` | t-shirt | the one horizontal-cap ladder (ADR-041); `--measure-*` is its deprecated alias |
+| `--section-*` | property (`padding-block`) | the [layout tier](/docs/foundation/spacing#layout-tier)'s device-fluid band (ADR-042) |
+
+`--border-*` and `--shadow-*` carry both formulas; match the longest slot (`--bds-border-radius-100` is a length). `npm run lint-token-purpose-slots` fails when a slot ships that these tables do not name.
+
+## Named exceptions
+
+| Name | Rule |
+|---|---|
+| `--breakpoint-*` | Never read through `var()` (a custom property cannot sit in an `@media` condition): component CSS reads the rungs through `@custom-media` ([ADR-044](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-044-breakpoint-custom-media.md)), TS through `breakpoints` / `mediaQueries` ([ADR-025](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-025-page-grid-standard.md) § 4) |
+| Non-colour step vocabularies | Not settled: `--border-width-*` mixes numeric, t-shirt and words. `npm run lint-token-purpose-slots -- --census` measures it |
+| A retired name | `@brikdesigns/bds/retired-token-names.json` maps each one to its replacement |
+
+## Related
+
+- [Token Anatomy](/docs/foundation/token-anatomy#anatomy) — the formula for every tier
+- [Color Token Anatomy](/docs/foundation/color-token-anatomy) — the colour formula
+- [Spacing](/docs/foundation/spacing) · [Typography](/docs/foundation/typography) · [Size](/docs/foundation/size)

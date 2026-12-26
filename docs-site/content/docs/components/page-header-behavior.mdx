@@ -1,0 +1,90 @@
+---
+title: Page Header Behavior
+description: Sticky, condense-on-scroll, read and edit mode, and structured actions for Page Header.
+---
+
+## Sticky
+
+`sticky` pins the header to the top of its scroll container with an opaque surface, stacked at `--bds-z-page-header` — above page content and the section rail, below the shell top bar and overlays.
+
+`top` reads `--bds-pageheader-top`, which defaults to `0px`. A shell with a top bar sets it on an ancestor, never on the header itself:
+
+```css
+.app-shell {
+  --bds-pageheader-top: var(--bds-size-1600);
+}
+```
+
+**Keep focused elements visible (WCAG 2.4.11).** A sticky header can cover the element keyboard focus moves to. Give the scroll container `scroll-padding-top` equal to the offset plus the header's rendered height. Put it on `html` when the window scrolls.
+
+```css
+.app-shell__content {
+  scroll-padding-top: calc(var(--bds-pageheader-top) + 120px); /* 120px = your header's height */
+}
+```
+
+## Condense on scroll
+
+`condenseOnScroll` (with `sticky`) shrinks the pinned header once the page has scrolled. Default `false`; without `sticky` it does nothing, because a header that scrolls away has nothing to condense.
+
+| | Expanded | Condensed |
+| --- | --- | --- |
+| Breadcrumbs, subtitle, metadata | Shown | Hidden |
+| Media, title, actions, tabs | Shown | Shown |
+| Title | `lg` (default) `--bds-heading-xl`; `md` `--bds-heading-md`; `sm` `--bds-heading-sm` | Two steps down: `lg` to `--bds-heading-md`; `md` and `sm` to `--bds-heading-tiny` (the bottom of the scale) |
+| Section gap | `--page-header-section-gap` (`--bds-gap-xl`) | `--bds-gap-md` |
+
+The header condenses once the page has scrolled a header height past the point where it pins, and expands again when scrolled back to the pin; between the two it keeps its state. That gap is deliberate: condensing moves the content below the header up, and a browser with scroll anchoring scrolls back by the same amount, which would carry the page back across the trigger if it sat exactly at the pin. The threshold is measured from `--bds-pageheader-top`.
+
+The state is exposed as `data-condensed="true"` or `"false"` on the header, and is absent when the prop is off. The title's `font-size` animates; under `prefers-reduced-motion: reduce` nothing does. The prop is a boolean, so a React Server Component can pass it.
+
+The header renders a zero-height `<span aria-hidden>` immediately before itself to detect scroll position. In a flex or grid parent that sets `gap`, it counts as one more item.
+
+```tsx
+<PageHeader title="Companies" subtitle="Every lead, prospect and client." sticky condenseOnScroll />
+```
+
+## Read and edit mode
+
+PageHeader can drive a page-level read↔edit toggle. In `mode="read"` it renders an Edit button wired to `onEdit`; in `mode="edit"` it swaps to Save / Cancel wired to `onSave` / `onCancel`, with `saveLoading` / `saveDisabled` for in-flight commits. Labels are overridable via `editLabel` / `saveLabel` / `cancelLabel`. Omit `mode` for a static header. (An explicit `actions` prop overrides these mode-driven buttons.)
+
+```tsx
+<PageHeader
+  title="Acme Corporation"
+  mode={mode}
+  onEdit={() => setMode('edit')}
+  onSave={handleSave}
+  onCancel={() => setMode('read')}
+  saveLoading={saving}
+/>
+```
+
+The example above is a client component — `onEdit` is a function, so it cannot cross the RSC boundary. On a **server** page, pass `editHref` instead: it renders the same Edit button as a navigating `<a>`, so the page stays a React Server Component with no `'use client'` and no function prop.
+
+```tsx
+// Server component — no 'use client'
+<PageHeader title="Acme Corporation" mode="read" editHref={`/admin/contacts/${id}/edit`} />
+```
+
+`editHref` wins if both it and `onEdit` are passed. Edit-mode `onSave` / `onCancel` are inherently client; a server page that needs them wraps its own client component.
+
+## Structured actions
+
+`actions` takes `PageActions` slots — `primary`, `secondary` (one element or two), `destructive` — so a surface can't pick its own ordering, mix button sizes, or exceed 3 buttons. `PageHeaderActions` is the same slots as a standalone component:
+
+- **Ordering** — `destructive` (far left) · `secondary` · `primary` (far right). The primary lands at the reading-end; the destructive is held away from it.
+- **Spacing + alignment** — composed on `ButtonGroup` (`align="end"`), the canonical action-row treatment.
+- **Size** — a single `size` (default `md`) is injected into every slotted button that doesn't set its own, so a group can't render a `sm` next to an `lg`.
+
+Slots accept rendered elements — a raw `Button` or a consumer wrapper (`DeleteCompanyButton`) — so it fits both catalog buttons and app-specific action components. `PageHeader`'s `actions` prop takes the same slots directly (a fourth non-destructive button is a type error); `PageHeaderActions` remains for use outside a header.
+
+```tsx
+<PageHeader
+  title="Acme Corp"
+  actions={{
+    destructive: <Button variant="negative">Delete</Button>,
+    secondary: <Button variant="secondary">Edit</Button>,
+    primary: <Button variant="primary">New Proposal</Button>,
+  }}
+/>
+```

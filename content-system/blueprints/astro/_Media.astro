@@ -77,15 +77,32 @@ const frameClass = ['bds-frame', `bds-frame--ratio-${ratio}`, `bds-frame--fit-${
 // modifier would be an invented class (`canonical-class-check`). Mirrors
 // ../react/BlockMedia.tsx.
 const rootClass = (variant: BlueprintMedia) =>
-  ['bds-block-media', variant === 'bg-video' && 'bds-block-media--bg-video', frameClass, className]
+  [
+    'bds-block-media',
+    variant === 'bg-video' && 'bds-block-media--bg-video',
+    variant === 'ambient' && 'bds-block-media--ambient',
+    frameClass,
+    className,
+  ]
     .filter(Boolean)
     .join(' ');
 
-const render = media !== 'none' && !!src;
+const isAmbient = media === 'ambient';
+// `ambient` carries no asset (its source is the optional Lottie `src` or the
+// per-client token), so it renders without one.
+const render = media !== 'none' && (isAmbient || !!src);
 const isBgVideo = media === 'bg-video';
 ---
 
-{render && (media === 'image' ? (
+{render && (isAmbient ? (
+  // Still layer only (ADR-039 § B2): `AmbientField` is a React component with no
+  // Astro twin, so this rail emits its resting box — the same `.bds-ambient-field`
+  // layer (tint wash, no motion) AmbientField holds under reduced motion. A page
+  // that wants the loop mounts the React `AmbientField` into `[data-bds-ambient-slot]`.
+  <div class={rootClass('ambient')} data-bds-ambient-slot>
+    <div class="bds-ambient-field" data-mode="lottie" aria-hidden="true"></div>
+  </div>
+) : media === 'image' ? (
   <div class={rootClass('image')}>
     <img class="bds-block-media__img" src={src} alt={alt} loading={loading} decoding="async" />
   </div>

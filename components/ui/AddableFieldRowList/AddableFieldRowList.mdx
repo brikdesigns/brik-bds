@@ -8,7 +8,7 @@ import * as Stories from './AddableFieldRowList.stories';
 
 <ComponentLinks slug="addable-field-row-list" />
 
-User-managed list of multi-field rows. Render-prop API: consumer supplies the per-row inputs, the list locks the add/remove affordance, grid layout, and empty/max-items behavior. Replaces hand-rolled `display: grid` row tables across the portal.
+User-managed list of multi-field rows with a render-prop API: the consumer supplies the per-row inputs, and the list owns the add/remove affordance, grid layout and empty/max-items behavior. It replaces hand-rolled `display: grid` row tables across the portal.
 
 ## Default
 
@@ -16,13 +16,13 @@ User-managed list of multi-field rows. Render-prop API: consumer supplies the pe
 
 ## Variants
 
-`AddableFieldRowList` has no semantic-variant axis — the generic `<T>` row shape and render-prop `children` are hook-driven and can't be authored via Controls. Every real usage is a distinct row composition; see [ADR-010 §components without a variant axis](../../../docs/adrs/ADR-010-storybook-axes-of-information.md).
+`AddableFieldRowList` has no semantic-variant axis — the generic `<T>` row shape and render-prop `children` are hook-driven and can't be authored via Controls. Every real usage is a distinct row composition.
 
 <Canvas of={Stories.Default} />
 
 ## Patterns
 
-Real row shapes from the portal onboarding survey (ADR-005) — three-field with a Select, cross-field disabling, three-textarea composition, and the empty/max-items cap.
+Real row shapes from the portal onboarding survey — three-field with a Select, cross-field disabling, three-textarea composition, and the empty/max-items cap.
 
 ### Software inventory (3 fields)
 
@@ -51,3 +51,7 @@ Wider rows that compose three TextAreas — "competitor / gap / copy implication
 ## Props
 
 <ArgTypes of={Stories} />
+
+## Notes
+
+> **Note** — The decision record is [ADR-005](../../../docs/adrs/ADR-005-addable-field-row-list.md); components without a variant axis follow [ADR-010 § components without a variant axis](../../../docs/adrs/ADR-010-storybook-axes-of-information.md).

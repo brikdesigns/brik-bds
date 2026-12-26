@@ -5,7 +5,7 @@ type: reference
 scope: brik-bds
 applies-to: "**/components/ui/**/*.{tsx,css}"
 retrieved-via: brik-rag query "component build standard"
-last-verified: 2026-08-25
+last-verified: 2026-12-22
 ---
 
 # Component build standard (BDS)
@@ -112,7 +112,7 @@ Inline `style` is acceptable only for:
 
 | What | Canon source |
 | --- | --- |
-| BEM rules, `bds-` namespace, structural-only modifier rule, id generation | [Naming Conventions](../../docs-site/content/docs/build-standards/naming-principles.mdx) |
+| BEM rules, `bds-` namespace, structural-only modifier rule, id generation | [Naming Conventions](../../docs-site/content/docs/build-standards/naming-principles.mdx); the namespace and modifier rules are in [Blueprint Naming](../../docs-site/content/docs/build-standards/blueprint-naming.mdx) § Class naming |
 | Slot pattern spec + banned semantic slots | [`docs/SLOT-ALLOWLIST.md`](../../docs/SLOT-ALLOWLIST.md) |
 | Why the system governs by pattern, not an enumerated allowlist | [ADR-017](../../docs/adrs/ADR-017-slot-pattern-gate-supersedes-closed-allowlist.md) (supersedes [ADR-008](../../docs/adrs/ADR-008-naming-canon-closed-allowlist.md) §2) |
 
@@ -294,7 +294,7 @@ For any component with hover, focus, or active behavior:
 .bds-component:disabled { }
 ```
 
-**Selection is not a per-component invention.** A persistent `aria-pressed` toggle whose chosen state reads as brand emphasis is **one** interaction with one canonical source — consume it, don't re-copy the `aria-pressed` wiring and re-paint the tint and ring in your own CSS. Four components hand-roll it today (`CompletionToggle`, `InteractiveListItem`, `FilterToggle`, `SelectableMediaTile`); that duplication is the drift, not the pattern. And a selected **row** (list) and a selected **tile** (grid) share the semantics but not the CSS — never port one layout's selected styling onto the other. Canon: [Selectable](https://design.brikdesigns.com/docs/foundation/interaction-states#selectable).
+**Selection is not a per-component invention.** A persistent `aria-pressed` toggle whose chosen state reads as brand emphasis is **one** interaction with one canonical source — consume it, don't re-copy the `aria-pressed` wiring and re-paint the tint and ring in your own CSS. Four components hand-roll it today (`CompletionToggle`, `InteractiveListItem`, `FilterToggle`, `SelectableMediaTile`); that duplication is the drift, not the pattern. And a selected **row** (list) and a selected **tile** (grid) share the semantics but not the CSS — never port one layout's selected styling onto the other. Canon: [Selection States](https://design.brikdesigns.com/docs/foundation/selection-states).
 
 ## Semantic splitting
 

@@ -36,9 +36,12 @@ name: Assets Gate
 # ─── The four gates consolidated here ───────────────────────────────────────
 #
 #   contact-icons-check   → components/ui/ContactIcon/contact-icons.generated.ts
-#   service-icons-check   → components/ui/ServiceTag/service-icons.generated.ts
 #   social-icons-check    → components/ui/SocialIcon/social-icons.generated.ts
 #   logo-registry-check   → components/ui/Logo/logos.generated.ts
+#
+# A fourth, service-icons-check, was retired in #1888: ServiceTag's glyphs are
+# Phosphor icons through <Icon> now, covered by `gen:icons:check`, so there is
+# no ServiceTag registry left to keep in sync.
 #
 # Each asserts a COMMITTED registry is still reproducible from its SVG source.
 # The shared rationale, preserved from all four files: these are CI gates and
@@ -100,8 +103,9 @@ jobs:
   # Deliberately NOT collapsed to `components/ui/*/icons/**/*.svg` or to
   # `components/**`: the first is a narrowing dressed as a tidy-up (it drops
   # `assets/logo-*.svg` entirely), the second is a widening that would make
-  # every component PR in the org's Actions hot spot pay this gate. All twelve
-  # entries are listed exactly as the four triggers listed them.
+  # every component PR in the org's Actions hot spot pay this gate. The nine
+  # entries are listed exactly as the three remaining triggers listed them
+  # (service-icons-check's three left with it in #1888).
   #
   # `assets/logo-*.svg` is a glob that may legitimately match nothing — that is
   # an allowed state and `npm run lint-gate-pathspecs` permits it by design
@@ -157,9 +161,6 @@ jobs:
             'components/ui/ContactIcon/icons/**/*.svg' \
             'components/ui/ContactIcon/contact-icons.generated.ts' \
             'scripts/gen-contact-icons.mjs' \
-            'components/ui/ServiceTag/icons/**/*.svg' \
-            'components/ui/ServiceTag/service-icons.generated.ts' \
-            'scripts/gen-service-icons.mjs' \
             'components/ui/SocialIcon/icons/**/*.svg' \
             'components/ui/SocialIcon/social-icons.generated.ts' \
             'scripts/gen-social-icons.mjs' \
@@ -180,7 +181,7 @@ jobs:
             echo "run=true" >> "$GITHUB_OUTPUT"
           fi
 
-  # ─── The four gates, one runner ─────────────────────────────────────────────
+  # ─── The three gates, one runner ────────────────────────────────────────────
   #
   # Deliberately ONE job with sequential steps rather than four jobs. Jobs in a
   # workflow do not share a runner, so four jobs would still pay four checkouts
@@ -242,17 +243,6 @@ jobs:
       - name: Check bundled contact-icon registry is in sync
         if: always() && steps.install.outcome == 'success'
         run: npm run gen:contact-icons:check
-
-      # ─── service-icons-check (#1242) ────────────────────────────────────────
-      #
-      # Keeps components/ui/ServiceTag/service-icons.generated.ts in sync with
-      # the source marks in components/ui/ServiceTag/icons/*/*.svg — the same
-      # no-404 guarantee, for the service glyph set.
-      #
-      # Source: scripts/gen-service-icons.mjs
-      - name: Check bundled service-icon registry is in sync
-        if: always() && steps.install.outcome == 'success'
-        run: npm run gen:service-icons:check
 
       # ─── social-icons-check ─────────────────────────────────────────────────
       #

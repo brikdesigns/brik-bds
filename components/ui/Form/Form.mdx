@@ -16,7 +16,7 @@ Structured form container with layout control, error/success messaging, and cons
 
 ## Variants
 
-Form has no semantic-variant axis — all variation (layout, gap, title, description, error, success) is exposed via Controls on the canvas above. See [ADR-010 §components without a variant axis](../../../docs/adrs/ADR-010-storybook-axes-of-information.md) for the framework.
+Form has no semantic-variant axis — all variation (layout, gap, title, description, error, success) is exposed via Controls on the canvas above.
 
 <Canvas of={Stories.Default} />
 
@@ -33,3 +33,5 @@ Form has no semantic-variant axis — all variation (layout, gap, title, descrip
 ## Notes
 
 > **Note** — Multi-primitive compositions that *use* Form (feedback forms, search bars, login screens) live in [`Patterns/Forms/`](?path=/docs/patterns-forms-feedback-form--docs), not on this page. Per [#618](https://github.com/brikdesigns/brik-bds/issues/618) and the ADR-010 amendment, primitive story files demonstrate the primitive itself; multi-component compositions live alongside their siblings (ContactForm, LoginForm, SignUpForm, FeedbackForm, SearchForm).
+
+> **Note** — Variation without a semantic axis lives in Controls, not stories — see [ADR-010 § components without a variant axis](../../../docs/adrs/ADR-010-storybook-axes-of-information.md).

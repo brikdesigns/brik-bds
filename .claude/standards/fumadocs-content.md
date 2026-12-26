@@ -1,11 +1,11 @@
 ---
 name: Fumadocs content standard (BDS docs-site)
-description: Canonical rules for authoring MDX in docs-site/content/docs. Frontmatter shape, IA decision tree, voice pointer, length caps, anti-patterns.
+description: Canonical rules for authoring MDX in docs-site/content/docs. Frontmatter shape, IA decision tree, Title Case nav labels, page budget, writing rules, anti-patterns.
 type: reference
 scope: brik-bds
 applies-to: "**/docs-site/content/docs/**/*.mdx"
 retrieved-via: brik-rag query "fumadocs writing standard"
-last-verified: 2026-11-21
+last-verified: 2026-12-22
 ---
 
 # Fumadocs content standard
@@ -79,22 +79,59 @@ If you need a fourth level, split into a new page.
 
 ## Heading and title copy — scannable labels
 
-Headings (`##`/`###`) and page titles are scannable labels, not sentences. The **hard rule** (enforced by `scripts/lint-mdx-headings.mjs`, CI: MDX Heading Check): no **em dashes, backticks, parentheticals, slashes, or arrows** in a heading — the qualifier that used to trail an em dash moves to the section's first sentence. As **guidance**, aim for **≤35 characters, sentence case**, and a label rather than a full sentence.
+Headings (`##`/`###`) and page titles are scannable labels, not sentences. The **hard rule** (enforced by `scripts/lint-mdx-headings.mjs`, CI: MDX Heading Check): no **em dashes, backticks, parentheticals, slashes, or arrows** in a heading — the qualifier that used to trail an em dash moves to the section's first sentence. As **guidance**, aim for **≤35 characters** and a label rather than a full sentence.
 
-- **Page titles** follow the same rule and never restate the parent section — `Commercial Brokerage`, not `Real Estate — Commercial Brokerage`.
+- **Nav labels are Title Case** (hard rule, same lint). A nav label is anything the sidebar shows: a frontmatter `title`, a `meta.json` `title`, and a `---Group---` separator in a `meta.json` `pages` list. The grammar is [Headings → Casing](/docs/build-standards/headings#casing): capitalize every word except articles, coordinating conjunctions and prepositions of three letters or fewer, which stay lowercase unless first or last (`Dates and Times`, `Set Up`, `Multi-Select`). Acronyms and identifiers keep their own casing (`GSAP`, `useTheme`). The deliberate exception is `lint-mdx-headings-ignore` on the `title:` line.
+- **`##` and `###` headings are sentence case.** They are page copy, not navigation: capitalize the first word and proper nouns only.
+- **Page titles** never restate the parent section — `Commercial Brokerage`, not `Real Estate — Commercial Brokerage`.
 - **API-reference headings** may use the bare identifier as the label — `## useTheme`, `## bds-find` — with the one-line summary in the first sentence below.
 - **Component-variant headings** drop the parenthetical too — `### Horizontal` with "Horizontal is the default." as the first line, not `### Horizontal (default)`.
 - **One trailing inline badge component is allowed** — a status/tier tag such as `## Parallax <TierBadge tier="gsap" />` is functional metadata, not clutter. Prose-as-JSX and code in the heading text are not.
 
-Sentence case here means capitalize the first word and proper nouns only. This is the docs-site convention and is deliberately *not* the product/consumer-UI title-case rule at [Typography → Heading casing](/docs/foundation/typography#heading-casing) — that rule governs rendered UI heading copy (`Section` / `__title` strings), enforced in consumer repos, not docs prose.
+Navigation follows Brik's surface rule ([Headings → Casing by surface](/docs/build-standards/headings#casing-by-surface): navigation on Brik's own surfaces is Title Case). In-page headings keep sentence case: that rule's Headings column governs rendered UI heading copy (`Section` / `__title` strings), enforced in consumer repos, not docs prose.
 
-Renaming a heading changes its anchor slug. Before renaming, grep for inbound `#fragment` links (`grep -rn "#<old-slug>" docs-site/`) and update them in the same PR — `lint-doc-links` fails on a broken anchor.
+Renaming a page title does not change its URL (the URL comes from the file name). Renaming a heading changes its anchor slug. Before renaming, grep for inbound `#fragment` links (`grep -rn "#<old-slug>" docs-site/`) and update them in the same PR — `lint-doc-links` fails on a broken anchor.
 
-## Section length cap — soft 400 words, hard 800
+## Page budget — one topic, 1,000 words
 
-A section (`##` to the next `##`) over 800 words is almost always two sections. Over 1500 words is a new page.
+A page answers one question a reader would search for. Length is the first sign it answers more than one.
 
-Exception: code-block-heavy sections (API references, full snippets). Count prose lines, not code lines.
+| Measure | Aim | Split when |
+|---|---|---|
+| Page words, counting prose, table cells and code | ≤ 1,000 | over 1,500 |
+| Section words (`##` to the next `##`), prose only | ≤ 400 | over 800 |
+| `##` sections on a page | ≤ 8 | more than 10 |
+
+Count everything the reader scrolls past. A 100-row table or a 90-line code sample is as long to read as the prose around it. The earlier prose-only count let pages with large tables pass while ranking in the corpus's top 5% by length (#3714). The median page is about 570 words.
+
+Measure a page from `docs-site/content/docs/`:
+
+```bash
+python3 -c "import re,sys;t=re.sub(r'^---.*?---','',open(sys.argv[1]).read(),flags=re.S);t=re.sub(r'^\s*(import|export) .*$','',t,flags=re.M);print(len(re.findall(r'[A-Za-z]{2,}',t)))" foundation/color.mdx
+```
+
+**How to split.** Find the second question the page answers and give it its own page:
+
+1. The original URL keeps the page's main topic, so existing links still work.
+2. Leave the cut heading in place with a one-line pointer to the new page, so old `#anchor` links still land on a heading.
+3. List the new page in its section's `meta.json`, beside the page it came from.
+4. Repoint every in-repo link to a moved anchor (`grep -rn "<page>#" docs-site/ scripts/ .github/`). `lint-doc-links` fails a broken one.
+5. Check for a gate or script that reads the page by path (`grep -rn "<page>.mdx" scripts/ .github/ tokens/`) and repoint it.
+
+**Template pages** (component pages, industry packs) follow a fixed shape, so an over-budget template page cuts repeated prose rather than splitting.
+
+## Writing — short, current, said once
+
+These docs are read by people and retrieved by brik-rag in section-sized chunks. Every rule below serves both: a reader scanning, and an agent that sees one section with no page around it.
+
+- **Lead with the rule.** A section's first sentence says what to do or what the thing is. Reasons and history follow, or go elsewhere.
+- **One idea per paragraph, three sentences at most.** Past three sentences, use a list. Past three parallel items with the same attributes, use a table.
+- **Name the subject in each section's first sentence.** Write "The focus ring uses…", not "It uses…". A retrieved chunk has no previous section to resolve "it" or "this".
+- **Say it once.** A fact lives on one page. Other pages link to it with a one-line summary; they do not restate its table. Before adding a table, search for it: `grep -rn "<distinctive cell>" docs-site/content/docs/`.
+- **Write the current rule, not its history.** "Historically…", "formerly…", and "was retired in #N" belong in the ADR or a drift-pattern table. The body states what is true now. A retired name appears only where a reader might still meet it.
+- **Counts must match what they count.** "Seven concepts" sits above a seven-row table. If the number can drift, drop it: "these concepts".
+- **One-sentence description, 25 words or fewer.** It shows in nav previews and search results. It says what the reader leaves with, not every topic on the page.
+- **Plain words.** Define a term on first use or link to the [Glossary](/docs/getting-started/glossary). Prefer a short common word to a precise rare one.
 
 ## Voice — point, don't redefine
 
@@ -173,6 +210,10 @@ Adding a new Fumadocs UI component (tabs, accordions, custom MDX components) is 
 ## Anti-patterns — do not ship
 
 - New frontmatter fields beyond `title` + `description`
+- A page over 1,500 words, counting tables and code — split it (see "Page budget")
+- A nav label that is not Title Case
+- A table or rule restated from another page instead of linked
+- History ("historically", "formerly") in body prose instead of the ADR
 - `####`+ heading depth
 - Inline restatement of brand voice rules (point to corpus instead)
 - Inline restatement of token names / component props (link to canon page)

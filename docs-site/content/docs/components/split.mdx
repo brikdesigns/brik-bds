@@ -3,6 +3,8 @@ title: Split
 description: Two regions side by side at a fixed ratio, stacking to one column on small screens. Use for media + copy and copy + aside.
 ---
 
+<PlatformTag platform="both" />
+
 import { Callout } from 'fumadocs-ui/components/callout';
 
 Split places exactly two regions side by side at a fixed `ratio` and stacks them into one column below a breakpoint. It is the only Layout primitive that takes an uneven ratio. Child order is reading order and stacking order — put the region that should come first on a phone first.
@@ -48,6 +50,25 @@ Below the tablet breakpoint (under 768px) the two regions become one column, in 
 
 - Renders a plain element (`<div>` by default, override with `as`) with `display: grid`. It adds no semantics; children keep their own roles.
 - Stacking never reorders children, so reading order and visual order match at every width.
+
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<div class="bds-split bds-split--ratio-50-50 bds-split--gap-xl bds-split--align-center">
+  <div><!-- first column --></div>
+  <div><!-- second column --></div>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-split--ratio-{ratio}` | `50-50` (React default), `60-40`, `40-60` |
+| `bds-split--gap-{gap}` | `xs`, `sm`, `md`, `lg`, `xl` (React default), `huge`. For no gap, leave the class off. |
+| `bds-split--align-{align}` | `start`, `center` (React default), `end`, `stretch` |
+
+No JavaScript needed. The classes are layout only.
 
 ## API
 

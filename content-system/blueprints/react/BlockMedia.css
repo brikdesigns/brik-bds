@@ -33,4 +33,12 @@
 .bds-block-media--bg-video .bds-block-media__video {
   pointer-events: none;
 }
+
+/* `ambient` hosts an `AmbientField` (`position: absolute; inset: 0`), which the
+   `.bds-frame` root (`position: relative`) already contains. The field is
+   decorative and owns its own pointer-events rule; this modifier exists so the
+   Astro twin's still layer and the React render share one hook. */
+.bds-block-media--ambient {
+  display: block;
+}
 }

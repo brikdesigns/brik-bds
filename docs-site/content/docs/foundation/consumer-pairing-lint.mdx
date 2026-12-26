@@ -1,0 +1,40 @@
+---
+title: Consumer Pairing Lint
+description: lint-consumer-pairings re-scores a consumer repo's overrides of BDS surface and background tokens against the BDS contrast pairings — its rules, escape hatch, and how a consumer adopts it.
+---
+
+The [contrast report](/docs/foundation/contrast-matrix#reporting-it) scores BDS's own token values. A consumer that reassigns a `--bds-surface-*` or `--bds-background-*` token, or sets a raw colour on one, creates a pairing BDS never scored. brikdesigns#676 shipped one: `#bdbdbd` on `#4f4f4f`, 4.35:1, caught first by the downstream axe run.
+
+`lint-consumer-pairings` re-scores those overrides against the [Color Pairings](/docs/foundation/color-pairings) dataset, in the consumer's own PR gate.
+
+## Running it
+
+```bash
+npx lint-consumer-pairings src                                   # exits 1 on a failing pairing
+npx lint-consumer-pairings src --baseline .bds-pairings-baseline.json
+```
+
+The package ships the dataset as `@brikdesigns/bds/contrast-pairings.json`, and the per-mode resolved set the lint reads as `@brikdesigns/bds/contrast-pairings.resolved.json`.
+
+## Rules
+
+- **`pairing-fails`** — an override changes a colour a pairing uses, and the re-scored pair falls below that pairing's floor. The floor is 3:1 for AA-large rows and 4.5:1 for all others — the floor, not the AAA aim.
+- **`unvalidated-surface`** — a raw hex or `rgb()` on a surface token that no pairing uses as a background, so no text has been checked on it.
+
+Faded (`alpha`) pairings are not re-scored: they composite onto a backdrop no token holds.
+
+To suppress a finding, write `/* bds-lint-ignore <rule> — <reason> #<issue> */`. The marker needs an issue reference.
+
+## Adopting it
+
+For brikdesigns and brik-client-portal:
+
+1. Add `"lint:pairings": "lint-consumer-pairings src --baseline .bds-pairings-baseline.json"` to `package.json`.
+2. Run `npx lint-consumer-pairings src --baseline .bds-pairings-baseline.json --write-baseline` once to record existing violations. The baseline can only shrink.
+3. Call `npm run lint:pairings` from the same CI step that runs the token audit.
+
+## Related
+
+- [Color Pairings](/docs/foundation/color-pairings) — the pairings the lint re-scores
+- [Contrast Matrix](/docs/foundation/contrast-matrix) — the ratios BDS's own themes produce
+- [Client Themes](/docs/theming/client-themes) — scope binding and the theme registry

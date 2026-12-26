@@ -1,0 +1,66 @@
+---
+title: Blueprint Coverage
+description: Which blocks take which axes, and the shortlist weights that rank blueprints for a client.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+Split from [Blueprint Axes](/docs/build-standards/blueprint-axes).
+
+## Blueprint coverage matrix
+
+A cell names the block's default when the axis is omitted; ✓ means the block takes the axis with no default. The two motion axes always default to `none`, so their cells name the values the block renders instead. Values come in two ways: a **prop** the dispatcher sets per blueprint key, or a **section** field (`section.reveal`, `section.contentMotion`, `section.mediaPosition`, `section.orientation`) that travels with the content.
+
+| Block | `layout` | `align` | `columns` | `mediaPosition` | `orientation` | `ratio` | `media` | `reveal` | `contentMotion` |
+|---|---|---|---|---|---|---|---|---|---|
+| Hero | `split` | `left` | — | `end` (split only) | `horizontal` (split only) | `4-5` (split) · `16-9` (split, `vertical`) · `square` (price card) | Astro: `image` (prop) · React: a `media` slot | all four — Astro: section · React: prop | — |
+| Cta | `default` | `center` (ignored on `split`) | — | — | — | — | — | — | — |
+| CardGrid | `card-grid` | — | Astro only | — | — | — | — | — | — |
+| Features | `grid` | `center` | ✓ (`grid` only) | `end` (`alternating-split` only) | — | — | — | — | `animated-svg` (React prop) |
+| TestimonialsCardGrid | — | — | Astro only | — | — | — | — | — | — |
+| ProcessStepsNumbered | — | — | — (step count = `items.length`) | — | — | — | — | — | — |
+| SpeakerCardGrid | — | — | Astro only (`2`–`4`, default `4`) | — | — | — | — | — | — |
+| CeCreditsList | — | — | — | — | — | — | — | — | — |
+| TicketCard | — | — | — (card count = `items.length`) | — | — | — | — | — | — |
+| TickerStrip | — | — | — | — | — | — | — | — | `marquee` (always on) |
+| Narrative | — | `left` | — | `end` (moves the pull-quote) | `horizontal` | — | — | — | — |
+| HeroMediaCard | — | — | — | — | — | `square` | — | — | — |
+| HeroMediaCardImage | — | — | — | — | — | `square` | — | — | — |
+| LogoWall | — | — | — | — | — | — | — | — | `marquee` (section) |
+| StatsBar | — | — | — | — | — | — | — | — | `count-up` (section) |
+
+No axis yet: CalloutPanel, HeroMediaCardPrice, TestimonialsFeaturedLarge (both rails); GhlForm, SiteHeader (Astro only); HeroSplitImageCardOverlay (React only).
+
+**Rail differences:**
+- **Hero `layout`** — React's dispatched Hero takes `split` or `interior-minimal`; `with-pricing-card` is composed only.
+- **Hero `ratio`** — Astro names the prop `imageRatio`. React's dispatched path fixes `4-5`, or `16-9` when `section.orientation` is `vertical`.
+- **`mediaPosition` / `orientation`** — read from the section on both rails, dispatched paths included (unlike `align` and `reveal`), and taken as props on a composed `<Hero>` / `<Narrative>`. Hero applies them to `split` only.
+- **Hero `media`** — Astro takes the enum. React takes a composed `media` node, normally a `<BlockMedia media=…>`; its dispatched path renders `image` only.
+- **Hero `reveal`** — Astro reads `section.reveal`. React takes the `reveal` prop on a composed `<Hero>`; its dispatched path does not read `section.reveal`.
+- **CardGrid `columns`** — Astro only. The React `CardGrid` composes children, so column count belongs to the consumer's `<Grid columns>`.
+- **Features `layout`** — `alternating-split` and `bento` are dispatched by the Astro-only keys `features_alternating_split` and `features_bento_asymmetric`; the React `<Features>` takes the same `layout` / `mediaPosition` props when composed, and its dispatched path does not read them.
+- **Features `contentMotion: animated-svg`** — animates on React. Astro shows each card's static `imageUrl` poster, which is also the reduced-motion and no-JS state.
+
+<Callout type="info">
+  **Style is not a prop axis.** Color, type, surface, spacing, radius and elevation stay in the five [Theming Dimensions](/docs/theming) — client tokens, atmosphere, and the [expression modes](/docs/build-standards/blueprint-axes#expression-modes) below. A blueprint never takes a style prop, a `className` pass-through or a `style` object (ADR-039 § What this ADR refuses).
+</Callout>
+
+## Blueprint shortlist weights
+
+`resolveBlueprintShortlist` ranks the blueprint library against a company profile. The weights are exported as `SHORTLIST_WEIGHTS` from `content-system/blueprints/resolver.ts` so the portal runs the same math on the same numbers — this table documents them, the export is the gate.
+
+| Term | Weight | Counts |
+|---|---|---|
+| `perPersonalityHit` | 2 | once per overlapping personality |
+| `perVisualStyleHit` | 1 | once per overlapping visual style |
+| `industrySlugMatch` | 3 | once |
+| `universalBonus` | 5 | once, for a universal blueprint |
+| `atmosphereMatch` | 3 | once |
+| `animationTierMatch` | 2 | once |
+| `spacingModeMatch` | 1 | once |
+
+The three design-decision terms descend by how much of a section's rendering the axis governs: the atmosphere sets the whole visual register and is a peer of the industry match, the animation tier governs motion only, the spacing mode governs density alone. Combined they cap at **6**, just above `universalBonus` — deliberately, so a blueprint matching every decision the client made outranks an evergreen one matching none.
+
+Each is matched against an **optional** affinity array on the blueprint (`atmospheres`, `animation_tiers`, `spacing_modes`). Every term is additive and none filters, so a blueprint that declares no affinity scores exactly what it scored before these existed, and an affinity miss can re-rank a shortlist but never shrink it.
+
+All 13 library entries declare `atmospheres`; the tier and spacing arrays appear only where the entry's own spec grounds them (#2824). Entries list live atmospheres only. A profile still holding a deprecated pick (`clean-bright`, `minimal-clinical`) scores as `none`, the atmosphere that replaced it. An entry that takes `moderate` motion also takes `expressive`, so picking more motion never ranks a motion-carrying entry lower.

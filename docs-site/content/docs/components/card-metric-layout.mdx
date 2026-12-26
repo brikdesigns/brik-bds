@@ -1,0 +1,90 @@
+---
+title: Card Metric Layout
+description: The metric layout for Card, including the stat card standard and the cases a stat card never shows.
+---
+
+## Metric layout
+
+`layout="metric"` is the compact stat tile — an `overline` label above a large `title` value, with an optional trailing `action`. Context-neutral: a revenue figure, an active-user count, a storage total. Pre-format the value; the card applies no numeric formatting.
+
+```tsx
+<Card
+  layout="metric"
+  overline="Q1 revenue"
+  title="$48,250.75"
+  action={{ primary: <TextLink href="/revenue">Details</TextLink> }}
+/>
+```
+
+Two optional slots extend `metric` for a labelled selection — the shape the removed `ProductSummaryCard` component covered before it folded into this layout (ADR-038 §4). `media` renders a leading glyph beside the stat, and `detail` renders a secondary line below the value. Both are additive, so a plain stat omits them.
+
+```tsx
+<Card
+  layout="metric"
+  media={<ServiceTag category="brand" variant="icon" size="lg" serviceName="Logo Design" />}
+  overline="Interested in"
+  title="Standard Logo Design"
+  detail="$650 • one time"
+/>
+```
+
+Three more optional slots pass through to the `Stat` inside: `trend` (`{ direction, delta }` — an arrow plus the pre-formatted change against a prior period), `supplementary` (a slot under the figure, such as a `Sparkline`) and `description` (context for the figure, clamped to two lines). Together they make the dashboard KPI tile.
+
+```tsx
+<Card
+  layout="metric"
+  overline="Monthly recurring revenue"
+  title="$48,250"
+  trend={{ direction: 'up', delta: '+12.4%' }}
+  supplementary={<Sparkline label="Monthly recurring revenue, last 8 weeks" data={[31, 34, 33, 38, 41, 40, 45, 48]} />}
+/>
+```
+
+### Stat card standard
+
+A product UI has **one stat card: `Card layout="metric"`**. An app-local wrapper (a `StatTile`) or a hand-built `<Card><Stat /></Card>` is a second pattern; replace it with this layout. A bare [Stat](/docs/components/stat) stays for an unbordered band: a marketing stats band, or a row of figures inside a section that already has a surface.
+
+Each slot holds one thing:
+
+| Slot | Holds | Rule |
+|---|---|---|
+| `overline` | What the figure counts | Required |
+| `title` | The figure, pre-formatted: a number, amount, percentage, date or `—` | Required. One figure |
+| `detail` | One line of text about the figure: its period, unit, source, or the population behind it (`3 of 12 active clients`) | Optional. One line, at most one figure |
+| `trend` | The change against a prior period, `{ direction, delta }` | Optional |
+| `supplementary` | One [Sparkline](/docs/components/chart#sparkline) (the recent trend behind the figure), [ProgressBar](/docs/components/progress-bar) or [Meter](/docs/components/meter) (the part of a whole the figure states) | Optional. One visual, never two |
+| `description` | Context for the figure, two lines at most | Optional. Use it or `detail`, not both |
+| `action` | One link to the list or record behind the figure (`TextLink size="sm"`, `LinkButton`) | Optional. Navigation only |
+| `media` | A leading glyph for a labelled selection (a `ServiceTag`) | Optional |
+
+Metric cards in one row use the same slots: all bare (`overline` and `title`), all with one `detail` line, or all with one `supplementary` visual. A row that mixes a bare figure with a figure plus a sentence reads as two card shapes.
+
+#### Never in a stat card
+
+- A Badge, Tag or Dot. The figure's state reads from `trend` or a Meter's thresholds; a status that needs a label belongs on the record page. `layout="metric"` does not pass Stat's `meta` slot through.
+- Two figures in one slot (`3 ($1,200)`, `$800 outstanding · $200 overdue`). Each figure gets its own card, or the breakdown is a chart.
+- A Sparkline, ProgressBar or Meter in `detail`, or beside the card. It goes in `supplementary`.
+- Several lines stacked in `detail`. Facts about a record go in a [FieldGrid](/docs/components/field-grid).
+- A button that changes data (Refresh, Retry) in `action`. It goes in the section header's actions.
+
+```tsx
+{/* ✗ two figures in the value, a Badge and stacked lines in detail, a mutating action */}
+<Card
+  layout="metric"
+  overline="Paid"
+  title="3 ($1,200)"
+  detail={<><Badge status="positive">Good</Badge><span>Checked today</span><span>Host: Netlify</span></>}
+  action={{ primary: <Button onClick={refresh}>Refresh</Button> }}
+/>
+
+{/* ✓ one figure, one detail line, one visual, one link */}
+<Card
+  layout="metric"
+  overline="Paid this month"
+  title="$1,200"
+  detail="3 invoices"
+  trend={{ direction: 'up', delta: '+8% vs last month' }}
+  supplementary={<Sparkline label="Paid per month, last 6 months" data={paid} />}
+  action={{ primary: <TextLink href="/invoices" size="sm">View invoices</TextLink> }}
+/>
+```

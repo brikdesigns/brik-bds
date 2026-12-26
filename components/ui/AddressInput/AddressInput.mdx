@@ -8,7 +8,7 @@ import * as Stories from './AddressInput.stories';
 
 <ComponentLinks slug="address-input" />
 
-Location text input with a leading map-pin icon and an autocomplete suggestion dropdown. The component manages focus + dropdown visibility; the consumer owns the suggestions array and filtering logic. Visual treatment matches [`TextInput`](/?path=/docs/components-text-input--docs).
+Location text input with a leading map-pin icon and an autocomplete suggestion dropdown, styled like [`TextInput`](/?path=/docs/components-text-input--docs). The component manages focus and dropdown visibility; the consumer owns the suggestions array and filtering.
 
 ## Playground
 
@@ -16,7 +16,7 @@ Location text input with a leading map-pin icon and an autocomplete suggestion d
 
 ## Variants
 
-AddressInput has no semantic-variant axis — all variation (size, label, placeholder, fullWidth) is exposed via Controls on the canvas above. See [ADR-010 §components without a variant axis](../../../docs/adrs/ADR-010-storybook-axes-of-information.md) for the framework.
+AddressInput has no semantic-variant axis — all variation (size, label, placeholder, fullWidth) is exposed via Controls on the canvas above.
 
 <Canvas of={Stories.Default} />
 

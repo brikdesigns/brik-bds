@@ -1,12 +1,17 @@
 # Brik illustration system
 
 Composable editorial illustrations for blog/newsletter heroes and marketing
-surfaces. **We compose scenes from vetted parts and recolor them by code — we
-do not AI-generate whole scenes, and we never AI-generate people.**
+surfaces. **We compose scenes from vetted parts and recolor them by code.**
 
-This exists because full-scene image generation is a dice roll and, critically,
-image models mangle human anatomy (ghost faces, bad hands). Real illustrator
-assets keep faces right; code keeps the palette and composition on-brand.
+**AI-generated people are allowed in the flat house style, with human review in
+Figma before anything is published** (decided 2026-11-17 on brik-bds#1203). The
+flow is: a Recraft vector draws the scene, this engine snaps the colours to a
+BDS service palette and adds the brick motif, then a person reviews it in Figma.
+
+The parts engine below came first because image models used to mangle human
+anatomy (ghost faces, bad hands). A Recraft V4 vector style built from vetted
+scenes drew 10 images with no broken faces, which is what changed the rule.
+Code still keeps the palette and composition on-brand.
 
 ## How it works
 
@@ -60,6 +65,36 @@ Concepts (see `engine/concepts.mjs`):
 
 Service lines: `marketing` (green), `back-office` (orange).
 
+## Finishing a Recraft scene
+
+The two blog heroes in `examples/` are Recraft vector scenes finished by
+`engine/finish.mjs`: it snaps fills within a small RGB distance to the service
+ramp, maps greys (desks, chairs) to the ramp stop of nearest luminance (skin,
+hair and warm accents stay), draws a few open-line brick clusters
+on the blob (the first path after the background, which is where Recraft draws
+it) one shade off the blob colour, and scales the art onto a 1600×900 canvas
+in the scene's own background colour. A person reviews the result in Figma
+before it is published.
+
+The motif and layout follow the Brand Kit hero (Figma `❖ Brik Brand Kit`, node
+`24857:120`): a dark blob on a bright canvas, light objects against it, and two
+or three small brick clusters in open wall space — never a full brick tile.
+Cluster positions are top-left corners in Recraft's 2048×2048 space; pick them
+by eye so they sit inside the blob and clear of objects.
+
+```bash
+node engine/finish.mjs <recraft.svg> back-office --zoom 1.45 --bricks '717,594;1076,670,flip' > examples/ai-readiness.svg
+node engine/finish.mjs <recraft.svg> marketing   --zoom 1.45 --bricks '358,640;845,671;1395,563,flip' > examples/marketing-foundation.svg
+```
+
+The scenes came from the Brik vector style (`recraftv4_styles`, style id in
+brik-client-portal `docs/reports/illustration-alignment-2026-11.html` §4) at
+1024×1024, the only size tried that V4 Styles accepts. Ask Recraft for the
+Brand Kit structure in the prompt and colour controls: the canvas colour as
+`background_color`, "one large dark organic blob", "few objects, bold clear
+silhouettes", "light objects stand out against the dark blob", "no brick wall".
+The `compose.mjs` concepts remain the fallback lane for scenes whose people fail.
+
 ## Extending
 
 - **New concept** — add an entry to `CONCEPTS` in `engine/concepts.mjs`: a
@@ -99,9 +134,6 @@ composition, per-service palette swap, character mirroring, standing + seated
 hair overlay for the seated figure. The two blog heroes are composed
 (`ai-readiness`, `marketing-foundation`) and read as distinct ideas. Ahead:
 
-- More humaaans poses (at-printer, with-patient, on-tablet, thinking) and dental/
-  back-office industry equipment
-- More scenery/props (armchair, side table, window, mug, desk)
 - The topic→concept decision tree (roadmap P2) that authors `CONCEPTS` from a draft
 - A Storybook brand-standards page documenting the system
 - Wire the two heroes into CMS `featured_image_url`

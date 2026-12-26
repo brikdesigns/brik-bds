@@ -16,7 +16,7 @@ Equal-column grid for laying out `Field` components side by side. Accepts any ch
 
 ## Variants
 
-FieldGrid has no semantic-variant axis — all variation (column count, gap size) is exposed via Controls on the canvas above. See [ADR-010 §components without a variant axis](../../../docs/adrs/ADR-010-storybook-axes-of-information.md) for the framework.
+FieldGrid has no semantic-variant axis — all variation (column count, gap size) is exposed via Controls on the canvas above.
 
 <Canvas of={Stories.Default} />
 
@@ -41,7 +41,7 @@ Two widths, measured on the grid's own container (the `.bds-field-grid` root; `@
 
 `columns={2}` never changes; before this behaviour it had no narrow rule either, and still has none. It also takes no containment, so its box is identical to before in every parent. The gap is the same `gap` token at every width.
 
-**Constraint for `columns={3}` and `{4}`.** The grid needs a container, which is its root with `container-type: inline-size`. That removes the root's intrinsic width, so in a shrink-to-fit parent (centered layout, `inline-block`, a flex item without a basis) it collapses to the parent's other content instead of the grid's own max-content. Give that parent a definite width, or the flex item a `flex` basis. Block-level parents, which is every Sheet body and `PageContent`, are unaffected.
+**Constraint for `columns={3}` and `{4}`.** The grid needs a container, which is its root with `container-type: inline-size`. That removes the root's intrinsic width, so in a shrink-to-fit parent (centered layout, `inline-block`, a flex item without a basis) it collapses to the parent's other content instead of the grid's own max-content. Give that parent a definite width, or the flex item a `flex` basis; block-level parents, which is every Sheet body and `PageContent`, are unaffected.
 
 Measured in the Storybook build (Playwright, Chromium) against the content width of each panel, padding excluded:
 
@@ -64,3 +64,7 @@ A `Field` with `span="full"` takes every column at every width. Use it for a lon
 ## Props
 
 <ArgTypes of={Stories} />
+
+## Notes
+
+> **Note** — Variation without a semantic axis lives in Controls, not stories — see [ADR-010 § components without a variant axis](../../../docs/adrs/ADR-010-storybook-axes-of-information.md).

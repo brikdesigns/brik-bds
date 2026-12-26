@@ -3,6 +3,8 @@ title: MediaBand
 description: Stacking-context band with a decorative graphic behind content — clipped positioned parent, z-ordered layers, and an optional seam fade into the neighbouring sections.
 ---
 
+<PlatformTag platform="web" />
+
 MediaBand owns the "decorative graphic behind content" recipe as one primitive: a clipped positioned parent (`z-index: 1`), a decorative layer at `z-index: 0`, content at `z-index: 2`, and an optional seam-fade at `z-index: 4`. Consumers stop hand-rolling a `position: relative` wrapper per page.
 
 <ComparisonGrid

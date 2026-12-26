@@ -35,6 +35,21 @@ function run(mdx) {
 
 const rules = (json) => json.violations.flatMap((v) => v.rules);
 
+// Run the linter over one sidebar meta.json; return { code, json }.
+function runMeta(meta) {
+  const file = join(dir, 'meta.json');
+  writeFileSync(file, JSON.stringify(meta, null, 2));
+  let code = 0;
+  let stdout = '';
+  try {
+    stdout = execFileSync('node', [SCRIPT, '--json', '--files', file], { encoding: 'utf8' });
+  } catch (err) {
+    code = err.status ?? 1;
+    stdout = err.stdout?.toString() ?? '';
+  }
+  return { code, json: JSON.parse(stdout) };
+}
+
 describe('lint-mdx-headings', () => {
   it('passes a clean scannable heading', () => {
     const { code, json } = run('## Token cascade\n\nBody.\n');
@@ -136,5 +151,54 @@ describe('lint-mdx-headings', () => {
     expect(code).toBe(1);
     expect(json.violations).toHaveLength(1);
     expect(json.violations[0].text).toContain('Fresh');
+  });
+});
+
+describe('lint-mdx-headings — Title Case nav labels (#3714)', () => {
+  it('passes a Title Case page title, keeping minor words lowercase', () => {
+    const { code } = run('---\ntitle: Dates and Times\n---\n');
+    expect(code).toBe(0);
+  });
+
+  it('FAILS a sentence-case page title and names the fix', () => {
+    const { code, json } = run('---\ntitle: Dates and times\n---\n');
+    expect(code).toBe(1);
+    expect(rules(json)).toContain('title case');
+    expect(json.violations[0].expected).toBe('Dates and Times');
+  });
+
+  it('capitalizes both parts of a hyphenated compound', () => {
+    const { json } = run('---\ntitle: Multi-select\n---\n');
+    expect(json.violations[0].expected).toBe('Multi-Select');
+  });
+
+  it('capitalizes a minor word when it is first or last', () => {
+    const { code } = run('---\ntitle: The Cascade\n---\n');
+    expect(code).toBe(0);
+    const last = run('---\ntitle: What It Is For\n---\n');
+    expect(last.code).toBe(0);
+  });
+
+  it('leaves acronyms and identifiers as written', () => {
+    const { code } = run('---\ntitle: GSAP\n---\n');
+    expect(code).toBe(0);
+    const id = run('---\ntitle: useTheme Hook\n---\n');
+    expect(id.code).toBe(0);
+  });
+
+  it('does not case ## headings, which are page copy', () => {
+    const { code } = run('## Picking the hover token\n');
+    expect(code).toBe(0);
+  });
+
+  it('FAILS a sentence-case meta.json group label and folder title', () => {
+    const { code, json } = runMeta({ title: 'Build standards', pages: ['index', '---Page structure---', 'a'] });
+    expect(code).toBe(1);
+    expect(json.violations.map((v) => v.expected).sort()).toEqual(['Build Standards', 'Page Structure']);
+  });
+
+  it('passes a Title Case meta.json', () => {
+    const { code } = runMeta({ title: 'Build Standards', pages: ['index', '---Text and Imagery---', 'a'] });
+    expect(code).toBe(0);
   });
 });

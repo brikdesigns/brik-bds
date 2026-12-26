@@ -15,11 +15,11 @@ const meta: Meta<typeof Badge> = {
     layout: 'centered',
   },
   argTypes: {
-    status: {
+    tone: {
       control: 'select',
       options: ['positive', 'warning', 'negative', 'info', 'neutral'],
       description:
-        'Semantic status tone — drives the badge color. `neutral` is a muted-gray, low-emphasis tone for inert states.',
+        'Valence tone — drives the badge color. `neutral` is a muted-gray, low-emphasis tone for inert states.',
     },
     size: {
       control: 'select',
@@ -66,19 +66,19 @@ const StatusRow = ({ children, label }: { children: React.ReactNode; label: stri
 
 /** @summary Canonical badge — tweak props via Controls */
 export const Default: Story = {
-  args: { children: 'New', status: 'info', size: 'md', appearance: 'solid' },
+  args: { children: 'New', tone: 'info', size: 'md', appearance: 'solid' },
 };
 
 /* ─── Status variants (Q3 — one per semantic tone) ────────────── */
 
 /** @summary Positive status — published, approved, complete */
 export const Positive: Story = {
-  args: { status: 'positive', children: 'Done' },
+  args: { tone: 'positive', children: 'Done' },
 };
 
 /** @summary Warning status — draft, needs attention */
 export const Warning: Story = {
-  args: { status: 'warning', children: 'Draft' },
+  args: { tone: 'warning', children: 'Draft' },
 };
 
 /** @summary Error status — failed, archived, blocked */
@@ -93,7 +93,7 @@ export const Progress: Story = {
 
 /** @summary Neutral — muted-gray, inert status (skipped, not linked) */
 export const Neutral: Story = {
-  args: { status: 'neutral', children: 'Not linked' },
+  args: { tone: 'neutral', children: 'Not linked' },
 };
 
 /* `size` is a Control on Default — the side-by-side scale lives in Badge.mdx

@@ -70,7 +70,7 @@ const meta: Meta<typeof AmbientField> = {
     docs: {
       description: {
         component:
-          'Premium-tier ambient motion field: the decorative layer only (`absolute; inset: 0; z-index: 1`, `aria-hidden`, non-interactive). Slots into `MediaBand`’s `graphic`, which owns the stacking context. Under `prefers-reduced-motion: reduce` it freezes to a static poster frame rather than disappearing — Lottie holds frame 0, the canvas paints once and schedules no rAF.',
+          'Premium-tier ambient motion field: the decorative layer only (`absolute; inset: 0; z-index: 1`, `aria-hidden`, non-interactive), slotted into the `graphic` of `MediaBand`, which owns the stacking context. Under `prefers-reduced-motion: reduce` it freezes to a static poster frame rather than disappearing.',
       },
     },
   },

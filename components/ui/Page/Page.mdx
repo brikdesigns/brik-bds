@@ -8,7 +8,7 @@ import * as Stories from './Page.stories';
 
 <ComponentLinks slug="page" />
 
-The compound page shell — the connective tissue every product page shares. A `<PageHeader>` hands off to a `<PageContent>` across a known vertical `gap`, inside one shared horizontal `padding` column. Replaces the per-app `main` + bare-`div` + inline-style stacks that drift across consumers.
+The compound page shell every product page shares: a `<PageHeader>` hands off to a `<PageContent>` across a known vertical `gap`, inside one shared horizontal `padding` column. It replaces the per-app `main` + bare-`div` + inline-style stacks that drift across consumers.
 
 ```tsx
 <Page padding="md" gap="xl">
@@ -36,17 +36,17 @@ The compound page shell — the connective tissue every product page shares. A `
 
 ### Precondition — flex-column parent
 
-`<Page>` sets `flex: 1; min-height: 0` so fill-height bodies and internal scroll work. That only takes effect inside a **flex-column parent** (the app shell provides this). In a non-flex parent `flex: 1` no-ops and the page sizes to content — degraded, not broken. The Storybook `Shell` helper makes the precondition visible.
+`<Page>` sets `flex: 1; min-height: 0` so fill-height bodies and internal scroll work. That only takes effect inside a **flex-column parent** (the app shell provides this); in a non-flex parent `flex: 1` no-ops and the page sizes to content — degraded, not broken. The Storybook `Shell` helper makes the precondition visible.
 
 ### Where the sub-nav goes
 
-A page-level sub-nav (`SubNavigation`) is a **full-height sibling column of `Page`**, never a child of `PageContent`: it stands beside the page body so its `bordered` divider runs the full height, with `PageHeader` + `PageContent` to its right. See the composed shell in **Layouts / app-shell → With Page**. Nesting the rail inside `PageContent` drops it below the header into the content column and breaks the two-column shell (brik-client-portal#3162). Second-level drill-down belongs in `PageHeader`'s `tabs`, not a second rail.
+A page-level sub-nav (`SubNavigation`) is a **full-height sibling column of `Page`**, never a child of `PageContent`: it stands beside the page body so its `bordered` divider runs the full height, with `PageHeader` + `PageContent` to its right. Nesting the rail inside `PageContent` drops it below the header into the content column and breaks the two-column shell; see the composed shell in **Layouts / app-shell → With Page**. Second-level drill-down belongs in `PageHeader`'s `tabs`, not a second rail.
 
 ## Variants
 
 ### Stats in the body
 
-Summary stat cards are a **body** concern, not a header slot — they summarize the display below them. Render them in `<PageContent>` as a `Grid` of `Card layout="metric"` above the `FilterBar` (brik-bds#404, 2026-06-03). The `PageHeader.stats` slot is deprecated.
+Summary stat cards are a **body** concern, not a header slot — they summarize the display below them. Render them in `<PageContent>` as a `Grid` of `Card layout="metric"` above the `FilterBar`. The `PageHeader.stats` slot is deprecated.
 
 <Canvas of={Stories.StatsInBody} />
 
@@ -77,3 +77,7 @@ When `<PageHeader tabs>` is set, the header's bottom divider is suppressed and t
 ## Props
 
 <ArgTypes of={Stories} />
+
+## Notes
+
+> **Note** — Sub-nav as a sibling of `Page` comes from [brik-client-portal#3162](https://github.com/brikdesigns/brik-client-portal/issues/3162); stat cards in the body, not the header, from [brik-bds#404](https://github.com/brikdesigns/brik-bds/issues/404).

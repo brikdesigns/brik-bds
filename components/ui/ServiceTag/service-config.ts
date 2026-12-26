@@ -4,7 +4,7 @@
  * component (removed in #572; dir renamed in #731).
  */
 
-import { SERVICE_ICON_SVGS } from './service-icons.generated';
+import { SERVICE_GLYPHS } from './service-glyphs';
 
 /**
  * Service-line identifier. `back-office` is canonical; `service` is a
@@ -97,13 +97,11 @@ export const serviceIconOverrides: Record<string, string> = {
   'Sales Resources': 'info-sales-materials',
   'Signage Design': 'info-signage',
   'Welcome Onboarding Kit': 'info-welcome-kit',
-  // #1775 AC 2 — the last four live `information` names. No bundled art depicts
-  // a slide deck or a proposal, and commissioning it needs the source set these
-  // glyphs come from, which is not recorded anywhere in this repo (no
-  // provenance file under icons/; they are 20×20 with ~30% inset and are NOT
-  // the Phosphor set `@iconify-json/ph` bundles for <Icon> — that is 256×256).
-  // So each name is pointed at the closest bundled glyph rather than left on the
-  // line default. Sharing one glyph across names is the established pattern
+  // #1775 AC 2 — the last four live `information` names. When these were
+  // mapped, no bundled glyph depicted a slide deck or a proposal, so each name
+  // is pointed at the closest existing glyph key rather than left on the line
+  // default. Since #1888 every key is a Phosphor icon (service-glyphs.ts), so
+  // giving these four their own art is now a matter of adding a key there. Sharing one glyph across names is the established pattern
   // here (`marketing-web-design` serves 10 names, `brand-logo` 4).
   //
   // Why NOT the line default `info-design`: it draws a presentation
@@ -145,8 +143,8 @@ export function normalizeServiceName(name: string): string {
 }
 
 /**
- * Glyph-key prefix for each service line — the naming convention every file in
- * `ServiceTag/icons/{line}/` must follow, and the prefix `deriveIconName` builds
+ * Glyph-key prefix for each service line — the naming convention every key in
+ * `SERVICE_GLYPHS` (service-glyphs.ts) must follow, and the prefix `deriveIconName` builds
  * when no override matches.
  *
  * The prefix is the line id, EXCEPT `information`, which abbreviates to `info-`.
@@ -203,7 +201,7 @@ function deriveIconName(category: ServiceLine, serviceName: string): string {
 export function resolveServiceIcon(category: ServiceLine, serviceName?: string): string {
   if (serviceName) {
     const derived = deriveIconName(category, serviceName);
-    if (SERVICE_ICON_SVGS[derived]) return derived;
+    if (SERVICE_GLYPHS[derived]) return derived;
   }
   return serviceLineDefaultIcon[category];
 }
@@ -212,8 +210,8 @@ export function resolveServiceIcon(category: ServiceLine, serviceName?: string):
  * Service-line default glyph key — the line-level glyph used when an icon
  * variant has no specific `serviceName` (e.g. a category tag with no service),
  * and the guaranteed fallback in {@link resolveServiceIcon}. Every value here
- * MUST be a bundled glyph key (see service-icons.generated.ts); the drift gate
- * `npm run gen:service-icons:check` keeps the source set in sync.
+ * MUST be a key in SERVICE_GLYPHS (service-glyphs.ts); the offline test
+ * enforces it.
  */
 const serviceLineDefaultIcon: Record<ServiceLine, string> = {
   brand: 'brand-design',

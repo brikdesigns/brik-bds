@@ -78,7 +78,7 @@ Figma organises variables into named collections. Each collection has modes. Sty
 
 ## Browse the token categories
 
-Each page below explains one primitive group: what tokens exist, what they mean semantically, and the rules for using them outside their category (don't). For the current per-family census — every slot name and how many tokens it carries — see [Token Anatomy](/docs/foundation/token-anatomy#non-color-anatomy), whose slot tables are gated against the built `dist/tokens.css` (`npm run lint-token-purpose-slots`) so they can't silently drift.
+Each page below explains one primitive group: what tokens exist, what they mean semantically, and the rules for using them outside their category (don't). For the current per-family census — every slot name and how many tokens it carries — see [Token Anatomy](/docs/foundation/non-color-token-anatomy), whose slot tables are gated against the built `dist/tokens.css` (`npm run lint-token-purpose-slots`) so they can't silently drift.
 
 <Cards>
   <Card title="Color" href="/docs/foundation/color" description="Semantic color roles + interaction states + status + the primitive palettes." />
@@ -101,8 +101,8 @@ A client brand is a single CSS file (~12–27 token overrides) that redefines se
 **First decide the tier — most new tokens are not new.**
 
 1. **Reuse an existing role.** Check [Color](/docs/foundation/color) and the closed colour role list in `tokens/naming-grammar.json` (`tiers.semantic.colorRoles`). A colour need usually maps to a role that already exists.
-2. **An area that holds content** (a card, panel, sheet or banner) is `surface`. **A component's own fill** (a Button, Tag, Badge or Dot) is `background`. See [Color anatomy](/docs/foundation/token-anatomy#color-anatomy).
-3. **A knob one component owns** (its radius, its thumb size) is component CSS, never Figma. It is a Component-tier hook, registered by `npm run tier4:registry` in `manifest/tier4-hooks.json`. See [Component tier](/docs/foundation/token-anatomy#about-tier-4).
+2. **An area that holds content** (a card, panel, sheet or banner) is `surface`. **A component's own fill** (a Button, Tag, Badge or Dot) is `background`. See [Color anatomy](/docs/foundation/color-token-anatomy).
+3. **A knob one component owns** (its radius, its thumb size) is component CSS, never Figma. It is a Component-tier hook, registered by `npm run tier4:registry` in `manifest/tier4-hooks.json`. See [Component tier](/docs/foundation/component-tokens).
 4. **A choice between shapes or treatments** is a component variant, never a token.
 
 Only a new Foundations or Semantic value goes on to Figma.

@@ -5,7 +5,7 @@ type: reference
 scope: brik-bds
 applies-to: "**/components/ui/**/*.stories.tsx, **/content-system/blueprints/**/*.stories.tsx, **/stories/**/*.stories.tsx"
 retrieved-via: brik-rag query "storybook story shape standard"
-last-verified: 2026-12-14
+last-verified: 2026-12-26
 last-updated: 2026-12-14
 ---
 
@@ -205,7 +205,7 @@ Why the MDX layer rather than deleting the comparison: side-by-side genuinely re
 
 ## Multi-preset Container pattern
 
-> **Card is no longer the exemplar for this pattern (ADR-038, 2026-09).** Card's `preset` union flattened into a `layout` axis on one anatomy interface; `preset` is deprecated. The one-story-per-value rule below still holds — but for Card, the values are `layout="stack" | "row" | "metric" | "control"` (stories `Stack` / `Row` / `Metric` / `Control`), not `preset`. The pattern itself stands for genuine locked-down preset discriminators elsewhere.
+> **Card is no longer the exemplar for this pattern (ADR-038, 2026-09).** Card's `preset` union flattened into a `layout` axis on one anatomy interface; `preset` is deprecated. The one-story-per-value rule below still holds — but for Card, the values are `layout="stack" | "row" | "metric" | "control"` (stories `Stack` / `Row` / `Metric` / `Control`), not `preset`. The pattern itself stands for genuine locked-down preset discriminators elsewhere. The current Card story shape is in [section 3 of the Card usage and story-shape audit](../../docs/reports/card-usage-and-story-shape-audit.html).
 
 A Container built with a `preset` discriminator (a string union that selects between locked-down layouts) gets **one story per preset value** in the **base component's stories file**. Each preset is a Q3 story — a semantic starting template agents and developers reach for directly.
 
@@ -221,16 +221,6 @@ export const Pricing: Story = {
   ...
 };
 ```
-
-**Card as the canonical reference** (all stories in `Card.stories.tsx`):
-
-| Story | What it shows | Source |
-| --- | --- | --- |
-| `Default` | Flexible `children` slot, variant + padding Controls | `Card` (no preset) |
-| `Control` | Settings row: badge + title + description + action | `Card preset="control"` |
-| `Summary` | Compact metric/stat card | `Card preset="summary"` |
-| `Display` | Content card for `bds-card-grid` | `Card preset="display"` |
-| `Pricing` | Web-only pricing tier with feature list | `PricingCard` (story consolidated; component file stays for `surface-web` CSS isolation) |
 
 **Wrong-layer check:** before classifying a component as `Containers/`, ask: does it carry its own visual surface (`border` / `background` / `padding` / `elevation`)? If not, it is a **`Layouts/`** component (pure arrangement, no surface) — a bare `<ul>` spacing wrapper belongs in `Layouts/`, not `Containers/`. **Card-family exception:** `card-list` sits in `Containers/` alongside `card` even though it is arrangement-only (no surface) — kept with its card family rather than split off to `Layouts/` (ADR-006 amendment 2026-09-10, #2386, which folded the card family back into `Containers/`).
 

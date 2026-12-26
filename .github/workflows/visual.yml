@@ -149,6 +149,17 @@ jobs:
           ALL='[1,2,3,4,5,6,7,8]'
           NONE='[]'
 
+          # A PR run skips the shards and reports green; the SAME eight shards run
+          # in the merge queue, so every change still passes them before it lands
+          # (brik-bds#3669). Required contexts are one set for `pull_request` and
+          # `merge_group` — GitHub couples them — so `visual` still reports here,
+          # exactly as it does on an inert diff.
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "pull_request → shards run in the merge queue, not on the PR (#3669)"
+            echo "shards=$NONE" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
           # push to main and workflow_dispatch always run the full gate — a
           # post-merge or a deliberate sampling run is not a place to guess.
           if [ -z "$BASE_SHA" ]; then
@@ -373,7 +384,7 @@ jobs:
             exit 1
           fi
           if [ "${{ needs.changes.outputs.shards }}" = "[]" ]; then
-            echo "✓ diff was inert (docs/markdown only) — visual gate not applicable, reporting green (#2713)."
+            echo "✓ no shards requested (inert diff, or a PR run — shards run in the merge queue, #3669) — reporting green (#2713)."
             exit 0
           fi
           if [ "${{ needs.shard.result }}" != "success" ]; then

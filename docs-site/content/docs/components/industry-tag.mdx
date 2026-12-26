@@ -1,0 +1,83 @@
+---
+title: Industry Tag
+description: A Tag that names a customer's industry with one canonical icon and label.
+---
+
+<PlatformTag platform="both" />
+
+IndustryTag names a customer's industry — SMB, Dental or Real Estate. It is a [Tag](/docs/components/tag) with the icon and label fixed per industry, so every surface renders an industry the same way and no consumer picks a glyph.
+
+## Use it for
+
+- The industry on a customer story card or company row
+- Any place a hand-picked `ph:*` icon sits beside an industry label
+
+## Import
+
+```tsx
+import { IndustryTag } from '@brikdesigns/bds';
+```
+
+## Variants
+
+### Industries
+
+<ComponentPreview code={`<BDS.IndustryTag industry="smb" />
+<BDS.IndustryTag industry="dental" />
+<BDS.IndustryTag industry="real-estate" />`}>
+  <div style={{ display: 'flex', gap: 'var(--bds-gap-md)', flexWrap: 'wrap' }}>
+    <BDS.IndustryTag industry="smb" />
+    <BDS.IndustryTag industry="dental" />
+    <BDS.IndustryTag industry="real-estate" />
+  </div>
+</ComponentPreview>
+
+`size`, `appearance`, `color` and `density` pass through to Tag.
+
+## When *not* to use
+
+- **Don't pass an icon or label.** Neither is a prop; they belong to the industry.
+- **Don't use it for a status.** That is a [Badge](/docs/components/badge).
+
+## Accessibility
+
+- At `size="xs"` the tag is icon-only; the industry label becomes its accessible name.
+- Otherwise the label is visible text and the icon is decorative.
+
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<span class="bds-tag bds-tag--size-md bds-tag--appearance-solid bds-tag--color-neutral">
+  <span class="bds-tag__icon"><!-- industry icon --></span>
+  <span class="bds-tag__label" title="Dental">Dental</span>
+</span>
+```
+
+`IndustryTag` has no classes of its own. It renders a `Tag`, so the classes are `bds-tag`'s.
+
+| Class | Values |
+|---|---|
+| `bds-tag--size-{size}` | `xs`, `sm`, `md` (React default), `lg` |
+| `bds-tag--appearance-{appearance}` | `solid` (React default), `subtle`, `outline` |
+| `bds-tag--color-{color}` | `neutral` (React default), `blue`, `green`, `orange`, `purple`, `yellow`, `red` |
+| Modifiers | `bds-tag--density-compact`, `bds-tag--disabled` |
+| Parts | `bds-tag__icon`, `bds-tag__label` |
+
+The classes carry no behaviour, and no JavaScript is needed. You pick the icon and label for the industry yourself: Dental is `ph:tooth`, Real Estate is `ph:house`, SMB is `ph:storefront`. At `size-xs` the Tag is icon-only. Drop the label span and put `role="img"` and an `aria-label` with the industry name on the outer span.
+
+## API
+
+| Prop | Type | Default |
+|---|---|---|
+| `industry` | `'smb' \| 'dental' \| 'real-estate'` | — |
+| `size` | `'xs' \| 'sm' \| 'md' \| 'lg'` | `'md'` |
+| `appearance` | `'solid' \| 'subtle' \| 'outline'` | `'solid'` |
+| `color` | `'neutral' \| 'blue' \| 'green' \| 'orange' \| 'purple' \| 'yellow' \| 'red'` | `'neutral'` |
+| `density` | `'comfortable' \| 'compact'` | `'comfortable'` |
+
+## Related
+
+- [Tag](/docs/components/tag) — the primitive it composes
+- [Service Tag](/docs/components/service-tag) — the service-line sibling

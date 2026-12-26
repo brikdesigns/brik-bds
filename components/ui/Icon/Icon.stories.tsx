@@ -13,19 +13,8 @@ const meta: Meta<typeof Icon> = {
     layout: 'centered',
     docs: {
       description: {
-        component: [
-          'Offline-first Iconify wrapper. Phosphor (`ph:*`) icons render from a',
-          'subset bundled into the BDS package, so first paint never waits on — or',
-          'silently fails against — the Iconify CDN (`api.iconify.design`).',
-          '',
-          '**Drop-in:** `import { Icon } from \'@brikdesigns/bds\'` replaces',
-          '`import { Icon } from \'@iconify/react\'` with no API change.',
-          '',
-          '**Coverage:** the subset is generated from every `ph:*` icon used in',
-          'shipped BDS source (`npm run gen:icons`, CI-gated). Icons outside it fall',
-          'through to Iconify\'s default runtime fetch — register your own offline via',
-          '`addBrikIcons(collection)` at app start.',
-        ].join('\n'),
+        component:
+          "Offline-first Iconify wrapper: Phosphor (`ph:*`) icons render from a subset bundled into the BDS package, so first paint never waits on the Iconify CDN. Icons outside the subset fall through to Iconify's runtime fetch; register your own offline with `addBrikIcons(collection)` at app start.",
       },
     },
   },

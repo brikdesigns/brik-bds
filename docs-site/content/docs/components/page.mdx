@@ -3,6 +3,8 @@ title: Page
 description: The page shell container — a shared horizontal inset and a known header-to-body rhythm. The connective tissue PageHeader and PageContent compose inside.
 ---
 
+<PlatformTag platform="both" />
+
 import { Callout } from 'fumadocs-ui/components/callout';
 
 Page is the shell container every product page shares: a [PageHeader](/docs/components/page-header) handing off to a `PageContent` body across a known vertical gap, inside one shared horizontal column. It owns the page's inset and header-to-body rhythm so individual pages stop re-deriving them. Composition uses **sibling named exports** — `Page`, `PageHeader`, `PageContent` — not a compound `Page.Header` namespace (a compound static does not survive Next/Turbopack RSC bundling).
@@ -65,6 +67,29 @@ import { Page, PageHeader, PageContent } from '@brikdesigns/bds';
 
 - Page is a structural `<div>` shell — semantics come from what you place inside it ([PageHeader](/docs/components/page-header)'s heading, the body's landmarks).
 - Keep the app shell a flex column so the fill-height + internal-scroll contract holds; otherwise the body won't own its scroll region.
+
+## CSS classes
+
+On an Astro or plain HTML page, import `@brikdesigns/bds/styles.css` ([Astro setup](/docs/getting-started/astro-setup#4-base-layout)) and write the classes the React component composes.
+
+```html
+<div class="bds-page bds-page--padding-md bds-page--gap-xl">
+  <!-- page header -->
+  <div class="bds-page__content bds-page__content--gap-lg">
+    <!-- sections -->
+  </div>
+</div>
+```
+
+| Class | Values |
+|---|---|
+| `bds-page--padding-{padding}` | `none`, `sm`, `md` (React default), `lg` |
+| `bds-page--gap-{gap}` | `sm`, `md`, `lg`, `xl` (React default), `huge`. For no gap, leave the class off. |
+| `bds-page__content--gap-{gap}` | `sm`, `md`, `lg` (React default), `xl`, `huge`. For no gap, leave the class off. |
+| `bds-page__content--padding-{padding}` | `none`, `sm`, `md`, `lg`. For the page's own padding, leave the class off (React default). |
+| Modifiers | `bds-page__content--overflow-scroll` for fill-height pages |
+
+No JavaScript needed. The classes are layout only. `bds-page` sets `flex: 1` and `min-height: 0`, so it only fills the height inside a flex-column parent.
 
 ## API
 
