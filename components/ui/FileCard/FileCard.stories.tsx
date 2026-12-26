@@ -3,18 +3,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { FileCard } from './FileCard';
 import { FileUploader } from '../FileUploader/FileUploader';
+import { placeholderImage } from '../../../stories/_components/placeholderImage';
 
-// Deterministic SVG data-URI photo placeholder — replaces Unsplash (#1319);
-// hex values are image content, not UI chrome.
-const SAMPLE_IMAGE =
-  'data:image/svg+xml;utf8,' +
-  encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">' +
-      '<rect width="400" height="300" fill="#d8e4d4"/>' +
-      '<circle cx="320" cy="60" r="28" fill="#f2e9c9"/>' +
-      '<path d="M0 300l120-140 90 100 70-70 120 110z" fill="#5f7a56"/>' +
-      '</svg>',
-  );
 /* ─── Meta ────────────────────────────────────────────────────── */
 
 const meta: Meta<typeof FileCard> = {
@@ -86,13 +76,17 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   args: {
     preview: 'image',
-    src: SAMPLE_IMAGE,
     aspectRatio: '1-1',
     name: 'hero.jpg',
     meta: '1600 × 900 • 248 KB',
-    href: SAMPLE_IMAGE,
     onReplace: fn(),
     onDelete: fn(),
+  },
+  // The placeholder is regenerated at the selected `aspectRatio`, so it is never
+  // cropped by the Frame. Pass `src` / `href` in Controls to override it.
+  render: (args) => {
+    const placeholder = placeholderImage(args.aspectRatio);
+    return <FileCard {...args} src={args.src ?? placeholder} href={args.href ?? placeholder} />;
   },
 };
 

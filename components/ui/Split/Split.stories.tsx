@@ -3,14 +3,9 @@ import { Split } from './Split';
 import { ContentBlock } from '../ContentBlock';
 import { Image } from '../Image';
 import { Button } from '../Button';
+import { placeholderImage } from '../../../stories/_components/placeholderImage';
 
 /* ─── Story-only placeholder (data URI, no network) ─── */
-
-const photo =
-  'data:image/svg+xml;utf8,' +
-  encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect width="800" height="600" fill="#e4b596"/><text x="400" y="310" text-anchor="middle" font-family="sans-serif" font-size="32" fill="#5a3a28">800 × 600</text></svg>',
-  );
 
 /**
  * Split — two regions side by side at a fixed ratio, stacking below a
@@ -48,7 +43,7 @@ export const Default: Story = {
         description="Every first visit is a conversation about what you want from your care, before anyone picks up an instrument."
         actions={{ primary: <Button variant="primary">Book a visit</Button> }}
       />
-      <Image src={photo} alt="Placeholder photo" ratio="4-3" />
+      <Image src={placeholderImage('4-3')} alt="Placeholder photo" ratio="4-3" />
     </Split>
   ),
 };

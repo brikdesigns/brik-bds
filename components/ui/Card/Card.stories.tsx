@@ -10,19 +10,7 @@ import { Tag } from '../Tag';
 import { Sparkline } from '../Chart';
 import { DateTime } from '../DateTime';
 import '../../../tokens/modes-borderradius.css';
-
-/* Story-only 3:2 landscape thumbnail (data URI, no network) — a schematic
-   photo standing in for real display-card media in the image-slot demos. */
-const landscapeThumb =
-  'data:image/svg+xml;utf8,' +
-  encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200">' +
-      '<rect width="300" height="200" fill="#eef1f4"/>' +
-      '<circle cx="232" cy="52" r="24" fill="#f4c542"/>' +
-      '<path d="M0 200 L96 104 L156 156 L214 96 L300 200 Z" fill="#5b8266"/>' +
-      '<path d="M0 200 L70 150 L138 200 Z" fill="#3f5e4b"/>' +
-      '</svg>',
-  );
+import { placeholderImage } from '../../../stories/_components/placeholderImage';
 
 const meta: Meta<typeof Card> = {
   title: 'Containers/card',
@@ -438,7 +426,7 @@ const statusMetaArgTypes: Story['argTypes'] = {
 export const Stack: Story = {
   args: {
     layout: 'stack',
-    media: <Image src={landscapeThumb} alt="Marketing service" ratio="3-2" />,
+    media: <Image src={placeholderImage('3-2')} alt="Marketing service" ratio="3-2" />,
     overline: <Tag>Marketing</Tag>,
     title: 'Service one',
     children: (
@@ -521,7 +509,7 @@ export const Stack: Story = {
 export const Row: Story = {
   args: {
     layout: 'row',
-    media: <Image src={landscapeThumb} alt="Web design retainer" ratio="3-2" />,
+    media: <Image src={placeholderImage('3-2')} alt="Web design retainer" ratio="3-2" />,
     overline: <Tag>Marketing</Tag>,
     title: 'Web Design Retainer',
     children: (

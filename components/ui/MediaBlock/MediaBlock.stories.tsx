@@ -2,14 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { MediaBlock } from './MediaBlock';
 import { Image } from '../Image';
 import { Button } from '../Button';
-
-/* ─── Story-only placeholder (data URI, no network) ─── */
-
-const portrait =
-  'data:image/svg+xml;utf8,' +
-  encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500"><rect width="400" height="500" fill="#e4b596"/><text x="200" y="260" text-anchor="middle" font-family="sans-serif" font-size="28" fill="#5a3a28">400 × 500</text></svg>',
-  );
+import { placeholderImage } from '../../../stories/_components/placeholderImage';
 
 /**
  * MediaBlock — a media slot stacked above a ContentBlock. Always stacked;
@@ -42,7 +35,7 @@ type Story = StoryObj<typeof MediaBlock>;
  */
 export const Default: Story = {
   args: {
-    media: <Image src={portrait} alt="Placeholder portrait" ratio="4-5" />,
+    media: <Image src={placeholderImage('4-5')} alt="Placeholder portrait" ratio="4-5" />,
     title: 'Team member name',
     subtitle: 'Role',
     description: 'A short bio — one or two sentences about focus and experience.',
