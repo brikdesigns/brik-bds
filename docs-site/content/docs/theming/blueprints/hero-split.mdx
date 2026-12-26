@@ -1,0 +1,71 @@
+---
+title: Split Hero
+description: When to open a page with hero_split, the content and image it needs, the axes it takes, and how the two rails differ.
+---
+
+`hero_split` opens a page with a content column beside a full-height image. It is the default hero: `<Hero>` renders `split` when no layout is given.
+
+## Use it for
+
+The Split Hero suits a home or landing page where a real photograph carries the first impression. Its library entry tags it `professional`, `bold`, `trustworthy` and `modern`, for universal, healthcare, real estate, legal, finance and SaaS sites. Its atmospheres are `cinematic-dramatic` and `editorial-luxury`, and its animation tiers `moderate` and `expressive`.
+
+Pick [Centered Hero](/docs/theming/blueprints/hero-centered) or [Statement Hero](/docs/theming/blueprints/hero-statement) when the client has no photograph worth leading with.
+
+## Content
+
+The Split Hero reads these fields. The headline is the page's only `h1`.
+
+| Field | Renders as | Required |
+|---|---|---|
+| `section.title` | `h1` headline | yes |
+| `section.subtitle` | eyebrow above the headline | no |
+| `section.body` | lead paragraph | no |
+| `section.cta` | one primary button | no |
+| `clientFacts.heroImageUrl` | the media column | yes, as `required_facts: hero_image_url` |
+
+A missing hero image renders a labelled stub with `data-content-needed="hero_image_url"`, which CI greps for in a client build, so the page cannot publish without the image.
+
+## Axes
+
+The Split Hero takes more axes than any other hero layout. Defaults and value lists are on [Blueprint Coverage](/docs/build-standards/blueprint-coverage) and [Blueprint Axes](/docs/build-standards/blueprint-axes).
+
+| Axis | On this blueprint |
+|---|---|
+| `align` | content column placement, `left` by default |
+| `mediaPosition` | `start` puts the image first from the tablet rung up |
+| `orientation` | `vertical` stacks content over the image at every width |
+| `ratio` | the image frame, `4-5`, or `16-9` when stacked |
+| `media` | `image`, `video`, `bg-video`, `ambient` or `none` |
+| `reveal` | entrance of the content column |
+| `scrollMotion` | `parallax`, `zoom` or `mask-reveal` on the image; this is the only blueprint that reads it |
+
+## Example
+
+The section below dispatches to `<Hero layout="split">`. It shows the fields the hero reads; the full type is `BlueprintSection`.
+
+```ts
+const section = {
+  visualNotes: { blueprintKey: 'hero_split' /* … */ },
+  subtitle: 'Family dentistry',
+  title: 'Care that fits your week',
+  body: 'Same-week appointments for every age.',
+  cta: { label: 'Book a visit', url: '/contact' },
+  reveal: 'rise',
+};
+```
+
+See it rendered in Storybook: [astro-hero, Default](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-hero--default), with the axis variants beside it (Split Media Start, Split Vertical, Split Parallax).
+
+## Rails
+
+Astro is the canonical rail; React is supported. Both dispatch `hero_split` to `Hero` with `layout="split"`.
+
+- **Image ratio.** Astro takes an `imageRatio` prop. React's dispatched path fixes `4-5`, or `16-9` when `section.orientation` is `vertical`.
+- **Media.** Astro takes the `media` enum. React takes a composed `media` node, and its dispatched path renders `image` only.
+- **Reveal.** Astro reads `section.reveal`. React reads the `reveal` prop on a composed `<Hero>`; its dispatched path ignores `section.reveal`.
+
+## Related
+
+- [Blueprints](/docs/theming/blueprints): the catalog, taxonomies and authoring rules
+- [Blueprint Implementation](/docs/theming/blueprint-implementation): the Astro package and dispatcher
+- [Blueprint Coverage](/docs/build-standards/blueprint-coverage): which blocks take which axes
