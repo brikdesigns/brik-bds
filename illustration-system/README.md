@@ -1,12 +1,17 @@
 # Brik illustration system
 
 Composable editorial illustrations for blog/newsletter heroes and marketing
-surfaces. **We compose scenes from vetted parts and recolor them by code — we
-do not AI-generate whole scenes, and we never AI-generate people.**
+surfaces. **We compose scenes from vetted parts and recolor them by code.**
 
-This exists because full-scene image generation is a dice roll and, critically,
-image models mangle human anatomy (ghost faces, bad hands). Real illustrator
-assets keep faces right; code keeps the palette and composition on-brand.
+**AI-generated people are allowed in the flat house style, with human review in
+Figma before anything is published** (decided 2026-11-17 on brik-bds#1203). The
+flow is: a Recraft vector draws the scene, this engine snaps the colours to a
+BDS service palette and adds the brick motif, then a person reviews it in Figma.
+
+The parts engine below came first because image models used to mangle human
+anatomy (ghost faces, bad hands). A Recraft V4 vector style built from vetted
+scenes drew 10 images with no broken faces, which is what changed the rule.
+Code still keeps the palette and composition on-brand.
 
 ## How it works
 
