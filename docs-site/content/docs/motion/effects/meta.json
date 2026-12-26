@@ -1,4 +1,4 @@
 {
   "title": "Effects",
-  "pages": ["index", "hover", "scroll-reveals", "overlays", "typography", "video"]
+  "pages": ["index", "hover", "scroll-reveals", "overlays", "typography", "video", "microinteractions"]
 }
