@@ -1,13 +1,13 @@
 ---
 title: Card
-description: Flexible content container with composable subcomponents and a layout axis for four anatomy-driven arrangements.
+description: Flexible content container with composable subcomponents and a layout axis for five anatomy-driven arrangements.
 ---
 
 <PlatformTag platform="both" />
 
 import { Callout } from 'fumadocs-ui/components/callout';
 
-Card is the canonical content-grouping container. A default flexible mode, plus four arrangements selected by the `layout` prop:
+Card is the canonical content-grouping container. A default flexible mode, plus five arrangements selected by the `layout` prop:
 
 - **Default** — flexible container, compose with `CardTitle` / `CardDescription` / `CardFooter` subcomponents.
 - **`layout="stack"`** — vertical content card and the malleable cell of a card-grid Section.
@@ -16,7 +16,7 @@ Card is the canonical content-grouping container. A default flexible mode, plus 
 - **`layout="control"`** — settings/integration row, media + text left, status + action right.
 - **`layout="pricing"`** — vertical pricing tier, price + period block above a feature checklist.
 
-One flat slot set (`media` / `overline` / `title` / `children` / `action` / `badge`) serves all four, per [ADR-038](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-038-card-anatomy-over-preset-union.md).
+One flat slot set (`media` / `overline` / `title` / `children` / `action` / `badge`) serves all five, per [ADR-038](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-038-card-anatomy-over-preset-union.md).
 
 <Callout type="warn">
   **The `preset` prop has been removed.** `preset="control" | "summary" | "display" | "display-row"` is replaced by `layout` (ADR-038 §5). See [Migrating off `preset`](/docs/components/card-layouts#migrating-off-preset) for the mapping.
@@ -184,11 +184,11 @@ Moved to [Card Layouts](/docs/components/card-layouts#layout-modes-api).
 
 ## Related
 
-- [CardControl](/docs/components/card-control) — deprecated; see `layout="control"`
+- [CardControl](/docs/components/card-control) — removed; see `layout="control"`
 - [CardList](/docs/components/card-list) — list-of-cards layout
 - [Testimonial](https://storybook.brikdesigns.com/?path=/docs/content-testimonial--overview) — testimonial component (Storybook; renamed from CardTestimonial)
 - [CollapsibleCard](/docs/components/collapsible-card) — Card + Accordion mash-up
-- [PricingCard](/docs/components/pricing-card) — pricing tier card
+- [PricingCard](/docs/components/pricing-card) — deprecated; see `layout="pricing"`
 - [Divider](/docs/components/divider) — for non-card section separators
-- [FieldGrid](/docs/components/field-grid) — equal-column wrapper for stat tiles
+- [Grid](/docs/components/grid) — the row that holds `layout="metric"` cards
 - **[Storybook playground](https://storybook.brikdesigns.com/?path=/docs/containers-card--overview)**
