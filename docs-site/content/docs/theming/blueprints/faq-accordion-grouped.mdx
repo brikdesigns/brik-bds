@@ -1,0 +1,59 @@
+---
+title: Grouped FAQ Accordion
+description: When to use faq_accordion_grouped, the question fields it reads, how items group and why it ships on the Astro rail only.
+---
+
+`faq_accordion_grouped` is an FAQ section: a header, then questions that open to show an answer, gathered under topic headings.
+
+## Use it for
+
+The Grouped FAQ Accordion suits a page with enough questions to need topics, such as billing, appointments and insurance. Its library entry tags it `professional`, `trustworthy`, `modern` and `minimal`, for universal, healthcare, dental, legal, finance, SaaS and ecommerce sites. Its atmosphere is `none`.
+
+With no groups the block is one flat list, so it also serves a short FAQ.
+
+## Content
+
+The block reads these fields. It needs no client facts. The headline is an `h2` and has no default: an empty `section.title` renders an empty heading.
+
+| Field | Renders as | Required |
+|---|---|---|
+| `section.subtitle` | eyebrow above the headline | no |
+| `section.title` | `h2` headline | yes |
+| `section.body` | lead paragraph under the headline | no |
+| `section.items[].title` | the question, the summary of a disclosure | yes |
+| `section.items[].description` | the answer, one paragraph | yes |
+| `section.items[].group` | the topic heading the question sits under | no |
+
+Groups appear in order of first appearance, each under an `h3`, and a group's questions keep their input order. Items with no `group` form one ungrouped list. The answer is one paragraph of plain text.
+
+## Axes
+
+The Grouped FAQ Accordion takes no axis. Each question is a native `details` and `summary` disclosure with a chevron that rotates when open, so it needs no JavaScript. The column is capped at the text content width. Defaults are on [Blueprint Coverage](/docs/build-standards/blueprint-coverage).
+
+## Example
+
+The section below dispatches to `<FaqAccordion>`. It shows the fields the block reads; the full type is `BlueprintSection`.
+
+```ts
+const section = {
+  visualNotes: { blueprintKey: 'faq_accordion_grouped' /* … */ },
+  subtitle: 'FAQ',
+  title: 'Questions we hear most',
+  items: [
+    { title: 'Do you take my insurance?', description: 'We accept most major plans.', group: 'Billing' },
+    { title: 'How do I reschedule?', description: 'Call us at least a day ahead.', group: 'Appointments' },
+  ],
+};
+```
+
+See it rendered in Storybook: [astro-faq-accordion, Default](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-faq-accordion--default).
+
+## Rails
+
+Astro only. The library entry declares `rails: ["astro"]`, so there is no React twin and the React dispatcher has no `faq_accordion_grouped` key. The Astro registry maps the key to `FaqAccordion`.
+
+## Related
+
+- [Blueprints](/docs/theming/blueprints): the catalog, taxonomies and authoring rules
+- [Centered CTA](/docs/theming/blueprints/cta-centered): a closing action after the answers
+- [Blueprint Coverage](/docs/build-standards/blueprint-coverage): which blocks take which axes

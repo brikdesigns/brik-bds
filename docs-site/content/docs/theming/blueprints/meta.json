@@ -29,6 +29,14 @@
     "two-column-detail",
     "card-grid",
     "ticket-card",
-    "tier-cards"
+    "tier-cards",
+    "---People, Media and Lists---",
+    "speaker-card-grid",
+    "centered-profile-grid",
+    "logo-wall",
+    "ticker-strip",
+    "masonry-gallery",
+    "faq-accordion-grouped",
+    "ce-credits-list"
   ]
 }

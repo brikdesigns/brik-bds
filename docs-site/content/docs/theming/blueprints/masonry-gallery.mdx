@@ -1,0 +1,62 @@
+---
+title: Masonry Gallery
+description: When to use masonry_gallery, the photo fields it reads, its 3 to 12 photo window and how it behaves on both rails.
+---
+
+`masonry_gallery` is a photo gallery: a header, then a masonry of photos that each keep their own aspect ratio.
+
+## Use it for
+
+The Masonry Gallery suits a property, a venue, a salon or a product shoot where the photos are the content. Its library entry tags it `luxury`, `modern`, `bold`, `warm` and `playful`, for real estate, beauty, salon, hospitality and ecommerce sites. Its atmosphere is `none`.
+
+Pick [Collection Index](/docs/theming/blueprints/collection-index) for cards that link to articles. The gallery has no links and no card chrome.
+
+## Content
+
+The block reads these fields. It needs no client facts. The headline is an `h2`, and defaults to "Gallery" when `section.title` is empty.
+
+| Field | Renders as | Required |
+|---|---|---|
+| `section.subtitle` | eyebrow above the headline | no |
+| `section.title` | `h2` headline | yes |
+| `section.body` | lead paragraph under the headline | no |
+| `section.items[].imageUrl` | the photo | yes |
+| `section.items[].imageAlt` | the photo's alt text; falls back to `title` | no |
+| `section.items[].title` | alt text when `imageAlt` is empty | yes |
+| `section.items[].description` | caption under the photo | no |
+
+An item with no `imageUrl` is dropped before counting. The section renders the first 12 photos; items past the twelfth are dropped. A set of fewer than 3 renders nothing, not even the header, because a masonry of one or two photos reads as a broken grid.
+
+## Axes
+
+The Masonry Gallery takes no axis. The column count is fixed: one column on mobile, two on tablet and three on desktop. Defaults are on [Blueprint Coverage](/docs/build-standards/blueprint-coverage).
+
+## Example
+
+The section below dispatches to `<GalleryMasonry>`. It shows the fields the block reads; the full type is `BlueprintSection`.
+
+```ts
+const section = {
+  visualNotes: { blueprintKey: 'masonry_gallery' /* … */ },
+  subtitle: 'Gallery',
+  title: 'A look inside',
+  items: [
+    { title: 'Living room', imageUrl: '/images/living.jpg', imageAlt: 'A sunlit living room', description: 'South-facing, with original oak floors.' },
+    { title: 'Kitchen', imageUrl: '/images/kitchen.jpg' },
+    { title: 'Garden', imageUrl: '/images/garden.jpg' },
+  ],
+};
+```
+
+See it rendered in Storybook: [astro-gallery-masonry, Default](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-gallery-masonry--default).
+
+## Rails
+
+Astro is the canonical rail; React is supported. Both dispatch `masonry_gallery` to `GalleryMasonry`, render `data-blueprint-key="masonry_gallery"` and apply the same 3 to 12 photo window through `visibleGalleryItems`.
+
+## Related
+
+- [Blueprints](/docs/theming/blueprints): the catalog, taxonomies and authoring rules
+- [Collection Index](/docs/theming/blueprints/collection-index): cards for articles and entries
+- [3-Column Card Grid](/docs/theming/blueprints/card-grid): cards with an image and a link
+- [Blueprint Coverage](/docs/build-standards/blueprint-coverage): which blocks take which axes
