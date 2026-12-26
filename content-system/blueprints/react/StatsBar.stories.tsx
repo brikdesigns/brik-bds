@@ -67,7 +67,7 @@ const meta: Meta<typeof StatsBar> = {
     docs: {
       description: {
         component:
-          'Renderer for the `stats_bar` blueprint key — a horizontal row of proof-point stats on an inverse surface, deliberately dark so the bar reads as a weighty proof moment against the surrounding page. Semantic `ul`/`li`; the numbers are content, not decoration. The first block to adopt the content-motion axis `count-up` (ADR-039 §Decision 2): `contentMotion: count-up` counts each number into view via the `CountUp` primitive, reduced-motion-gated by construction.',
+          'Renderer for the `stats_bar` blueprint key: a horizontal row of proof-point stats on a deliberately dark inverse surface, as semantic `ul`/`li` where the numbers are content, not decoration. `contentMotion: count-up` counts each number into view via the `CountUp` primitive, reduced-motion-gated by construction.',
       },
     },
   },

@@ -19,7 +19,7 @@ const meta: Meta<typeof BlockReveal> = {
     docs: {
       description: {
         component:
-          'The shared block-entrance primitive (ADR-039 §Decision 2, brik-bds#2494). Applies a `fade` / `rise` / `stagger` entrance selected by the `reveal` axis, via the shared `bds-fade-in` / `bds-slide-up` keyframes and `--stagger-*` delays. Reduced-motion-gated by construction (pure CSS). The Astro rail applies the same `bds-block-reveal--*` class directly (a modifier needs no wrapper). `fade` / `rise` settle to the same static end-state, so they are Controls here; `stagger` is a distinct shape (its direct children animate in turn); `kinetic` splits the heading into its rendered lines in the browser.',
+          'The shared block-entrance primitive: applies a `fade` / `rise` / `stagger` entrance chosen by the `reveal` axis, reduced-motion-gated by construction (pure CSS). `fade` / `rise` settle to the same end state so they are Controls here, `stagger` animates its direct children in turn, and `kinetic` splits the heading into its rendered lines in the browser.',
       },
     },
   },

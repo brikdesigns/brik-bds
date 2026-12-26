@@ -64,7 +64,7 @@ const meta: Meta<typeof CenteredProfileGrid> = {
     docs: {
       description: {
         component:
-          'Renderer for the `centered_profile_grid` blueprint key — a centred grid of team-member cards: avatar, name, role, organisation and a short bio. Each item maps losslessly from the brikdesigns `SpeakerProps` shape. Token pairs: name uses `--bds-font-family-heading` + `--bds-heading-sm`; role, organisation and bio use `--bds-font-family-body` + `--bds-body-sm`.',
+          'Renderer for the `centered_profile_grid` blueprint key: a centred grid of team-member cards with avatar, name, role, organisation and a short bio. Each item maps losslessly from the brikdesigns `SpeakerProps` shape.',
       },
     },
   },

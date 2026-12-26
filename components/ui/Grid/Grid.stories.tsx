@@ -10,7 +10,7 @@ const meta: Meta<typeof Grid> = {
     docs: {
       description: {
         component:
-          'Responsive CSS grid for card and tile layouts. Default `auto-fit` with 240px minimum reflows automatically as the viewport narrows. Use a fixed `columns={N}` for designs that demand a specific count.',
+          'Responsive CSS grid for card and tile layouts. Default `auto-fit` with a 240px minimum reflows as the viewport narrows; use a fixed `columns={N}` for a specific count.',
       },
     },
   },
