@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- report-meta: contract in docs/reports/README.md (ADR-046) -->
+<meta name="report-status" content="active">
+<meta name="report-type" content="audit">
+<meta name="report-themes" content="design-system">
+<meta name="report-subject" content="bds">
+<meta name="report-owner" content="nstaner">
+<meta name="report-generated" content="2026-12-27">
+<meta name="report-supersedes" content="none">
+<meta name="report-cadence" content="once">
+<meta name="report-source" content="manual">
+<meta name="report-follow-up" content="brikdesigns/brik-bds#3797">
+<meta name="report-follow-up" content="brikdesigns/brik-bds#3798">
+<meta name="report-follow-up" content="brikdesigns/brik-bds#3799">
+<meta name="report-follow-up" content="brikdesigns/brik-client-portal#8935">
+<meta name="report-follow-up" content="brikdesigns/brik-client-portal#8923">
+<meta name="report-follow-up" content="brikdesigns/brik-client-portal#8936">
+<meta name="report-follow-up" content="brikdesigns/brik-client-portal#8937">
+<!-- /report-meta -->
+<title>Theming Architecture Assessment</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font: 15px/1.55 -apple-system, "Segoe UI", sans-serif; max-width: 72rem; margin: 2rem auto; padding: 0 1rem; color: #222; background: #fff; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.2rem; margin-top: 2.25rem; border-bottom: 1px solid #ddd; padding-bottom: .25rem; }
+  table { border-collapse: collapse; width: 100%; margin: .75rem 0; font-size: 14px; }
+  th, td { border: 1px solid #ccc; padding: .35rem .5rem; text-align: left; vertical-align: top; }
+  th { background: #f4f4f4; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: .92em; background: #f3f3f3; padding: 0 .2em; overflow-wrap: anywhere; }
+  .answer { background: #eef6ff; border-left: 4px solid #2b6cb0; padding: .75rem 1rem; margin: 1rem 0; }
+  .quote { background: #fff4e5; border-left: 4px solid #dd6b20; padding: .5rem 1rem; margin: .75rem 0; }
+</style>
+</head>
+<body>
+
+<h1>Theming Architecture Assessment — 2026-12-27</h1>
+<p>Code read: brik-bds <code>main</code> @ <code>884c3f28</code> and brik-client-portal <code>staging</code> @ <code>77835a3c7</code>. Paths starting <code>P/</code> are in the portal; all other paths are in brik-bds. The input was an external LLM gap analysis ("Theming Docs Gap Analysis.pdf", written by Grok from the published docs alone). Its prose was treated as claims to check, never as evidence.</p>
+
+<div class="quote">
+<p>OPERATOR SAID 2026-12-27 (chat, <code>f3ca4317-d6bd-4150-94cc-99395f7e21e7.jsonl:404</code>): "Let's use Opus to assess and revisit our theming logic per the attached Grok analysis. We can handoff this effort if needed. We need to ensure our theming logic is well architected and hardened."</p>
+</div>
+
+<div class="answer">
+<p><strong>Verdict: the architecture is sound, but the pipeline is not hardened.</strong> The five-Dimension model, the <code>@layer</code> cascade and ADR-051's ownership order hold up in code. Grok's list is half right. Its worst miss is that the real risks sit in the portal generator and the atmosphere CSS, which it never read. Confidence: high for every row marked "code". Rows marked "browser" have not been reproduced in a browser.</p>
+<ol>
+<li><strong>Atmospheres can break overlays.</strong> Four atmosphere files set <code>body &gt; * { position: relative; z-index: 1 }</code>. That rule is unlayered, or sits in <code>client-theme</code>, and either way it beats <code>bds-components</code>. So it overrides the Dialog backdrop's <code>position: fixed</code>. The backdrop is portalled straight into <code>&lt;body&gt;</code>.</li>
+<li><strong>The published theme can differ from the approved mockup.</strong> <code>uploadThemeCss</code> passes 3 of the 6 Expression Modes, so type scale, width and button radius fall back to defaults.</li>
+<li><strong><code>theme_mode</code> can still be guessed at publish time.</strong> The column is nullable, nothing checks it, and the contrast gate grades against the raw null.</li>
+<li><strong>The contrast gate only grades pairings the theme declares.</strong> Tokens left on BDS defaults and scoped audience brands are never checked.</li>
+<li><strong>The docs promise things the code does not do.</strong> Packs have no atmosphere default. The overview lists five archetype names that don't exist. Expression Modes has no deep-dive page.</li>
+</ol>
+</div>
+
+<h2>1. Grok's claims, checked</h2>
+<table>
+<tr><th>#</th><th>Grok claim</th><th>Verdict</th><th>Evidence</th></tr>
+<tr><td>1</td><td>Expression Modes lack a deep-dive page, and packs should declare mode defaults</td><td><strong>Page: confirmed. Pack defaults: rejected.</strong></td><td>No theming page for modes. <code>getting-started/modes.mdx</code> is a 56-line reference table, and <code>theming/index.mdx:27</code> still says "each Dimension has its own deep-dive page". Density and shape are owned by the Visual Style preset as a seed (<code>content-system/vocabularies/visual-style.ts:53-86</code>), and the brand kit wins over it (<code>docs/adrs/ADR-051*.md:42-51</code>). Adding pack defaults would create a second owner.</td></tr>
+<tr><td>2</td><td><code>SiteFooter</code> is unshipped</td><td><strong>Confirmed; docs accurate</strong></td><td><code>content-system/blueprints/astro/index.ts:132</code> exports <code>SiteHeader</code>, but only the footer type is exported (<code>:37</code>). The only issue is brik-bds#520, a trigger-gated docs cleanup. There is no build issue for the component.</td></tr>
+<tr><td>3</td><td>One base mode per client limits experiences</td><td><strong>Confirmed, by design. No action.</strong></td><td>The generator writes one <code>:root, :root[data-theme]</code> block (<code>P/src/lib/theming/generate-theme-css.ts:951,1044</code>) and no <code>prefers-color-scheme</code> (searched <code>src/lib/theming/</code>: 0 hits; positive control: <code>background-brand-primary-hover</code> is found).</td></tr>
+<tr><td>4</td><td>Atmosphere vocabulary is narrow</td><td><strong>Facts confirmed. Expansion rejected for now.</strong></td><td>Four active atmospheres plus <code>none</code>, and two comment-only deprecated files (<code>content-system/vocabularies/atmosphere.ts:60-68,82-85</code>). The docs' own rule is to graduate a new one only after a client validates it.</td></tr>
+<tr><td>5</td><td>Hover/pressed are not derived, so Poppy leaks</td><td><strong>Refuted for brand fills. A different gap is real.</strong></td><td>Brand hover/pressed are written from the ramp (<code>P/…/generate-theme-css.ts:1330-1342</code>). The BDS default is grey, not Poppy (<code>tokens/gap-fills.css:78-82</code>). The real gaps are in rows D3 and D6.</td></tr>
+<tr><td>6</td><td>The <code>theme_mode</code> fallback is fragile</td><td><strong>Confirmed, and unguarded</strong></td><td>Row D2.</td></tr>
+<tr><td>7</td><td>Concept drift: "Layers" wording, <code>--surface-nav</code>, status aliases, broken links</td><td><strong>Mostly refuted</strong></td><td>"Layers": 5 lines in 3 files (<code>theming/index.mdx:79,87</code>, <code>content-system/index.mdx:152,242</code>, <code>getting-started/astro-setup.mdx:138</code>). The lint <code>scripts/token-cascade-vocab-check.mjs:74-93</code> misses "theming layers". <code>--bds-surface-nav</code> is the live name (<code>tokens/gap-fills.css:64</code>). No <code>-status-</code> tokens remain in <code>tokens/</code> (positive control: 9 status-colour hits in <code>figma-tokens.css</code>). All 54 <code>/docs/</code> link targets under <code>theming/**</code> exist (positive control: a fake <code>theming/expression-modes</code> is reported missing).</td></tr>
+<tr><td>8</td><td>Composition edge cases are thinly specified</td><td><strong>Confirmed</strong></td><td>Rows D7 and D8.</td></tr>
+</table>
+
+<h2>2. Defects, ranked</h2>
+<table>
+<tr><th>Row</th><th>Defect</th><th>Decision · confidence</th><th>Evidence</th></tr>
+<tr><td>D1</td><td>Atmospheres override the positioning of portalled overlays (the Dialog backdrop loses <code>position: fixed</code>)</td><td>Fix in BDS: exclude portal roots, or scope the rule to a wrapper. High (code), not reproduced in a browser.</td><td><code>content-system/atmospheres/editorial-luxury.css:58</code>, <code>cinematic-dramatic.css:55</code>, <code>warm-soft.css:34</code>, <code>organic-textured.css:37</code>; <code>components/ui/Dialog/Dialog.css:1,5</code> (inside <code>@layer bds-components</code>); <code>Dialog.tsx:129</code> (<code>createPortal(…, document.body)</code>)</td></tr>
+<tr><td>D2</td><td>A null <code>theme_mode</code> reaches publish and is guessed from a black primitive</td><td>Fail closed at publish, or resolve the mode once and use it for both generating and grading. High (code).</td><td>Guess: <code>P/…/generate-theme-css.ts:1241-1245</code>. Nullable column: <code>P/supabase/migrations/00141_theme_mode_atmosphere.sql:24-26</code>; its comment (<code>:39-40</code>) is stale. No guard in <code>P/src/lib/theming/upload-theme-css.ts:134-157</code>. A test locks the guess in: <code>P/…/__tests__/generate-theme-css.test.ts:374-375</code>.</td></tr>
+<tr><td>D3</td><td>Publish drops 3 of the 6 Expression Modes (type scale, width, button radius)</td><td>Pass all six, or record why the site sets them separately. High (code). Not checked: whether client sites set <code>data-mode-*</code> themselves.</td><td><code>P/src/lib/theming/upload-theme-css.ts:135,144</code> compared with the generator's inputs at <code>generate-theme-css.ts:1053-1055,1104,1495</code>. The mockup path honours type and width: <code>P/src/lib/design/generate-mockups-worker.ts:1024-1053</code>.</td></tr>
+<tr><td>D4</td><td>The contrast gate skips any pairing whose two tokens aren't both declared in the theme</td><td>Resolve against BDS defaults instead of skipping. High (code).</td><td><code>P/src/lib/theming/theme-contrast-check.ts:203</code></td></tr>
+<tr><td>D5</td><td>The ADR-051 contrast-exception route is unreachable</td><td>Wire it in, or drop the parameter. High (code).</td><td><code>contrastExceptions</code> appears only at <code>upload-theme-css.ts:68,135,157</code>; no caller outside tests passes it.</td></tr>
+<tr><td>D6</td><td>Neutral hover/pressed states are never written for client themes; hover can equal pressed</td><td>Investigate on a dark client site before fixing. Medium; not reproduced in a browser.</td><td>The generator writes only the brand states (<code>generate-theme-css.ts:1335-1342</code>). Equal states are locked in by tests: <code>generate-theme-css.test.ts:161,168</code>.</td></tr>
+<tr><td>D7</td><td>Atmosphere edge fades always go to page colour, so they mismatch on inverse sections</td><td>Fix in BDS. High (code).</td><td><code>editorial-luxury.css:184-191</code>; 0 <code>inverse</code> hits across the 7 atmosphere files (positive control: <code>page-primary</code> found in 3).</td></tr>
+<tr><td>D8</td><td>Scoped <code>data-audience</code> / <code>data-service</code> brand re-bindings are never contrast-checked</td><td>Extend the gate. High (code).</td><td>Searched <code>P/src/lib/theming/</code> for those attributes: 0 hits. <code>scripts/cascade-contract-check.mjs:19-24</code> allows the scopes but never grades them.</td></tr>
+</table>
+<p>Refuted along the way: warm-soft and organic-textured do not need a reduced-motion block, because they contain no animation or transition (0 matches in each file).</p>
+
+<h2>3. Docs drift (all fixes are docs-only)</h2>
+<table>
+<tr><th>Row</th><th>Drift</th><th>Evidence</th></tr>
+<tr><td>W1</td><td>Docs say industry packs declare a default atmosphere. <code>IndustryPack</code> has no atmosphere field, and three industry pages recommend deprecated slugs.</td><td><code>content-system/schema/industry-pack.ts</code>: 0 <code>atmosphere</code> hits (positive control: <code>footerArchetype</code>). Claims at <code>theming/index.mdx:53,79</code>, <code>atmospheres.mdx:100</code>, <code>content-system/index.mdx:142-150</code>; <code>small-business.mdx:168</code>, <code>real-estate-rv-mhc.mdx:200</code>, <code>real-estate-commercial.mdx:194</code></td></tr>
+<tr><td>W2</td><td>The overview names archetypes that don't exist: <code>sidebar-rail</code>, <code>glass-floating</code>, <code>directory</code>, <code>cta-anchored</code>, <code>compliance-heavy</code></td><td><code>theming/index.mdx:59</code> compared with <code>content-system/vocabularies/nav-archetype.ts:48-54</code> and <code>footer-archetype.ts:55-59</code></td></tr>
+<tr><td>W3</td><td>The docs disagree on the Dimension count: "five" vs "these four"; motion is listed as a mode, but no motion axis exists</td><td><code>theming/index.mdx:17,24,30</code>; <code>build-standards/blueprint-axes.mdx:55</code></td></tr>
+<tr><td>W4</td><td>No Expression Modes deep-dive under Theming, and the ADR-051 order (brand beats a <code>:root</code> mode; a section mode beats the brand) is not on any theming page</td><td>Claim 1 above. The precedence is tested for client themes (<code>modes-device-map.browser.test.ts:18-27,51</code>), but the section-level rule has no test.</td></tr>
+</table>
+
+<h2>4. Proposed work</h2>
+<table>
+<tr><th>Ticket</th><th>Issue</th><th>Rows</th></tr>
+<tr><td>Atmosphere stacking rule overrides portalled overlays</td><td>brik-bds#3798</td><td>D1, plus D7 in the same files</td></tr>
+<tr><td>Publish path: require a resolved theme mode</td><td>brik-client-portal#8935</td><td>D2</td></tr>
+<tr><td>Publish path: pass all six Expression Modes (already tracked; evidence added as a comment)</td><td>brik-client-portal#8923</td><td>D3</td></tr>
+<tr><td>Contrast gate: grade against BDS defaults, include scoped brands, wire in exceptions</td><td>brik-client-portal#8936</td><td>D4, D5, D8</td></tr>
+<tr><td>Neutral interaction states on dark client themes (start with a browser repro)</td><td>brik-client-portal#8937</td><td>D6</td></tr>
+<tr><td>Theming docs truth pass, including a new Expression Modes page</td><td>brik-bds#3799</td><td>W1–W4, plus the "theming layers" lint gap</td></tr>
+</table>
+<p>All of the above sit under the umbrella brik-bds#3797 (Theming hardening — 2026-12-27 assessment).</p>
+<p>Not proposed, because nothing shows a client needs them yet: a portal "theme health" view, a UI for audience colour mappings, new atmospheres, or a visitor-facing second mode.</p>
+
+</body>
+</html>

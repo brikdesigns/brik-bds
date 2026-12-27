@@ -2,7 +2,7 @@
   "schema": 1,
   "generated_by": "brikdesigns/brik-llm:scripts/reports/report-meta.py",
   "contract": "docs/reports/README.md#metadata-contract",
-  "count": 26,
+  "count": 27,
   "reports": [
     {
       "path": "docs/reports/2026-09-26-foundations-disconnect-assessment.html",
@@ -508,6 +508,30 @@
       "cadence": "once",
       "source": "manual",
       "followups": []
+    },
+    {
+      "path": "docs/reports/theming-architecture-assessment.html",
+      "title": "Theming Architecture Assessment",
+      "status": "active",
+      "type": "audit",
+      "themes": [
+        "design-system"
+      ],
+      "subject": "bds",
+      "owner": "nstaner",
+      "generated": "2026-12-27",
+      "supersedes": "none",
+      "cadence": "once",
+      "source": "manual",
+      "followups": [
+        "brikdesigns/brik-bds#3797",
+        "brikdesigns/brik-bds#3798",
+        "brikdesigns/brik-bds#3799",
+        "brikdesigns/brik-client-portal#8935",
+        "brikdesigns/brik-client-portal#8923",
+        "brikdesigns/brik-client-portal#8936",
+        "brikdesigns/brik-client-portal#8937"
+      ]
     },
     {
       "path": "docs/reports/token-formula-reassessment-2026-11-18.html",
