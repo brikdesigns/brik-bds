@@ -1,5 +1,6 @@
 import { type HTMLAttributes, type ReactNode, useEffect, useRef, useState } from 'react';
 import { Button } from '../Button';
+import { CalendarNav } from '../CalendarToolbar/CalendarNav';
 import type { PageActions } from '../ButtonGroup';
 import { renderActionSlots } from '../ButtonGroup/actionSlots';
 import { bdsClass } from '../../utils';
@@ -36,10 +37,44 @@ export type PageHeaderMode = 'read' | 'edit';
  *   metadata, tabs).
  * - `compact` — media, the title (`--bds-heading-xl`, same as `full`), actions and tabs.
  *   Breadcrumbs, subtitle and metadata are not rendered; `size` is ignored.
+ * - `calendar` — `full` (every slot, `size` honoured) plus a period row directly
+ *   under the title row, above the subtitle (`[‹] [Today] [›]  December 2026`),
+ *   driven by the `period` prop. The row stays when the header is condensed: it
+ *   is a control, like actions and tabs.
  * - `tabs-only` — only the `tabs` slot is visible. The title still renders as a
  *   visually hidden `<h1>`, so the page keeps its heading.
  */
-export type PageHeaderVariant = 'full' | 'compact' | 'tabs-only';
+export type PageHeaderVariant = 'full' | 'compact' | 'calendar' | 'tabs-only';
+
+/**
+ * Period navigation for `variant="calendar"` — the same prev / Today / next
+ * group `CalendarToolbar` renders, followed by the current period's label.
+ *
+ * Serializable by design: `prevHref` / `todayHref` / `nextHref` are the link
+ * equivalents of `onPrev` / `onToday` / `onNext`, so a React Server Component
+ * can pass `?period=YYYY-MM` URLs without `'use client'`. When both are given
+ * the href wins (same rule as `editHref` / `onEdit`). A disabled control
+ * renders as a `<button>` with no href, so it cannot navigate.
+ */
+export interface PageHeaderPeriod {
+  /** Current period, e.g. "December 2026". Announced politely when it changes. */
+  label: ReactNode;
+  prevHref?: string;
+  todayHref?: string;
+  nextHref?: string;
+  onPrev?: () => void;
+  onToday?: () => void;
+  onNext?: () => void;
+  /** Accessible name of the previous icon button (default "Previous"). */
+  prevLabel?: string;
+  /** Visible text of the Today button (default "Today"). */
+  todayLabel?: string;
+  /** Accessible name of the next icon button (default "Next"). */
+  nextLabel?: string;
+  prevDisabled?: boolean;
+  todayDisabled?: boolean;
+  nextDisabled?: boolean;
+}
 
 export interface PageHeaderProps extends HTMLAttributes<HTMLDivElement> {
   /** Page title — rendered as the H1. */
@@ -125,6 +160,11 @@ export interface PageHeaderProps extends HTMLAttributes<HTMLDivElement> {
    */
   condenseOnScroll?: boolean;
   /**
+   * Period navigation, rendered under the title row when `variant="calendar"`;
+   * ignored by every other variant. See {@link PageHeaderPeriod}.
+   */
+  period?: PageHeaderPeriod;
+  /**
    * Bimodal page state. Drives auto-rendered `actions` when no explicit
    * `actions` slot is provided. See {@link PageHeaderMode}.
    */
@@ -202,6 +242,7 @@ export function PageHeader({
   variant = 'full',
   sticky = false,
   condenseOnScroll = false,
+  period,
   mode,
   onEdit,
   editHref,
@@ -276,7 +317,8 @@ export function PageHeader({
     }
   })();
 
-  const isFull = variant === 'full';
+  // `calendar` extends `full`: every slot, `size` honoured, plus the period row.
+  const isFull = variant === 'full' || variant === 'calendar';
 
   if (variant === 'tabs-only') {
     return (
@@ -322,6 +364,28 @@ export function PageHeader({
             {resolvedMedia && <div className="bds-page-header__media">{resolvedMedia}</div>}
             <h1 className="bds-page-header__title">{title}</h1>
           </div>
+          {variant === 'calendar' && period && (
+            <div className="bds-page-header__period">
+              <CalendarNav
+                size="md"
+                prevLabel={period.prevLabel}
+                todayLabel={period.todayLabel}
+                nextLabel={period.nextLabel}
+                prevHref={period.prevHref}
+                todayHref={period.todayHref}
+                nextHref={period.nextHref}
+                onPrev={period.onPrev}
+                onToday={period.onToday}
+                onNext={period.onNext}
+                prevDisabled={period.prevDisabled}
+                todayDisabled={period.todayDisabled}
+                nextDisabled={period.nextDisabled}
+              />
+              <p className="bds-page-header__period-label" aria-live="polite">
+                {period.label}
+              </p>
+            </div>
+          )}
           {isFull && subtitle && <p className="bds-page-header__subtitle">{subtitle}</p>}
         </div>
         {(headerControl || resolvedActions) && (

@@ -3,6 +3,7 @@ export {
   type PageHeaderProps,
   type PageHeaderMode,
   type PageHeaderVariant,
+  type PageHeaderPeriod,
   type MetadataItem,
 } from './PageHeader';
 export { PageHeaderActions, type PageHeaderActionsProps } from './PageHeaderActions';

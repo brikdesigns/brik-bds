@@ -17,14 +17,7 @@
   flex-wrap: wrap;
 }
 
-/* ─── Navigation (secondary buttons) ───────────────────── */
-
-.bds-calendar-toolbar__nav {
-  display: flex;
-  align-items: center;
-  gap: var(--bds-gap-xs);
-  flex-shrink: 0;
-}
+/* Navigation group (`__nav`) lives in CalendarNav.css — shared with PageHeader. */
 
 /* ─── Title (heading-sm, same as FilterBar) ────────────── */
 

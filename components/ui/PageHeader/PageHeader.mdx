@@ -97,11 +97,40 @@ Set `condenseOnScroll` (with `sticky`) for a minimized header once the page has 
 | --- | --- |
 | `full` (default) | Every slot |
 | `compact` | Media, a `--bds-heading-xl` title (same as `full`), actions and tabs. `size` is ignored. |
+| `calendar` | `full`, plus a period row under the title row (above the subtitle): previous / Today / next, then the period label (see [Calendar](#calendar)). |
 | `tabs-only` | Tabs only; the title stays as a visually hidden `<h1>` |
 
 <Canvas of={Stories.VariantFull} />
 <Canvas of={Stories.VariantCompact} />
 <Canvas of={Stories.VariantTabsOnly} />
+
+### Calendar
+
+`variant="calendar"` is for a page whose content is scoped to a period (a month of finance, a month of workstreams). The title stays the page name; the `period` prop adds one row under it: the same prev / Today / next group [`CalendarToolbar`](?path=/docs/containers-calendar-toolbar--docs) renders (`bds-calendar-toolbar__nav`), then the period label. Tabs sit below as usual.
+
+- **Link mode for server pages.** `period.prevHref` / `todayHref` / `nextHref` render the controls as `<a>`, so a React Server Component passes `?period=YYYY-MM` URLs with no function props. `onPrev` / `onToday` / `onNext` are the client equivalents. The href wins if both are passed, as with `editHref`.
+- **Disabled controls** (`prevDisabled`, `todayDisabled`, `nextDisabled`) render as a disabled `<button>` with no href, so they cannot navigate.
+- **Label** is a `<p>` at `--bds-heading-sm` with `aria-live="polite"`, not a heading: the page title is the only `<h1>` and the period is a value, not a section.
+- **Nav buttons are `md`**, the size of the page actions, so the row reads against the `--bds-heading-xl` title. `CalendarToolbar` keeps `sm`.
+- **Condensed**: the row stays (a control, like actions and tabs).
+- `period` is ignored by every other variant; without it `calendar` renders as `full`. Subtitle, breadcrumbs, metadata and `size` work as in `full`.
+
+```tsx
+// Server component: no 'use client'
+<PageHeader
+  title="Finance"
+  variant="calendar"
+  period={{
+    label: 'December 2026',
+    prevHref: '?period=2026-11',
+    todayHref: '?period=2026-12',
+    nextHref: '?period=2027-01',
+  }}
+  tabs={<TabBar items={tabs} />}
+/>
+```
+
+<Canvas of={Stories.VariantCalendar} />
 
 ## Props
 
