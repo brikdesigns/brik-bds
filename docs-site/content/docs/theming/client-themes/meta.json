@@ -1,0 +1,10 @@
+{
+  "title": "Client Themes",
+  "pages": [
+    "index",
+    "theme-mode-resolution",
+    "theme-overrides",
+    "scope-binding",
+    "test-brand-kits"
+  ]
+}

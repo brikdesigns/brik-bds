@@ -12,7 +12,7 @@ A client site is built in six stages. This page names the order and links to the
 | 1. Brand inputs | A client theme and its industry defaults | [Client Themes](/docs/theming/client-themes), [Content System](/docs/content-system) |
 | 2. Wire the consumer | A site that meets the adoption contract | [Installation](/docs/getting-started/installation), [Adoption Contract](/docs/getting-started/adoption-contract) |
 | 3. Pick blueprints | The sections each page is made of | [Blueprints](/docs/theming/blueprints) |
-| 4. Compose pages | Pages rendered through the dispatcher | [Blueprint Implementation](/docs/theming/blueprint-implementation), [Page Structure](/docs/build-standards/page-structure) |
+| 4. Compose pages | Pages rendered through the dispatcher | [Astro Package](/docs/theming/blueprints/implementation), [Page Structure](/docs/build-standards/page-structure) |
 | 5. Validate | A theme and pages that pass the gates | [Validation](/docs/theming#validation), [Adoption Contract gates](/docs/getting-started/adoption-contract#where-the-cascade-is-enforced) |
 | 6. Release | A published BDS version the site bumps to | [Upgrading](/docs/getting-started/upgrading) |
 
@@ -36,7 +36,7 @@ The renderer follows the site class ([Two rails, one canonical](/docs/theming/bl
 
 ## Compose pages
 
-Render each page's sections through `BlueprintDispatcher`, with `SiteHeader` for the navigation archetype. The exports and the shared props contract are on [Blueprint Implementation](/docs/theming/blueprint-implementation#package-exports).
+Render each page's sections through `BlueprintDispatcher`, with `SiteHeader` for the navigation archetype. The exports and the shared props contract are on [Astro Package](/docs/theming/blueprints/implementation#package-exports).
 
 Every page keeps the one `header`, `main` and `footer` shell from [Page Skeleton](/docs/build-standards/page-structure#page-skeleton). Decide which layer you are touching with [Composition Layers](/docs/build-standards/composition-layers) before you write any CSS.
 
