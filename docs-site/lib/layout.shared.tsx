@@ -11,6 +11,7 @@ export const baseOptions: BaseLayoutProps = {
   },
   links: [
     { text: 'Docs', url: '/docs' },
+    { text: 'Portal Docs', url: 'https://portal.brikdesigns.com/guides', external: true },
     { text: 'Storybook', url: 'https://storybook.brikdesigns.com', external: true },
     { text: 'GitHub', url: 'https://github.com/brikdesigns/brik-bds', external: true },
   ],
