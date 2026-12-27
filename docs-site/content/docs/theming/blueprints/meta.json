@@ -2,6 +2,7 @@
   "title": "Blueprints",
   "pages": [
     "index",
+    "implementation",
     "---Hero---",
     "hero-split",
     "hero-centered",

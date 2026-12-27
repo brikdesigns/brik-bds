@@ -3,15 +3,8 @@
   "pages": [
     "index",
     "client-themes",
-    "theme-mode-resolution",
-    "test-brand-kits",
-    "theme-overrides",
-    "scope-binding",
     "atmospheres",
-    "layout-archetypes",
-    "navigation-archetypes",
-    "footer-archetypes",
-    "blueprints",
-    "blueprint-implementation"
+    "archetypes",
+    "blueprints"
   ]
 }
