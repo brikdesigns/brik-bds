@@ -4,7 +4,8 @@
  * These are *match* tags — they describe which layouts fit which brands —
  * and are intentionally distinct from the client-picks vocabularies
  * (Personality / Voice / VisualStyle) that clients select in the portal.
- * See ARCHITECTURE.md for the two-taxonomy model and bridge rules.
+ * See docs-site/content/docs/theming/blueprints/index.mdx for the
+ * two-taxonomy model and bridge rules.
  */
 
 /**

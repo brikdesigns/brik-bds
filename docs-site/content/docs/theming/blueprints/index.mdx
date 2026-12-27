@@ -7,61 +7,58 @@ import { Callout } from 'fumadocs-ui/components/callout';
 
 Named layout + interaction patterns that ground AI mockup generation with concrete structural constraints. **BDS owns the canonical data**; portal `design_blueprints` is a downstream seed.
 
-See [`blueprints/ARCHITECTURE.md`](https://github.com/brikdesigns/brik-bds/blob/main/blueprints/ARCHITECTURE.md) for the two-taxonomy model, bridge rules, and v1 / v2 coexistence.
-
 <Callout type="info">
   Beyond match tags, a blueprint is parameterized along curated closed-enum **prop axes** — structure (`layout`, `align`, `columns`, `ratio`), `media`, and motion (`reveal`, `contentMotion`, `scrollMotion`). Motion is an axis an agent selects, not the free-text `animationSuggestion` prose the section contract used to carry (retired). The Theming Dimensions on this page are the *style* axis; the rest are structure, media, and motion. See [ADR-039](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-039-blueprint-parameterization-axes.md).
 </Callout>
 
 ## Two taxonomies
 
-Authors hand-write match tags (`moods`, `industries`). Client-axis projections (`personality`, `visual_style`, `industry_slugs`) are derived at load time via the bridges — never stored in source JSON, never authored by hand.
+A client picks their brand identity on three axes: `Personality` (what the brand is), `Voice` (how it speaks) and `VisualStyle` (the aesthetic direction). A blueprint is tagged for matching instead, with `moods` (brand feel) and `industries` (vertical fit).
+
+These are not synonyms. `Personality` is a client pick; `moods` is a property of a layout. So the two vocabularies stay separate, and a set of bridges connects them.
+
+Authors hand-write the match tags. The library derives the client-axis projections at load time — never stored in source JSON, never authored by hand:
+
+```
+Authored:                       Derived (at load):
+  moods: ['bold', 'luxury']  →  personality:  ['Bold', 'Luxury', 'Refined']
+                             →  visual_style: ['Luxurious']
+
+  industries: ['dental',     →  industry_slugs: ['dental']
+               'universal']  →  is_universal:   true
+```
+
+Consumers can query either axis. The projections always agree with the bridges because they are generated.
+
+The bridges live in `content-system/blueprints/bridges.ts`, and that file owns them. The three tables below are rendered from it at build time.
 
 ### Mood to personality
 
-Derived by `MOOD_TO_PERSONALITY` in `content-system/blueprints/bridges.ts` — never hand-authored on blueprints.
+Derived by `MOOD_TO_PERSONALITY`. Every mood has at least one Personality target.
 
-| Mood | Personality projection |
-|---|---|
-| `bold` | Bold |
-| `minimal` | Minimal |
-| `warm` | Warm |
-| `corporate` | Corporate |
-| `playful` | Playful |
-| `luxury` | Luxury · Refined |
-| `trustworthy` | Trustworthy |
-| `energetic` | Energetic |
-| `professional` | Professional |
-| `modern` | Modern |
-| `approachable` | Approachable |
+<BlueprintBridge bridge="personality" />
 
 ### Mood to visual style
 
-Derived by `MOOD_TO_VISUAL_STYLE` in `content-system/blueprints/bridges.ts`. Moods with no visual correlate (`warm`, `trustworthy`, `professional`, `approachable`) project to an empty set — explicit, not a gap.
+Derived by `MOOD_TO_VISUAL_STYLE`. A mood with no visual correlate projects to an empty set. Read that as "no visual-style constraint from this blueprint", never as a mismatch.
 
-| Mood | Visual Style projection |
-|---|---|
-| `bold` | Bold |
-| `minimal` | Minimal |
-| `warm` | — |
-| `corporate` | Classic |
-| `playful` | Playful |
-| `luxury` | Luxurious |
-| `trustworthy` | — |
-| `energetic` | Colorful |
-| `professional` | — |
-| `modern` | Modern |
-| `approachable` | — |
+<BlueprintBridge bridge="visual-style" />
 
 ### Industry tag to pack slug
 
-| Tag | Pack slug |
-|---|---|
-| `dental` | `dental` |
-| `real_estate` | `real-estate-rv-mhc` |
-| `wellness` | `small-business` (until graduated) |
-| `legal` | `small-business` (until graduated) |
-| `universal` | *universal sentinel — no pack lookup* |
+Derived by `INDUSTRY_TAG_TO_SLUG`. Tags collapse onto the industry packs that exist; a tag with no pack of its own falls back to the default pack. `universal` is a sentinel, not a pack: a universal blueprint passes every shortlist and never triggers a pack lookup (`is_universal` on the normalized entry). When Brik promotes a new industry pack, the mapping changes and a version bump ships.
+
+<BlueprintBridge bridge="industry" />
+
+## Schema
+
+The schema and its dependency-free validator live in `content-system/blueprints/schema.ts`. Three rules are easy to get wrong:
+
+- **An entry describes a layout, an interaction pattern, or both.** `layout_spec` carries the layout; `pattern_type`, `pattern_spec` and `js_snippet` carry a reusable interaction pattern. The validator rejects an entry with neither `layout_spec` nor `pattern_spec`.
+- **`is_active` means renderable, not catalogued.** The portal builds the content generator's whole key vocabulary from the active set, so an active key with no component is a key the model is offered and cannot render. `validate:blueprints` fails an active key that dispatches on neither rail.
+- **`review_cadence` is a trigger, not a note.** `validate:blueprints` fails once the declared window lapses. Drop the field if the review is not on a schedule; the gate reads its absence as a decision and its staleness as a defect.
+
+After `normalizeBlueprint()`, consumers see the authored shape plus the derived fields: `personality`, `visual_style`, `industry_slugs`, `is_universal`.
 
 ## Catalog
 
@@ -106,7 +103,7 @@ The Astro package that renders these blueprints — its exports, the dispatcher,
 
 ## Authoring
 
-Blueprint edits flow **through BDS**. Portal admin edits (if kept) are drafts — landed changes flow back through a BDS PR. Full rules in [Architecture](https://github.com/brikdesigns/brik-bds/blob/main/blueprints/ARCHITECTURE.md).
+Blueprint edits flow **through BDS**: the JSON is authored, reviewed and versioned here, and the portal seeds from it. There is no reverse sync. Portal admin edits (if kept) are drafts — landed changes flow back through a BDS PR.
 
 Pick the file first — a layout with no component belongs in the roadmap, never the library:
 
@@ -118,8 +115,14 @@ Pick the file first — a layout with no component belongs in the roadmap, never
 1. Edit the file the table names, on a task branch. Graduating a roadmap candidate **moves** it into the library — the validator rejects a key present in both.
 2. Run `npm run validate:blueprints` (also runs as part of `npm run validate`). A library entry must dispatch on a rail; a roadmap candidate must not, and must not carry `is_active`.
 3. Bump `version` on the affected blueprint(s) and the library envelope if the set changes. Update `last_reviewed` on confirmed-accurate passes — `review_cadence` is enforced, so a lapsed window fails the build.
-4. Open a PR. Bridge edits, schema changes, and data additions stay separate.
+4. Open a PR. Bridge edits, schema changes, and data additions stay separate, so a rollback stays surgical.
 5. After merge: publish the new BDS version, then bring the portal's `design_blueprints` across in **a new numbered migration**. `npx tsx scripts/generate-blueprint-seed.mts` regenerates `00114` in place, and Supabase does not re-run an applied migration — so regenerating alone changes the repo and never the database. A rename or a removal needs its own migration (`brik-client-portal/supabase/migrations/00390_rename_blueprint_keys_context_free.sql` is the worked example, from #2303). Tracked at [brik-client-portal#3952](https://github.com/brikdesigns/brik-client-portal/issues/3952).
+
+Three rules hold for every edit:
+
+- **Never hand-author a projection field.** `personality`, `visual_style`, `industry_slugs` and `is_universal` are derived. The validator fails the library if one appears in source JSON.
+- **A bridge edit is a minor version bump.** Changing a bridge silently reshuffles every client's shortlist, so treat it like a public API change.
+- **Match tags are lowercase; client-axis values are Title Case.** `moods` and `industries` on one side, `Personality` and `VisualStyle` on the other. Do not mix them.
 
 ## Related
 
@@ -127,5 +130,4 @@ Pick the file first — a layout with no component belongs in the roadmap, never
 - [Atmospheres](/docs/theming/atmospheres) — orthogonal CSS overlay layer
 - [Layout Archetypes](/docs/theming/archetypes) — site-header and site-footer pattern vocabularies
 - [Astro Package](/docs/theming/blueprints/implementation) — the Astro package, dispatcher and shipped blocks
-- [Architecture (GitHub)](https://github.com/brikdesigns/brik-bds/blob/main/blueprints/ARCHITECTURE.md)
 - [Content System](/docs/content-system) — industry packs declare blueprint affinities
