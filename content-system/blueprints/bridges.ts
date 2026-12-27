@@ -10,7 +10,7 @@ import type { Mood, IndustryTag } from './vocabularies';
  * The source of truth is still the blueprint author's `moods[]` and
  * `industries[]` picks. `personality[]`, `visualStyle[]`, and
  * `industrySlugs[]` are PROJECTIONS — derived at load time, never
- * hand-authored. See ARCHITECTURE.md for the rationale.
+ * hand-authored. See docs-site/content/docs/theming/blueprints/index.mdx for the rationale.
  *
  * Keep mappings **stable**. Changing a projection silently reshuffles
  * shortlists for every client; treat edits here as a minor version bump
