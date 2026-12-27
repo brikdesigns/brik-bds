@@ -46,18 +46,18 @@ Start from what the message is. Each message has one home.
 | The message is | Component |
 |---|---|
 | A condition on this page the reader must notice | One [`Banner`](/docs/components/banner), placed per [Banner Placement](/docs/build-standards/banner-placement) |
-| A short standing note on a page's figures | [`Banner`](/docs/components/banner) with `tone="info"` |
+| A short standing note on a page's figures | [`Banner`](/docs/components/banner) with `tone="info"`, under the same one-banner rules |
 | The state of one record or row | [`Badge`](/docs/components/badge) in the status slot, per [Status and Events](/docs/build-standards/status-and-events#which-component) |
 | The result of an action the reader just took | [`Toast`](/docs/components/toast) |
 | Nothing to show yet | [`EmptyState`](/docs/components/empty-state) |
-| A hint of three lines or fewer | [`Tooltip`](/docs/components/tooltip) on an info icon beside the label |
+| A hint of three lines or fewer | [`Tooltip`](/docs/components/tooltip) as the label's help hint |
 | Guidance on a form input | [`Field`](/docs/components/field) `helper` |
-| An explanation, a rate table, a coverage breakdown or a raw error | A system panel |
+| An explanation, a coverage breakdown or a raw error | A system panel |
 
 Three rules settle the close calls:
 
 - **Scope picks between Banner and Badge.** A message about the whole surface is a `Banner`. A message that varies per item is a `Badge` on each item.
-- **Length picks between Tooltip and system panel.** Past three lines, or once the content has rows, it is a system panel.
+- **Length picks between Tooltip and system panel.** Past three lines, or once the content has several fields, it is a system panel.
 - **A reason is a status, not a sentence.** "Stalled 30+ days" and "Site failing" are each a `Badge`. They are never joined into a description.
 
 ## System panel
@@ -65,11 +65,11 @@ Three rules settle the close calls:
 A system panel is a read-mode [`Sheet`](/docs/components/sheet) that holds system detail. It is a usage of `Sheet`, not a component.
 
 - **The reader opens it.** The trigger is a labelled [`TextLink`](/docs/components/text-link) or button beside the product component, such as "How this is calculated". A system panel never opens itself.
-- **Its content is structured.** Use [`SheetSection`](/docs/components/sheet-section), `Field` and [`Table`](/docs/components/table). A rate table is a `Table`. A raw error sits in one labelled `Field`. No paragraph dumps.
+- **Its content is structured.** Use [`SheetSection`](/docs/components/sheet-section), `FieldGrid` and `Field`. A raw error sits in one labelled `Field`. No paragraph dumps.
 - **It never holds the only copy of something to act on.** A condition the reader must act on is a `Banner` on the page. The panel may explain it.
 - **It follows the read-mode sheet rules** in [Sheet Read Mode](/docs/components/sheet-read-mode).
 
-The `Sheet` is the default home for system detail. Put it in an on-page section only when the page's whole job is that data, such as a rates page.
+The `Sheet` is the default home for system detail. Use an on-page section instead when the page's whole job is that data, or when the data needs a [`Table`](/docs/components/table), such as a rate table.
 
 ## Card anatomy
 
@@ -90,7 +90,7 @@ System output is structured before it reaches the UI. An error string, a log lin
 | A failure with a cause and a time | A status `Badge`, a timestamp, and the cause in a system panel `Field` |
 | A list of failing checks | A [`StatusList`](/docs/components/status-list), one row per check |
 | Several reasons for one record | One `Badge` per reason |
-| A command the operator can run | A code block in a system panel, never in a description |
+| A command the operator can run | A labelled `Field` in a system panel, never in a description |
 
 ## Enforcement
 
