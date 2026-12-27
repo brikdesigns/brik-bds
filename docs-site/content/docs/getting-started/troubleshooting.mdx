@@ -50,7 +50,7 @@ Most setup failures trace back to the token cascade. Each entry below names the 
 | Astro import order | `theme-client.css` is not the last stylesheet imported in the base layout, so a BDS `:root` declaration wins |
 | Token redefinition | The client theme redefines a BDS token under a different name, which nothing reads |
 
-**Fix.** Walk the four binding requirements in [the adoption contract](/docs/getting-started/adoption-contract#the-four-requirements). The [HTML attribute switchboard](/docs/getting-started/modes#html-attribute-switchboard) lists every attribute and where it goes, and [Theme overrides → What each theme overrides](/docs/theming/theme-overrides#what-each-theme-overrides) lists the token names a theme overrides.
+**Fix.** Walk the four binding requirements in [the adoption contract](/docs/getting-started/adoption-contract#the-four-requirements). The [HTML attribute switchboard](/docs/getting-started/modes#html-attribute-switchboard) lists every attribute and where it goes, and [Theme overrides → What each theme overrides](/docs/theming/client-themes/theme-overrides#what-each-theme-overrides) lists the token names a theme overrides.
 
 ## Related
 

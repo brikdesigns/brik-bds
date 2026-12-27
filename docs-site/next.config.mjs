@@ -26,6 +26,88 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // Theming pages grouped into Client Themes, Archetypes and Blueprints
+      // sections. Every rule has its `.md` twin (#2616).
+      {
+        source: '/docs/theming/theme-mode-resolution',
+        destination: '/docs/theming/client-themes/theme-mode-resolution',
+        permanent: true,
+      },
+      {
+        source: '/docs/theming/theme-mode-resolution.md',
+        destination: '/docs/theming/client-themes/theme-mode-resolution.md',
+        permanent: true,
+      },
+      {
+        source: '/docs/theming/theme-overrides',
+        destination: '/docs/theming/client-themes/theme-overrides',
+        permanent: true,
+      },
+      {
+        source: '/docs/theming/theme-overrides.md',
+        destination: '/docs/theming/client-themes/theme-overrides.md',
+        permanent: true,
+      },
+      {
+        source: '/docs/theming/scope-binding',
+        destination: '/docs/theming/client-themes/scope-binding',
+        permanent: true,
+      },
+      {
+        source: '/docs/theming/scope-binding.md',
+        destination: '/docs/theming/client-themes/scope-binding.md',
+        permanent: true,
+      },
+      {
+        source: '/docs/theming/test-brand-kits',
+        destination: '/docs/theming/client-themes/test-brand-kits',
+        permanent: true,
+      },
+      {
+        source: '/docs/theming/test-brand-kits.md',
+        destination: '/docs/theming/client-themes/test-brand-kits.md',
+        permanent: true,
+      },
+      {
+        source: '/docs/theming/layout-archetypes',
+        destination: '/docs/theming/archetypes',
+        permanent: true,
+      },
+      {
+        source: '/docs/theming/layout-archetypes.md',
+        destination: '/docs/theming/archetypes.md',
+        permanent: true,
+      },
+      {
+        source: '/docs/theming/navigation-archetypes',
+        destination: '/docs/theming/archetypes/navigation',
+        permanent: true,
+      },
+      {
+        source: '/docs/theming/navigation-archetypes.md',
+        destination: '/docs/theming/archetypes/navigation.md',
+        permanent: true,
+      },
+      {
+        source: '/docs/theming/footer-archetypes',
+        destination: '/docs/theming/archetypes/footer',
+        permanent: true,
+      },
+      {
+        source: '/docs/theming/footer-archetypes.md',
+        destination: '/docs/theming/archetypes/footer.md',
+        permanent: true,
+      },
+      {
+        source: '/docs/theming/blueprint-implementation',
+        destination: '/docs/theming/blueprints/implementation',
+        permanent: true,
+      },
+      {
+        source: '/docs/theming/blueprint-implementation.md',
+        destination: '/docs/theming/blueprints/implementation.md',
+        permanent: true,
+      },
       // The naming-conventions page moved to Build Standards (#2208). Keep the
       // old URL alive so external links (CLAUDE.md, bookmarks) don't 404.
       // MUST stay before the /docs/primitives/:slug* rule below — Next uses

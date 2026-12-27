@@ -40,16 +40,6 @@ Not every token is meant to vary per brand. Use the table to decide what to put 
 | The per-hue accent set (`--text/background/border/surface/page-accent-{hue}`) | **No** | Mirrored 1:1 from the ❖ Brik Brand Kit Figma library and Figma-sourced from the system color primitives, so `accent-purple` is the same purple in every theme. Category color, not a valence. `red` is the one exception — it aliases the brand poppy — see [The per-hue accent set](/docs/foundation/color-accent#the-per-hue-accent-set). |
 | Shadows + overlay (`--bds-shadow-sunken`..`--bds-shadow-dramatic`, `--bds-background-overlay`) | **No** | Shadows compose from the Figma `elevation` collection (#3058); not expected to vary per brand. |
 
-### Interaction-state override example
-
-```css
-:root {
-  --bds-background-brand-primary:         #2563EB;
-  --bds-background-brand-primary-hover:   #1D4ED8;   /* must set manually */
-  --bds-background-brand-primary-pressed: #1E40AF;   /* must set manually */
-}
-```
-
 ### Status token naming
 
 Canonical names are `--background/surface/text/border-positive/negative/warning` (Figma-aligned). The older `--*-status-*` names (`--background-status-error`, `--text-status-success`, etc.) are deprecated backward-compat aliases — migrate to the canonical names.
@@ -72,5 +62,5 @@ This is exactly what `.body.theme-client-sim` demonstrates in the toolbar.
 ## Related
 
 - [Client Themes](/docs/theming/client-themes) — how a client theme is generated, and the minimal `theme-{client}.css` it produces
-- [Per-Audience Scope Binding](/docs/theming/scope-binding) — re-binding the brand tokens per audience or service line
+- [Audience Scopes](/docs/theming/client-themes/scope-binding) — re-binding the brand tokens per audience or service line
 - [Primitives → Color](/docs/foundation/color) — the semantic tokens a theme overrides

@@ -1,0 +1,42 @@
+---
+title: Navigation
+description: The site-header half of the Layout Archetypes Dimension — the archetype, scroll and drawer vocabularies, with per-industry defaults.
+---
+
+The vocabulary of site-header patterns — one half of the [Layout Archetypes](/docs/theming/archetypes) Dimension, paired with but independent of [Footer Archetypes](/docs/theming/archetypes/footer). An archetype is a **layout-level decision**: which content blocks appear in the header, how they arrange, and how the bar responds to scroll. Styling is inherited from the client theme + atmosphere.
+
+Each industry pack declares its default in the `navigationIA` field. Consumer sites render the shape at build time via the BDS `<SiteHeader>` component from `@brikdesigns/bds/blueprints-astro`.
+
+import { Cards, Card } from 'fumadocs-ui/components/card';
+
+<Cards>
+  <Card title="Semantics" href="/docs/theming/archetypes/navigation/semantics" description="What each archetype is for — fit, avoid-when and conversion intent." />
+  <Card title="Drawer Patterns" href="/docs/theming/archetypes/navigation/drawer-patterns" description="How the mobile menu surfaces, independent of the desktop nav shape." />
+  <Card title="Live Pack Previews" href="/docs/theming/archetypes/navigation/pack-previews" description="Each industry pack's seeded navigationIA as a structural mock and spec table." />
+</Cards>
+
+## Vocabulary
+
+Locked enums in `content-system/vocabularies/`.
+
+| Vocabulary | Values |
+|---|---|
+| `NAV_ARCHETYPE_VALUES` | `editorial-transparent` · `utility-first` · `service-centric` · `portfolio-minimal` · `calm-flat` |
+| `SCROLL_BEHAVIOR_VALUES` | `transparent-top-frosted-past-80` · `sticky-solid` · `reveal-on-scroll` · `hide-on-scroll-down` · `always-solid` |
+| `DRAWER_PATTERN_VALUES` | `fullscreen-overlay` · `slide-left-panel` · `slide-right-panel` · `bottom-sheet` |
+
+## Decision matrix by industry
+
+| Industry | Archetype | Links | Mega-menu | Scroll | Mobile |
+|---|---|---|---|---|---|
+| **Dental** | `editorial-transparent` | 4 | Services · 4-col | `transparent-top-frosted-past-80` | `fullscreen-overlay` |
+| **Real Estate (RV / MHC)** | `utility-first` | 5 | Communities · 3-col | `sticky-solid` | `slide-left-panel` |
+| **Small Business (general)** | `editorial-transparent` | 4 | None | `reveal-on-scroll` | `fullscreen-overlay` |
+
+## Related
+
+- [Layout Archetypes](/docs/theming/archetypes) — the Dimension overview and shared resolution model
+- [Footer Archetypes](/docs/theming/archetypes/footer) — the sibling site-footer vocabulary
+- [Theming Overview](/docs/theming) — the five Theming Dimensions in context
+- [Blueprints](/docs/theming/blueprints) — section composition patterns
+- [Blueprints-Astro Package Spec](https://github.com/brikdesigns/brik-bds/blob/main/docs/BLUEPRINTS-ASTRO-PACKAGE.md) — architecture contract for the Astro render surface
