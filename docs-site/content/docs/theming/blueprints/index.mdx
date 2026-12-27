@@ -56,7 +56,7 @@ The schema and its dependency-free validator live in `content-system/blueprints/
 
 - **An entry describes a layout, an interaction pattern, or both.** `layout_spec` carries the layout; `pattern_type`, `pattern_spec` and `js_snippet` carry a reusable interaction pattern. The validator rejects an entry with neither `layout_spec` nor `pattern_spec`.
 - **`is_active` means renderable, not catalogued.** The portal builds the content generator's whole key vocabulary from the active set, so an active key with no component is a key the model is offered and cannot render. `validate:blueprints` fails an active key that dispatches on neither rail.
-- **`review_cadence` is a trigger, not a note.** `validate:blueprints` fails once the declared window lapses. Drop the field if the review is not on a schedule; the gate reads its absence as a decision and its staleness as a defect.
+- **`review_cadence` is a trigger, not a note.** `validate:blueprints` fails once the declared window lapses. The library file must declare one of `quarterly`, `biannual` or `annual`. Only the roadmap file may drop the field, and the gate reads that absence as a decision.
 
 After `normalizeBlueprint()`, consumers see the authored shape plus the derived fields: `personality`, `visual_style`, `industry_slugs`, `is_universal`.
 
@@ -120,7 +120,7 @@ Pick the file first — a layout with no component belongs in the roadmap, never
 
 Three rules hold for every edit:
 
-- **Never hand-author a projection field.** `personality`, `visual_style`, `industry_slugs` and `is_universal` are derived. The validator fails the library if one appears in source JSON.
+- **Never hand-author a projection field.** `personality`, `visual_style`, `industry_slugs` and `is_universal` are derived. `validate:blueprints` fails the library if one appears in source JSON.
 - **A bridge edit is a minor version bump.** Changing a bridge silently reshuffles every client's shortlist, so treat it like a public API change.
 - **Match tags are lowercase; client-axis values are Title Case.** `moods` and `industries` on one side, `Personality` and `VisualStyle` on the other. Do not mix them.
 
