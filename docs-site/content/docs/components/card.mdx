@@ -135,6 +135,7 @@ Moved to [Card Layouts](/docs/components/card-layouts#migrating-off-preset).
 
 - **Don't use Card for inline content blocks.** Cards imply discrete grouping; for paragraphs and section dividers, use prose + [Divider](/docs/components/divider).
 - **Don't use Card for tables.** Use a table component when rows share columns. Cards are for self-contained groupings.
+- **Don't put system content in a Card.** A caveat, a rate table, a stall reason or a raw error goes in the component [Messaging](/docs/build-standards/messaging) names, beside the card. Card anatomy never changes to fit extra text.
 - **Don't reach for the default mode when a `layout` fits.** The layouts carry locked-down anatomy that propagates consistently across screens.
 
 ## Accessibility

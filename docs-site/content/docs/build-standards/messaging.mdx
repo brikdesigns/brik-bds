@@ -1,0 +1,107 @@
+---
+title: Messaging
+description: Which component carries a message, and why system notes never go in a card, a page header or a read-mode value.
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+Messaging picks the component for a message from what the message is and how much of the screen it is about. It also keeps system content out of product components.
+
+## Product and system content
+
+Every string on a product surface is one of two kinds. Sort it before you place it.
+
+| Kind | What it is | Examples |
+|---|---|---|
+| **Product content** | What the reader came to scan: the record's own names, figures, dates and actions | A client name, a total, a due date, "View tasks" |
+| **System content** | What the system says *about* that content: how a figure was made, what state a process is in, what went wrong | "List price, not cash", "modelled, not billed", a rate table, a coverage count, a stall reason, a raw error |
+
+System content includes:
+
+- Status logic and temporary states.
+- Modelled-versus-billed explanations and attribution notes.
+- Coverage estimates and gaps.
+- Rate tables and internal calculations.
+- Stall reasons and unstructured system output.
+- Any diagnostic text the reader does not scan for.
+
+## Where system content never goes
+
+Product components hold product content only. System content never goes in:
+
+- A [`Card`](/docs/components/card) body, description or secondary text slot.
+- A [`PageHeader`](/docs/components/page-header) subtitle or metadata slot, or a [`DataSection`](/docs/components/data-section) subtitle.
+- A read-mode [`Field`](/docs/components/field) value, a list row or a table cell.
+
+A product figure and a system caveat never share one visual unit. Place the system surface beside the product component, not inside it.
+
+<Callout type="warn">
+  Never change a component's anatomy, hierarchy or visual weight to fit system content. If the text does not fit the slot, the text is in the wrong component.
+</Callout>
+
+## Which component
+
+Start from what the message is. Each message has one home.
+
+| The message is | Component |
+|---|---|
+| A condition on this page the reader must notice | One [`Banner`](/docs/components/banner), placed per [Banner Placement](/docs/build-standards/banner-placement) |
+| A short standing note on a page's figures | [`Banner`](/docs/components/banner) with `tone="info"`, under the same one-banner rules |
+| The state of one record or row | [`Badge`](/docs/components/badge) in the status slot, per [Status and Events](/docs/build-standards/status-and-events#which-component) |
+| The result of an action the reader just took | [`Toast`](/docs/components/toast) |
+| Nothing to show yet | [`EmptyState`](/docs/components/empty-state) |
+| A hint of three lines or fewer | [`Tooltip`](/docs/components/tooltip) as the label's help hint |
+| Guidance on a form input | [`Field`](/docs/components/field) `helper` |
+| An explanation, a coverage breakdown or a raw error | A system panel |
+
+Three rules settle the close calls:
+
+- **Scope picks between Banner and Badge.** A message about the whole surface is a `Banner`. A message that varies per item is a `Badge` on each item.
+- **Length picks between Tooltip and system panel.** Past three lines, or once the content has several fields, it is a system panel.
+- **A reason is a status, not a sentence.** "Stalled 30+ days" and "Site failing" are each a `Badge`. They are never joined into a description.
+
+## System panel
+
+A system panel is a read-mode [`Sheet`](/docs/components/sheet) that holds system detail. It is a usage of `Sheet`, not a component.
+
+- **The reader opens it.** The trigger is a labelled [`TextLink`](/docs/components/text-link) or button beside the product component, such as "How this is calculated". A system panel never opens itself.
+- **Its content is structured.** Use [`SheetSection`](/docs/components/sheet-section), `FieldGrid` and `Field`. A raw error sits in one labelled `Field`. No paragraph dumps.
+- **It never holds the only copy of something to act on.** A condition the reader must act on is a `Banner` on the page. The panel may explain it.
+- **It follows the read-mode sheet rules** in [Sheet Read Mode](/docs/components/sheet-read-mode).
+
+The `Sheet` is the default home for system detail. Use an on-page section instead when the page's whole job is that data, or when the data needs a [`Table`](/docs/components/table), such as a rate table.
+
+## Card anatomy
+
+A card's structure is fixed by its `layout`. Content fits the anatomy, never the reverse.
+
+- **Order.** Title, then primary value or content, then secondary supporting text, then actions.
+- **Actions.** The primary action is right-aligned.
+- **Logos and icons.** Use one only when it adds meaning. Cards side by side all carry one or none do.
+- **Width.** A card keeps the width its variant calls for. A narrow-interior card does not stretch to full width. Cards side by side share spacing and alignment.
+- **No extra content.** Do not add a slot, a paragraph or a second action row to fit more text. Extra system text moves to the component in the table above.
+
+## Unstructured output
+
+System output is structured before it reaches the UI. An error string, a log line or a generated sentence is data, so shape it first.
+
+| Raw output | Shape it as |
+|---|---|
+| A failure with a cause and a time | A status `Badge`, a timestamp, and the cause in a system panel `Field` |
+| A list of failing checks | A [`StatusList`](/docs/components/status-list), one row per check |
+| Several reasons for one record | One `Badge` per reason |
+| A command the operator can run | A labelled `Field` in a system panel, never in a description |
+
+## Enforcement
+
+> Advisory only — not CI-asserted.
+
+Messaging is review-enforced. Whether a string is product or system content is a judgement about meaning, which a lint cannot read.
+
+## Related
+
+- [Display Choice](/docs/build-standards/display-choice) — the display for the product content itself.
+- [Status and Events](/docs/build-standards/status-and-events) — the component for a state or a history.
+- [Banner Placement](/docs/build-standards/banner-placement) — where a banner sits and when a second one is wrong.
+- [Indicators](/docs/build-standards/indicators) — `Badge`, `Tag` and `Dot`.
+- [Paragraphs](/docs/build-standards/paragraphs) — body copy inside a component.
