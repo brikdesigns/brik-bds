@@ -57,9 +57,14 @@ const meta: Meta<typeof PageHeader> = {
     },
     variant: {
       control: 'select',
-      options: ['full', 'compact', 'tabs-only'],
+      options: ['full', 'compact', 'calendar', 'tabs-only'],
       description:
-        'Header shape, fixed per page. `compact` = title + actions + tabs; `tabs-only` = tabs with a visually hidden `<h1>`. Default `full`.',
+        'Header shape, fixed per page. `compact` = title + actions + tabs; `calendar` = `full` + a period row (`period`); `tabs-only` = tabs with a visually hidden `<h1>`. Default `full`.',
+    },
+    period: {
+      control: false,
+      description:
+        'Period navigation for `variant="calendar"`: `label` plus `prevHref` / `todayHref` / `nextHref` (server pages) or `onPrev` / `onToday` / `onNext`. Href wins. Per-control `*Disabled`. Ignored by other variants.',
     },
     sticky: {
       control: 'boolean',
@@ -422,6 +427,48 @@ export const VariantFull: Story = {
     await expect(within(header).getByText('Every lead, prospect and client.')).toBeInTheDocument();
     const { before, after } = await heightAcrossScroll(within(canvasElement).getByTestId('scroller'), header);
     await expect(after).toBe(before);
+  },
+};
+
+/**
+ * `full` plus a period row under the title row (above the subtitle): `[‹] [Today] [›]  December 2026`,
+ * the same nav group `CalendarToolbar` renders. Link mode, so a server page
+ * passes `?period=` URLs and no function props. The row stays when the pinned
+ * header condenses.
+ * @summary Calendar variant — title, period nav, tabs; link mode
+ */
+export const VariantCalendar: Story = {
+  tags: ['interaction-test'],
+  args: {
+    title: 'Finance',
+    subtitle: 'Revenue, spend and open invoices.',
+    variant: 'calendar',
+    sticky: true,
+    condenseOnScroll: true,
+    period: {
+      label: 'December 2026',
+      prevHref: '?period=2026-11',
+      todayHref: '?period=2026-12',
+      nextHref: '?period=2027-01',
+      todayDisabled: true,
+    },
+    tabs: sectionTabs,
+  },
+  render: (args) => (
+    <StickyFrame>
+      <PageHeader {...args} />
+    </StickyFrame>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const nav = canvas.getByRole('group', { name: 'Navigate calendar' });
+    await expect(within(nav).getByRole('link', { name: 'Previous' })).toHaveAttribute('href', '?period=2026-11');
+    await expect(within(nav).getByRole('link', { name: 'Next' })).toHaveAttribute('href', '?period=2027-01');
+    // A disabled control is a button with no href, never a navigating anchor.
+    await expect(within(nav).getByRole('button', { name: 'Today' })).toBeDisabled();
+    await expect(canvas.getByText('December 2026')).toHaveAttribute('aria-live', 'polite');
+    // The page title stays the only heading.
+    await expect(canvas.getAllByRole('heading')).toHaveLength(1);
   },
 };
 

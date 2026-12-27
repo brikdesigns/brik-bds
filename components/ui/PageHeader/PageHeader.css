@@ -100,7 +100,8 @@
 }
 
 /* ─── Variants ───────────────────────────────────────────────
-   `compact` keeps media, title, actions and tabs. Its title stays at the
+   `compact` keeps media, title, actions and tabs; `calendar` is `full` plus
+   the period row under the title row. Its title stays at the
    `size="lg"` Section-headline step above; a variant changes which slots
    render, never the title step. Size classes apply to `full` only, so
    `--size-md` / `--size-sm` never reach a compact header.
@@ -116,6 +117,31 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* ─── Period row (calendar variant) ──────────────────────────
+   Nav then label, the CalendarToolbar order. Stays when condensed. The label
+   is the heading-sm step CalendarToolbar's title uses, so a period reads the
+   same in both. Nav buttons are `md`, the size of the page actions. */
+
+.bds-page-header__period {
+  display: flex;
+  align-items: center;
+  gap: var(--bds-gap-md);
+  min-width: 0;
+}
+
+.bds-page-header__period-label {
+  font-family: var(--bds-font-family-heading);
+  font-size: var(--bds-heading-sm);
+  font-weight: var(--bds-font-weight-heading);
+  line-height: var(--bds-font-line-height-snug);
+  color: var(--bds-text-primary);
+  margin: 0;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ─── Content (title + subtitle) ─────────────────────────────── */

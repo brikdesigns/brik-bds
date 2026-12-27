@@ -1,6 +1,7 @@
 import { Children } from 'react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Button } from '../Button';
+import { CalendarNav } from './CalendarNav';
 import { renderActionSlots, type ToolbarActions } from '../ButtonGroup/actionSlots';
 import { Popover } from '../Popover';
 import { SegmentedControl, type SegmentItem } from '../SegmentedControl';
@@ -140,25 +141,15 @@ export function CalendarToolbar({
       )}
       {...props}
     >
-      <div className="bds-calendar-toolbar__nav" role="group" aria-label="Navigate calendar">
-        <Button
-          variant="secondary"
-          size={size}
-          iconPurpose="previous"
-          label={prevLabel}
-          onClick={onPrev}
-        />
-        <Button variant="secondary" size={size} onClick={onToday}>
-          {todayLabel}
-        </Button>
-        <Button
-          variant="secondary"
-          size={size}
-          iconPurpose="next"
-          label={nextLabel}
-          onClick={onNext}
-        />
-      </div>
+      <CalendarNav
+        size={size}
+        prevLabel={prevLabel}
+        todayLabel={todayLabel}
+        nextLabel={nextLabel}
+        onPrev={onPrev}
+        onToday={onToday}
+        onNext={onNext}
+      />
 
       <TitleTag className="bds-calendar-toolbar__title" aria-live="polite">
         {title}

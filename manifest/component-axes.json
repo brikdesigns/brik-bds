@@ -261,6 +261,7 @@
     "variant": [
       "full",
       "compact",
+      "calendar",
       "tabs-only"
     ]
   },

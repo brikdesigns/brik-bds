@@ -1,0 +1,10 @@
+@layer bds-components {
+/* CalendarNav — prev / Today / next group, shared by CalendarToolbar and PageHeader calendar */
+
+.bds-calendar-toolbar__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--bds-gap-xs);
+  flex-shrink: 0;
+}
+}

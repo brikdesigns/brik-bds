@@ -136,11 +136,25 @@ The step names are offset from the tokens they render. `lg` is the page-title de
 |---|---|
 | `full` (default) | Every slot |
 | `compact` | Media, a `--bds-heading-xl` title (same as `full`), actions and tabs. Breadcrumbs, subtitle and metadata are dropped, and `size` is ignored. |
+| `calendar` | `full`, plus a period row under the title row, above the subtitle: the `CalendarToolbar` prev / Today / next group, then the period label. Needs the `period` prop. |
 | `tabs-only` | Tabs only. The title stays as a visually hidden `<h1>`, so the page keeps its heading. |
 
 ```tsx
 <PageHeader title="Companies" variant="compact" actions={{ primary: <Button>New company</Button> }} tabs={<TabBar items={tabs} />} />
 <PageHeader title="Companies" variant="tabs-only" tabs={<TabBar items={tabs} />} />
+```
+
+### Calendar
+
+`variant="calendar"` adds a period row under the title: the [CalendarToolbar](/docs/components/calendar-toolbar) prev / Today / next group, then the period label. Pass `period.prevHref` / `todayHref` / `nextHref` from a server page (they win over `onPrev` / `onToday` / `onNext`); a disabled control renders as a button with no href. The label is a polite live `<p>`, never a heading. The row stays when the header is condensed.
+
+```tsx
+<PageHeader
+  title="Finance"
+  variant="calendar"
+  period={{ label: 'December 2026', prevHref: '?period=2026-11', todayHref: '?period=2026-12', nextHref: '?period=2027-01' }}
+  tabs={<TabBar items={tabs} />}
+/>
 ```
 
 ### Sticky
@@ -222,7 +236,8 @@ The canonical layout — breadcrumb + identity mark + title + actions + metadata
 | `tabs` | `ReactNode` | — |
 | `metadata` | `MetadataItem[]` | — |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'lg'` |
-| `variant` | `'full' \| 'compact' \| 'tabs-only'` | `'full'` |
+| `variant` | `'full' \| 'compact' \| 'calendar' \| 'tabs-only'` | `'full'` |
+| `period` | `PageHeaderPeriod` | — |
 | `sticky` | `boolean` | `false` |
 | `condenseOnScroll` | `boolean` | `false` |
 | `mode` | `'read' \| 'edit'` | — |
