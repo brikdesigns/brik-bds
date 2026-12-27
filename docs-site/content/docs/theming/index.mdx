@@ -44,7 +44,7 @@ Full override matrix and the minimal `theme-{client}.css` template: [Theme Overr
 
 ### Multi-brand within one client
 
-Some clients carry multiple brand colors at once — Vale Partners has three audience verticals, brikdesigns.com has service lines. Instead of inventing role-specific canonical tokens (`--background-land-primary`, etc.), the system re-binds the same canonical tokens inside `[data-audience=X]` / `[data-service=X]` scopes. Components stay scope-blind — they keep referencing `--background-brand-primary` — while the page expresses N brand colors simultaneously. Adding an audience is one CSS block; canonical never grows. Full pattern: [Per-Audience Scope Binding](/docs/theming/client-themes/scope-binding).
+Some clients carry multiple brand colors at once — Vale Partners has three audience verticals, brikdesigns.com has service lines. Instead of inventing role-specific canonical tokens (`--background-land-primary`, etc.), the system re-binds the same canonical tokens inside `[data-audience=X]` / `[data-service=X]` scopes. Components stay scope-blind — they keep referencing `--background-brand-primary` — while the page expresses N brand colors simultaneously. Adding an audience is one CSS block; canonical never grows. Full pattern: [Audience Scopes](/docs/theming/client-themes/scope-binding).
 
 ## Atmospheres Dimension
 
@@ -61,18 +61,6 @@ The locked sets of site-header and site-footer patterns Brik builds from — e.g
 Nav and footer are sibling vocabularies — paired but independent. They are orthogonal to atmosphere and blueprint: a dental client can keep the dental pack's default nav while picking a non-default atmosphere, swap the footer archetype for compliance reasons, and pull in the same section blueprints a real-estate client uses.
 
 Full vocabularies, scroll + drawer behavior options, and per-industry defaults: [Layout Archetypes](/docs/theming/archetypes). *(Footer is v0.1 — the `SiteFooter` render surface is planned for blueprints-astro v0.2.)*
-
-## Brik's built-in themes
-
-BDS ships three themes. The `ThemeProvider` component in consumer apps manages the body class and `data-theme` attribute; in Storybook the paintbrush toolbar does the same.
-
-| Theme | Body class | `<html data-theme>` | Purpose |
-|-------|------------|---------------------|---------|
-| **Brik (light)** | `theme-brand-brik` | `light` | Default brand — poppy red on white, Poppins |
-| **Brik Dark** | `theme-brand-brik` | `dark` | Brand in dark mode — poppy red on near-black |
-| **Client Sim** | `theme-brand-brik theme-client-sim` | `light` | QA tool — Georgia / Verdana / Courier New reveal `--font-family-*` token misuse before a client theme does |
-
-The eight numbered themes (`theme-1` … `theme-8`) moved to the [brik-website-themes](https://github.com/brikdesigns/brik-website-themes) repo in 2026-03. They are not part of the client project architecture and should not be referenced from consuming apps.
 
 ## How Content feeds Theming
 

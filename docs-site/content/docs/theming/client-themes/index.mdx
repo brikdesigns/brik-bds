@@ -6,12 +6,12 @@ description: The Tokens Theming Dimension — how per-client themes are built, t
 import { Callout } from 'fumadocs-ui/components/callout';
 import { Cards, Card } from 'fumadocs-ui/components/card';
 
-BDS ships 3 built-in themes. Each theme overrides a curated set of semantic color and typography tokens while leaving primitives and spacing untouched. The 8 numbered website template themes (`theme-1` through `theme-8`) have moved to the `brik/brik-website-themes` repo and are not part of the client project architecture.
+Each BDS theme overrides a curated set of semantic color and typography tokens while leaving primitives and spacing untouched. The 8 numbered website template themes (`theme-1` through `theme-8`) have moved to the `brik/brik-website-themes` repo and are not part of the client project architecture.
 
 <Cards>
-  <Card title="Theme Mode Resolution" href="/docs/theming/client-themes/theme-mode-resolution" description="How the website builder's picks resolve to a light or dark base mode." />
+  <Card title="Theme Mode" href="/docs/theming/client-themes/theme-mode-resolution" description="How the website builder's picks resolve to a light or dark base mode." />
   <Card title="Theme Overrides" href="/docs/theming/client-themes/theme-overrides" description="Which token groups a theme must, may or must not override." />
-  <Card title="Per-Audience Scope Binding" href="/docs/theming/client-themes/scope-binding" description="Several brand colors on one page, bound by audience or service scope." />
+  <Card title="Audience Scopes" href="/docs/theming/client-themes/scope-binding" description="Several brand colors on one page, bound by audience or service scope." />
   <Card title="Test Brand Kits" href="/docs/theming/client-themes/test-brand-kits" description="The complete brand-kit fixtures that website-builder test runs use." />
 </Cards>
 
@@ -32,17 +32,17 @@ Under the hood:
 - CSS selectors like `.theme-brand-brik[data-theme="dark"] { … }` override the semantic tokens for that theme.
 - Brik's theme blocks live in `tokens/theme-brand-brik.generated.css`, compiled from the Figma Brand Kit and bundled into `dist/tokens.css`; the client-sim block lives in `tokens/font-audit.css`.
 
-See [`tokens/CASCADE.md`](https://github.com/brikdesigns/brik-bds/blob/main/tokens/CASCADE.md) for the full load order.
+Import order and the CSS layers a theme lands in: [The cascade](/docs/getting-started/cascade).
 
 ## Built-in themes
 
-| Selector | Description |
-|----------|-------------|
-| `.theme-brand-brik[data-theme="light"]` (or no `data-theme`) | Brik brand — poppy red, Poppins on white |
-| `.theme-brand-brik[data-theme="dark"]` | Brik brand, dark mode — poppy red on near-black |
-| `.theme-brand-brik.theme-client-sim` | Font audit tool — Georgia / Verdana / Courier New exposes semantic font-family misuse |
+BDS ships three themes. In Storybook the paintbrush toolbar switches between them.
 
-Use the paintbrush icon in the Storybook toolbar to switch themes in real time.
+| Theme | Body class | `<html data-theme>` | Purpose |
+|-------|------------|---------------------|---------|
+| **Brik (light)** | `theme-brand-brik` | `light` (or unset) | Default brand — poppy red on white, Poppins |
+| **Brik Dark** | `theme-brand-brik` | `dark` | Brand in dark mode — poppy red on near-black |
+| **Client Sim** | `theme-brand-brik theme-client-sim` | `light` | QA tool — Georgia / Verdana / Courier New reveal `--font-family-*` token misuse before a client theme does |
 
 ## Light and dark: one base mode per client
 
@@ -55,23 +55,6 @@ Use the paintbrush icon in the Storybook toolbar to switch themes in real time.
 - When `theme_mode` is unset, the generator guesses: dark if the palette has a `black` primitive, otherwise light. That guess is often wrong, because most palettes include a black. Set the mode before you generate the theme.
 - `theme_mode` is the client's default color mode. A second mode, which gives visitors a toggle, is built only when a client asks for one.
 - Higher contrast is reserved as its own switch, not a third mode. It isn't built yet. See [`tokens/CASCADE.md` § Color-mode contract](https://github.com/brikdesigns/brik-bds/blob/main/tokens/CASCADE.md#color-mode-contract).
-
-## Token cascade
-
-The full cascade order in a consuming project's `globals.css` (order matters):
-
-```css
-/* 1. Generated tokens (light + dark) plus Brik defaults */
-@import '@brikdesigns/bds/tokens.css';
-
-/* 2. Client brand overrides */
-@import './styles/theme-{client}.css';
-
-/* 3. Component CSS bundle */
-@import '@brikdesigns/bds/styles.css';
-```
-
-`tokens.css` bundles figma-tokens + figma-tokens-dark + figma-dark-corrections + theme-brand-brik + animations + motion-classes. Style Dictionary regenerates the figma layer; never edit those files manually. `gap-fills.css` (also bundled) holds interaction states, status tokens, and other semantics not yet promoted to Figma.
 
 ## Adding a custom client brand
 
@@ -110,4 +93,4 @@ No `.body.theme-{name}` class needed — the `:root` block wins via cascade orde
 - [Atmospheres](/docs/theming/atmospheres) — the Atmospheres Dimension (CSS decoration overlays)
 - [Primitives → Color](/docs/foundation/color) — the semantic tokens this layer overrides
 - [Theme Overrides](/docs/theming/client-themes/theme-overrides) — which tokens a theme overrides, and the overridability matrix
-- [Per-Audience Scope Binding](/docs/theming/client-themes/scope-binding) — several brand colors on one page
+- [Audience Scopes](/docs/theming/client-themes/scope-binding) — several brand colors on one page
