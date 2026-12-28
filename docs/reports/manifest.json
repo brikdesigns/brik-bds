@@ -2,7 +2,7 @@
   "schema": 1,
   "generated_by": "brikdesigns/brik-llm:scripts/reports/report-meta.py",
   "contract": "docs/reports/README.md#metadata-contract",
-  "count": 27,
+  "count": 28,
   "reports": [
     {
       "path": "docs/reports/2026-09-26-foundations-disconnect-assessment.html",
@@ -408,6 +408,26 @@
         "brik-bds#3320",
         "brik-bds#1984",
         "digest:brik-llm#6216"
+      ]
+    },
+    {
+      "path": "docs/reports/single-source-docs-inventory.html",
+      "title": "Single-Source Docs Inventory and Plan",
+      "status": "active",
+      "type": "plan",
+      "themes": [
+        "design-system",
+        "documentation"
+      ],
+      "subject": "bds",
+      "owner": "nstaner",
+      "generated": "2026-12-27",
+      "supersedes": "none",
+      "cadence": "once",
+      "source": "manual",
+      "followups": [
+        "brikdesigns/brik-bds#3802",
+        "brikdesigns/brik-bds#3797"
       ]
     },
     {

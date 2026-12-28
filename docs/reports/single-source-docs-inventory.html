@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- report-meta: contract in docs/reports/README.md (ADR-046) -->
+<meta name="report-status" content="active">
+<meta name="report-type" content="plan">
+<meta name="report-themes" content="design-system,documentation">
+<meta name="report-subject" content="bds">
+<meta name="report-owner" content="nstaner">
+<meta name="report-generated" content="2026-12-27">
+<meta name="report-supersedes" content="none">
+<meta name="report-cadence" content="once">
+<meta name="report-source" content="manual">
+<meta name="report-follow-up" content="brikdesigns/brik-bds#3802">
+<meta name="report-follow-up" content="brikdesigns/brik-bds#3797">
+<!-- /report-meta -->
+<title>Single-Source Docs Inventory and Plan</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font: 15px/1.55 -apple-system, "Segoe UI", sans-serif; max-width: 72rem; margin: 2rem auto; padding: 0 1rem; color: #222; background: #fff; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.2rem; margin-top: 2.25rem; border-bottom: 1px solid #ddd; padding-bottom: .25rem; }
+  h3 { font-size: 1.02rem; margin-top: 1.5rem; }
+  table { border-collapse: collapse; width: 100%; margin: .75rem 0; font-size: 14px; }
+  th, td { border: 1px solid #ccc; padding: .35rem .5rem; text-align: left; vertical-align: top; }
+  th { background: #f4f4f4; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: .92em; background: #f3f3f3; padding: 0 .2em; overflow-wrap: anywhere; }
+  pre { background: #f3f3f3; padding: .6rem .8rem; overflow-x: auto; font-size: 13px; }
+  pre code { background: none; padding: 0; }
+  .answer { background: #eef6ff; border-left: 4px solid #2b6cb0; padding: .75rem 1rem; margin: 1rem 0; }
+  .quote { background: #fff4e5; border-left: 4px solid #dd6b20; padding: .5rem 1rem; margin: .75rem 0; }
+  .note { color: #555; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<h1>Single-Source Docs Inventory and Plan — 2026-12-27</h1>
+<p>Code read: brik-bds <code>main</code> @ <code>bd2e9f7c</code>, brik-llm <code>main</code> @ <code>800d6d4b</code>, and brik-client-portal <code>staging</code> @ <code>5c4e253d</code> (prose tables only). Paths starting <code>L/</code> are in brik-llm; all other paths are in brik-bds. This report is the plan for <a href="https://github.com/brikdesigns/brik-bds/issues/3802">brik-bds#3802</a>. It changes no docs page. The decisions are recorded in <a href="https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-052-one-owner-per-documented-fact.md">ADR-052</a>.</p>
+
+<div class="quote">
+<p>OPERATOR SAID 2026-12-27 (claude-vscode chat, brik-bds, <code>f3ca4317-d6bd-4150-94cc-99395f7e21e7.jsonl:992</code>): "The above proposal is approved. Let's fold "ARCHITECTURE.md" details into our docs and delete. This also reveals a much deeper problem involving scattered logic across our codebase and docs. We'll need to work to surgically update other logic in our design system docs. To avoid added scope, we can handoff a planning session to address this gap across other design system topics to streamline and single source logic (https://design.brikdesigns.com/docs/getting-started). Will the above single-source logic scale to support docs and logic across other repos. This is a critical find so let's use Fable to best determine next steps."</p>
+</div>
+
+<div class="answer">
+<p><strong>Verdict: the rule scales, and the problem is smaller than it looked.</strong> Confidence: high on the counts, medium on the sizes of the follow-up work.</p>
+<ol>
+<li><strong>172 of 640 tables are held in more than one place.</strong> 114 of those 172 are component prop tables that a required check already compares to the code on every PR, with 0 drift today. <strong>58 have no check.</strong> Those 58 are the work.</li>
+<li><strong>The rule needs one refinement.</strong> "Docs never hand-copy data" meets an existing standard that keeps short, hand-picked prop tables and verifies them. ADR-052 § 2 allows a hand table only when a required check compares it to its owner. This is the agent's call and the operator can overrule it (section 4).</li>
+<li><strong>One build has to come first.</strong> A table rendered by a shared docs component shows on the site but reaches an agent as a raw tag. Until that is fixed, replacing a hand table with a rendered one would take the data away from brik-rag (section 5).</li>
+<li><strong>Other repos: the ownership half of the rule holds everywhere.</strong> The "render it from code" half holds only where the docs site can import the code. Portal and brik-llm docs are nearly clean already: 2 of 415 and 0 of 232 tables repeat (section 7).</li>
+<li><strong>Nine sized pieces of work follow</strong>, six in brik-bds and three in brik-llm. The first to build is the shared-component render fix (section 8).</li>
+</ol>
+</div>
+
+<h2>1. What was counted, and how</h2>
+
+<p>A <strong>fact</strong> here is one markdown table with two or more body rows. A table is <strong>held twice</strong> when either of these is true:</p>
+<ul>
+<li><strong>In code.</strong> Its first column lists the members of a set that code owns: an exported array, object, union or enum in <code>content-system/**/*.ts</code>, a <code>*Props</code> type in <code>components/ui/**/*.tsx</code>, or the custom properties in <code>tokens/*.css</code> and <code>components/ui/**/*.css</code>.</li>
+<li><strong>Same rows elsewhere.</strong> Another file has a table with the same rows (key and second cell).</li>
+</ul>
+
+<p>The command, run at <code>bd2e9f7c</code>:</p>
+<pre><code>python3 scripts/audit/single-source-inventory.py --ref origin/main            # the table in section 2
+python3 scripts/audit/single-source-inventory.py --ref origin/main --code     # each table with its code owner
+python3 scripts/audit/single-source-inventory.py --ref origin/main --pairs    # each same-rows pair
+python3 scripts/audit/single-source-inventory.py --ref origin/main --unchecked [SECTION]   # the tables with no check; exit 0 only when there are none</code></pre>
+
+<h3>Control: could the instrument have found the known duplicate?</h3>
+<p>Yes. Before PR #3801, <code>blueprints/ARCHITECTURE.md</code> and the Blueprints docs page held the same two tables.</p>
+<pre><code>python3 scripts/audit/single-source-inventory.py --ref 468b4bb7 --pair-control \
+  blueprints/ARCHITECTURE.md docs-site/content/docs/theming/blueprints/index.mdx
+# exit 0 — DUPLICATE same-rows  :49 &lt;-&gt; :24  (10 rows)   and   :67 &lt;-&gt; :42  (7 rows)
+
+python3 scripts/audit/single-source-inventory.py --ref origin/main --pair-control \
+  blueprints/ARCHITECTURE.md docs-site/content/docs/theming/blueprints/index.mdx
+# exit 1 — NO DUPLICATE (blueprints/ARCHITECTURE.md is no longer in the tree)</code></pre>
+<p class="note">Only a pair with the same rows counts as found. A misspelt path exits 2 with "check the spelling", so a typo cannot pass as a clean result.</p>
+
+<h3>What the count does not see</h3>
+<p>The count is a floor, not a ceiling. It does not measure:</p>
+<ul>
+<li><strong>Prose that restates a rule.</strong> Only tables are compared. Section 6 covers standalone files by hand.</li>
+<li><strong>Data typed into a component's props.</strong> The foundation pages pass colour lists inline to <code>ColorGrid</code> (11 uses) and <code>PaletteGrid</code> (9 uses).</li>
+<li><strong>Token tables keyed by a label</strong> rather than by the <code>--name</code>.</li>
+</ul>
+<p>Two kinds of match are listed but left out of the count. Tables that share only a key column say different things about the same keys. The 40 template tables hold identical rows that one page layout repeats on purpose, such as each blueprint page's <code>Content</code> and <code>Axes</code>; they are counted in their own column and are piece 4 of the work.</p>
+
+<h2>2. The inventory</h2>
+
+<table>
+<tr><th>Section</th><th class="n">Files</th><th class="n">Tables</th><th class="n">Held twice</th><th class="n">Checked</th><th class="n">No check</th><th class="n">In code</th><th class="n">Values copied</th><th class="n">Same rows elsewhere</th><th class="n">Template (not counted)</th></tr>
+<tr><td>Docs: components</td><td class="n">151</td><td class="n">264</td><td class="n">134 of 264</td><td class="n">114</td><td class="n"><strong>20</strong></td><td class="n">131</td><td class="n">18</td><td class="n">5</td><td class="n">0</td></tr>
+<tr><td>Docs: foundation</td><td class="n">24</td><td class="n">59</td><td class="n">12 of 59</td><td class="n">0</td><td class="n"><strong>12</strong></td><td class="n">12</td><td class="n">5</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>Docs: build-standards</td><td class="n">37</td><td class="n">73</td><td class="n">5 of 73</td><td class="n">0</td><td class="n"><strong>5</strong></td><td class="n">2</td><td class="n">2</td><td class="n">3</td><td class="n">0</td></tr>
+<tr><td>Docs: motion</td><td class="n">13</td><td class="n">20</td><td class="n">3 of 20</td><td class="n">0</td><td class="n"><strong>3</strong></td><td class="n">3</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>Docs: content-system</td><td class="n">27</td><td class="n">27</td><td class="n">2 of 27</td><td class="n">0</td><td class="n"><strong>2</strong></td><td class="n">2</td><td class="n">0</td><td class="n">0</td><td class="n">11</td></tr>
+<tr><td>Docs: theming</td><td class="n">44</td><td class="n">49</td><td class="n">2 of 49</td><td class="n">0</td><td class="n"><strong>2</strong></td><td class="n">2</td><td class="n">1</td><td class="n">0</td><td class="n">29</td></tr>
+<tr><td>Docs: getting-started</td><td class="n">17</td><td class="n">18</td><td class="n">1 of 18</td><td class="n">0</td><td class="n"><strong>1</strong></td><td class="n">0</td><td class="n">0</td><td class="n">1</td><td class="n">0</td></tr>
+<tr><td>Docs: patterns</td><td class="n">4</td><td class="n">8</td><td class="n">0 of 8</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>Docs: root page</td><td class="n">1</td><td class="n">1</td><td class="n">0 of 1</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>Storybook MDX</td><td class="n">149</td><td class="n">37</td><td class="n">11 of 37</td><td class="n">0</td><td class="n"><strong>11</strong></td><td class="n">8</td><td class="n">5</td><td class="n">5</td><td class="n">0</td></tr>
+<tr><td>Standalone markdown</td><td class="n">17</td><td class="n">52</td><td class="n">2 of 52</td><td class="n">0</td><td class="n"><strong>2</strong></td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">0</td></tr>
+<tr><td><code>.claude</code> standards and references</td><td class="n">16</td><td class="n">32</td><td class="n">0 of 32</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><th>Total</th><th class="n">500</th><th class="n">640</th><th class="n">172 of 640</th><th class="n">114</th><th class="n">58</th><th class="n">161</th><th class="n">32</th><th class="n">15</th><th class="n">40</th></tr>
+</table>
+<p class="note">"In code" and "Same rows elsewhere" can both be true of one table, so those two columns do not add up to "Held twice". "Values copied" counts tables that repeat a value from code, not only a name. ADRs (55 files, 141 tables) are read but never counted: an ADR is a dated record and is allowed to quote. The script read 360 code-owned sets, 677 token names and 405 component CSS names.</p>
+
+<h2>3. The 58 tables with no check</h2>
+
+<h3>Components — 31 (20 on the docs site, 11 in Storybook)</h3>
+<table>
+<tr><th>Kind</th><th>Tables</th></tr>
+<tr><td>A value list for one prop, copied from a type (10)</td><td><code>avatar.mdx:59</code> (<code>AvatarSize</code>), <code>:78</code> (<code>AvatarStatus</code>) · <code>divider.mdx:50</code> (<code>DividerSpacing</code>) · <code>meter.mdx:40</code> (<code>MeterTone</code>), <code>:51</code> (<code>MeterSize</code>) · <code>modal.mdx:47</code> (<code>ModalSize</code>) · <code>page-header.mdx:135</code> (<code>PageHeaderVariant</code>) · Storybook <code>Button.mdx:31</code> (<code>ButtonVariant</code>), <code>PageHeader.mdx:96</code> (<code>PageHeaderVariant</code>), <code>StatusList.mdx:13</code> (<code>StatusListStatus</code>)</td></tr>
+<tr><td>A prop table with no marker (1)</td><td><code>dialog.mdx:43</code> (<code>DialogProps</code>, the Migration table)</td></tr>
+<tr><td>A list copied from an exported constant (4)</td><td><code>button-icons.mdx:10</code> (<code>BUTTON_ICON_PURPOSES</code>, 8 values), <code>:50</code> (<code>BUTTON_ICON_ONLY_PURPOSES</code>, 10) · <code>icons-styling.mdx:31</code> (<code>PHOSPHOR_WEIGHT_TOKEN</code>, 5) · <code>service-tag.mdx:64</code> (<code>SERVICE_LINES</code>)</td></tr>
+<tr><td>A table of custom property names from the component's CSS or the token files (10)</td><td>Storybook "CSS Override API": <code>AmbientField.mdx:69</code>, <code>Button.mdx:98</code>, <code>MediaBand.mdx:54</code>, <code>PageHeader.mdx:143</code>, <code>Texture.mdx:35</code> · docs: <code>ambient-field.mdx:117</code>, <code>media-band.mdx:107</code>, <code>button-sub-components.mdx:83</code>, <code>breadcrumb-switching.mdx:95</code>, <code>icons-styling.mdx:62</code>. The AmbientField and MediaBand tables are also the same on both surfaces.</td></tr>
+<tr><td>The same guidance table on the docs site and in Storybook (6, three pairs)</td><td><code>ambient-field.mdx:57</code> and Storybook <code>AmbientField.mdx:55</code> · <code>calendar-toolbar.mdx:63</code> and <code>CalendarToolbar.mdx:47</code> · <code>media-band.mdx:49</code> and <code>MediaBand.mdx:37</code></td></tr>
+</table>
+
+<h3>Foundation — 12</h3>
+<p>Token value tables and mode vocabularies: <code>border.mdx:33</code> (<code>RADIUS_MODE_VALUES</code>), <code>:73</code> · <code>brand-state-pairs.mdx:14</code> · <code>elevation.mdx:33</code> (<code>ELEVATION_MODE_VALUES</code>) · <code>interaction-states.mdx:12</code> · <code>motion.mdx:25</code> (6 values copied), <code>:38</code> · <code>size.mdx:63</code> (7), <code>:111</code> · <code>stacking.mdx:22</code> (10) · <code>typography.mdx:55</code>, <code>:142</code> (7).</p>
+
+<h3>Build-standards, motion and getting-started — 9</h3>
+<ul>
+<li><code>build-standards/blueprint-coverage.mdx:52</code> copies 7 weights from <code>SHORTLIST_WEIGHTS</code> in <code>resolver.ts</code>.</li>
+<li><code>build-standards/content-width-roles.mdx:14</code> copies 8 token values.</li>
+<li><code>build-standards/page-archetypes/collection.mdx:100</code> and <code>page-archetypes/index.mdx:64</code> hold the same state-shell table.</li>
+<li><code>build-standards/blueprint-axes.mdx:39</code>, <code>getting-started/modes.mdx:14</code> and <code>tokens/CASCADE.md:104</code> hold the same expression-modes table.</li>
+<li><code>motion/vocabulary.mdx:18</code> (<code>ANIMATION_TIER_VALUES</code>), <code>:69</code> and <code>:112</code> (<code>IMAGE_MOOD_VALUES</code>).</li>
+</ul>
+
+<h3>Theming and content-system — 4, plus 40 template tables</h3>
+<ul>
+<li><code>theming/atmospheres.mdx:32</code> (<code>ATMOSPHERE_MANIFEST</code>) · <code>theming/client-themes/test-brand-kits.mdx:10</code> (<code>MOOD_TO_PERSONALITY</code>, 3 values copied).</li>
+<li><code>content-system/industries/index.mdx:18</code> (<code>industryPacks</code>) · <code>content-system/vocabularies/color-primitive-tier.mdx:14</code> (<code>COLOR_PRIMITIVE_TIERS</code>).</li>
+<li>Not in the count: 29 theming and 11 content-system tables that repeat a page template. Each blueprint page's <code>Content</code> table lists field names that live in <code>content-system/blueprints/schema.ts</code>. They are one fix, not 40.</li>
+</ul>
+
+<h3>Standalone markdown — 2</h3>
+<p><code>tokens/CASCADE.md:104</code> (the expression-modes table above) and <code>:198</code> (10 hand-written token names with values).</p>
+
+<h2>4. The rule, and the one call the operator may want to overrule</h2>
+
+<p>ADR-052 § 1 records the approved rule: code owns data, one docs page owns the model and its rules, and one standalone file owns a procedure.</p>
+
+<p><strong>The conflict.</strong> The approved rule says docs never hand-copy data. An existing standard says the opposite for prop tables: <code>scripts/lint-component-props.mjs:11-14</code> and <code>.claude/standards/fumadocs-content.md:170</code> call the docs-site prop tables "curated summaries" on purpose, a chosen subset of props, with the full list in Storybook. A required check then verifies each one.</p>
+<pre><code>node scripts/lint-component-props.mjs
+# lint-component-props: clean — 139 marked table(s) verified against source, 0 drift</code></pre>
+
+<p><strong>The call (ADR-052 § 2, agent-decided, revisable).</strong> A docs page shows code-owned data in one of three ways:</p>
+<table>
+<tr><th>Way</th><th>When</th><th>What keeps it true</th></tr>
+<tr><td><strong>Render</strong></td><td>The page shows the whole set.</td><td>The page imports the data. There is no copy.</td></tr>
+<tr><td><strong>Checked copy</strong></td><td>The page shows a hand-picked part of the set.</td><td>A required check compares the hand table to its owner on every PR.</td></tr>
+<tr><td><strong>Link</strong></td><td>The docs site cannot import the owner.</td><td>The page links to the owner and states no values.</td></tr>
+</table>
+<p>A hand table with no check is a defect. To overrule this and require every table to be rendered, reply "render all prop tables". That adds 139 tables to the work and removes the hand-picked summaries.</p>
+
+<h3>Checks that already hold part of the rule</h3>
+<table>
+<tr><th>Check (all in the required <code>docs-gate</code>)</th><th>What it compares</th><th>What it leaves open</th></tr>
+<tr><td><code>scripts/lint-component-props.mjs</code></td><td>Each prop in a marked table: it exists, its type and default match the source.</td><td>Tables with no marker. Value-list tables for one prop.</td></tr>
+<tr><td><code>scripts/bcs-vocab-check.mjs</code></td><td>Cells in a column headed with one of seven vocabulary names are members of that vocabulary.</td><td>Other vocabularies. Values beside the name.</td></tr>
+<tr><td><code>scripts/lint-mdx-tokens.mjs</code></td><td>Every token name in a page exists.</td><td>The value printed next to the name.</td></tr>
+</table>
+
+<h2>5. Gap 1 — how a rendered table reaches an agent</h2>
+
+<p><strong>Finding.</strong> The docs site serves each page a second time as plain Markdown for agents (the "twin"). <code>docs-site/lib/render-data-components.ts</code> turns a component into a table in that twin only when the page defines the component itself. A shared component stays a raw tag.</p>
+<table>
+<tr><th>Page (live twin)</th><th>Component</th><th>What an agent gets</th></tr>
+<tr><td><code>design.brikdesigns.com/docs/theming/blueprints.md</code></td><td>Shared: <code>BlueprintBridge</code></td><td>The raw tag <code>&lt;BlueprintBridge bridge="personality" /&gt;</code></td></tr>
+<tr><td><code>design.brikdesigns.com/docs/content-system/vocabularies/visual-style.md</code> (control)</td><td>Defined on the page</td><td>A real table</td></tr>
+<tr><td><code>design.brikdesigns.com/docs/foundation/color.md</code></td><td>Shared: <code>ColorGrid</code></td><td>The raw tag with its inline list</td></tr>
+</table>
+
+<p>brik-rag has the same blind spot, one step later:</p>
+<table>
+<tr><th>brik-rag loader</th><th>Reads</th><th>Form</th></tr>
+<tr><td><code>L/scripts/rag/corpora/fumadocs.py</code> (<code>bds-docs</code>)</td><td>Every docs-site section that has no loader of its own</td><td>The twin, but only for a page that defines its own component (<code>:130</code>, <code>:305</code>). Raw MDX otherwise.</td></tr>
+<tr><td><code>L/scripts/rag/corpora/canon_theming.py</code></td><td><code>theming/</code></td><td>Raw MDX (<code>:137</code>)</td></tr>
+<tr><td><code>L/scripts/rag/corpora/canon_build_standards.py</code></td><td><code>build-standards/</code></td><td>Raw MDX (<code>:129</code>)</td></tr>
+<tr><td><code>L/scripts/rag/corpora/canon_tokens.py</code></td><td><code>foundation/</code>, top level only (<code>:90</code>)</td><td>Raw MDX (<code>:111</code>)</td></tr>
+<tr><td><code>L/scripts/rag/corpora/canon_components.py</code></td><td>Storybook MDX in <code>components/ui/</code></td><td>Raw MDX, with the props block expanded from source (<code>:249</code>)</td></tr>
+</table>
+<p class="note">Component facts therefore enter brik-rag from two surfaces: Storybook MDX and the docs-site component pages.</p>
+
+<p><strong>Decision (ADR-052 § 3, agent-decided, Proposed until built).</strong> The rendered twin is the one form an agent reads. The twin renders every registered shared data component. Every loader reads the twin for a page that uses one, and falls back to the raw file when the fetch fails. So one render feeds the reader, the twin, <code>llms-full.txt</code> and brik-rag. <strong>This is why the shared-component fix is built first:</strong> without it, each hand table replaced by a rendered one disappears from what agents read.</p>
+
+<h2>6. Gap 2 — how a docs move or delete stays in step with brik-rag</h2>
+
+<p><strong>Finding.</strong> A loader that globs its folder follows a move by itself. Three things do not:</p>
+<ul>
+<li><code>L/scripts/rag/corpora/canon_tokens.py:90</code> reads only the top level of <code>foundation/</code>. A page moved into a subfolder drops out silently.</li>
+<li><code>L/scripts/rag/audit-uncovered-canon.py</code> watches three brik-bds areas (<code>bds-adr</code> <code>:176</code>, <code>bds-skills</code> <code>:224</code>, <code>bds-compliance</code> <code>:263</code>). None covers <code>docs-site/content/docs/</code>, so a new section with no loader is not reported.</li>
+<li><code>L/scripts/rag/corpora/linked_docs.py:546-574</code> lists five brik-bds standalone files by hand. The index still serves the deleted <code>blueprints/ARCHITECTURE.md</code> (8 chunks) hours after PR #3801; the weekly re-ingest removes it.</li>
+</ul>
+
+<p><strong>Decision (ADR-052 § 4, agent-decided, Proposed until built).</strong> Every loader finds its pages by recursive glob, a file search that also looks inside subfolders. The coverage audit gains a docs-site scope. The weekly re-ingest removes from the index what moved or was deleted, so a docs move needs no paired brik-llm PR, and up to seven days of stale index is accepted. A hand-listed standalone file is taken off the list in the same piece of work that folds it.</p>
+
+<h3>Standalone markdown that shares a topic with a docs page</h3>
+<p>No standalone file is a word-for-word copy today. Six share a topic with a docs page in reworded form. The "shared identifiers" column was counted by hand this session, not by a committed command, so it ranks the files and proves nothing more. The fold issue re-reads each pair before it changes anything.</p>
+<table>
+<tr><th>Standalone file</th><th>Nearest docs page</th><th class="n">Shared identifiers</th><th>Proposed</th></tr>
+<tr><td><code>tokens/CASCADE.md</code></td><td><code>getting-started/modes.mdx</code>, <code>getting-started/cascade.mdx</code></td><td class="n">30, 23</td><td>Fold and delete. It also holds a same-rows table.</td></tr>
+<tr><td><code>docs/BLUEPRINTS-ASTRO-PACKAGE.md</code></td><td><code>theming/blueprints/implementation.mdx</code></td><td class="n">20</td><td>Decide: fold, or keep as the procedure and link.</td></tr>
+<tr><td><code>content-system/compliance/healthcare-ada.md</code></td><td><code>content-system/compliance/healthcare-ada.mdx</code></td><td class="n">20</td><td>Keep the file: it ships in the npm package. The page links and stops restating.</td></tr>
+<tr><td><code>content-system/README.md</code></td><td><code>content-system/index.mdx</code></td><td class="n">13</td><td>Decide.</td></tr>
+<tr><td><code>docs/SLOT-ALLOWLIST.md</code></td><td><code>build-standards/slot-vocabulary.mdx</code></td><td class="n">10</td><td>Decide.</td></tr>
+<tr><td><code>docs/LAYOUT-CONTEXTS.md</code></td><td><code>build-standards/headings.mdx</code></td><td class="n">10</td><td>Decide.</td></tr>
+</table>
+<p class="note">The other 11 of the 17 standalone files are procedures or package readmes (<code>docs/RELEASE.md</code>, <code>docs/TOKEN-PR-CHECKLIST.md</code>, <code>tests/visual/README.md</code> and so on). They stay where they are.</p>
+
+<h2>7. Does the rule scale to other repos?</h2>
+
+<div class="answer">
+<p><strong>Partly, and that is enough.</strong> "Each fact has one owner" holds in every repo. "Render it from code" holds only where the docs site can import the owning code. Where it cannot, the page links to the owner and states no values.</p>
+</div>
+
+<table>
+<tr><th>Docs site</th><th>Can import (render)</th><th>Cannot import (link)</th><th class="n">Prose tables that repeat today</th></tr>
+<tr><td>brik-bds <code>docs-site/</code></td><td>The design system's TypeScript and token files</td><td>—</td><td class="n">15 of 640 (section 2)</td></tr>
+<tr><td>brik-client-portal <code>content/docs/</code></td><td>The portal's own TypeScript</td><td>Database schema, provider state, another repo's data</td><td class="n">2 of 415 (one pair)</td></tr>
+<tr><td>brik-llm <code>ops-docs/</code></td><td>JSON and YAML registries</td><td>Python and shell logic, another repo's data</td><td class="n">0 of 232</td></tr>
+</table>
+<pre><code># brik-client-portal at 5c4e253d: total 2 of 415
+python3 scripts/audit/single-source-inventory.py --repo ../../product/brik-client-portal --ref origin/staging \
+  --prose-only content/docs/ .claude/references/ .claude/standards/ docs/
+# brik-llm at 800d6d4b: total 0 of 232
+python3 scripts/audit/single-source-inventory.py --repo ../brik-llm --ref origin/main \
+  --prose-only ops-docs/content/docs/ .claude/references/ .claude/standards/</code></pre>
+<p class="note">The portal and brik-llm numbers compare docs, references and standards tables with each other only. No code was compared there, so they are a floor. The one portal pair is <code>.claude/references/routes.md:337</code> and <code>content/docs/api-routes.mdx:40</code>, a reference that repeats a docs page; it belongs to the open doc-versus-reference work in brik-llm#6440.</p>
+
+<p><strong>Decision (ADR-052 § 5, agent-decided).</strong> It builds on brik-llm <code>documentation-standards.md</code> § Doc vs reference. A copy that has to be readable in place is a generated file with a drift check. Another repo's data comes only through a published package. No separate inventory of portal or brik-llm docs is planned, because the probe found almost nothing to fold.</p>
+
+<h2>8. The work, sized</h2>
+
+<p>Each piece will be filed as a sub-issue of <a href="https://github.com/brikdesigns/brik-bds/issues/3802">brik-bds#3802</a> once this report merges. A comment there names the issue numbers. Sizes use the ladder: XS up to 2 hours, S 3 to 6, M 7 to 21.</p>
+
+<table>
+<tr><th>#</th><th>Work</th><th>Repo</th><th>Size</th><th>Waits on</th></tr>
+<tr><td>1</td><td><strong>Render shared data components into the Markdown twin.</strong> Also writes the three-way rule into <code>fumadocs-content.md</code>. <strong>Build this first.</strong></td><td>brik-bds</td><td>M</td><td>—</td></tr>
+<tr><td>2</td><td>Give the 31 unchecked component tables a check, a render or a link.</td><td>brik-bds</td><td>M</td><td>—</td></tr>
+<tr><td>3</td><td>Render the 12 foundation tables and the inline colour lists from the token files.</td><td>brik-bds</td><td>M</td><td>1</td></tr>
+<tr><td>4</td><td>Render the theming and content-system tables from code, the 40 template tables included.</td><td>brik-bds</td><td>M</td><td>1</td></tr>
+<tr><td>5</td><td>Clear the 9 build-standards, motion and getting-started tables.</td><td>brik-bds</td><td>S</td><td>1</td></tr>
+<tr><td>6</td><td>Fold <code>tokens/CASCADE.md</code> and settle the five other same-topic standalone files.</td><td>brik-bds</td><td>M</td><td>—</td></tr>
+<tr><td>7</td><td>Have the brik-rag loaders read the rendered twin.</td><td>brik-llm</td><td>S</td><td>1</td></tr>
+<tr><td>8</td><td>Make every loader glob recursively and add a docs-site scope to the coverage audit.</td><td>brik-llm</td><td>S</td><td>—</td></tr>
+<tr><td>9</td><td>Write the cross-repo scope of the rule into <code>documentation-standards.md</code>.</td><td>brik-llm</td><td>XS</td><td>—</td></tr>
+</table>
+
+<p><strong>Why number 1 goes first.</strong> Pieces 3, 4, 5 and 7 all replace hand tables with rendered ones. Until a rendered table reaches the twin, each of those would take data away from agents. Pieces 2, 6, 8 and 9 do not depend on it and can run beside it.</p>
+
+<p><strong>Already tracked elsewhere, not repeated here.</strong> brik-bds#3799 corrects false statements in the theming docs and adds an Expression Modes page. brik-llm#6440 moves 24 references into docs sites.</p>
+
+</body>
+</html>
