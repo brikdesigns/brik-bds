@@ -110,7 +110,7 @@ const DEFAULT_MODES = {
   // modes, so the pin is value-neutral today. It stays because the collection
   // still HAS three modes: re-introduce a mode-varying rung and this line is
   // what keeps the emitted sheet single-valued instead of silently picking one.
-  // See tokens/CASCADE.md § Breakpoint.
+  // See docs-site/content/docs/foundation/size-breakpoints.mdx § Breakpoint is not a mode.
   breakpoint: 'default',
   'border-width': 'default',
   typography: 'default',

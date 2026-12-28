@@ -61,7 +61,7 @@ class Surfaces(unittest.TestCase):
     def test_each_surface_is_named(self):
         self.assertEqual(inv.surface_of(DOCS + "theming/blueprints/index.mdx"), "docs:theming")
         self.assertEqual(inv.surface_of("components/ui/Button/Button.mdx"), "storybook")
-        self.assertEqual(inv.surface_of("tokens/CASCADE.md"), "standalone")
+        self.assertEqual(inv.surface_of("docs/RELEASE.md"), "standalone")
         self.assertEqual(inv.surface_of("docs/adrs/ADR-051-x.md"), "adr")
         self.assertEqual(inv.surface_of(".claude/standards/component-build.md"), "claude")
 

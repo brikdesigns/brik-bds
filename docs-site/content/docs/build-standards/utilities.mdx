@@ -67,6 +67,23 @@ BDS sources tokens from two logical [Libraries](/docs/getting-started/figma-libr
   **Never call the Figma Variables REST API.** It's Enterprise-tier and not on Brik's plan. The relay + Tokens Studio dev plugin is the only sanctioned path from Figma → JSON.
 </Callout>
 
+### Adding a mode collection
+
+1. Add the collection's groups and token-name format to the `COLLECTIONS` registry in `scripts/generate-modes-css.mjs`.
+2. Run `npm run build:modes`. It writes `tokens/modes-{collection}.css`.
+3. Add the new file to `MODE_FILES` in `scripts/build-dist-tokens.js`.
+4. Add the collection's row to [Modes → Mode collections](/docs/getting-started/modes#mode-collections).
+5. Add a Storybook story that shows the mode.
+
+`npm run lint-mode-emission-coverage` fails the build when a Figma collection with more than one mode has no emitted `[data-mode-*]` block. A collection left unwired on purpose is named in that script's `EXCLUDED` map with a reason.
+
+### Adding a file to the bundle
+
+1. Add the file to `tokens/`.
+2. Wire it into `scripts/build-dist-tokens.js`. A hand-written file goes after `figma-tokens-dark.css`.
+3. Run `npm run build:dist-tokens` and check that `dist/tokens.css` holds the new declarations.
+4. Add the file's row to [The Cascade → What's in the BDS bundle](/docs/getting-started/cascade#whats-in-the-bds-bundle).
+
 See [Token Anatomy](/docs/foundation/token-anatomy) for the four-tier abstraction this pipeline emits, [Library architecture](/docs/getting-started/figma-library-architecture) for the per-Library detail, and [The cascade](/docs/getting-started/cascade) for how the CSS output composes at runtime.
 
 ## bds-find

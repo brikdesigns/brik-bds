@@ -5,7 +5,7 @@
  * picks these up automatically via `@import '@brikdesigns/bds/tokens.css'`.
  * Also imported directly in Storybook preview.tsx.
  *
- * See tokens/CASCADE.md for the full load-order + decision tree.
+ * See docs-site/content/docs/getting-started/cascade.mdx for the full load-order + decision tree.
  *
  * FROZEN — THIS FILE TAKES NO NEW NAMES (#3239). A token name is born in Figma
  * only: add the variable in Figma and re-pull, so Style Dictionary writes it to

@@ -36,13 +36,7 @@ Moved to [Blueprint Coverage](/docs/build-standards/blueprint-coverage).
 
 The five **expression-mode axes** are the Style half of [ADR-039](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-039-blueprint-parameterization-axes.md). They are not component props — no component declares them. They are attributes set once on `:root` (the `<html>` element), and every component inherits the retuned tokens.
 
-| Axis | Attribute on `:root` | Values | Default (no attribute) |
-|---|---|---|---|
-| Spacing | `data-mode-spacing` | `compact` · `comfortable` · `spacious` | `default` |
-| Typography | `data-mode-typography` | `compact` · `comfortable` · `spacious` · `expressive` | `default` |
-| Radius | `data-mode-radius` | `sharp` · `round` · `pill` | `soft` |
-| Border width | `data-mode-borderwidth` | `thin` · `thick` | `default` |
-| Width | `data-mode-width` | `wide` · `full-bleed` | `contained` |
+The five axes are spacing, typography, radius, border width and width. Each axis's attribute, values and default are on [Modes → Mode collections](/docs/getting-started/modes#mode-collections).
 
 <Callout type="warn">
   **Each default is the attribute-ABSENT state** — there is no `[data-mode-radius="soft"]` selector, and setting one does nothing. Omit the attribute to get the default. For the same reason the defaults are not members of the closed vocabularies below.

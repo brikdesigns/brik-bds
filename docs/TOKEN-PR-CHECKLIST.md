@@ -136,7 +136,7 @@ The track is a switch rail, the same shape as the Slider track rail and the Prog
 
 ### Foundations bundle vs client theme
 
-"Tier" names a token's abstraction level only (Raw / Primitive / Semantic / Component — [Token Anatomy](../docs-site/content/docs/foundation/token-anatomy.mdx)). The bundle/theme split is not a tier; at runtime it is the CSS cascade ([`tokens/CASCADE.md`](../tokens/CASCADE.md)).
+"Tier" names a token's abstraction level only (Raw / Primitive / Semantic / Component — [Token Anatomy](../docs-site/content/docs/foundation/token-anatomy.mdx)). The bundle/theme split is not a tier; at runtime it is the CSS cascade ([The Cascade](../docs-site/content/docs/getting-started/cascade.mdx)).
 
 ```
 Foundations bundle — BDS (figma-tokens.css + gap-fills.css)

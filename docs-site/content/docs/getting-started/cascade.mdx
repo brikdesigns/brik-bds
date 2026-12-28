@@ -80,6 +80,18 @@ A consumer's `theme-{client}.css` overrides the Semantic tokens the Brand Kit co
 
 CSS layers order the **values**. Theming as a whole is five independent decisions a client makes: the [Theming Dimensions](/docs/theming#the-five-theming-dimensions). Motion and Content are sibling [Tenets](/docs/getting-started/glossary#the-four-tenets) with their own sections.
 
+## Where a token change goes
+
+| You want to | Do this |
+|---|---|
+| Fix a value that came out of Figma wrong | Fix it in Figma and re-pull. A generated file is never edited by hand. |
+| Add a token Figma doesn't have | Add the variable in Figma and re-pull. `gap-fills.css` takes no new names: `lint-naming-canon` rule 9 fails one. |
+| Adjust Brik's brand colours or fonts | Change the Brik Brand Kit in Figma, pull it, then run `npm run build:brand-brik`. |
+| Wire a non-colour mode into CSS | Add the collection to the mode generator: see [Adding a mode collection](/docs/build-standards/utilities#adding-a-mode-collection). |
+| Add a Webflow-facing alias | `bridge.css`, the deprecated opt-in layer. |
+
+The pull commands are on [Utilities](/docs/build-standards/utilities#commands). The names a hand-written file still holds are on [Library Architecture](/docs/getting-started/figma-library-architecture#names-with-no-figma-variable).
+
 ## Modes
 
 The mode axes, the device-to-mode map and the `<html>` attribute switchboard are on [Modes](/docs/getting-started/modes).
@@ -105,4 +117,3 @@ Every consumer wires this cascade the same way. The four requirements it must me
 - [Theming](/docs/theming) — the Theming Tenet and its five Dimensions
 - [Theme Overrides](/docs/theming/client-themes/theme-overrides) — per-client override matrix
 - [Color](/docs/foundation/color) — full canonical color registry
-- [`tokens/CASCADE.md`](https://github.com/brikdesigns/brik-bds/blob/main/tokens/CASCADE.md) — file-level decision tree (cross-repo)

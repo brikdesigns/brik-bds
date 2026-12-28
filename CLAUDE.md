@@ -46,6 +46,6 @@ READ this file only inside brik-bds: portal and brik-llm `@import` `BDS-CONSUMER
 - **Storybook MDX recipe + writing standard** (page shape, writing and formatting rules, guidance-page template) → [`.claude/standards/storybook-mdx-recipe.md`](.claude/standards/storybook-mdx-recipe.md) + [ADR-007](docs/adrs/ADR-007-storybook-page-recipe.md) — auto-retrieved by [`storybook-mdx-recipe`](.claude/skills/storybook-mdx-recipe/SKILL.md) on `*.mdx` edits; lint enforced via `scripts/lint-storybook-recipe.js`
 - **Storybook toolbar globals** → [`.claude/standards/storybook-toolbar-globals.md`](.claude/standards/storybook-toolbar-globals.md) — auto-retrieved by [`storybook-toolbar-globals`](.claude/skills/storybook-toolbar-globals/SKILL.md) on `.storybook/preview.tsx` / `main.ts` edits
 - **BCS authoring + discipline** → [`content-system/README.md`](content-system/README.md)
-- **Cascade + React composition** → [`tokens/CASCADE.md`](tokens/CASCADE.md) + design.brikdesigns.com docs
+- **Cascade + React composition** → [The Cascade](docs-site/content/docs/getting-started/cascade.mdx) + [Modes](docs-site/content/docs/getting-started/modes.mdx) → published at design.brikdesigns.com/docs/getting-started/cascade
 - **ADRs** → [`docs/adrs/`](docs/adrs/) (component bloat, addable-list family, storybook taxonomy)
 - **References** → [`.claude/references/`](.claude/references/) (Chromatic URLs + App ID)
