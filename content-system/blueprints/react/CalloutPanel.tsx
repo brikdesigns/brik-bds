@@ -15,7 +15,7 @@
  * — the block maps `section.*` itself, taking the first item as the plan
  * callout). `BlueprintDispatcher` sends `callout_split` here.
  *
- * Slots used (all on docs/SLOT-ALLOWLIST.md):
+ * Slots used (all match the slot pattern, build-standards/naming-principles.mdx):
  *   bds-callout-panel, __container, __header, __subtitle, __title,
  *   __description, __columns, __illustration, __main, __cta
  *

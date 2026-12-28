@@ -7,7 +7,7 @@
  * children — column count belongs to `<Grid>`, card shape belongs to
  * `<Card layout="stack">` (or whatever the consumer composes).
  *
- * Slots used (all on docs/SLOT-ALLOWLIST.md):
+ * Slots used (all match the slot pattern, build-standards/naming-principles.mdx):
  *   bds-card-grid
  *   bds-card-grid__container
  *   bds-card-grid__header
