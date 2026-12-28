@@ -1,6 +1,7 @@
 # ADR-003 — Addable* List Family Consolidation
 
-**Status:** Proposed
+**Status:** Accepted (2026-12-27); proposed 2026-04-24
+**Acceptance:** shipped — `AddableTagList` takes `suggestions?` (`components/ui/AddableTagList/AddableTagList.tsx:24`) and no `AddableTextList` or `AddableComboList` component remains under `components/ui/`. Marked on the operator's direction: OPERATOR SAID 2026-12-27 (chat, 5442dba7-f2b0-49fc-84be-290b3eaf0f51.jsonl:187): "Let's continue. For already approved or completed ADRs let's mark their status appropriately."
 **Date:** 2026-04-24
 **Supersedes:** —
 **Superseded by:** —
