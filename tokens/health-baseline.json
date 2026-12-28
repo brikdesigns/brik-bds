@@ -12,7 +12,7 @@
       "label": "Spatial grid compliance"
     },
     "coverage": {
-      "floor": 35,
+      "floor": 46,
       "source": "token-coverage.js --json → usagePct",
       "label": "Token usage coverage"
     }
