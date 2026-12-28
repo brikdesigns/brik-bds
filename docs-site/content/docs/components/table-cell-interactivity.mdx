@@ -23,7 +23,7 @@ Don't reach for raw `<a>` or `<button>` — use the BDS components below.
   Never bind `onClick` to `<TableRow>`. It violates table cell semantics,
   breaks screen-reader expectations, and conflicts with cell-level
   affordances. Move the handler down to the appropriate cell — Name and
-  FK cells become `<TextLink>`s; trailing actions live in
+  FK cells become `<CellLink>`s; trailing actions live in
   `<TableActionsCell>`.
 </Callout>
 
@@ -102,7 +102,7 @@ Typed cells package the recurring cell layouts. Each renders the `<td>` itself, 
 <TableTextCell primary={user.name} secondary={user.email} />
 ```
 
-**`TableAvatarCell`** — an [Avatar](/docs/components/avatar) paired with a name and an optional secondary line (email / role). Initials render when `src` is omitted; pass `primary` as a `<TextLink>` when the name should open a read sheet.
+**`TableAvatarCell`** — an [Avatar](/docs/components/avatar) paired with a name and an optional secondary line (email / role). Initials render when `src` is omitted; pass `primary` as a `<CellLink>` when the name should open a read sheet.
 
 ```tsx
 <TableAvatarCell
