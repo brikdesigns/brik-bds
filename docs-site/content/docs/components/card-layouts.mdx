@@ -47,7 +47,7 @@ import { Callout } from 'fumadocs-ui/components/callout';
 
 ## Control layout
 
-`layout="control"` is the canonical settings and integration row. Leading `media` (logo) plus `title` and `description` on the left; `connectionStatus` indicator and `action` on the right.
+`layout="control"` is the canonical settings and integration row. On the left, one optional `media` mark (an icon-only `Tag`, an `Avatar` or a `Logo`) plus `title` and `description`. On the right, one of: a `toggle` Switch, an `action` CTA, a `status` Badge, a `status` Badge then an `action` CTA on one row, or the `connectionStatus` lifecycle. A status never sits on the left, and a card carries one status at most.
 
 ```tsx
 <Card
@@ -55,11 +55,12 @@ import { Callout } from 'fumadocs-ui/components/callout';
   media={<Logo set="integration" name="notion" />}
   title="Email notifications"
   description="Send a weekly digest to your inbox."
-  action={{ primary: <Button variant="outline" size="sm">Configure</Button> }}
+  status={<Badge tone="positive">Done</Badge>}
+  action={{ secondary: <Button variant="secondary" size="sm">View</Button> }}
 />
 ```
 
-`actionAlign` controls vertical alignment of the trailing block — `center` (default) or `top`, which anchors to the upper-right when descriptions are tall. `connectionStatus` accepts exactly `not-configured | connected | synced | failed | disabled` (`disabled` = Brik switched the source off: the card mutes and shows one "Enable" action). Retired `linked` / `syncing` / `negative` still map onto `connected` / `connected` / `failed` for one minor. `stamp` (`{ kind, at, actor? }`, `at` an ISO 8601 timestamp) replaces `lastSynced` and renders through `DateTime`. Actions render in a `ButtonGroup`, driven by status: `onSetup` → "Setup" (not-configured), `onRetry` → "Retry" before `action` (failed), `onEnable` → "Enable" (disabled). `readOnly` + `manageHref` replace every action with one "Manage on profile" link.
+`actionAlign` controls vertical alignment of the trailing block — `top` (default, level with the title) or `center` for a single-line card. A `badge` passed on `control` is retired: it renders on the right as `status` for one minor version and warns. `connectionStatus` accepts exactly `not-configured | connected | synced | failed | disabled` (`disabled` = Brik switched the source off: the card mutes and shows one "Enable" action). Retired `linked` / `syncing` / `negative` still map onto `connected` / `connected` / `failed` for one minor. `stamp` (`{ kind, at, actor? }`, `at` an ISO 8601 timestamp) replaces `lastSynced` and renders through `DateTime`. Actions render in a `ButtonGroup`, driven by status: `onSetup` → "Setup" (not-configured), `onRetry` → "Retry" before `action` (failed), `onEnable` → "Enable" (disabled). `readOnly` + `manageHref` replace every action with one "Manage on profile" link.
 
 <Callout type="info">
   **`layout="control"` replaces the standalone `<CardControl>` component**, which is deprecated per [ADR-004](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-004-component-bloat-guardrails.md) ([#657](https://github.com/brikdesigns/brik-bds/issues/657)). New code should use the layout; see the [CardControl migration guide](/docs/components/card-control#migration).
@@ -131,7 +132,7 @@ One flat slot set serves all five arrangements. A slot that a layout does not re
 | `imageWidth` | `CardDisplayRowImageWidth` (sm / md / lg, or any CSS length) | `'md'` |
 | `mediaTreatment` | `'flush' \| 'inset'` | `'flush'` |
 | `description` | `ReactNode` | — |
-| `actionAlign` | `'center' \| 'top'` | `'center'` |
+| `actionAlign` | `'center' \| 'top'` | `'top'` |
 | `connectionStatus` | `'not-configured' \| 'connected' \| 'synced' \| 'failed' \| 'disabled'` | — |
 | `stamp` | `CardControlStamp` | — |
 | `readOnly` | `boolean` | — |
@@ -139,6 +140,7 @@ One flat slot set serves all five arrangements. A slot that a layout does not re
 | `onSetup` / `onRetry` / `onEnable` | `() => void` | — |
 | `detail` | `ReactNode` | — |
 | `status` | `ReactNode` | — |
+| `toggle` | `ReactNode` (`control` only) | — |
 | `meta` | `ReactNode` | — |
 | `serviceLineInverse` | `boolean` | — |
 | `insetPadding` | `'huge' \| 'lg'` | `'huge'` |
@@ -155,7 +157,7 @@ Slots by layout:
 | `stack` | `media`, `overline`, `title`, `children`, `action`, `badge`, `status`, `meta`, `serviceLine`, `serviceLineInverse`, `variant`, `mediaTreatment`, `insetPadding`, `href` |
 | `row` | the `stack` set plus `imageWidth`, minus `mediaTreatment` and `insetPadding` |
 | `metric` | `media`, `overline`, `title`, `detail`, `trend`, `supplementary`, `description`, `action` |
-| `control` | `media`, `badge`, `title`, `description`, `action`, `actionAlign`, `connectionStatus`, `stamp`, `readOnly`, `manageHref`, `onSetup`, `onRetry`, `onEnable` |
+| `control` | `media`, `title`, `description`, `status`, `action`, `toggle`, `actionAlign`, `connectionStatus`, `stamp`, `readOnly`, `manageHref`, `onSetup`, `onRetry`, `onEnable` |
 | `pricing` | `media`, `badge`, `title`, `price`, `period`, `children`, `features`, `action`, `variant`, `serviceLine` |
 
 All modes accept standard `<div>` HTML attributes (excluding `title`, which is repurposed by the layouts and the control layout).

@@ -27,14 +27,13 @@ import { CardControl } from '@brikdesigns/bds';
 />
 
 // After
-import { Card } from '@brikdesigns/bds';
+import { Card, ToggleSwitch } from '@brikdesigns/bds';
 
 <Card
   layout="control"
   title="Email notifications"
   description="Receive a weekly digest"
-  badge={<Badge status="positive">On</Badge>}
-  action={<Switch checked={enabled} onChange={handleChange} />}
+  toggle={<ToggleSwitch aria-label="Email notifications" checked={enabled} onChange={handleChange} />}
 />
 ```
 
@@ -42,9 +41,13 @@ import { Card } from '@brikdesigns/bds';
 |---|---|
 | `title` | `title` |
 | `description` | `description` |
-| `badge` | `badge` |
-| `action` | `action` |
-| `actionAlign` | `actionAlign` |
+| `badge` (a status) | `status` — on the right, never beside the logo |
+| `badge` (an icon-only mark) | `media` — an icon-only `Tag` |
+| `action` (a Switch) | `toggle` |
+| `action` (a button or link) | `action` |
+| `actionAlign` | `actionAlign` (default now `top`) |
+
+A control card carries one status at most, and it sits on the right: a Switch, a CTA, a status Badge, or a Badge then a CTA. A `badge` passed on `layout="control"` is retired — it renders on the right as `status` for one minor version and warns.
 
 The layout adds slots CardControl never had — `media` (integration logomark), `connectionStatus`, and `stamp` for third-party service cards. See [Card control layout](/docs/components/card-layouts#control-layout).
 
@@ -52,7 +55,7 @@ The layout adds slots CardControl never had — `media` (integration logomark), 
 
 The reference below documents the frozen CardControl API for migration. New code should use [Card layout="control"](/docs/components/card-layouts#control-layout).
 
-CardControl is a locked-down settings-row card. Leading badge or icon, title + description in the middle, action (Switch / Button / link) on the right. Use for notification toggles, feature flags, and any settings panel where each row's affordance matters.
+CardControl was a locked-down settings-row card: a leading badge or icon, title + description in the middle, action (Switch / Button / link) on the right. Its leading badge does not carry over — in `Card layout="control"` a status goes on the right. Use for notification toggles, feature flags, and any settings panel where each row's affordance matters.
 
 ## Use it for
 
