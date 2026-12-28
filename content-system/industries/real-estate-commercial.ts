@@ -41,6 +41,7 @@ export const realEstateCommercial: IndustryPack = {
     voice: ['Expert', 'Direct', 'Authoritative'],
     visualStyle: ['Minimal', 'Modern', 'Classic'],
   },
+  defaultAtmosphere: 'none',
 
   // ── Page archetypes ──────────────────────────────────────────────────
   pageArchetypes: [
