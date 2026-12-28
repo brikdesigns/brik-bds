@@ -284,17 +284,21 @@ jobs:
         if: always() && steps.install.outcome == 'success'
         run: npm run merge:tokens-studio:check
 
+      # build:all-tokens is build:sd-figma, build:sd-dark, build:modes and
+      # build:brand-brik: every tracked token output. This gate is the only thing
+      # that keeps them fresh; the two bot workflows that used to rebuild them
+      # after merge are gone (#3827).
       - name: Check the Style Dictionary outputs match that merge
         if: always() && steps.install.outcome == 'success'
         run: |
-          npm run build:sd-figma
+          npm run build:all-tokens
           if ! git diff --quiet; then
-            echo "✗ Style Dictionary outputs are stale. Run:"
-            echo "    npm run merge:tokens-studio && npm run build:sd-figma"
+            echo "✗ Token outputs are stale. Run:"
+            echo "    npm run merge:tokens-studio && npm run build:all-tokens"
             git --no-pager diff --stat
             exit 1
           fi
-          echo "✓ Style Dictionary outputs match the committed sources."
+          echo "✓ Token outputs match the committed sources."
 
       # `dist/` is gitignored, so the two gates that read the built registry
       # have nothing to read until it exists. Cheap concatenation, not the full
