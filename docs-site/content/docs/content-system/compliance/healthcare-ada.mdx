@@ -3,50 +3,19 @@ title: Healthcare ADA
 description: Brik's canonical accessibility & compliance standards for healthcare clients — HIPAA + ADA Title III + Section 1557, the technical floor, and BDS component-level rules.
 ---
 
-import { Callout } from 'fumadocs-ui/components/callout';
-
 **Status:** Canonical — promoted to BDS 2026-04-21.
 **Scope:** Marketing sites AND product portals for healthcare clients.
 **Owner:** Nick Stanerson (`nick@brikdesigns.com`).
 
 The full canonical standards live alongside this page in [`healthcare-ada.md`](https://github.com/brikdesigns/brik-bds/blob/main/content-system/compliance/healthcare-ada.md). That file ships with BDS (`node_modules/@brikdesigns/bds/content-system/compliance/healthcare-ada.md`) and is what every consumer repo's `CLAUDE.md` points to under its **Compliance Profile** section.
 
-This page is the browse companion — same shape, web-readable, easier to cross-link.
+This page links to that file and does not restate it. The regimes, the technical floor, the audit cadence and the rollout order are owned there.
 
 ---
 
-## When does this apply?
+## Props that enforce the component rules
 
-Default for any Brik healthcare client: **HIPAA + ADA Title III**. Confirm Medicare/Medicaid status before assuming **Section 1557** applies — it significantly expands notice requirements.
-
-| Regime | Trigger | What it requires |
-|---|---|---|
-| **ADA Title III** | Public accommodation open to patients | WCAG 2.1 AA, Accessibility Statement, auxiliary aids |
-| **HIPAA** | Covered entity handling PHI | Privacy Policy, Notice of Privacy Practices, PHI encryption |
-| **Section 1557** | Receives federal financial assistance | Notice of Nondiscrimination, taglines in top 15 state languages, Civil Rights Coordinator |
-| **Section 504** | Same as 1557 | Mirrors 1557 |
-
-Record the regime answers in each consumer repo's `CLAUDE.md` under a **Compliance Profile** section.
-
----
-
-## Non-negotiable technical floor
-
-- **WCAG 2.1 AA on every page** — marketing and portal, same floor, no AAA bump
-- **Lighthouse a11y ≥ 95** on every published page
-- **axe-core CI check** — blocks merge on `serious` or `critical`, warn-only for `moderate`/`minor`
-- **Manual keyboard + VoiceOver pass** before any new flow ships
-- **Quarterly audit** on every live client site; annual refresh of Accessibility Statement audit date
-
-<Callout type="warn">
-  **AA is the ceiling, not the floor.** Healthcare sites are frequent ADA-lawsuit targets — never silently bump to AAA without a decisions-log entry, and never partial-disable a rule whole-app (per-selector baselines only).
-</Callout>
-
----
-
-## Component-level rules
-
-These are enforced by TypeScript — omitting the prop is a compile error, not a lint warning.
+The file's component-level rules are enforced by TypeScript — omitting the prop is a compile error, not a lint warning.
 
 | Component | Required prop |
 |---|---|
@@ -54,20 +23,6 @@ These are enforced by TypeScript — omitting the prop is a compile error, not a
 | `TextInput`, `TextArea`, `Select`, `MultiSelect`, `NumberInput`, `PasswordInput`, `SearchInput`, `DatePicker`, `TimePicker`, `AddressInput`, `FileUploader`, `Slider`, `ToggleSwitch` | One of `label`, `aria-label`, or `aria-labelledby` (`AccessibleNameProps`) |
 | `Modal` | `title` or `aria-label` (`ModalAccessibleNameProps`) |
 | `Image` | `alt` (empty string allowed only for decorative imagery) |
-
----
-
-## Rollout order
-
-See Step 7 of [`healthcare-ada.md`](https://github.com/brikdesigns/brik-bds/blob/main/content-system/compliance/healthcare-ada.md#step-7--rollout-order) for the current schedule. Rough shape:
-
-1. ✓ TNCLD legal pages adopted
-2. ✓ This doc promoted to BDS
-3. Compliance Profile sections in each portal repo's `CLAUDE.md` + axe-core CI pilot in `brik-client-portal`
-4. a11y-required props on 5 BDS components (one PR each)
-5. axe-core CI ported to remaining portals
-6. Accessibility Preferences panel in the shared portal layer
-7. Full portal audits against these standards
 
 ---
 

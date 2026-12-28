@@ -1,0 +1,99 @@
+---
+title: Layout Contexts
+description: Which typography tier a title, label and value take on a page, in a sheet, in a form and on a card, and the primitive that renders each.
+---
+
+A surface is one of four contexts. Each context locks a typography tier to every text role, and a shipped primitive renders it. Pick the context, then compose the primitive. Never apply a tier inline.
+
+## The four contexts
+
+| Context | Where it appears | Example |
+|---|---|---|
+| **Page** | Full-route admin surface | `/admin/companies/[slug]` |
+| **Sheet** | Side-panel overlay, read and edit | Company intel sheet, task action sheet |
+| **Form** | Edit-primary flow, standalone or nested in a sheet or dialog | Onboarding form, create-company form |
+| **Card** | Compact summary inside a grid or list | Engagement card, company card |
+
+## Page tiers
+
+| Tier | Token | Weight | When |
+|---|---|---|---|
+| Page title | `--bds-heading-xl` | semibold | Top of route, one per page |
+| Section title | `--bds-heading-sm` | semibold | Major section anchor inside the page |
+| Subsection title | `--bds-heading-sm` | semibold | Nested grouping below a section |
+| Field label | `--bds-label-md` | semibold | Above a value or input |
+| Field value | `--bds-body-md` | regular | Read-mode display |
+| Helper or caption | `--bds-label-sm` | regular | Secondary context under a field |
+| Body paragraph | `--bds-body-md` | regular | Prose blocks |
+
+Section title and subsection title share one size. The heading element carries the tier: `h2` or `h3`, set with `DataSection`'s `titleAs`. See the [record-read heading ramp](/docs/build-standards/page-archetypes/record-read#heading-ramp).
+
+`FilterBar` renders the same size, so rendered size never decides between a control bar and a section header. See [Composition Layers](/docs/build-standards/composition-layers#control-bar-or-section-header).
+
+## Sheet tiers
+
+| Tier | Token | Weight | When |
+|---|---|---|---|
+| Sheet title | `--bds-heading-md` | semibold | Rendered by `Sheet`. Do not restyle |
+| Section heading | `--bds-heading-sm` | semibold | Top of each `SheetSection` |
+| Field label | `--bds-label-sm` | semibold | Above a value or input |
+| Field value | `--bds-body-md` | regular | Read-mode display |
+| Helper or caption | `--bds-label-xs` | regular | Secondary context, error text, hint |
+
+An uppercase label-tier line in a sheet is a `__subtitle`, never a section heading. See [Slot Vocabulary](/docs/build-standards/slot-vocabulary#subtitle).
+
+## Form tiers
+
+| Tier | Token | Weight | When |
+|---|---|---|---|
+| Form title | `--bds-heading-sm` | semibold | Rendered by `Form`. Do not restyle |
+| Form description | `--bds-body-sm` | regular | Rendered by `Form` |
+| Fieldset heading | `--bds-label-lg` | semibold | A grouping of related inputs |
+| Field label | `--bds-label-md` | semibold | Rendered by the input. Do not duplicate |
+| Helper or error | `--bds-label-sm` | regular | Under an input |
+
+`TextInput`, `Select` and `Checkbox` own their label. Never wrap one in another label span. A field grouping that needs a heading takes the fieldset tier.
+
+## Card tiers
+
+| Tier | Token | Weight | When |
+|---|---|---|---|
+| Card title | `--bds-heading-tiny` | semibold | Entity name or primary identifier |
+| Card subtitle | `--bds-label-xs` | semibold, uppercase | Optional category or status label, on the `__subtitle` slot |
+| Metadata label | `--bds-label-sm` | regular | "Created", "Owner" |
+| Metadata value | `--bds-body-sm` | regular | Value beside a metadata label |
+| Supporting text | `--bds-body-sm` | regular | One-line description |
+
+A card has no section headings. A card that needs sections is promoted to a sheet or a page.
+
+## Rules across contexts
+
+- **A label renders smaller than the heading above it.** If a label looks bigger than its section heading, the tiers are swapped. Fix the assignment, not the size.
+- **Each family keeps its own tokens.** `--bds-font-family-heading` goes with heading and display sizes, `--bds-font-family-label` with label sizes, `--bds-font-family-body` with body sizes. Never pair the heading family with a body size.
+- **No dividers between sheet sections.** `SheetSection` owns the space between sections. A divider belongs between a sheet body and its footer, or between two distinct surfaces on a page.
+- **Inputs stack in one column.** Always in a sheet. A form pairs two only when they belong together: first and last name, start and end date, city and state. A page may use two columns inside a section grid.
+- **No subtitle for field grouping.** `--bds-font-family-subtitle` is for the line under a page title. Fields that share a heading get a section heading.
+- **No description line under a section heading.** A section that needs explaining has the wrong name. Rename it.
+- **Casing follows the surface.** See [Headings](/docs/build-standards/headings#casing-by-surface).
+
+## Primitives that render each tier
+
+| Need | Primitive | How the tier is set |
+|---|---|---|
+| Page title | `PageHeader` | Its own `h1`, at the `size="lg"` default |
+| Page section heading and edit affordance | `DataSection` with `title` | Rendered by the component |
+| Sheet section heading | `SheetSection` with `heading` | Rendered by the component, `h3` by default |
+| Field label and value, read mode | `Field` inside `FieldGrid` | From the container: page tier on a page, sheet tier in a `Sheet` body |
+| Form title and description | `Form` | Rendered by the component |
+| Input label, helper and error | `TextInput`, `Select`, `Checkbox` | The input owns its label |
+| Card title, subtitle and metadata | `Card` with a `preset` | The preset locks the tiers |
+
+`Field` is the pattern to copy. It reads the page tier on a page and the sheet tier in a sheet, with no prop. Pass `tier` only to pin it against the container.
+
+There is no wrapper component per container and tier. [ADR-004](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-004-component-bloat-guardrails.md) forbids container-coupled typography components.
+
+## Related
+
+- [Headings](/docs/build-standards/headings): the heading token by composition layer, and casing
+- [Composition Layers](/docs/build-standards/composition-layers): a filter bar, tab bar or pagination row is a control, not a heading tier
+- [Page Archetypes](/docs/build-standards/page-archetypes): the heading ramp per product page

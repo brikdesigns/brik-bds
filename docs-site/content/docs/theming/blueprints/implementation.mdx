@@ -5,7 +5,7 @@ description: The Astro blueprint package — its exports, the dispatcher, the sh
 
 The Astro render surface the Theming tenet has always pointed at. Each blueprint key with a shipped Astro component is exported from this package; consumer Astro sites import the components directly or dispatch by key via `<BlueprintDispatcher>`.
 
-See [BLUEPRINTS-ASTRO-PACKAGE.md](https://github.com/brikdesigns/brik-bds/blob/main/docs/BLUEPRINTS-ASTRO-PACKAGE.md) for the architecture contract, versioning policy, and scale-at-100-clients deployment topology.
+See [ADR-053](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-053-blueprints-astro-package-spec.md) for the architecture contract, versioning policy, and scale-at-100-clients deployment topology.
 
 ## Package exports
 
@@ -105,7 +105,7 @@ Each blueprint exposes documented CSS custom properties for per-client tuning �
 }
 ```
 
-Per-client overrides MUST live in the client repo's `src/styles/client-overrides.css` with a `/* BDS-ISSUE: <url> */` comment on the preceding line. CI in each client repo enforces the comment requirement. See [spec §6.3](https://github.com/brikdesigns/brik-bds/blob/main/docs/BLUEPRINTS-ASTRO-PACKAGE.md#63-client-overridescss-escape-hatch--ci-gated-not-review-gated) for rationale.
+Per-client overrides MUST live in the client repo's `src/styles/client-overrides.css` with a `/* BDS-ISSUE: <url> */` comment on the preceding line. CI in each client repo enforces the comment requirement. See [spec §6.3](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-053-blueprints-astro-package-spec.md#63-client-overridescss-escape-hatch--ci-gated-not-review-gated) for rationale.
 
 ## Non-hallucinatable content
 

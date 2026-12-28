@@ -11,7 +11,7 @@
  * Runs on BDS pre-push and on-demand. If this script ever fails, the
  * package exports shape or a shipped blueprint is broken and no further
  * blueprint PRs should land until the failure is resolved. See
- * docs/BLUEPRINTS-ASTRO-PACKAGE.md §2.7 + §2.5 for the rationale.
+ * docs/adrs/ADR-053-blueprints-astro-package-spec.md §2.7 + §2.5 for the rationale.
  *
  * Flow:
  *   1. npm run build:lib  — emit dist/ (types compile; barrel ships source)

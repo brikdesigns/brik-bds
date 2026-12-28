@@ -208,17 +208,9 @@ See [Industries → Dental](/docs/content-system/industries/dental) for a fully-
 
 ## Authoring an industry pack
 
-Either authoring net-new or graduating a vertical out of `small-business`:
+The steps for adding a pack, editing one, and graduating a vertical are in [`content-system/README.md`](https://github.com/brikdesigns/brik-bds/blob/main/content-system/README.md).
 
-1. Add the slug to [`vocabularies/industry.ts`](https://github.com/brikdesigns/brik-bds/blob/main/content-system/vocabularies/industry.ts) under `INDUSTRY_SLUGS`.
-2. Create [`industries/{slug}.ts`](https://github.com/brikdesigns/brik-bds/tree/main/content-system/industries) — typed `IndustryPack` data. Use [`dental.ts`](https://github.com/brikdesigns/brik-bds/blob/main/content-system/industries/dental.ts) as a model for structure depth.
-3. Create `industries/{slug}.mdx` — narrative companion (this docs site auto-discovers it).
-4. Register the pack in [`industries/index.ts`](https://github.com/brikdesigns/brik-bds/blob/main/content-system/industries/index.ts).
-5. Backfill existing clients in the portal by updating `company_profiles.industry_slug` (graduation only).
-6. Bump the source pack's `version` and set `lastReviewed` to today. Log the graduation in the changelog.
-7. Run `npm run build:content-system && npm run build-storybook` to validate. The `Record<IndustrySlug, IndustryPack>` type contract ensures every slug in `INDUSTRY_SLUGS` has a matching pack at typecheck time.
-
-Review cadence is quarterly by default. CI flags packs past their review date (future enhancement).
+Review cadence is quarterly by default.
 
 ## Phase roadmap
 

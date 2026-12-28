@@ -252,7 +252,7 @@ export interface IndustryPack {
    * assembled from section blueprints. Keyed by a page-type slug that
    * matches an entry in `pageArchetypes`.
    *
-   * **Source-of-truth discipline** (see docs/BLUEPRINTS-ASTRO-PACKAGE.md
+   * **Source-of-truth discipline** (see docs/adrs/ADR-053-blueprints-astro-package-spec.md
    * §4.1): the pack owns composition. Content generation fills slots
    * inside the declared sequence; it does not choose blueprints. The
    * `visualNotes.blueprintKey` emitted by content workers is retained
@@ -490,7 +490,7 @@ export interface PageArchetype {
  * PageArchetype declares the page exists + is required; PageComposition
  * declares how it's built.
  *
- * See docs/BLUEPRINTS-ASTRO-PACKAGE.md §4 for the full contract,
+ * See docs/adrs/ADR-053-blueprints-astro-package-spec.md §4 for the full contract,
  * including resolver precedence (client override > pack default >
  * dispatcher-reads-content-hints) and the drift-detection rule
  * against content-gen's `visualNotes.blueprintKey` hints.

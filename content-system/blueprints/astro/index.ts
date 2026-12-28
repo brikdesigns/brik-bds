@@ -5,7 +5,7 @@
  * consumer build time — the `.astro` re-exports below can't be
  * TypeScript-compiled through tsc, so this file is explicitly excluded
  * from tsconfig.content-system.json's include path. See
- * docs/BLUEPRINTS-ASTRO-PACKAGE.md §2.7 for the packaging rationale.
+ * docs/adrs/ADR-053-blueprints-astro-package-spec.md §2.7 for the packaging rationale.
  *
  * Surface: contract types, the eight blueprint BLOCKS, and the three
  * dispatch/shell components. Since #2302 a block is one file and the layout it
