@@ -23,6 +23,7 @@ export type {
   ComplianceRegime,
   RequiredLegalPage,
   IndustryCompliance,
+  LiveAtmosphere,
 } from './industry-pack';
 
 export type {
