@@ -13,6 +13,11 @@
 <meta name="report-cadence" content="once">
 <meta name="report-source" content="manual">
 <meta name="report-follow-up" content="brikdesigns/brik-bds#3823">
+<meta name="report-follow-up" content="brikdesigns/brik-bds#3826">
+<meta name="report-follow-up" content="brikdesigns/brik-bds#3827">
+<meta name="report-follow-up" content="brikdesigns/brik-bds#3828">
+<meta name="report-follow-up" content="brikdesigns/brik-bds#3829">
+<meta name="report-follow-up" content="brikdesigns/brik-bds#3830">
 <meta name="report-follow-up" content="digest:brik-llm#6471">
 <!-- /report-meta -->
 <title>BDS CI Workflow Assessment</title>
@@ -53,6 +58,24 @@
 <li><strong>Four gaps found while reading</strong> (section 6). The most useful: the token bot is the only thing that rebuilds dark-mode and modes CSS, and no PR gate checks they are fresh.</li>
 <li><strong>15 workflows are fleet-shared process gates.</strong> They are flagged with facts and no verdict, for the fleet-wide pass (operator answer 1, section 7).</li>
 </ol>
+</div>
+
+<div class="answer">
+<p><strong>Reassessed 2026-12-28 (second pass, Fable): two recommendations changed, both toward simpler. These five steps replace sections 3 and 4 as the plan.</strong></p>
+<table>
+<tr><th>#</th><th>Step</th><th>Change from the first pass</th><th>Conf.</th><th>Issue</th></tr>
+<tr><td>1</td><td>Raise the health coverage floor (G4)</td><td>same</td><td>high</td><td><a href="https://github.com/brikdesigns/brik-bds/issues/3826">#3826</a></td></tr>
+<tr><td>2</td><td>Add dark-mode and modes freshness checks to tokens-gate (G1), then <strong>delete both token bots</strong></td><td>was Merge A, "merge the bots into one"</td><td>high</td><td><a href="https://github.com/brikdesigns/brik-bds/issues/3827">#3827</a></td></tr>
+<tr><td>3</td><td>Put the 8 standalone checks in <strong>one new always-run gate</strong>: one install, one build, one required context</td><td>was Merge B, "fold into three domain gates"</td><td>med-high</td><td><a href="https://github.com/brikdesigns/brik-bds/issues/3828">#3828</a></td></tr>
+<tr><td>4</td><td>Move the four release-only checks into that gate (G3)</td><td>same gap, now has a home</td><td>medium</td><td><a href="https://github.com/brikdesigns/brik-bds/issues/3829">#3829</a></td></tr>
+<tr><td>5</td><td>Retire the staging branch</td><td>same; waits on one operator fact</td><td>medium</td><td><a href="https://github.com/brikdesigns/brik-bds/issues/3830">#3830</a></td></tr>
+</table>
+<ul>
+<li><strong>Why step 2 changed.</strong> The bots exist only to rebuild files no gate checks. A grep of every workflow finds <code>build:sd-dark</code> and <code>build:modes</code> only in the two bots, and their outputs are tracked (<code>tokens/figma-tokens-dark.css</code>, <code>tokens/modes-*.css</code>). Once tokens-gate checks them, the bots have no job, so merging them first is wasted work.</li>
+<li><strong>Why step 3 changed.</strong> The domain gates are 484 to 633 lines and skip work by changed path. Adding always-run jobs to them mixes two behaviours in one file and risks narrowing a check. A separate always-run gate removes the same 8 files and leaves the domain gates untouched.</li>
+<li><strong>End state.</strong> 42 → 32 workflow files, 20 → 13 required contexts (31 files if staging retires).</li>
+</ul>
+<p class="note">AGENT DECIDED (revisable): the five steps and their order — evidence: this block and sections 3 to 6 — revert: close the sub-issue; nothing ships until its own PR.</p>
 </div>
 
 <h2>1. Method</h2>
@@ -108,7 +131,7 @@
 </table>
 <p class="note">Totals: KEEP 16, MERGE 10 (into 2 changes), QUESTION 1, FLAG 15 = 42.</p>
 
-<h2>3. Merge A — one token bot instead of two</h2>
+<h2>3. Merge A — one token bot instead of two (first pass; replaced by step 2 above)</h2>
 <p><strong>Decision: merge, high confidence.</strong> Keep the bot itself for now (see gap G1).</p>
 <h3>Why</h3>
 <ul>
@@ -129,7 +152,7 @@
 <h3>Required checks and protection</h3>
 <p>No change. Neither file is a required context. Delete <code>sync-figma-variables.yml</code> in the same PR.</p>
 
-<h2>4. Merge B — the 8 standalone checks move into the domain gates</h2>
+<h2>4. Merge B — the 8 standalone checks move into the domain gates (first pass; replaced by step 3 above)</h2>
 <p><strong>Decision: merge, high confidence on the overlap, medium on each check's exact home.</strong></p>
 <h3>Why they are separate today</h3>
 <ul>
@@ -205,8 +228,8 @@
 
 <h2>8. What happens next</h2>
 <ol>
-<li>The operator accepts or rejects each change: Merge A, Merge B (per host gate), the staging question, G1, G3, G4.</li>
-<li>Each accepted change is filed as a sub-issue of <a href="https://github.com/brikdesigns/brik-bds/issues/3823">#3823</a> and ships as one PR.</li>
+<li>The five steps in the reassessment block are filed as sub-issues #3826 to #3830 of <a href="https://github.com/brikdesigns/brik-bds/issues/3823">#3823</a>. Each ships as one PR.</li>
+<li>Only #3830 (staging) waits on the operator.</li>
 <li>The fleet flags and G2 go to the week's findings digest, <a href="https://github.com/brikdesigns/brik-llm/issues/6471">brik-llm#6471</a>, for the fleet pass.</li>
 </ol>
 
