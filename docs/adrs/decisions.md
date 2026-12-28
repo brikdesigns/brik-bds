@@ -6,7 +6,7 @@ One line per ruling: what was decided, where, and when. Read it before you add a
 |---|---|
 | A row | `ruling \| source \| date`. The ruling is one sentence; the source holds the reasoning |
 | Sources | An Accepted ADR's § Decision, or a PR / issue when the ruling never reached an ADR |
-| Not listed | Proposed ADRs (003, 022, 029 except its amendment, 038) and Superseded ADRs (016, 018); a section an ADR itself retired |
+| Not listed | Proposed ADRs (022) and Superseded ADRs (016, 018); a section an ADR itself retired |
 | Token names | Spelled as the source spells them; the live name is `--bds-` + that body ([ADR-043](./ADR-043-system-id-token-prefix.md)) |
 | Adding a row | A PR's `Extends:` line names the row it matures; a new ADR's `Supersedes / Amends:` line names the row it changes ([ADR template](./TEMPLATE.md)) |
 
@@ -17,6 +17,7 @@ One line per ruling: what was decided, where, and when. Read it before you add a
 | Before writing a `*.tsx` in a consumer repo, run `bds-find <intent>` and follow its Adopt / Extend / Graduate result (exit `0` / `1` / `2`). | [ADR-001 § Agent integration](./ADR-001-bds-find.md) | 2026-05-08 |
 | A partial BDS match is extended upstream in BDS first, never forked in the consumer; a no-match is built locally, logged to `.bds-gaps.log`, and promoted to BDS on 2nd reuse. | [ADR-001 § Philosophy](./ADR-001-bds-find.md) | 2026-05-08 |
 | No accessibility overlay widget (UserWay, AccessiBe, EqualWeb) ships on any client site; use the BDS Accessibility Preferences panel, a dated `/legal/accessibility` statement, and axe-core CI. | [ADR-002 § Decision](./ADR-002-accessibility-overlays.md) | 2026-04-24 |
+| A one-field addable list is `AddableTagList` (optional `suggestions`); a two-field `{ primary, secondary }` list is `AddableEntryList`, which has no read mode — read mode composes `Field` + display primitives. | [ADR-003 § Decision](./ADR-003-addable-list-family.md) | 2026-04-24 |
 | Container-coupled typography components (`<Container>X`, e.g. `SheetSectionTitle`) are forbidden; encode the rule in tokens, primitive props (`tier`, `tone`), or container-scoped CSS. | [ADR-004 § Guardrail 1](./ADR-004-component-bloat-guardrails.md) | 2026-05-08 |
 | A new BDS component needs three real, distinct uses (codebase or near-term roadmap) listed in the PR; with one or two, inline the markup or extend a primitive. | [ADR-004 § Guardrail 2](./ADR-004-component-bloat-guardrails.md) | 2026-05-08 |
 | Purpose test first: a thing reached for by name for its distinct UX contract is a component; otherwise >70% prop or CSS overlap with a primitive makes it a variant. | [ADR-004 § Amendment 2026-05-17](./ADR-004-component-bloat-guardrails.md) | 2026-05-17 |
@@ -89,6 +90,7 @@ One line per ruling: what was decided, where, and when. Read it before you add a
 | `--bds-background-disabled`, `--bds-text-disabled` and `--bds-border-disabled` stay registered as a consumer-theming surface, and their `contrast-pairings.json` pairing is never removed. | [ADR-028 § Decision 5](./ADR-028-disabled-state-treatment.md) | 2026-08-04 |
 | Disabled states are gated by `lint-disabled-fade` and `contrast-gate`, not visual baselines; `disabled` stays an `argTypes` control, not a story. | [ADR-028 § Amendment §1](./ADR-028-disabled-state-treatment.md) | 2026-08-06 |
 | The focus ring reads `--bds-border-focus`; `-state` is not a valid token naming segment. | [ADR-028 § Amendment 2026-11-29](./ADR-028-disabled-state-treatment.md) | 2026-11-29 |
+| Every BDS token is single-attribute; a multi-property style (type, elevation) is composed in component CSS and the `tokens/index.ts` presets, never a composite token. | [ADR-029 § Decision](./ADR-029-single-attribute-tokens-compose-styles-in-code.md) | 2026-08-13 |
 | The Brik Naming Framework v2.0 (`section_`, `container_`, underscore grammar, utility modifiers) is not BDS canon; structural naming stays ADR-008/ADR-017 `bds-` BEM. | [ADR-030 § Decision](./ADR-030-naming-framework-not-adopted-migrate-consumers-onto-bds.md) | 2026-08-14 |
 | A consumer with Webflow-style classes migrates onto BDS primitives per the layer mapping; a layer with no primitive becomes a BDS request, never a revived framework class. | [ADR-030 § Layer mapping](./ADR-030-naming-framework-not-adopted-migrate-consumers-onto-bds.md) | 2026-08-14 |
 | `RelationshipField` takes controlled `value: RelationshipItem[]` + `onChange` and the full `options` catalog; it computes available options itself and reorders with ↑/↓ buttons. | [ADR-031 § 2](./ADR-031-relationship-field-ordering-and-read-mode-convention.md) | 2026-08-14 |
@@ -117,6 +119,7 @@ One line per ruling: what was decided, where, and when. Read it before you add a
 | Composition layers (Blueprint → Layout → Container → Block → Component) and Storybook buckets are separate axes; `Block` is not a bucket and `Cards` is not a layer. | [ADR-037 § 5](./ADR-037-astro-is-the-canonical-blueprint-rail.md) | 2026-09-08 |
 | Each Astro blueprint is one component per block with layout as a prop, importing the React-side layout union so a layout cannot exist on one rail only. | [ADR-037 § Amendments 2026-09-08](./ADR-037-astro-is-the-canonical-blueprint-rail.md) | 2026-09-08 |
 | Next.js sites import React blueprints from the `@brikdesigns/bds` root entry; there is no `blueprints-react` subpath. | [ADR-037 § Amendments 2026-10-26](./ADR-037-astro-is-the-canonical-blueprint-rail.md) | 2026-10-26 |
+| `Card` is one flat anatomy interface with a `layout` axis, never a preset union; a Card with no `layout` is the default content card. | [ADR-038 § Decision](./ADR-038-card-anatomy-over-preset-union.md) | 2026-09-11 |
 | Astro blueprints are pre-rendered to static HTML + CSS by `scripts/render-astro-blueprints.mjs` and shown in the `@storybook/react-vite` Storybook under flat `Blueprints/astro-*` titles. | [ADR-039 § Decision](./ADR-039-astro-blueprints-are-pre-rendered-into-the-react-storybook.md) | 2026-09-11 |
 | Astro story fixtures reuse the React twins' section shapes; generated output is committed and `verify:astro-stories` fails on a diff. | [ADR-039 § Decision](./ADR-039-astro-blueprints-are-pre-rendered-into-the-react-storybook.md) | 2026-09-11 |
 | Blueprints vary on four axes — Style, Structure, Media, Motion — as closed TypeScript unions an agent selects; no `className`, `style` object or open config prop. | [ADR-039 § Decision](./ADR-039-blueprint-parameterization-axes.md) | 2026-09-12 |

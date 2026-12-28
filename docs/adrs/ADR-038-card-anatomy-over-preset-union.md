@@ -1,6 +1,7 @@
 # ADR-038 — Card is one anatomy component with a `layout` axis, not a five-member preset union
 
-**Status:** Proposed (2026-09-11)
+**Status:** Accepted (2026-12-27); proposed 2026-09-11
+**Acceptance:** shipped — `components/ui/Card/Card.tsx:23` is the flat `layout` interface "(ADR-038)", Card.tsx has no `preset=` left, and ADR-018 already reads Superseded by this ADR. Marked on the operator's direction: OPERATOR SAID 2026-12-27 (chat, 5442dba7-f2b0-49fc-84be-290b3eaf0f51.jsonl:187): "Let's continue. For already approved or completed ADRs let's mark their status appropriately."
 **Date:** 2026-09-11
 **Supersedes:** [ADR-018](./ADR-018-card-preset-boundary.md) — its keep-the-presets path is replaced by flattening the union into a `layout` axis
 **Refines:** [ADR-004](./ADR-004-component-bloat-guardrails.md) (preset-over-component principle — this adds the *anatomy-over-preset-union* rule on the other side)

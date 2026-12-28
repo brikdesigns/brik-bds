@@ -1,6 +1,7 @@
 # ADR-029 — Single-attribute tokens; compose multi-property styles in code
 
-**Status:** Proposed; **Amended** 2026-11-30 (#3429 — §3–4 reversed: weight and line-height carry no role alias)
+**Status:** Accepted (2026-12-27); proposed 2026-08-13; **Amended** 2026-11-30 (#3429 — §3–4 reversed: weight and line-height carry no role alias)
+**Acceptance:** shipped as amended — [#3429](https://github.com/brikdesigns/brik-bds/issues/3429) (2026-11-30) and [#3584](https://github.com/brikdesigns/brik-bds/issues/3584) closed completed, and the decisions ledger already carries the #3429 ruling. Marked on the operator's direction: OPERATOR SAID 2026-12-27 (chat, 5442dba7-f2b0-49fc-84be-290b3eaf0f51.jsonl:187): "Let's continue. For already approved or completed ADRs let's mark their status appropriately."
 **Date:** 2026-08-13
 **Supersedes:** —
 **Superseded by:** —
