@@ -20,7 +20,6 @@ name: fleet-failure-notify
 on:
   workflow_run:
     workflows:
-      - "Build Design Tokens"
       - "Consumer Drift Alarm"
       - "merge-reconcile"
       - "stale-citation-sweep"
