@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- report-meta: contract in docs/reports/README.md (ADR-046) -->
+<meta name="report-status" content="active">
+<meta name="report-type" content="assessment">
+<meta name="report-themes" content="tech-debt,design-system">
+<meta name="report-subject" content="bds">
+<meta name="report-owner" content="nstaner">
+<meta name="report-generated" content="2026-12-28">
+<meta name="report-supersedes" content="none">
+<meta name="report-cadence" content="once">
+<meta name="report-source" content="manual">
+<meta name="report-follow-up" content="brikdesigns/brik-bds#3823">
+<meta name="report-follow-up" content="digest:brik-llm#6471">
+<!-- /report-meta -->
+<title>BDS CI Workflow Assessment</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font: 15px/1.55 -apple-system, "Segoe UI", sans-serif; max-width: 72rem; margin: 2rem auto; padding: 0 1rem; color: #222; background: #fff; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.2rem; margin-top: 2.25rem; border-bottom: 1px solid #ddd; padding-bottom: .25rem; }
+  h3 { font-size: 1.02rem; margin-top: 1.5rem; }
+  table { border-collapse: collapse; width: 100%; margin: .75rem 0; font-size: 14px; }
+  th, td { border: 1px solid #ccc; padding: .35rem .5rem; text-align: left; vertical-align: top; }
+  th { background: #f4f4f4; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: .92em; background: #f3f3f3; padding: 0 .2em; overflow-wrap: anywhere; }
+  pre { background: #f3f3f3; padding: .6rem .8rem; overflow-x: auto; font-size: 13px; }
+  pre code { background: none; padding: 0; }
+  .answer { background: #eef6ff; border-left: 4px solid #2b6cb0; padding: .75rem 1rem; margin: 1rem 0; }
+  .quote { background: #fff4e5; border-left: 4px solid #dd6b20; padding: .5rem 1rem; margin: .75rem 0; }
+  .note { color: #555; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<h1>BDS CI Workflow Assessment — 2026-12-28</h1>
+<p>Code read: brik-bds <code>main</code> @ <code>dd02bdf7</code>. All paths are in brik-bds unless they start <code>L/</code> (brik-llm). This report is the deliverable for <a href="https://github.com/brikdesigns/brik-bds/issues/3823">brik-bds#3823</a>. It changes no workflow. Each row the operator accepts ships later as its own sub-issue and PR.</p>
+
+<div class="quote">
+<p>OPERATOR SAID 2026-12-28 (claude-vscode chat, brik-bds, <code>b527d63f-0acf-40c8-930d-220c5d35c15d.jsonl:76</code>): "We have 42 workflow scripts in our bds repo. Let's assess to ensure each workflow scripts serves a distinct purpose. We're working to converge our script logic as we mature our business operations surrounding our design system. Our aim is to simplify logic, single source logic, consolidate overlapping logic, remove stale logic. Before performing an earnst assessment please share any top-level questions or clarification needs surrounding project requirements. We'll be performing similar assessments with other script sets within our bds repo and other repos - FYI. We'll start with workflows for our bds for starters. Important we scrutinize and challenge existing decisions to ensure we're optimizing our operations and business logic."</p>
+<p>OPERATOR SAID 2026-12-28 (same chat, <code>b527d63f-0acf-40c8-930d-220c5d35c15d.jsonl:103</code>): "1 - let's flag and leave the call to that fleet-wide pass; 2 - yes, but let's be mindful not to break any logic; 3 - We'll need to ensure we're HIGHLY confident we understand stale code vs non-stale code; 4 - simpler logic first; 5 - one report"</p>
+</div>
+
+<div class="answer">
+<p><strong>Verdict: nothing is stale enough to cut. Two merges remove 9 files and 8 required checks.</strong> Confidence: high on the overlap, medium on the exact home of each moved check.</p>
+<ol>
+<li><strong>No workflow is cut.</strong> Every one of the 42 ran in the last 90 days, is called by another repo, or is a deliberate manual escape hatch. Low run counts alone never justify a cut (operator answer 3).</li>
+<li><strong>Merge A — the two token bots become one</strong> (section 3). They fire on the same push, build the same thing, and race each other. Neither is a required check, so branch protection does not change. 42 → 41 files.</li>
+<li><strong>Merge B — the 8 standalone required checks move into the 4 domain gates</strong> (section 4). They each run their own <code>npm ci</code> and three of them build the same library. Required contexts 20 → 12; files 41 → 33. Each move keeps the check always-run, so no gate gets narrower.</li>
+<li><strong>One question, not a cut: the <code>staging</code> branch</strong> (section 5). It always equals <code>main</code>, so the two staging sites mirror production. Medium confidence it can retire.</li>
+<li><strong>Four gaps found while reading</strong> (section 6). The most useful: the token bot is the only thing that rebuilds dark-mode and modes CSS, and no PR gate checks they are fresh.</li>
+<li><strong>15 workflows are fleet-shared process gates.</strong> They are flagged with facts and no verdict, for the fleet-wide pass (operator answer 1, section 7).</li>
+</ol>
+</div>
+
+<h2>1. Method</h2>
+<ul>
+<li><strong>Jobs, triggers, scripts.</strong> Each of the 42 files parsed with <code>ruby -ryaml</code> into jobs, <code>on:</code> triggers and every <code>npm run</code> / <code>node</code> / <code>python3</code> call.</li>
+<li><strong>Required checks.</strong> <code>gh api repos/brikdesigns/brik-bds/branches/main --jq .protection</code> lists the 20 required contexts. They match <code>.github/required-checks.json</code>. (The <code>/protection</code> endpoint itself returns 403 for this identity.)</li>
+<li><strong>Run counts.</strong> <code>gh api repos/brikdesigns/brik-bds/actions/workflows/&lt;file&gt;/runs?created=&gt;=2026-09-29</code>, grouped by conclusion. The API caps a total at 2,500, so a capped count is shown as <strong>2,500+</strong> and no rate is drawn from it.</li>
+<li><strong>Token bot output.</strong> 12 logs of each token bot read for their commit step; <code>git log --remotes --author=github-actions</code> for bot commits in 90 days.</li>
+<li><strong>Fleet copies.</strong> <code>shasum</code> of each process workflow against the local brik-llm, brik-client-portal and brikdesigns checkouts.</li>
+<li><strong>Callers of <code>site-a11y.yml</code>.</strong> <code>rg 'brik-bds/.github/workflows/site-a11y.yml' ~/Documents/Github/web</code>.</li>
+</ul>
+<p class="note">Not verified: whether a rebuild on current <code>main</code> would change files. <code>npm run build:all-tokens</code> on <code>origin/main</code> exited 0 with 0 changed files, but no positive control was run (a deliberate token edit to prove the build would show a change). Treat "the bot has nothing to do today" as unverified.</p>
+
+<h2>2. Verdict for every workflow</h2>
+<p>Runs = last 90 days. "2,500+" means the API cap was hit.</p>
+<table>
+<tr><th>Workflow</th><th>Verdict</th><th>Conf.</th><th class="n">Runs</th><th>Evidence</th></tr>
+<tr><th colspan="5">Domain gates (required, #2098 group pattern)</th></tr>
+<tr><td><code>tokens-gate.yml</code></td><td>KEEP — host for Merge B</td><td>high</td><td class="n">2,500+</td><td>Required context. 82 failed runs: it catches real token drift.</td></tr>
+<tr><td><code>components-gate.yml</code></td><td>KEEP — host for Merge B</td><td>high</td><td class="n">2,500+</td><td>Required. 54 failed.</td></tr>
+<tr><td><code>docs-gate.yml</code></td><td>KEEP — host for Merge B</td><td>high</td><td class="n">2,500+</td><td>Required. 44 failed.</td></tr>
+<tr><td><code>contracts-gate.yml</code></td><td>KEEP</td><td>high</td><td class="n">2,500+</td><td>Required. 138 failed.</td></tr>
+<tr><td><code>assets-gate.yml</code></td><td>KEEP</td><td>high</td><td class="n">2,500+</td><td>Required.</td></tr>
+<tr><td><code>visual.yml</code></td><td>KEEP</td><td>high</td><td class="n">2,500+</td><td>Required, merge-queue visual gate (#2077, #3669). 288 failed.</td></tr>
+<tr><th colspan="5">Standalone required checks — Merge B (section 4)</th></tr>
+<tr><td><code>canonical-check.yml</code></td><td>MERGE into tokens-gate</td><td>high / med</td><td class="n">2,500+</td><td>Builds <code>build:dist-tokens</code>, which tokens-gate already builds. Uploads SARIF.</td></tr>
+<tr><td><code>naming-canon-check.yml</code></td><td>MERGE into tokens-gate</td><td>high / med</td><td class="n">2,500+</td><td>Same <code>build:dist-tokens</code>. 43 failed.</td></tr>
+<tr><td><code>canonical-class-check.yml</code></td><td>MERGE into components-gate</td><td>high / med</td><td class="n">2,500+</td><td>Runs the full <code>build:lib</code>, a superset of what esm-bundle-check and rsc-smoke build.</td></tr>
+<tr><td><code>esm-bundle-check.yml</code></td><td>MERGE into components-gate</td><td>high / med</td><td class="n">2,500+</td><td>vite lib build + <code>build:content-system</code>, a subset of <code>build:lib</code>.</td></tr>
+<tr><td><code>rsc-smoke.yml</code></td><td>MERGE into components-gate</td><td>high / med</td><td class="n">2,500+</td><td>Same build as esm-bundle-check, plus <code>build:types</code> and <code>test:rsc</code>.</td></tr>
+<tr><td><code>storybook-recipe-check.yml</code></td><td>MERGE into components-gate</td><td>high / med</td><td class="n">2,500+</td><td><code>npm ci</code> + one node lint. #2098 planned it as a components-gate member.</td></tr>
+<tr><td><code>storybook-story-shape-check.yml</code></td><td>MERGE into components-gate</td><td>high / med</td><td class="n">2,500+</td><td>Same shape. Also a planned components-gate member.</td></tr>
+<tr><td><code>cascade-contract-check.yml</code></td><td>MERGE into docs-gate</td><td>high / med</td><td class="n">2,500+</td><td><code>npm ci</code> + <code>npm run cascade-contract-check</code>.</td></tr>
+<tr><th colspan="5">Token pipeline — Merge A (section 3)</th></tr>
+<tr><td><code>build-tokens.yml</code></td><td>MERGE with sync-figma-variables</td><td>high</td><td class="n">470</td><td>Same push, same build, both commit and push. 5 failed, all at "Commit and push".</td></tr>
+<tr><td><code>sync-figma-variables.yml</code></td><td>MERGE with build-tokens</td><td>high</td><td class="n">418</td><td>Runs <code>build:sd-figma</code> then <code>build:all-tokens</code>, which starts with <code>build:sd-figma</code> again (<code>sync-figma-variables.yml:47,51</code>). 4 failed.</td></tr>
+<tr><th colspan="5">Release and publishing</th></tr>
+<tr><td><code>release-bump.yml</code></td><td>KEEP</td><td>high</td><td class="n">323</td><td>Writes the version onto a labelled PR (#3667).</td></tr>
+<tr><td><code>release-on-merge.yml</code></td><td>KEEP</td><td>high</td><td class="n">57</td><td>Tags the merge (#3667). A distinct stage.</td></tr>
+<tr><td><code>release.yml</code></td><td>KEEP — see gap G3</td><td>high</td><td class="n">145</td><td>Publishes. 9 failed, all at "Publish to GitHub Packages" or "Resolve target version", none at Validate.</td></tr>
+<tr><td><code>chromatic.yml</code></td><td>KEEP</td><td>high</td><td class="n">91</td><td>Storybook hosting, daily schedule (<code>chromatic.yml:30</code>). Not a visual gate.</td></tr>
+<tr><td><code>drift-alarm.yml</code></td><td>KEEP</td><td>high</td><td class="n">158</td><td>Consumer drift alarm. 0 failed. Watched by fleet-failure-notify.</td></tr>
+<tr><td><code>site-a11y.yml</code></td><td>KEEP</td><td>high</td><td class="n">0</td><td>A <code>workflow_call</code> library. 0 runs here is expected: it runs inside 8 client sites (memphis-dental, seniorhomeessentials, treehouse-pediatric-dentistry, rebel-cfo, birdwell-mutlak, vale-partners, tncld, brikdesigns).</td></tr>
+<tr><th colspan="5">Manual and label-gated paths</th></tr>
+<tr><td><code>update-visual-baselines.yml</code></td><td>KEEP</td><td>high</td><td class="n">2,488</td><td>The agent's rebaseline path via the <code>visual:rebaseline</code> label. 1,939 runs are label-check skips: noise, not waste worth a redesign.</td></tr>
+<tr><td><code>canary.yml</code></td><td>KEEP</td><td>med-high</td><td class="n">288</td><td>Label-gated canary publish. 2 real uses, 265 skips.</td></tr>
+<tr><td><code>netlify-build-cmd.yml</code></td><td>KEEP — see gap G2</td><td>med-high</td><td class="n">5</td><td>Weekly check (<code>netlify-build-cmd.yml:18</code>). Low count is its cadence, not staleness.</td></tr>
+<tr><td><code>update-health-baseline.yml</code></td><td>KEEP — see gap G4</td><td>med-high</td><td class="n">0</td><td>Dispatch-only. The sanctioned way to raise floors in <code>tokens/health-baseline.json</code>. Never run, but it is an escape hatch, not dead code.</td></tr>
+<tr><th colspan="5">Environment</th></tr>
+<tr><td><code>sync-staging.yml</code></td><td>QUESTION — section 5</td><td>medium</td><td class="n">795</td><td>Fast-forwards <code>staging</code> to <code>main</code> on every push (<code>sync-staging.yml:3</code>).</td></tr>
+<tr><th colspan="5">Fleet-shared process gates — flag only, no verdict (section 7)</th></tr>
+<tr><td colspan="5"><code>ac-close-gate</code>, <code>automerge</code>, <code>base-freshness-check</code>, <code>bump-pr-closing-keyword-guard</code>, <code>fleet-failure-notify</code>, <code>gitleaks</code>, <code>issue-facet-gate</code>, <code>md-creation-gate</code>, <code>merge-reconcile</code>, <code>orphan-issue-ratchet</code>, <code>pr-issue-link-gate</code>, <code>pr-label-gate</code>, <code>report-meta-gate</code>, <code>stale-citation-sweep</code>, <code>unguarded-grep-scan</code></td></tr>
+</table>
+<p class="note">Totals: KEEP 16, MERGE 10 (into 2 changes), QUESTION 1, FLAG 15 = 42.</p>
+
+<h2>3. Merge A — one token bot instead of two</h2>
+<p><strong>Decision: merge, high confidence.</strong> Keep the bot itself for now (see gap G1).</p>
+<h3>Why</h3>
+<ul>
+<li>Both trigger on <code>push</code> with no branch filter (<code>build-tokens.yml:10</code>, <code>sync-figma-variables.yml:4</code>). A push to <code>design-tokens/tokens-studio.json</code> starts both. Their run ids come in pairs (e.g. 52323085693 and 52323085691).</li>
+<li>Both run <code>npm run build:all-tokens</code> and push the result (<code>build-tokens.yml:40,56</code>, <code>sync-figma-variables.yml:51,63</code>).</li>
+<li>24 of 24 sampled runs logged "No token changes to commit".</li>
+<li>The two race. On 2026-11-08, sync-figma committed to <code>task/figma-width-collection</code> and build-tokens failed at "Commit and push" on the same push.</li>
+<li>The other failures were on tag pushes (<code>v0.223.0</code>, <code>v0.223.1</code>, <code>v0.224.0</code>, <code>bds-2026-11-04</code>). GitHub skips path filters on tag pushes ("Path filters are not evaluated for pushes of tags", GitHub Actions workflow-syntax docs, read 2026-12-28), so every tag push starts both bots, and a bot cannot push a commit to a tag.</li>
+</ul>
+<h3>The one merged workflow</h3>
+<ul>
+<li>Triggers: <code>push</code> on <strong>branches only</strong> (<code>branches: ['**']</code>; per the same docs, defining only <code>branches</code> means tag pushes do not run it), paths = the union: <code>design-tokens/**</code>, <code>sd.config.tokens-studio.mjs</code>.</li>
+<li>Skip <code>main</code>: it is protected, so a push there would fail anyway.</li>
+<li>Build once: <code>npm run build:all-tokens</code>. Drop the extra <code>build:sd-figma</code>.</li>
+<li>Keep the <code>skip-build</code> dispatch input from sync-figma-variables.</li>
+<li>Keep the workflow name <strong>Build Design Tokens</strong>, so the fleet-failure-notify entry still matches.</li>
+</ul>
+<h3>Required checks and protection</h3>
+<p>No change. Neither file is a required context. Delete <code>sync-figma-variables.yml</code> in the same PR.</p>
+
+<h2>4. Merge B — the 8 standalone checks move into the domain gates</h2>
+<p><strong>Decision: merge, high confidence on the overlap, medium on each check's exact home.</strong></p>
+<h3>Why they are separate today</h3>
+<ul>
+<li><code>.github/required-checks.json</code> records that these 8 were "promotable as-is": #2069 and #2070 never path-filtered them, so #2098 never grouped them. No decision keeps them apart on purpose.</li>
+<li>One exception is deliberate: #2142 promoted the two storybook checks standalone because a path-filtered version missed a regression. The fix below keeps them always-run, so that reason still holds.</li>
+</ul>
+<h3>What overlaps</h3>
+<ul>
+<li>Each of the 8 runs its own <code>npm ci</code>.</li>
+<li><code>canonical-class-check</code> runs <code>build:lib</code>. <code>esm-bundle-check</code> and <code>rsc-smoke</code> each build a subset of it.</li>
+<li><code>canonical-check</code> and <code>naming-canon-check</code> each run <code>build:dist-tokens</code>, which tokens-gate already builds.</li>
+</ul>
+<h3>Where each one goes</h3>
+<table>
+<tr><th>Host gate</th><th>New always-run job</th><th>Absorbs</th></tr>
+<tr><td>tokens-gate</td><td><code>canon</code></td><td>canonical-check (keep the SARIF upload and <code>security-events: write</code>), naming-canon-check</td></tr>
+<tr><td>components-gate</td><td><code>package</code> (one <code>build:lib</code>)</td><td>canonical-class-check, esm-bundle-check, rsc-smoke</td></tr>
+<tr><td>components-gate</td><td><code>storybooklint</code></td><td>storybook-recipe-check, storybook-story-shape-check</td></tr>
+<tr><td>docs-gate</td><td><code>cascade</code></td><td>cascade-contract-check</td></tr>
+</table>
+<h3>How to move each check without breaking logic</h3>
+<ol>
+<li><strong>Always-run.</strong> The new job has no classifier <code>if:</code>. It runs on every PR and every <code>merge_group</code>, as the standalone check does today. The group's diff test is never narrowed (rule 1 of <code>required-checks.json</code>).</li>
+<li><strong>Same commands.</strong> Install shared tools once, but keep each check's invocation word for word (rule 4). Job ids stay hyphen-free (rule 3).</li>
+<li><strong>Aggregate.</strong> Add the new job to the gate's <code>if: always()</code> aggregate <code>needs:</code>, so its failure fails the required context.</li>
+<li><strong>Prove it.</strong> Before deleting the old file, open a PR that breaks the check on purpose and confirm the host gate goes red.</li>
+<li><strong>Protection, in order.</strong> Land the PR with both the old and the new path running. Then remove the old context with the required-status-checks contexts endpoint, never a full PUT of protection. Then delete the old file and its entry in <code>required-checks.json</code>.</li>
+<li><strong>Audit.</strong> Run <code>node scripts/lint-merge-queue-readiness.mjs --enforce</code> and <code>L/scripts/audit/required-check-contract.py --check-protection</code> after each move.</li>
+</ol>
+<p><strong>Capability gap:</strong> this identity gets 403 reading branch protection, so removing a context will likely be refused too. It is unverified who ran #2101's protection change. The first Merge B PR should test the write and, if refused, hand over the exact <code>gh api</code> command.</p>
+<p><strong>Suggested order:</strong> one PR per host gate, smallest first: docs-gate (1 check), tokens-gate (2), then components-gate (5).</p>
+
+<h2>5. Question — retire the <code>staging</code> branch?</h2>
+<p><strong>Call: candidate to retire, medium confidence. Not ready to act on.</strong></p>
+<ul>
+<li><code>sync-staging.yml</code> fast-forwards <code>staging</code> to <code>main</code> on every push. Today <code>staging</code> = <code>main</code> = <code>dd02bdf7</code>.</li>
+<li><code>netlify.toml</code> and <code>docs-site/netlify.toml</code> deploy it to <code>staging.storybook.brikdesigns.com</code> and <code>staging.design.brikdesigns.com</code>. Those sites therefore show production.</li>
+<li>PR deploy previews already give a pre-merge preview.</li>
+<li>The only other reference found is <code>L/operations/security/public-surfaces.allowlist</code>.</li>
+</ul>
+<p>Before acting: confirm no person or tool uses the staging URLs, and change the Netlify branch-deploy settings. Retiring it would remove a workflow and two Netlify contexts. The workflow's header (<code>sync-staging.yml:6-9</code>) shows staging drifted 304 commits when it was kept by hand, which is a reason to delete it rather than keep syncing it.</p>
+
+<h2>6. Gaps found while reading</h2>
+<table>
+<tr><th>#</th><th>Gap</th><th>Conf.</th><th>Simplest fix</th></tr>
+<tr><td>G1</td><td>tokens-gate checks <code>build:sd-figma</code> and <code>build:brand-brik</code> are fresh (<code>tokens-gate.yml:287-297</code>), but not <code>build:sd-dark</code> or <code>build:modes</code>. The token bot is the only thing that rebuilds those. Its one commit in 90 days (2026-11-08) changed <code>tokens-figma-dark.json</code>.</td><td>medium</td><td>Add the two freshness checks to tokens-gate. Then the bot from Merge A can be retired too.</td></tr>
+<tr><td>G2</td><td><code>fleet-failure-notify.yml:22-26</code> watches "Build Design Tokens", which has no schedule (<code>build-tokens.yml:4</code>), but it pages only on scheduled failures. So that entry can never page. Meanwhile chromatic, netlify-build-cmd and orphan-issue-ratchet are scheduled and not watched. orphan-issue-ratchet failed on 12-26 and 12-28 unseen.</td><td>high</td><td>Swap the dead entry for the three scheduled workflows. (fleet-failure-notify is a flagged fleet file, so this goes to the fleet pass.)</td></tr>
+<tr><td>G3</td><td><code>release.yml:88-98</code> runs a hand-picked subset of <code>npm run validate</code>. Four of its checks (<code>lint-jsdoc</code>, <code>validate:blueprints</code>, <code>lint-blueprints:naming</code>, <code>typecheck</code>) run in no PR gate; a fault surfaces only at release time.</td><td>medium</td><td>Move the four into a domain gate. Release then calls the same gate logic instead of its own list.</td></tr>
+<tr><td>G4</td><td><code>node scripts/health-gate.js</code>: coverage 46, floor 35. 11 points can be lost without a red.</td><td>high</td><td>Dispatch <code>update-health-baseline.yml</code> once to raise the floor.</td></tr>
+</table>
+
+<h2>7. Fleet-shared process gates — flagged, no verdict</h2>
+<p>Facts for the fleet-wide pass. "Differs" = the file's sha differs from the brik-bds copy.</p>
+<table>
+<tr><th>Workflow</th><th class="n">Runs</th><th>Fleet copies</th><th>Note</th></tr>
+<tr><td>ac-close-gate</td><td class="n">2,500+</td><td>identical in llm, portal, brikdesigns</td><td>547 failed: it blocks often.</td></tr>
+<tr><td>automerge</td><td class="n">2,500+</td><td>differs in llm, brikdesigns</td><td>Mostly skipped runs.</td></tr>
+<tr><td>base-freshness-check</td><td class="n">2,307</td><td>differs in portal</td><td>Required context.</td></tr>
+<tr><td>bump-pr-closing-keyword-guard</td><td class="n">2,500+</td><td>differs in llm, portal, brikdesigns</td><td>Required (<code>closing-keyword-guard</code>). 29 failed.</td></tr>
+<tr><td>fleet-failure-notify</td><td class="n">2,500+</td><td>differs in llm, portal, brikdesigns</td><td>2,500+ skipped, 1 failed, 0 succeeded. See G2.</td></tr>
+<tr><td>gitleaks</td><td class="n">2,311</td><td>differs in llm, portal, brikdesigns</td><td>Required.</td></tr>
+<tr><td>issue-facet-gate</td><td class="n">1,588</td><td>differs in llm, portal, brikdesigns</td><td>1,136 cancelled (superseded runs).</td></tr>
+<tr><td>md-creation-gate</td><td class="n">2,307</td><td>differs in llm</td><td>Required.</td></tr>
+<tr><td>merge-reconcile</td><td class="n">2,029</td><td>none found locally</td><td>Watched by fleet-failure-notify.</td></tr>
+<tr><td>orphan-issue-ratchet</td><td class="n">6</td><td>runs inside other workflows elsewhere</td><td>Failing as designed (unparented issues exist) but unwatched. See G2.</td></tr>
+<tr><td>pr-issue-link-gate</td><td class="n">2,500+</td><td>differs in portal</td><td>Required (<code>require-issue-link</code>).</td></tr>
+<tr><td>pr-label-gate</td><td class="n">2,500+</td><td>differs in portal, brikdesigns</td><td>Required (<code>require-area-label</code>).</td></tr>
+<tr><td>report-meta-gate</td><td class="n">57</td><td>differs in llm, portal</td><td>Path-triggered on <code>docs/reports/**</code>.</td></tr>
+<tr><td>stale-citation-sweep</td><td class="n">1,507</td><td>none found locally</td><td>Watched by fleet-failure-notify.</td></tr>
+<tr><td>unguarded-grep-scan</td><td class="n">97</td><td>script identical to llm (sha <code>947833a4</code>); the workflow runs inside others elsewhere</td><td></td></tr>
+</table>
+<p class="note">Also outside the 42: GitHub's own <code>dependabot-updates</code> ran 58 times, 36 failed. brik-llm has <code>L/scripts/audit/tooling-duplication-census.py</code>, the natural instrument for the fleet pass.</p>
+
+<h2>8. What happens next</h2>
+<ol>
+<li>The operator accepts or rejects each change: Merge A, Merge B (per host gate), the staging question, G1, G3, G4.</li>
+<li>Each accepted change is filed as a sub-issue of <a href="https://github.com/brikdesigns/brik-bds/issues/3823">#3823</a> and ships as one PR.</li>
+<li>The fleet flags and G2 go to the week's findings digest, <a href="https://github.com/brikdesigns/brik-llm/issues/6471">brik-llm#6471</a>, for the fleet pass.</li>
+</ol>
+
+</body>
+</html>
