@@ -28,6 +28,7 @@ export const realEstateRvMhc: IndustryPack = {
     voice: ['Direct', 'Expert', 'Conversational'],
     visualStyle: ['Light', 'Modern', 'Classic'],
   },
+  defaultAtmosphere: 'warm-soft',
 
   pageArchetypes: [
     {

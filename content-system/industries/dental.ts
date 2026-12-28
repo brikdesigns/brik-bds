@@ -24,6 +24,7 @@ export const dental: IndustryPack = {
     voice: ['Empathetic', 'Expert', 'Conversational'],
     visualStyle: ['Light', 'Classic', 'Minimal'],
   },
+  defaultAtmosphere: 'warm-soft',
 
   pageArchetypes: [
     {

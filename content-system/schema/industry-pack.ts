@@ -8,7 +8,12 @@ import type {
   ScrollBehavior,
   DrawerPattern,
   FooterArchetype,
+  Atmosphere,
+  DEPRECATED_ATMOSPHERES,
 } from '../vocabularies';
+
+/** An atmosphere that is not slated for removal. */
+export type LiveAtmosphere = Exclude<Atmosphere, keyof typeof DEPRECATED_ATMOSPHERES>;
 
 /**
  * IndustryPack — the structured data half of an industry reference.
@@ -52,6 +57,14 @@ export interface IndustryPack {
     voice: readonly Voice[];
     visualStyle: readonly VisualStyle[];
   };
+
+  /**
+   * Default atmosphere — the decoration layer the portal suggests when a
+   * client's brief gives no atmosphere evidence. A seed the operator
+   * confirms or overrides via `company_profiles.atmosphere`, never a lock.
+   * Never a deprecated value (see DEPRECATED_ATMOSPHERES).
+   */
+  defaultAtmosphere: LiveAtmosphere;
 
   /** Industry-specific information architecture. */
   pageArchetypes: readonly PageArchetype[];

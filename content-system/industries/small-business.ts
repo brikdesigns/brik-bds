@@ -24,6 +24,7 @@ export const smallBusiness: IndustryPack = {
     voice: ['Direct', 'Conversational', 'Expert'],
     visualStyle: ['Light', 'Modern', 'Minimal'],
   },
+  defaultAtmosphere: 'none',
 
   pageArchetypes: [
     {
