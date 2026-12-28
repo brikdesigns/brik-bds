@@ -1,6 +1,6 @@
 ---
 name: storybook-story-shape
-description: Retrieve the canonical BDS storybook-story-shape standard from brik-rag before authoring or editing *.stories.tsx files. Covers the two-shape model (Playground + one-per-state), the ADR-010 story-vs-control matrix (Q1–Q5: toolbar global / argTypes-only / dedicated story / irreducible render / play-only), banned story exports (`Variants` / `Tones` / `Patterns` / `Examples`), MCP discipline (@summary JSDoc + exactly one surface tag), the flat sidebar taxonomy, axis-only-gallery exception, Storybook 9 imports (`@storybook/react-vite`, `storybook/test`), mocking, and play-function discipline. Source of truth at brik-bds/.claude/standards/storybook-story-shape.md.
+description: Load the BDS storybook-story-shape standard before authoring or editing a `*.stories.tsx` file. Fires on story exports, story file layout, `argTypes`, `render` functions, play functions, sidebar taxonomy, Storybook MCP tags, ADR-006 and ADR-010. The rules live in brik-bds/.claude/standards/storybook-story-shape.md; this skill holds none.
 triggers:
   - About to create or modify any `*.stories.tsx` file under `components/ui/`, `stories/`, or `content-system/blueprints/`
   - About to scaffold a new component story file
@@ -10,12 +10,12 @@ triggers:
   - User asks how to add a new variant / state / tone to a component
   - User mentions ADR-006, ADR-007, ADR-010, Storybook MCP, `@summary`, surface tags, or `!manifest`
   - User asks "where should this component live in the sidebar"
-last-verified: 2026-08-25
+last-verified: 2026-12-28
 ---
 
-# storybook-story-shape — Retrieve the BDS story-shape standard via brik-rag
+# storybook-story-shape — Load the BDS story-shape standard
 
-The canonical rules for `*.stories.tsx` files in this repo live in `brik-bds/.claude/standards/storybook-story-shape.md` and are ingested into brik-rag. Auto-retrieve before authoring or editing story files so the standard loads into context at edit time.
+The canonical rules for `*.stories.tsx` files in this repo live in `brik-bds/.claude/standards/storybook-story-shape.md`. Read it before authoring or editing story files so the standard loads into context at edit time.
 
 ## When to invoke
 
@@ -34,22 +34,19 @@ Skip when:
 
 ## How to invoke
 
+Read the whole standard file. It is in this repo, so a search is never needed here:
+
+```text
+.claude/standards/storybook-story-shape.md
+```
+
+In a session with no brik-bds checkout, fall back to brik-rag. It returns a few chunks, never the whole standard:
+
 ```bash
 brik-rag query "storybook story shape standard" \
   --workflow-type storybook-story-shape \
   --top-k 5
 ```
-
-Optional follow-ups (use only if the top result didn't answer):
-
-```bash
-brik-rag query "ADR-010 story-vs-control matrix Q1 Q2 Q3" --workflow-type storybook-story-shape --top-k 3
-brik-rag query "MCP discipline @summary surface tag" --workflow-type storybook-story-shape --top-k 3
-brik-rag query "sidebar taxonomy components subcategory" --workflow-type storybook-story-shape --top-k 3
-brik-rag query "storybook 9 imports framework package" --workflow-type storybook-story-shape --top-k 3
-```
-
-Parse the JSON output, apply the relevant rules to the edit. If the query returns no results, the standard has not been ingested — run `brik-bds/scripts/run-standards-ingest.sh --all` once to bootstrap, then retry.
 
 ## If you get a conflict between the standard and existing content
 

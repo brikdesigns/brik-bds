@@ -1,6 +1,7 @@
 # ADR-006 — Storybook Taxonomy + Story Shape
 
 **Status:** Accepted (2026-04-26); Part A amended 2026-05-16 (6-bucket flat taxonomy — see Amendments); Part B amended 2026-05-18 (canonical first-story name → `Default`); Part A amended 2026-05-18 (post-flatten audit corrections); Part A amended 2026-05-18 (table top-up for net-new members since 2026-05-16 — see Amendments); Part A amended 2026-12-18 (composition test replaces the border test for `Components/` vs `Containers/`); Part A amended 2026-12-14 (`Charts/` top-level, chart family split per chart); Part A amended 2026-07-22 (Cards top-level, Sections→Navigation, Blueprints promoted, Foundation/Assets populated, Displays dissolved — see Amendments)
+**Rules in force:** [`storybook-story-shape.md`](../../.claude/standards/storybook-story-shape.md). This ADR records the decision and why; where the two differ, the standard wins and this ADR gets an amendment.
 **Date:** 2026-04-26
 **Supersedes:** —
 **Superseded by:** —
