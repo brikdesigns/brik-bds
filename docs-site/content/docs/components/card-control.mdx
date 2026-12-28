@@ -8,7 +8,7 @@ description: DEPRECATED — removed; use Card layout="control" instead.
 import { Callout } from 'fumadocs-ui/components/callout';
 
 <Callout type="warn">
-  **CardControl has been removed.** Migrate to [`Card layout="control"`](/docs/components/card-layouts#control-layout) ([#657](https://github.com/brikdesigns/brik-bds/issues/657)) — the layout carries the same layout, Badge slot, and action-alignment behavior. Per [ADR-004](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-004-component-bloat-guardrails.md), it was deleted after an audit found no code consumers across the seven consumer repos.
+  **CardControl has been removed.** Migrate to [`Card layout="control"`](/docs/components/card-layouts#control-layout) ([#657](https://github.com/brikdesigns/brik-bds/issues/657)) — the layout carries the same row and action-alignment behavior; its status Badge sits on the right, never beside the logo. Per [ADR-004](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-004-component-bloat-guardrails.md), it was deleted after an audit found no code consumers across the seven consumer repos.
 </Callout>
 
 ## Migration
@@ -61,7 +61,7 @@ CardControl was a locked-down settings-row card: a leading badge or icon, title 
 
 - Settings rows ("Email notifications" + Switch on/off)
 - Feature flag toggles in admin panels
-- Status/state displays where a badge + name + value+action layout fits
+- Status displays: a leading mark, name and description on the left; one status Badge and/or one CTA on the right
 - Stacks of these in a [CardList](/docs/components/card-list) for full settings panels
 
 For a flexible-content card, use [Card](/docs/components/card) default mode. For stat tiles, use [Metric](/docs/components/chart#metric).
