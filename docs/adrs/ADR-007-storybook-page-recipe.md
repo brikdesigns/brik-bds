@@ -1,6 +1,7 @@
 # ADR-007 — Storybook component page recipe
 
 **Status:** Accepted (2026-05-04); Amended 2026-05-18 (canonical first section renamed `## Playground` → `## Default`); Amended 2026-07-22 (`## Variants` made conditional for single-appearance components); see Amendments
+**Rules in force:** [`storybook-mdx-recipe.md`](../../.claude/standards/storybook-mdx-recipe.md). This ADR records the decision and why; where the two differ, the standard wins and this ADR gets an amendment.
 **Date:** 2026-05-04
 **Supersedes:** —
 **Superseded by:** —

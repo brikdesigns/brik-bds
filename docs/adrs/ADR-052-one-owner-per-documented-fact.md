@@ -43,6 +43,8 @@ The approved proposal is the rule:
 | The model, its terms and its rules | One docs page |
 | A procedure someone runs (release, a token PR, a test suite's how-to) | One standalone markdown file or runbook, next to what it drives |
 
+"Its rules" means the design system's own rules: what a consumer of BDS follows. The rules for writing one kind of file inside this repo (a story, a Storybook MDX page, a docs-site page, a component) are a standard and stay in `.claude/standards/`, loaded by the paired skill when that file is edited; a docs page may link to a standard and never restates it. `AGENT DECIDED (revisable)`: this paragraph only, not the table above it — evidence: the docs site is written for BDS consumers (`documentation-system.mdx` § tier table, Published row), the #3802 inventory counts `.claude` standards as their own surface and folds none, and brik-llm `documentation-standards.md` § The six nouns homes a standard in `.claude/standards/` — revert: delete this paragraph ([#3837](https://github.com/brikdesigns/brik-bds/issues/3837)).
+
 A standalone markdown file that repeats a docs page is folded into the page and deleted. A file is kept standalone only when it is a procedure, or when it must ship inside the npm package. A kept file owns its facts, and the docs page links to it without restating them.
 
 ### 2. A docs page shows code-owned data in one of three ways

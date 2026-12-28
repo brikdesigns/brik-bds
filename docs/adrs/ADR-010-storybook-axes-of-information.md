@@ -1,6 +1,7 @@
 # ADR-010 — Storybook axes of information: story vs. control vs. toolbar
 
 **Status:** Accepted (2026-05-13); Amended (2026-05-14 — Q3 axis clarification + Patterns/Forms relocation; 2026-05-14 §2 — input-component specialization rule; 2026-05-18 §3 — canonical first-story name unified to `Default`, all driven by [#618](https://github.com/brikdesigns/brik-bds/issues/618); **2026-07-27 §4 — axis-only-gallery exception reversed**, see [#1489](https://github.com/brikdesigns/brik-bds/issues/1489))
+**Rules in force:** [`storybook-story-shape.md`](../../.claude/standards/storybook-story-shape.md) and [`storybook-toolbar-globals.md`](../../.claude/standards/storybook-toolbar-globals.md). This ADR records the decision and why; where the two differ, the standard wins and this ADR gets an amendment.
 **Date:** 2026-05-13
 **Supersedes:** Part of [ADR-006 §Part B](./ADR-006-storybook-taxonomy-and-story-shape.md) — operational decision about *which axis becomes a story* now lives here. ADR-006 retains the two-shape model.
 **Superseded by:** —
