@@ -13,8 +13,8 @@ Don't reach for raw `<a>` or `<button>` — use the BDS components below.
 
 | Cell class | Affordance | Pattern |
 | --- | --- | --- |
-| **Identifier (Name)** | `<TextLink size="sm">` opening the **read sheet** for that row (or navigating to the read page when the table has no sheet, e.g. `customer_stories`, `blog_posts`) | Click target |
-| **Foreign-key reference** | `<TextLink size="sm">` opening the **read sheet of the referenced entity** (Service Line in a Services row, Service in an Offerings row, Company in admin rows) | Click target |
+| **Identifier (Name)** | [`<CellLink>`](/docs/components/cell-link) opening the **read sheet** for that row, on every table | Click target |
+| **Foreign-key reference** | `<CellLink>` opening the **read sheet of the referenced entity** (Service Line in a Services row, Service in an Offerings row, Company in admin rows) | Click target |
 | **Status (read-only)** | `<Badge>` or plain text | Not interactive |
 | **Public / Featured (read-only)** | `<Tag>` or plain text | Not interactive |
 | **Actions** | `<TableActionsCell>` with `[View][Edit][⋯]` icon buttons in `size="sm"` | Click targets |
@@ -54,23 +54,24 @@ Common icon-button variants:
 
 ### Text links
 
-Use **`<TextLink size="sm">`** for the Name cell and any FK cell. Never use raw `<a>` or full-size text links.
+Use **[`<CellLink>`](/docs/components/cell-link)** for the Name cell and any FK cell: it opens the record's read sheet, and the row's `[View]` opens the full page. Give it `href` plus `onActivate` so a modified click still opens the page in a new tab. Never use raw `<a>`, and never wrap a `Tag` or `Badge` in a link ([Indicators](/docs/build-standards/indicators)).
 
 ```tsx
-{/* Name cell — opens the row's read sheet */}
-<TextLink size="sm" onClick={() => openSheet(service.id)}>
+{/* Name cell — opens the row's read sheet; modified click opens the page */}
+<CellLink href={`/admin/settings/services/${service.slug}`} onActivate={() => openSheet(service.id)}>
   {service.name}
-</TextLink>
+</CellLink>
 
 {/* FK cell — opens the related entity's read sheet */}
-<TextLink size="sm" onClick={() => openSheet(service.serviceLineId, 'service-line')}>
+<CellLink onClick={() => openSheet(service.serviceLineId, 'service-line')}>
   {service.serviceLine}
-</TextLink>
+</CellLink>
 ```
 
 **Text link vs button:**
 
-- **TextLink** — navigation that takes you somewhere (open read sheet, navigate to profile)
+- **CellLink** — the cell that names a row or a referenced record (opens its read sheet)
+- **TextLink** — a call-to-action link inside a cell (a review link, an external doc)
 - **Button** — actions that change state (Approve, Assign, Archive)
 
 ### Tooltip indicators
