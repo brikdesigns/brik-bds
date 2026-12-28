@@ -19,7 +19,8 @@ export function BorderRadiusPreview({ title, scale }: ScaleProps) {
   return (
     <div className="my-6">
       {title && <h3 className="mb-2 text-base font-semibold">{title}</h3>}
-      <div
+      <ul
+        className="not-prose"
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fill, minmax(100px, 1fr))',
@@ -27,7 +28,7 @@ export function BorderRadiusPreview({ title, scale }: ScaleProps) {
         }}
       >
         {entries.map(([step, value]) => (
-          <div key={step} style={{ textAlign: 'center' }}>
+          <li key={step} style={{ textAlign: 'center' }}>
             <div
               style={{
                 width: '72px',
@@ -38,15 +39,16 @@ export function BorderRadiusPreview({ title, scale }: ScaleProps) {
                 opacity: 0.85,
               }}
             />
-            <div
+            <span
               style={{
+                display: 'block',
                 fontSize: '12px',
                 fontWeight: 600,
                 color: 'var(--bds-text-primary, #111827)',
               }}
             >
               {step}
-            </div>
+            </span>{' '}
             <code
               style={{
                 fontSize: '11px',
@@ -56,9 +58,9 @@ export function BorderRadiusPreview({ title, scale }: ScaleProps) {
             >
               {value}
             </code>
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }
@@ -75,9 +77,9 @@ export function BorderWidthPreview({ title, scale, prefix }: ScaleProps) {
   return (
     <div className="my-6">
       {title && <h3 className="mb-2 text-base font-semibold">{title}</h3>}
-      <div className="flex flex-col gap-2">
+      <ul className="not-prose flex flex-col gap-2">
         {entries.map(([step, value]) => (
-          <div key={step} className="flex items-center gap-4 py-1">
+          <li key={step} className="flex items-center gap-4 py-1">
             <code
               className="text-xs"
               style={{
@@ -88,8 +90,8 @@ export function BorderWidthPreview({ title, scale, prefix }: ScaleProps) {
               }}
             >
               {prefix}-{step}
-            </code>
-            <div
+            </code>{' '}
+            <span
               style={{
                 width: '200px',
                 height: 0,
@@ -106,9 +108,9 @@ export function BorderWidthPreview({ title, scale, prefix }: ScaleProps) {
             >
               {value}
             </span>
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }
@@ -135,7 +137,8 @@ export function ShadowScale({ title, scale, prefix, label }: ShadowScaleProps) {
   return (
     <div className="my-6">
       {title && <h3 className="mb-2 text-base font-semibold">{title}</h3>}
-      <div
+      <ul
+        className="not-prose"
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))',
@@ -152,7 +155,7 @@ export function ShadowScale({ title, scale, prefix, label }: ShadowScaleProps) {
                 : `0 ${px}px 8px rgba(0,0,0,0.15)`;
 
           return (
-            <div key={step} style={{ textAlign: 'center' }}>
+            <li key={step} style={{ textAlign: 'center' }}>
               <div
                 style={{
                   width: '80px',
@@ -163,15 +166,16 @@ export function ShadowScale({ title, scale, prefix, label }: ShadowScaleProps) {
                   margin: '16px auto',
                 }}
               />
-              <div
+              <span
                 style={{
+                  display: 'block',
                   fontSize: '12px',
                   fontWeight: 600,
                   color: 'var(--bds-text-primary, #111827)',
                 }}
               >
                 {prefix}-{step}
-              </div>
+              </span>{' '}
               <code
                 style={{
                   fontSize: '11px',
@@ -181,10 +185,10 @@ export function ShadowScale({ title, scale, prefix, label }: ShadowScaleProps) {
               >
                 {value}
               </code>
-            </div>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </div>
   );
 }

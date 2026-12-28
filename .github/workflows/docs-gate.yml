@@ -408,6 +408,12 @@ jobs:
         working-directory: docs-site
         run: npm ci
 
+      # lib/ unit tests (the Markdown twin's data-component renderer, #3807).
+      # vitest comes from the root install above.
+      - name: Test docs-site lib
+        working-directory: docs-site
+        run: npm test
+
       - name: Build docs-site
         working-directory: docs-site
         run: npm run build

@@ -18,11 +18,11 @@ export function SpacingScale({ title, scale, prefix }: SpacingScaleProps) {
   return (
     <div className="my-6">
       {title && <h3 className="mb-2 text-base font-semibold">{title}</h3>}
-      <div className="flex flex-col gap-1">
+      <ul className="not-prose flex flex-col gap-1">
         {entries.map(([step, value]) => {
           const px = parseFloat(value);
           return (
-            <div key={step} className="flex items-center gap-3 py-1">
+            <li key={step} className="flex items-center gap-3 py-1">
               <code
                 className="text-xs"
                 style={{
@@ -33,8 +33,8 @@ export function SpacingScale({ title, scale, prefix }: SpacingScaleProps) {
                 }}
               >
                 {prefix}-{step}
-              </code>
-              <div
+              </code>{' '}
+              <span
                 style={{
                   width: `${Math.min(px, 300)}px`,
                   height: '20px',
@@ -54,10 +54,10 @@ export function SpacingScale({ title, scale, prefix }: SpacingScaleProps) {
               >
                 {value}
               </span>
-            </div>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </div>
   );
 }

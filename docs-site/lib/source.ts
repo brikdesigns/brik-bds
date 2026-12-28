@@ -1,6 +1,12 @@
 import { docs } from '@/.source/server';
 import { llms, loader } from 'fumadocs-core/source';
-import { renderDataComponents } from './render-data-components';
+import { sharedDataComponents } from './data-components';
+import { getMDXComponents } from './mdx-components';
+import {
+  pageComponents,
+  renderDataComponents,
+  type DataComponent,
+} from './render-data-components';
 
 export const source = loader({
   baseUrl: '/docs',
@@ -16,6 +22,10 @@ export const source = loader({
 // versions. The full text and per-page renders below are composed here from
 // `getText('processed')`, which `source.config.ts` enables.
 const docsLlms = llms(source);
+
+// The registry a page renders with, and the shared data components in it.
+const mdxComponents = getMDXComponents();
+const sharedData = sharedDataComponents(mdxComponents as Record<string, DataComponent>);
 
 type DocsPage = NonNullable<ReturnType<typeof source.getPage>>;
 
@@ -49,7 +59,15 @@ export function renderIndex(): string {
 
 /** One page as Markdown, titled and self-locating. */
 export async function renderPage(page: DocsPage): Promise<string> {
-  const body = renderDataComponents(await page.data.getText('processed'), page.data._exports);
+  // A page's own export wins over a shared component of the same name, as it
+  // does when the page compiles.
+  const components = new Map([...sharedData, ...pageComponents(page.data._exports)]);
+  const body = renderDataComponents(
+    await page.data.getText('processed'),
+    page.data.body({ components: mdxComponents }),
+    components,
+    page.url,
+  );
   // An entity-escaped quote means a JSX attribute was re-serialized lossily,
   // and an agent copying it types the entity, not the quote (#2619). Fail the
   // build rather than ship it.

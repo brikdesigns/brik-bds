@@ -61,7 +61,7 @@ Evidence: the 139 marked prop tables show 0 drift (the inventory counts 114 of t
 
 ### 3. The rendered Markdown twin is the one form an agent reads
 
-**AGENT DECIDED (revisable). Proposed until built.** This is Gap 1 of #3802. Items 2 and 3 are builds that have not shipped.
+**AGENT DECIDED (revisable). Proposed until built.** This is Gap 1 of #3802. Item 2 shipped in #3807. Item 3 (brik-llm#6475) has not shipped yet, so the section stays Proposed.
 
 1. A **data component** is a pure server function that turns imported code data into a plain HTML table or list. It takes no state and no browser API. A callout, a card, a preview or a live demo is not a data component.
 2. `renderDataComponents` renders every registered shared data component into the twin, the same way it renders a page's own. It also resolves a prop that names imported data (`scale={spaceScale}`), which it skips today.

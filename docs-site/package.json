@@ -9,6 +9,7 @@
     "prebuild": "node ./scripts/ensure-bds-dist.mjs",
     "build": "next build",
     "start": "next start -p 3001",
+    "test": "vitest run",
     "postinstall": "fumadocs-mdx"
   },
   "dependencies": {
