@@ -17,7 +17,7 @@ import {
   getIndustryFinancing,
   industryPacks,
 } from './index';
-import { PAYMENT_METHOD_VALUES, isPaymentMethod } from '../vocabularies';
+import { PAYMENT_METHOD_VALUES, isPaymentMethod, isAtmosphere, DEPRECATED_ATMOSPHERES } from '../vocabularies';
 import { realEstateCommercial } from './real-estate-commercial';
 
 // ── getIndustryServices ──────────────────────────────────────────────────────
@@ -577,4 +577,16 @@ describe('real-estate-commercial pack', () => {
     const slugs = packs.map((p) => p.slug);
     expect(slugs).toContain('real-estate-commercial');
   });
+});
+
+// ── defaultAtmosphere (portal#8929) ──────────────────────────────────────────
+
+describe('pack defaultAtmosphere', () => {
+  it.each(Object.values(industryPacks).map((p) => [p.slug, p] as const))(
+    '%s declares a live atmosphere',
+    (_slug, pack) => {
+      expect(isAtmosphere(pack.defaultAtmosphere)).toBe(true);
+      expect(pack.defaultAtmosphere in DEPRECATED_ATMOSPHERES).toBe(false);
+    },
+  );
 });
