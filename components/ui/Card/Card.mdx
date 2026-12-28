@@ -109,6 +109,7 @@ The classification the portal applies before any card is written. It composes di
 | One big number | `Metric` (framed tile) / Stat (in a band) | a Field with a huge value |
 | A number against a range or a fraction done | Meter (fraction text) / ProgressBar | "3 of 8" prose |
 | A source with connect/sync/configure | `Card layout="control"`: logo · title · description · status · stamp · status-driven actions | a hand-rolled status string, a free-form "Synced …" |
+| A setting or item with one status and/or one CTA | `Card layout="control"`: one leading mark · title · description · on the right a status Badge, a CTA, both (badge first), or a Switch | a Badge beside the logo; several status Badges on one card |
 | A wizard position | ProgressStepper | "Step 1 of 4" prose |
 | A date on a card | DateTime `mode="relative"` (meta) or `"date"` (fact) | `toLocaleDateString`, `formatDate` |
 | A form section or editor | DataSection in edit mode | an elevated Card per step |
@@ -124,7 +125,14 @@ The classification the portal applies before any card is written. It composes di
 
 ### Control layout
 
-`layout="control"` — settings / integration row. Leading `media` (logo) + `title` / `description` on the left, (`connectionStatus` indicator + `action`) on the right. Use `actionAlign="top"` for long descriptions where the action should anchor to the upper-right corner.
+`layout="control"` — settings / integration row. The anatomy is fixed:
+
+| Side | Holds | Never |
+| --- | --- | --- |
+| Left | One optional `media` mark: an icon-only `Tag`, an `Avatar`, or a `Logo`. Side-by-side cards all carry one or none do. Then `title` and `description`. | A status, a Badge, or more than one mark |
+| Right | One of: a `toggle` (`ToggleSwitch`); an `action` CTA; a `status` Badge; a `status` Badge then an `action` CTA on one row; or the `connectionStatus` lifecycle below | Two statuses, or a Switch with a Badge or CTA |
+
+The right side is top-aligned with the title (`actionAlign="top"`, the default). Use `actionAlign="center"` only for a single-line card. A `badge` passed on `control` is retired: it renders on the right as `status` for one minor version and warns.
 
 `connectionStatus` accepts exactly `not-configured | connected | synced | failed | disabled` (`disabled` = Brik switched the source off: the card mutes and shows one "Enable" action). Retired `linked` / `syncing` / `negative` still map onto `connected` / `connected` / `failed` for one minor. `stamp` (`{ kind, at, actor? }`, `at` an ISO 8601 timestamp) replaces `lastSynced` and renders through `DateTime`.
 
@@ -138,7 +146,7 @@ Actions render in a `ButtonGroup`, driven by status:
 
 <Canvas of={Stories.Control} />
 
-Cycle `connectionStatus` in the Controls panel to see each state: **not-configured** shows one "Setup" button and no stamp, **connected** records who connected it, **failed** puts "Retry" first, **disabled** mutes the card with one "Enable" action. Turn on `readOnly` for the single "Manage on profile" link.
+Pick `media` for the leading mark. Set `connectionStatus` to `none` and pick `status` and `toggle` to see the Badge, CTA, Badge + CTA, and Switch types. Cycle `connectionStatus` in the Controls panel to see each lifecycle state: **not-configured** shows one "Setup" button and no stamp, **connected** records who connected it, **failed** puts "Retry" first, **disabled** mutes the card with one "Enable" action. Turn on `readOnly` for the single "Manage on profile" link.
 
 ## Props
 

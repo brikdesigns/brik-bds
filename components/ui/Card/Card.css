@@ -171,8 +171,8 @@
 
 .bds-card__control-content {
   display: flex;
-  /* Top-align the logo + badge with the title (not the vertical midline of the
-     whole text block), so the leading mark reads against the first line. */
+  /* Top-align the leading mark with the title (not the vertical midline of the
+     whole text block), so it reads against the first line. */
   align-items: flex-start;
   gap: var(--bds-padding-lg);
   flex: 1;
@@ -212,8 +212,8 @@
 }
 
 /* ─── Control — logo slot ─────────────────────────────── */
-/* Leading avatar / logomark slot for integration cards.
- * Renders before any `badge` in the content row.
+/* The one leading mark — an icon-only `Tag`, an `Avatar` or a `Logo`.
+ * A status never renders here; it goes on the right (`status`).
  * The slot applies no intrinsic size — the consumer controls
  * image dimensions via the Avatar or img element inside. */
 
@@ -234,6 +234,20 @@
   flex-direction: column;
   align-items: flex-end;
   gap: var(--bds-gap-sm);
+  flex-shrink: 0;
+}
+
+/* Badge + CTA sit on one row, badge first, each centred on the other's
+ * height (brik-bds#3817). Either alone collapses to a single item. */
+.bds-card__control-trailing-row {
+  display: flex;
+  align-items: center;
+  gap: var(--bds-gap-md);
+}
+
+.bds-card__control-indicator,
+.bds-card__control-toggle {
+  display: flex;
   flex-shrink: 0;
 }
 

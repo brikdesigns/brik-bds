@@ -1,5 +1,5 @@
 import { type HTMLAttributes, type ReactNode } from 'react';
-import { bdsClass, resolveRetiredValue } from '../../utils';
+import { bdsClass, resolveRetiredProp, resolveRetiredValue } from '../../utils';
 import { Avatar, type AvatarStatus } from '../Avatar';
 import { Image } from '../Image';
 import { Logo, type LogoProps } from '../Logo';
@@ -290,10 +290,23 @@ interface CardAnatomyProps extends CardBaseProps {
    * a type error. In `control`, the status-owned Retry sits before these.
    */
   action?: SectionActions;
-  /** Overlay badge anchored to the media corner (`stack`); the leading badge in `control`. */
+  /**
+   * Overlay badge anchored to the media corner (`stack`); the header badge in `pricing`.
+   * Retired on `control` — pass `status`; a `control` `badge` is moved to the right as `status`
+   * for one minor version, with a dev warning.
+   */
   badge?: ReactNode;
-  /** Trailing indicator (`stack`/`row`) — a `Badge` / `Tag` / `Dot`. An indicator goes here, never in `action`. Renders nothing when omitted. */
+  /**
+   * Trailing indicator (`stack`/`row`/`control`) — one `Badge` / `Tag` / `Dot`. An indicator goes
+   * here, never in `action`. On `control` it sits on the right, before the CTA; it is not rendered
+   * when `connectionStatus` or `toggle` is set. Renders nothing when omitted.
+   */
   status?: ReactNode;
+  /**
+   * Trailing `ToggleSwitch` (`control` only) — the Switch type of the control card. Replaces
+   * `status` and `action`; a control card carries one Switch, or a Badge and/or a CTA, never both.
+   */
+  toggle?: ReactNode;
   /** Short fact line under the body (`stack`/`row`) — a `DateTime` or one fact. Renders nothing when omitted. */
   meta?: ReactNode;
   /** Service-line surface tint (`stack`/`row`/`pricing`) — a tint wash keyed to a service line. Border/size unchanged. */
@@ -312,7 +325,7 @@ interface CardAnatomyProps extends CardBaseProps {
   href?: string;
   /** Helper text under the title (`control`) — the settings-row description; context under the value (`metric`), clamped to two lines. */
   description?: ReactNode;
-  /** Trailing-block vertical alignment (`control` only) — `center` (default) / `top`. */
+  /** Trailing-block vertical alignment (`control` only) — `top` (default, level with the title) / `center`. */
   actionAlign?: CardControlActionAlign;
   /** Connection-status indicator (`control` only) — `not-configured` / `connected` / `synced` / `failed` / `disabled`. `disabled` mutes the card. */
   connectionStatus?: CardControlConnectionStatus;
@@ -366,8 +379,10 @@ export type CardProps = CardDefaultProps | CardAnatomyProps;
  * - **`layout="metric"`** — compact stat: `overline` label, large `title`
  *   value, optional `media` glyph + `detail` line + `trend` + `supplementary` +
  *   `description` + `action`.
- * - **`layout="control"`** — settings/integration row: leading `media` (logo)
- *   + `title` / `description`, trailing `connectionStatus` + `action`.
+ * - **`layout="control"`** — settings/integration row: one leading `media`
+ *   mark (icon-only `Tag`, `Avatar` or `Logo`) + `title` / `description`; on the
+ *   right one `toggle`, or a `status` Badge and/or an `action` CTA (badge first),
+ *   or the `connectionStatus` lifecycle.
  *
  * @example Default
  * ```tsx
@@ -599,7 +614,8 @@ function renderAnatomy({
   insetPadding = 'huge',
   href,
   description,
-  actionAlign = 'center',
+  actionAlign = 'top',
+  toggle,
   connectionStatus,
   stamp,
   readOnly,
@@ -625,15 +641,23 @@ function renderAnatomy({
       connectionStatus,
       RETIRED_CONNECTION_STATUS,
     );
-    const actions = controlActions(resolvedConnectionStatus, {
-      action,
-      readOnly,
-      manageHref,
-      onSetup,
-      onRetry,
-      onEnable,
-    });
-    const hasTrailing = actions || resolvedConnectionStatus;
+    // A control card's status sits on the right, never beside the logo: a
+    // `badge` passed here is the retired spelling of `status` (brik-bds#3817).
+    const indicator = resolveRetiredProp('Card layout="control"', 'badge', 'status', badge, status);
+    // One trailing type: a Switch, or the connection lifecycle, or a Badge
+    // and/or a CTA. A Switch replaces the rest; the lifecycle replaces `status`.
+    const actions = toggle
+      ? null
+      : controlActions(resolvedConnectionStatus, {
+          action,
+          readOnly,
+          manageHref,
+          onSetup,
+          onRetry,
+          onEnable,
+        });
+    const shownIndicator = toggle || resolvedConnectionStatus ? null : indicator;
+    const hasTrailing = toggle || actions || resolvedConnectionStatus || shownIndicator;
     return (
       <div
         className={bdsClass(
@@ -648,7 +672,6 @@ function renderAnatomy({
       >
         <div className="bds-card__control-content">
           {media && <div className="bds-card__control-logo">{media}</div>}
-          {badge}
           <div className="bds-card__control-text">
             <p className="bds-card__control-title">{title}</p>
             {description && <p className="bds-card__control-description">{description}</p>}
@@ -680,11 +703,17 @@ function renderAnatomy({
                 )}
               </div>
             )}
-            {actions && (
-              <div className="bds-card__control-action">
-                <ButtonGroup align="end">{actions}</ButtonGroup>
+            {(shownIndicator || actions) && (
+              <div className="bds-card__control-trailing-row">
+                {shownIndicator && <div className="bds-card__control-indicator">{shownIndicator}</div>}
+                {actions && (
+                  <div className="bds-card__control-action">
+                    <ButtonGroup align="end">{actions}</ButtonGroup>
+                  </div>
+                )}
               </div>
             )}
+            {toggle && <div className="bds-card__control-toggle">{toggle}</div>}
           </div>
         )}
       </div>

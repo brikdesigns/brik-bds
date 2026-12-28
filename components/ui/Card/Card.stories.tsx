@@ -7,6 +7,9 @@ import { Button } from '../Button';
 import { Badge } from '../Badge';
 import { Tag } from '../Tag';
 import { DateTime } from '../DateTime';
+import { Avatar } from '../Avatar';
+import { Icon } from '../Icon';
+import { ToggleSwitch } from '../ToggleSwitch';
 import '../../../tokens/modes-borderradius.css';
 import { placeholderImage } from '../../../stories/_components/placeholderImage';
 
@@ -202,19 +205,21 @@ const controlArgTypes: Story['argTypes'] = {
 
 /**
  * `layout="control"` — settings / integration-row layout (ADR-038; replaces
- * `preset="control"`). Leading `media` (logo) + `title` / `description` on the
- * left; a trailing `connectionStatus` indicator + `action` on the right.
+ * `preset="control"`). One leading `media` mark (icon-only `Tag`, `Avatar` or
+ * `Logo`) + `title` / `description` on the left. On the right, one of: a
+ * `toggle` Switch, an `action` CTA, a `status` Badge, a Badge + CTA (badge
+ * first), or the `connectionStatus` lifecycle. A status never sits on the left.
  *
- * Every row of the source-card lifecycle is a **Control** on this story:
- * `connectionStatus`, `stamp`, `readOnly` and `actionAlign`. What each status
- * renders is asserted in `Card.control.test.ts` (brik-bds#3159).
+ * Each is a **Control** on this story: `media`, `status`, `toggle`,
+ * `connectionStatus`, `stamp`, `readOnly` and `actionAlign`. What each renders
+ * is asserted in `Card.control.test.ts` (brik-bds#3159, brik-bds#3817).
  *
  * @summary layout="control" — settings / integration row
  */
 export const Control: Story = {
   args: {
     layout: 'control',
-    media: <Logo set="integration" name="notion" size="sm" />,
+    media: 'logo',
     title: 'Notion Meetings Database',
     description: 'Discovery-call meeting notes for proposal generation.',
     connectionStatus: 'synced',
@@ -234,18 +239,40 @@ export const Control: Story = {
       control: 'radio',
       options: ['center', 'top'],
       description:
-        'Vertical alignment of the trailing block. `top` anchors it to the upper-right corner; `center` aligns to the vertical midline.',
+        'Vertical alignment of the trailing block. `top` (default) sets it level with the title; `center` aligns to the vertical midline.',
     },
     media: {
-      control: false,
+      control: 'inline-radio',
+      options: ['none', 'tag', 'avatar', 'logo'],
+      mapping: {
+        none: undefined,
+        tag: <Tag size="xs" color="green" icon={<Icon icon="ph:check" />} aria-label="Done" />,
+        avatar: <Avatar name="Nick Stanerson" size="md" />,
+        logo: <Logo set="integration" name="notion" size="sm" />,
+      },
       description:
-        'Leading logo slot — a `<Logo>` for an integration / third-party service, or an `<Avatar>` for an account. Renders before `badge` in the content row.',
+        'The one leading mark — an icon-only `Tag`, an `Avatar` for an account, or a `Logo` for an integration. Side-by-side cards all carry one or none do.',
     },
+    status: {
+      control: 'inline-radio',
+      options: ['none', 'badge'],
+      mapping: { none: undefined, badge: <Badge tone="positive">Done</Badge> },
+      description:
+        'One status Badge on the right, before the CTA. Not rendered when `connectionStatus` or `toggle` is set. Default = none.',
+    },
+    toggle: {
+      control: 'inline-radio',
+      options: ['none', 'switch'],
+      mapping: { none: undefined, switch: <ToggleSwitch aria-label="Enable Notion sync" /> },
+      description: 'A `ToggleSwitch` on the right. Replaces `status` and `action`. Default = none.',
+    },
+    badge: { table: { disable: true } },
     connectionStatus: {
       control: 'select',
-      options: ['not-configured', 'connected', 'synced', 'failed', 'disabled'],
+      options: ['none', 'not-configured', 'connected', 'synced', 'failed', 'disabled'],
+      mapping: { none: undefined },
       description:
-        'Connection-status state. Renders a status indicator in the trailing block; `disabled` mutes the card. Retired `linked` / `syncing` / `negative` still map onto `connected` / `connected` / `failed`.',
+        'Connection-status state for a source card. Renders a status indicator in the trailing block; `disabled` mutes the card. Pick `none` to use `status` / `toggle` instead. Retired `linked` / `syncing` / `negative` still map onto `connected` / `connected` / `failed`.',
     },
     stamp: {
       control: 'object',
