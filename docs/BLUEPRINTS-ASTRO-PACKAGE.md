@@ -1,5 +1,7 @@
 # `@brikdesigns/bds/blueprints-astro` — Package Spec
 
+> **Historical (2026-04-22 spec).** Its key counts (25 / 8 / 17) and phase plan predate the 29-key library. For today's set read `blueprints/blueprint-library.json`; for the process read the [Blueprints](https://design.brikdesigns.com/docs/theming/blueprints) docs. The architecture rationale below still stands.
+
 **Status:** Phase C spec (Phase A schema + bridges landed, Phase B library data shipped, Phase C executes the Astro render surface) · **Owner:** BDS · **Last reviewed:** 2026-04-22 · **Target v0.1:** TBD · **Revision:** rev-C (architect cold-review + Nick's answers folded 2026-04-22)
 
 This spec defines the Astro render surface the BDS Theming tenet has always pointed at but never shipped. It also defines the supporting vocabularies and portal task needed to run it end-to-end for a first client (Vale Partners) and scale to hundreds.

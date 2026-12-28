@@ -70,6 +70,7 @@ const pascal = (key) => key.replace(/(^|_)([a-z0-9])/g, (_, __, c) => c.toUpperC
  * Options for the new axes:
  *   - `rails`        — `{ key: ['astro'] }`, the declared single-rail divergence
  *   - `noStory`      — React keys whose `.stories.tsx` is not written
+ *   - `noAstroStory` — Astro keys whose `.stories.tsx` is not written (#3820)
  *   - `badStoryTitle`— React keys whose story sits outside `Blueprints/`
  *   - `orphans`      — `{ astro: [...], react: [...] }` component files written
  *                      to disk and wired into nothing
@@ -84,6 +85,7 @@ function plant({
   reactRegistry,
   rails = {},
   noStory = [],
+  noAstroStory = [],
   badStoryTitle = [],
   orphans = {},
   chained = {},
@@ -165,6 +167,11 @@ function plant({
     write(
       `content-system/blueprints/astro/${name}.astro`,
       `---\n${inner ? `import ${inner} from './${inner}.astro';\n` : ''}---\n`,
+    );
+    if (noAstroStory.includes(k)) continue;
+    write(
+      `content-system/blueprints/astro/${name}.stories.tsx`,
+      `const meta = { title: 'Blueprints/astro-${k.replace(/_/g, '-')}' };\nexport default meta;\n`,
     );
   }
   for (const name of orphans.astro ?? []) {
@@ -350,12 +357,26 @@ describe('validate-blueprints story coverage (#2304 AC 2)', () => {
     expect(output).toContain('not under `Blueprints/`');
   });
 
-  it('keys off the React registry, not the Astro one', () => {
-    // Storybook here is @storybook/react-vite and its globs match
-    // .stories.{js,jsx,mjs,ts,tsx} only, so an Astro block cannot carry a
-    // story until #2339 gives the rail a framework integration. A key declared
-    // astro-only therefore owes no story — asserting otherwise would fail every
-    // Astro block by construction, which is a blocked build, not a gate.
+  it('fails on an Astro-registry key with no story (#3820)', () => {
+    // Astro blocks carry a `.stories.tsx` beside the `.astro` file, so the Astro
+    // rail owes story coverage exactly as React does — including a key declared
+    // astro-only, which has no React story to stand in for it.
+    const root = plant({
+      active: ['hero_a', 'hero_astro_only'],
+      registry: ['hero_a', 'hero_astro_only'],
+      reactRegistry: ['hero_a'],
+      wired: ['hero_a', 'hero_astro_only'],
+      rails: { hero_astro_only: ['astro'] },
+      noAstroStory: ['hero_astro_only'],
+    });
+    const { status, output } = run(root);
+
+    expect(status).toBe(1);
+    expect(output).toContain('hero_astro_only');
+    expect(output).toContain('astro/HeroAstroOnly.stories.tsx');
+  });
+
+  it('passes an astro-only key that has its Astro story', () => {
     const root = plant({
       active: ['hero_a', 'hero_astro_only'],
       registry: ['hero_a', 'hero_astro_only'],
