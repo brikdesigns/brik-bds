@@ -162,7 +162,7 @@ export const COLLECTIONS = {
     // there is nothing to flip, because the three Figma modes (mobile/tablet/
     // desktop) are baked at BUILD time into one piecewise clamp() per token
     // that already threads all three endpoints (same reason breakpoint can't
-    // be a runtime mode either — see tokens/CASCADE.md § Breakpoint; var()
+    // be a runtime mode either — see size-breakpoints.mdx § Breakpoint is not a mode; var()
     // cannot parametrize anything here, so there is no selector to write).
     fluid: true,
     // modes / rungs / resolve: LAYOUT_TIER in ./lib/layout-fluid.mjs, shared with
@@ -273,7 +273,7 @@ function emitCollection(data, collectionKey) {
   }
   lines.push(' *');
   lines.push(' * Companion to figma-tokens-dark.css and modes-borderwidth.css per the cascade');
-  lines.push(' * documented in tokens/CASCADE.md.');
+  lines.push(' * documented in docs-site/content/docs/getting-started/cascade.mdx.');
   lines.push(' */');
   lines.push('');
 

@@ -7,6 +7,8 @@ A Mode varies a token's *value* on a system-wide axis any consumer can toggle. M
 
 ## Mode collections
 
+Each axis has one switch: a `data-mode-*` attribute on `<html>`, or on a subtree. The axes compose, because each block targets its own attribute. A default is the attribute-absent state, so omit the attribute to get it.
+
 ```html
 <html data-theme="dark" data-mode-borderwidth="thick" data-mode-spacing="comfortable">
 ```
@@ -17,13 +19,31 @@ A Mode varies a token's *value* on a system-wide axis any consumer can toggle. M
 | `borderwidth` | `data-mode-borderwidth` | `default` | `thin`, `thick` | ✅ |
 | `spacing` | `data-mode-spacing` | `default` | `compact`, `comfortable`, `spacious` | ✅ |
 | `border-radius` | `data-mode-radius` | `soft` | `sharp`, `round`, `pill` | ✅ `modes-borderradius.css` |
-| `typography` | `data-mode-typography` | `default` | `compact`, `comfortable`, `spacious`, `expressive` | ✅ `modes-typography.css` (heading-* only) |
+| `typography` | `data-mode-typography` | `default` | `compact`, `comfortable`, `spacious`, `expressive` | ✅ `modes-typography.css` (heading-* only; display-* does not vary) |
 | `width` | `data-mode-width` | `contained` | `wide`, `full-bleed` | ✅ `modes-width.css` (re-points the band rungs `--bds-content-width-{sm,md,lg,xl}`; text rungs stay put) |
-| `breakpoint` | `data-mode-breakpoint` | `default` | — | Not wired |
+| `breakpoint` | `data-mode-breakpoint` | `default` | — | Never wired: see [Screen Breakpoints](/docs/foundation/size-breakpoints#breakpoint-is-not-a-mode) |
 | `icon` | `data-mode-icon` | `solid` | `outline` | Not wired |
 
+The `wide` width mode steps each band rung up one: `sm` 640 to 800, `md` 800 to 1024, `lg` 1024 to 1280 and `xl` 1280 to 1440px. `full-bleed` sets them to 100%.
 
 Each wired mode ships a `tokens/modes-*.css` file scoped to its attribute; colour ships as `figma-tokens-dark.css`. Expression Modes are their own [Theming Dimension](/docs/theming#the-five-theming-dimensions). They do not replace Brand Kit overrides, which change values, not modes.
+
+## Colour mode and theme
+
+Theme and colour mode are separate axes. Theme answers whose brand it is. Colour mode answers which way that brand renders.
+
+| Axis | Switch | Values |
+|---|---|---|
+| Theme | A class such as `.theme-brand-brik`, or `@layer client-theme` | One per brand |
+| Colour mode | `data-theme` on `<html>` | `light` with no attribute, or `dark` |
+
+`[data-theme="dark"]` on `<html>` is the only dark switch. No consumer toggles a `.dark` class. The attribute is named `data-theme` but carries the colour mode, and every dark selector depends on that name, so it stays.
+
+A client theme ships one colour mode. The rule is on [Client Themes](/docs/theming/client-themes#light-and-dark-one-base-mode-per-client).
+
+Higher contrast is reserved as its own switch: `data-contrast="more"` on `<html>`, matching the `prefers-contrast: more` query. It is not a third colour mode. A contrast block overrides only the tokens that fail, so it layers on either colour mode and no palette needs a second copy. Nothing ships it yet.
+
+{/* AGENT DECIDED (revisable): contrast is a separate data-contrast switch, not a data-theme value. Evidence: no contrast selector exists today, and folding it into data-theme would need four palettes (light, dark, and a high-contrast version of each). Revert: delete the paragraph above. Revisit it if Figma models contrast as extra modes of the color collection. */}
 
 ## Device-to-mode map
 
@@ -34,6 +54,10 @@ Each wired mode ships a `tokens/modes-*.css` file scoped to its attribute; colou
 ```
 
 Below the `tablet` breakpoint the page renders in `compact`; at tablet width and above it renders in `comfortable`. Any mode is a valid pick, `default` included. The build reads the breakpoint px from `breakpoint/default`, so the switch follows the Figma rung. A token a Brand Kit sets keeps its brand value at every width ([ADR-051](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-051-brand-kit-owns-shape-and-density-identity.md) § 4). Space between page regions is the [layout tier](/docs/foundation/spacing#layout-tier), not this switch.
+
+- **Each device block carries every token that varies by mode.** The mobile pick therefore wins over a different site-wide mode, even for a token that equals the default.
+- **A brand value wins because of layer order.** The `client-theme` layer is later than the `bds-tokens` layer the mode files ship in. A brand that wants a token to vary by device moves it to the layout tier.
+- **The map is tested** at 375px and 1024px by `tokens/modes-device-map.browser.test.ts`.
 
 ## The typography axis
 

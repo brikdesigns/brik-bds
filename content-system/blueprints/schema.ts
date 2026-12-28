@@ -110,7 +110,7 @@ export interface Blueprint {
    * against this list before emitting a client Astro repo — if a
    * required fact is null for any page that uses this blueprint, the
    * task fails with a structured error and the repo is not generated.
-   * See docs/BLUEPRINTS-ASTRO-PACKAGE.md §2.4.
+   * See docs/adrs/ADR-053-blueprints-astro-package-spec.md §2.4.
    *
    * An empty array means "no client-fact requirements" — the blueprint
    * renders fully from `section` content alone (heading, body, items,

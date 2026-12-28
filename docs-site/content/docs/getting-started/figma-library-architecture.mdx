@@ -55,6 +55,21 @@ Both libraries flow through the same Style Dictionary pipeline, into the same `d
                        dist/tokens.css           (shipped to consumers)
 ```
 
+## Figma libraries that feed the pipeline
+
+Brik's Figma workspace subscribes to four team libraries, and only two are token sources. The two toolkits are design surfaces that consume tokens. They have no repo mirror and are not missing one.
+
+| Figma library | Repo target | Status |
+|---|---|---|
+| ❖ Brik Foundations | `design-tokens/foundations.json` | Source of truth for Style Dictionary |
+| ❖ Brik Brand Kit | `design-tokens/brand-kits/*.json` | In scope: carries brand-specific decisions |
+| ❖ Modern Theme Web Toolkit | None | Out of scope: the templates effort is paused |
+| ❖ Expressive Theme Web Toolkit | None | Out of scope: the templates effort is paused |
+
+`scripts/sync-figma-mcp.js` accepts only `--library=foundations` and `--library=brand-kit[s]/<slug>`, which is correct as built. Do not file the missing toolkit mirror as a gap, and do not add a toolkit target until the operator unpauses the templates effort.
+
+{/* OPERATOR SAID 2026-09-26 (chat): "expressive and modern toolkits tie into our templates, which is currently a paused effort (deprioritized), so let's ensure we don't have agents getting hung up on these figma libraries. Foundations is our source of truth for style dictionary consumption and our brand kits, which include client-specific decisions." */}
+
 ## Pull procedure
 
 Open the Foundations and Brand Kit Figma files, start the Claude MCP plugin in each, and run:
@@ -98,6 +113,24 @@ npm run build:all-tokens
 | Brand refresh on an existing client | Update the client profile in the portal; it recompiles and republishes the theme via `compileClientTheme`. Foundations doesn't change. For Brik itself, update the Brik Brand Kit Library → pull → rebuild. |
 | New universal token (math scale, system color, base semantic) | Add to **Foundations Library**. Affects every brand. Coordinate via PR + Chromatic. |
 | New brand-specific concept (service-line, audience-scoped color, custom dimension) | Add to the relevant **Brand Kit Library** as a brand-specific semantic token (e.g., `--bds-background-service-marketing`). Foundations stays untouched. |
+
+## Names with no Figma variable
+
+A few token names are declared by a hand-written file because Figma cannot hold their value. The files are `gap-fills.css`, `ratios.css` and `fluid-type.css`, and each declaration there is the owner of its name. `lint-naming-canon` rule 9 lists every such name in `tokens/naming-canon-baseline.json` and fails a new one.
+
+| Family | Why Figma can't hold it |
+|---|---|
+| Aspect ratios | A ratio such as `16 / 9`. A Figma number holds one number, not a ratio. |
+| Status hover and pressed fills | A `color-mix()` of a system colour toward black. Figma holds only the baked result, which stops following a kit that rebinds the colour. |
+| Muted on-colour text and borders | A `color-mix()` of the parent on-colour token ([ADR-046](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-046-on-color-muted-steps.md)). A baked RGBA stops following the parent. |
+| Full content width | `100%`, which the width mode points the band rungs at. |
+| Fluid display sizes | A `clamp()` expression. Its endpoints are Figma font sizes; the expression is not. |
+| Wide letter spacing | `0.05em`. Figma reads a letter-spacing variable as px. |
+| Runtime slots | A value a component or shell sets per instance, such as a sticky offset or the Slider's percent. It carries no design value. |
+| Text case | `capitalize`, `none` or `uppercase`. A Figma string variable does not bind to case. |
+| Z-index layers | An integer stacking order, not a design value. |
+
+A plain colour is never in this set. Figma can hold a colour, so it goes into Figma or is deleted.
 
 ## Drift signals
 

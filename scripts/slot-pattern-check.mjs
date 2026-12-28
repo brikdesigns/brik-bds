@@ -5,7 +5,7 @@
  *
  * Enforces the ADR-008 §4 grammar for `bds-*` class names by *shape*, not by
  * an enumerated list. This is the "pattern gate" that supersedes the closed
- * `SLOT-ALLOWLIST.md` enumeration (ADR-008 §2) — see ADR-017.
+ * slot enumeration (ADR-008 §2) — see ADR-017.
  *
  * Why a pattern gate instead of an allowlist. The enumerated allowlist was
  * never enforced (Phase C of ADR-008 never shipped — #1080), and by 2026-07

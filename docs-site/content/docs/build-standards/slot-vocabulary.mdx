@@ -123,8 +123,25 @@ Tag is a noun (type, category); Badge is a verb (status). The rule lives in [Ind
   Don't mix token sources. A Tag using status tokens reads as a state. A Badge using service-line tokens reads as a category. Wrong combination obscures meaning even if colors look fine.
 </Callout>
 
+## Banned slot names
+
+These names are well-shaped and still wrong. No gate catches the names in this table, so review does. `scripts/lint-blueprint-naming.mjs` fails six others in blueprint files: `__eyebrow`, `__headline`, `__heading`, `__hero-title`, `__page-heading` and `__body`.
+
+| Banned | Use instead | Reason |
+|---|---|---|
+| `__lead` | `__description` | A print term. Prose under a title is a description |
+| `__plan-name`, `__support-title` | `__title` | A layout-specific noun for a generic role |
+| `__plan-description` | `__description` | Same |
+| `__statistic`, `__statistic-value` | `__value` | Same |
+| `__method`, `__method-label`, `__method-value` | `__label` and `__value` | A domain term for a label and value pair |
+| `__role` | `__label` | It labels a name |
+| `__callout` | The `Banner` component | Never hand-roll callout markup |
+| `__separator` | The `Divider` component | Never hand-roll separator markup |
+| `__underline` | CSS, not a slot | A visual treatment, not a role |
+| `__hero-cta`, `__page-actions` | `__cta`, `__actions` | The parent block already names the context |
+| `__badge` | `__media` | `Badge` is the status component. A slot that holds an identity mark, such as an `Avatar`, is media |
+
 ## Related
 
 - [Naming Principles](/docs/build-standards/naming-principles) — the slot pattern and how to name a new slot
 - [HTML Semantics](/docs/build-standards/html-semantics) — which HTML element each slot renders as
-- [`docs/SLOT-ALLOWLIST.md`](https://github.com/brikdesigns/brik-bds/blob/main/docs/SLOT-ALLOWLIST.md) — the pattern spec (grammar + examples)

@@ -5,7 +5,7 @@ type: reference
 scope: brik-bds
 applies-to: "**/components/ui/**/*.{tsx,css}"
 retrieved-via: brik-rag query "component build standard"
-last-verified: 2026-12-22
+last-verified: 2026-12-28
 ---
 
 # Component build standard (BDS)
@@ -108,12 +108,12 @@ Inline `style` is acceptable only for:
 .bds-{component}__{slot}--{modifier}   slot modifier
 ```
 
-**The `__slot` suffix is governed by shape, not a list.** Any kebab-case slot matching the grammar `bds-<block>__<slot>--<modifier>` passes — a well-formed new slot needs no canon edit. Malformed shapes (camelCase, single underscores, uppercase) fail `slot-pattern-check`. Marketing/layout *terms* (`__eyebrow`, `__hero-title`) are well-shaped but banned semantically by `lint-blueprint-naming`. See [ADR-017](../../docs/adrs/ADR-017-slot-pattern-gate-supersedes-closed-allowlist.md) (which superseded ADR-008 §2's closed allowlist) and [`docs/SLOT-ALLOWLIST.md`](../../docs/SLOT-ALLOWLIST.md) for the pattern spec.
+**The `__slot` suffix is governed by shape, not a list.** Any kebab-case slot matching the grammar `bds-<block>__<slot>--<modifier>` passes — a well-formed new slot needs no canon edit. Malformed shapes (camelCase, single underscores, uppercase) fail `slot-pattern-check`. Marketing/layout *terms* (`__eyebrow`, `__hero-title`) are well-shaped but banned semantically by `lint-blueprint-naming`. See [ADR-017](../../docs/adrs/ADR-017-slot-pattern-gate-supersedes-closed-allowlist.md) (which superseded ADR-008 §2's closed allowlist) and [Naming Principles](../../docs-site/content/docs/build-standards/naming-principles.mdx) § Slot pattern for the pattern spec.
 
 | What | Canon source |
 | --- | --- |
 | BEM rules, `bds-` namespace, structural-only modifier rule, id generation | [Naming Conventions](../../docs-site/content/docs/build-standards/naming-principles.mdx); the namespace and modifier rules are in [Blueprint Naming](../../docs-site/content/docs/build-standards/blueprint-naming.mdx) § Class naming |
-| Slot pattern spec + banned semantic slots | [`docs/SLOT-ALLOWLIST.md`](../../docs/SLOT-ALLOWLIST.md) |
+| Slot pattern spec + banned semantic slots | [Naming Principles](../../docs-site/content/docs/build-standards/naming-principles.mdx) § Slot pattern; [Slot Vocabulary](../../docs-site/content/docs/build-standards/slot-vocabulary.mdx) § Banned slot names |
 | Why the system governs by pattern, not an enumerated allowlist | [ADR-017](../../docs/adrs/ADR-017-slot-pattern-gate-supersedes-closed-allowlist.md) (supersedes [ADR-008](../../docs/adrs/ADR-008-naming-canon-closed-allowlist.md) §2) |
 
 When this standard and the canon disagree, the canon wins. Open a PR to align this file.

@@ -54,7 +54,9 @@ BDS ships three themes. In Storybook the paintbrush toolbar switches between the
 - A dark section on a light page, or the reverse, is not a second mode. The section reads the inverse tokens, such as `--bds-background-inverse`, which the generator writes for both base modes.
 - When `theme_mode` is unset, the generator guesses: dark if the palette has a `black` primitive, otherwise light. That guess is often wrong, because most palettes include a black. Set the mode before you generate the theme.
 - `theme_mode` is the client's default color mode. A second mode, which gives visitors a toggle, is built only when a client asks for one.
-- Higher contrast is reserved as its own switch, not a third mode. It isn't built yet. See [`tokens/CASCADE.md` § Color-mode contract](https://github.com/brikdesigns/brik-bds/blob/main/tokens/CASCADE.md#color-mode-contract).
+- Higher contrast is reserved as its own switch, not a third mode. It isn't built yet. See [Modes → Colour mode and theme](/docs/getting-started/modes#colour-mode-and-theme).
+
+{/* OPERATOR SAID 2026-10-21 (chat, adc82c92-ee87-47ea-86bb-882e70222963.jsonl:1831): "let's have the logic for modes be only when a client asks for now until we iron out the above logic. Let's address the above loose ends and any remaining work on this topic. Also, what is the "CASCADE.md" file? Is this aligned with our LLM/RAG? Is this following our writing standards? Are we properly tracking this markdown file?" */}
 
 ## Adding a custom client brand
 

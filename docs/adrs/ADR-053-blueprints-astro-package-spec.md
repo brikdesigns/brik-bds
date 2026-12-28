@@ -1,4 +1,8 @@
-# `@brikdesigns/bds/blueprints-astro` — Package Spec
+# ADR-053: `@brikdesigns/bds/blueprints-astro` package spec
+
+**Status:** Accepted (2026-04-22). A dated record: the spec as written, kept for its rationale.
+**Date:** 2026-04-22
+**Supersedes / Amends:** none — moved here from `docs/BLUEPRINTS-ASTRO-PACKAGE.md` on 2026-12-28 (#3806), with only this header and its relative links changed, under [ADR-052](./ADR-052-one-owner-per-documented-fact.md); section numbers are kept because code comments cite them.
 
 > **Historical (2026-04-22 spec).** Its key counts (25 / 8 / 17) and phase plan predate the 29-key library. For today's set read `blueprints/blueprint-library.json`; for the process read the [Blueprints](https://design.brikdesigns.com/docs/theming/blueprints) docs. The architecture rationale below still stands.
 
@@ -14,7 +18,7 @@ Reviewers: challenge any decision that leaks per-client code into client repos, 
 
 ### 1.1 The BDS tenet + layer model (existing — not changing)
 
-BDS is four tenets: **Foundation · Theming · Motion · Content**. Theming composes four orthogonal layers a client can override independently ([stories/theming/Overview.mdx](../stories/theming/Overview.mdx)):
+BDS is four tenets: **Foundation · Theming · Motion · Content**. Theming composes four orthogonal layers a client can override independently ([stories/theming/Overview.mdx](../../stories/theming/Overview.mdx)):
 
 | Layer | Decides | Lives in | Status |
 |---|---|---|---|
@@ -27,14 +31,14 @@ Content (BCS) supplies the defaults: industry packs declare `navigationIA`, a de
 
 ### 1.2 The four gaps this spec closes
 
-1. **Layers 3 + 4 have no Astro render surface.** Storybook documents `<SiteHeader archetype={…}>` as forthcoming from `@brikdesigns/bds/blueprints-astro` ([stories/theming/NavigationArchetypes.mdx:24](../stories/theming/NavigationArchetypes.mdx)). Every new client hand-rolls its header until the package ships.
+1. **Layers 3 + 4 have no Astro render surface.** Storybook documents `<SiteHeader archetype={…}>` as forthcoming from `@brikdesigns/bds/blueprints-astro` ([stories/theming/NavigationArchetypes.mdx:24](../../stories/theming/NavigationArchetypes.mdx)). Every new client hand-rolls its header until the package ships.
 2. **No footer archetype vocabulary.** Intel entry #30 from Birdwell's post-mortem identifies 6 candidate variants. We will ship **3 locked values** (validated against a live client each), not 6.
 3. **IndustryPack declares page archetypes but not compositions.** Packs say "a small-business site has a services-overview page" but do not declare which section blueprints compose it. That sequencing lives in designers' heads today.
 4. **No portal task generates the client Astro repo.** The current Development phase of the pipeline is manual end-to-end. `project_live_site_push_gap.md` has flagged this gap for weeks.
 
 ### 1.3 Two architectures policy (explicit — do not skip)
 
-Pre-spec client sites (Birdwell) are **self-contained** — `package.json` has only `astro` + `@astrojs/sitemap`, zero BDS dependency, and all styles/sections are hand-rolled in the client repo ([web/birdwell-mutlak/package.json](../../../web/birdwell-mutlak/package.json); [web/birdwell-mutlak/src/layouts/BaseLayout.astro:5-14](../../../web/birdwell-mutlak/src/layouts/BaseLayout.astro)). The spec introduces a second, BDS-dependent architecture for new clients. Both will coexist.
+Pre-spec client sites (Birdwell) are **self-contained** — `package.json` has only `astro` + `@astrojs/sitemap`, zero BDS dependency, and all styles/sections are hand-rolled in the client repo ([web/birdwell-mutlak/package.json](../../../../web/birdwell-mutlak/package.json); [web/birdwell-mutlak/src/layouts/BaseLayout.astro:5-14](../../../../web/birdwell-mutlak/src/layouts/BaseLayout.astro)). The spec introduces a second, BDS-dependent architecture for new clients. Both will coexist.
 
 **Policy for coexistence:**
 
@@ -69,7 +73,7 @@ A small-business home page composed of 6 section blueprints, plus 2 generally-re
 | Per-blueprint Astro components | **8** | `HeroSplit6040`, `StatsBar`, `ServicesDetailTwoColumn`, `AboutStorySplit`, `TestimonialsFeaturedLarge`, `CtaSplitContact`, `CtaDarkCentered`, `HeroInteriorMinimal` |
 | Type exports | 5 | `BlueprintKey`, `BlueprintSection`, `ClientFacts`, `ResolvedTheme`, `KnownBlueprintKey` |
 
-> **Amended 2026-09-09 (#2302).** The row above records the v0.1 shape, where a component was a blueprint *key*. Since #2302 a component is a **block** and the layout it renders in is a prop, so those eight per-key files are gone: `HeroSplit6040` / `HeroInteriorMinimal` / `HeroSplitImageCardOverlay` → `<Hero layout>`, `CtaDarkCentered` / `CtaSplitContact` → `<Cta layout>`, `Services3ColCardGrid` / `ServicesDetailTwoColumn` → `<CardGrid layout>`, `SupportPlanCalloutSplit` → `<CalloutPanel>`, `AboutStorySplit` → `<Narrative>`, `Features3ColBrandedDark` → `<Features>`. Every key still resolves — `<BlueprintDispatcher>` maps key → (block, layout). Current surface: [Blueprints](../docs-site/content/docs/web-elements/blueprints.mdx).
+> **Amended 2026-09-09 (#2302).** The row above records the v0.1 shape, where a component was a blueprint *key*. Since #2302 a component is a **block** and the layout it renders in is a prop, so those eight per-key files are gone: `HeroSplit6040` / `HeroInteriorMinimal` / `HeroSplitImageCardOverlay` → `<Hero layout>`, `CtaDarkCentered` / `CtaSplitContact` → `<Cta layout>`, `Services3ColCardGrid` / `ServicesDetailTwoColumn` → `<CardGrid layout>`, `SupportPlanCalloutSplit` → `<CalloutPanel>`, `AboutStorySplit` → `<Narrative>`, `Features3ColBrandedDark` → `<Features>`. Every key still resolves — `<BlueprintDispatcher>` maps key → (block, layout). Current surface: [Blueprints](../../docs-site/content/docs/web-elements/blueprints.mdx).
 
 **Why these 8 blueprints:** they cover Vale's home composition completely (hero → stats → services → about → testimonials → CTA) using moods that match Vale's resolved brand (professional, trustworthy, luxury where relevant). `HeroInteriorMinimal` + `CtaDarkCentered` cover every other page Vale needs in the first shippable slice (services, services detail, about, contact).
 
@@ -196,7 +200,7 @@ Target Lighthouse: performance ≥ 90 on every shipped page at mobile + desktop.
 
 ### 2.7 `package.json` exports — verified resolution
 
-Current package.json shape ([package.json:8-32](../package.json)):
+Current package.json shape ([package.json:8-32](../../package.json)):
 
 ```jsonc
 {
@@ -289,7 +293,7 @@ Storybook natively renders React. `.astro` files don't render in-host. Options c
 
 - `@storybook/addon-astro` — exists, alpha-ish, adds compile step; **deferred** until stable.
 - **Chosen for v0.1:** each blueprint ships a `.stories.tsx` that renders an `<iframe>` pointing at a dev-built HTML preview of the blueprint. The preview is generated by `scripts/build-blueprint-previews.mjs` (new) which runs on Storybook build and emits `dist-previews/{blueprint-key}/index.html` — one per blueprint, rendered against fixture `clientFacts` + `theme`.
-- This mirrors the `<AtmospherePreview cssHref={…}>` pattern already in use at [stories/theming/Atmospheres.mdx](../stories/theming/Atmospheres.mdx) — per-atmosphere iframed CSS preview.
+- This mirrors the `<AtmospherePreview cssHref={…}>` pattern already in use at [stories/theming/Atmospheres.mdx](../../stories/theming/Atmospheres.mdx) — per-atmosphere iframed CSS preview.
 - Every blueprint story also shows: the layout spec, css hints, required facts, moods, industries, and a link to the Paper artboard (§Appendix A — provenance rule).
 
 When `@storybook/addon-astro` stabilizes, graduate to in-host rendering. Until then, iframed preview is acceptable and consistent with existing patterns.
@@ -644,13 +648,13 @@ Three doc surfaces today, each backed by a distinct local source, publishing to 
 | `brik-client-portal/content/admin-guide/*.mdx` | `[staging.]portal.brikdesigns.com/admin-guide` | Brik team (internal) | How Brik admins run the portal |
 | `brik-client-portal/content/docs/*.mdx` | `[staging.]portal.brikdesigns.com/docs` | Portal engineering | Schema, API routes, integrations, migrations |
 
-**Where this spec lives:** `brik-bds/docs/BLUEPRINTS-ASTRO-PACKAGE.md` — **repo-internal only**, not auto-published. Architecture contracts live on GitHub + the filesystem, referenced by human PRs, not browseable via a deployed doc site. This is intentional: specs describe intent and tradeoffs; published docs describe finished surfaces.
+**Where this spec lives:** `brik-bds/docs/adrs/ADR-053-blueprints-astro-package-spec.md` — **repo-internal only**, not auto-published. Architecture contracts live on GitHub + the filesystem, referenced by human PRs, not browseable via a deployed doc site. This is intentional: specs describe intent and tradeoffs; published docs describe finished surfaces.
 
 **What SHOULD publish once the package ships:**
 
-1. **Consumer-facing blueprint catalog** → new Storybook story at [stories/theming/BlueprintsAstroPackage.mdx](../stories/theming/BlueprintsAstroPackage.mdx) → publishes to `storybook.brikdesigns.com/?path=/docs/theming-layers-blueprints--docs`. Lists exported components, their props, iframed previews per blueprint, Paper artboard links.
-2. **Portal engineering reference for `dev_scaffold_site`** → new portal doc at [content/docs/site-scaffold-task.mdx](../../../product/brik-client-portal/content/docs/site-scaffold-task.mdx) → publishes to `staging--brik-client-portal.netlify.app/docs/site-scaffold-task`. Admin-facing: inputs, failure modes, how to re-run.
-3. **This spec is referenced from Storybook, not duplicated.** [stories/theming/Overview.mdx](../stories/theming/Overview.mdx) gets a "Deep dive: Astro render surface" link pointing to the GitHub URL of this file. Low cost, high signal.
+1. **Consumer-facing blueprint catalog** → new Storybook story at [stories/theming/BlueprintsAstroPackage.mdx](../../stories/theming/BlueprintsAstroPackage.mdx) → publishes to `storybook.brikdesigns.com/?path=/docs/theming-layers-blueprints--docs`. Lists exported components, their props, iframed previews per blueprint, Paper artboard links.
+2. **Portal engineering reference for `dev_scaffold_site`** → new portal doc at [content/docs/site-scaffold-task.mdx](../../../../product/brik-client-portal/content/docs/site-scaffold-task.mdx) → publishes to `staging--brik-client-portal.netlify.app/docs/site-scaffold-task`. Admin-facing: inputs, failure modes, how to re-run.
+3. **This spec is referenced from Storybook, not duplicated.** [stories/theming/Overview.mdx](../../stories/theming/Overview.mdx) gets a "Deep dive: Astro render surface" link pointing to the GitHub URL of this file. Low cost, high signal.
 
 **Rule of thumb for future architectural docs:**
 

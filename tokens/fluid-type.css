@@ -3,7 +3,7 @@
  *
  * Loaded by: bundled into dist/tokens.css (after ratios, before animations).
  * Every consumer picks these up automatically via `@import '@brikdesigns/bds/tokens.css'`.
- * See tokens/CASCADE.md for the full load-order + decision tree.
+ * See docs-site/content/docs/getting-started/cascade.mdx for the full load-order + decision tree.
  *
  * Why these are here, not in figma-tokens.css:
  *   `clamp()` is a CSS function, not a Figma Variable — Figma variables resolve

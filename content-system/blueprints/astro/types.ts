@@ -8,7 +8,7 @@
  *
  * These types are the public surface consumers import from
  * `@brikdesigns/bds/blueprints-astro`. Changes here are MAJOR bumps.
- * See `docs/BLUEPRINTS-ASTRO-PACKAGE.md` §2.8 for the versioning policy.
+ * See `docs/adrs/ADR-053-blueprints-astro-package-spec.md` §2.8 for the versioning policy.
  */
 
 /**
@@ -773,7 +773,7 @@ export interface BlueprintSectionContent {
  *
  * The scaffold task MUST validate that every blueprint's `required_facts`
  * (see `blueprint-library.json`) is populated here before emitting the
- * client repo. See docs/BLUEPRINTS-ASTRO-PACKAGE.md §2.4.
+ * client repo. See docs/adrs/ADR-053-blueprints-astro-package-spec.md §2.4.
  */
 export interface ClientFacts {
   readonly brandName: string;

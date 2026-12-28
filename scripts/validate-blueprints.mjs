@@ -173,7 +173,7 @@ function validateBlueprint(bp, issues) {
     push('last_reviewed', `Invalid ISO date "${bp.last_reviewed}".`);
   }
 
-  // required_facts — see docs/BLUEPRINTS-ASTRO-PACKAGE.md §2.4.
+  // required_facts — see docs/adrs/ADR-053-blueprints-astro-package-spec.md §2.4.
   // Must be present (empty array if none) so the scaffold-task
   // preflight has an unambiguous contract for every blueprint.
   if (!Array.isArray(bp.required_facts)) {

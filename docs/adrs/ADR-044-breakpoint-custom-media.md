@@ -5,7 +5,7 @@
 **Supersedes:** —
 **Superseded by:** —
 **Owner:** Nick Stanerson
-**Related:** [#2644](https://github.com/brikdesigns/brik-bds/issues/2644), [#2591](https://github.com/brikdesigns/brik-bds/issues/2591) (breakpoint tokens), [ADR-043](./ADR-043-system-id-token-prefix.md) (`--bds-` prefix), [CASCADE.md](../../tokens/CASCADE.md) § Excluded from mode emission ≠ unwired
+**Related:** [#2644](https://github.com/brikdesigns/brik-bds/issues/2644), [#2591](https://github.com/brikdesigns/brik-bds/issues/2591) (breakpoint tokens), [ADR-043](./ADR-043-system-id-token-prefix.md) (`--bds-` prefix), [Screen Breakpoints](../../docs-site/content/docs/foundation/size-breakpoints.mdx) § Breakpoint is not a mode
 
 ## The operator's words
 
