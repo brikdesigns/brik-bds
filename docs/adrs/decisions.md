@@ -173,6 +173,9 @@ One line per ruling: what was decided, where, and when. Read it before you add a
 | A section mode sits on a descendant of the brand element, never the same element; no section-mode block is emitted into `client-theme` (agent-decided). | [ADR-051 § 3](./ADR-051-brand-kit-owns-shape-and-density-identity.md) | 2026-12-18 |
 | Page-region spacing varies by device through the ADR-042 layout tier; component spacing and body type only through an opt-in device-to-mode map; control sizes never vary (agent-decided). | [ADR-051 § 4](./ADR-051-brand-kit-owns-shape-and-density-identity.md) | 2026-12-18 |
 | `sync-figma-mcp.js` fails a Brand Kit `{axis}/value` name that is not a Foundations semantic name or a value not aliasing a primitive; the portal drops `RADIUS_SCALES` (agent-decided). | [ADR-051 § 6](./ADR-051-brand-kit-owns-shape-and-density-identity.md) | 2026-12-18 |
+| Each documented fact has one owner: code owns data, one docs page owns the model and its rules, one standalone file owns a procedure. A standalone file that repeats a docs page is folded in and deleted. | [ADR-052 § 1](./ADR-052-one-owner-per-documented-fact.md) | 2026-12-27 |
+| A docs page shows code-owned data one of three ways: rendered by a data component, a hand table a required check compares to its owner, or a link. A hand table with no check is a defect (agent-decided). | [ADR-052 § 2](./ADR-052-one-owner-per-documented-fact.md) | 2026-12-27 |
+| In the portal and brik-llm, one owner per fact holds unchanged; a docs site renders data only from code it can import, links to every other owner, and shows another repo's data only through a published package (agent-decided). | [ADR-052 § 5](./ADR-052-one-owner-per-documented-fact.md) | 2026-12-27 |
 
 ## From PRs and issues
 
