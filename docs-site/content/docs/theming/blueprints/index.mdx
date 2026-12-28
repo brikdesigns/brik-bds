@@ -114,9 +114,9 @@ Pick the file first — a layout with no component belongs in the roadmap, never
 
 1. Edit the file the table names, on a task branch. Graduating a roadmap candidate **moves** it into the library — the validator rejects a key present in both.
 2. Run `npm run validate:blueprints` (also runs as part of `npm run validate`). A library entry must dispatch on a rail; a roadmap candidate must not, and must not carry `is_active`.
-3. Bump `version` on the affected blueprint(s) and the library envelope if the set changes. Update `last_reviewed` on confirmed-accurate passes — `review_cadence` is enforced, so a lapsed window fails the build.
+3. Bump `version` on the affected blueprint(s). The library envelope `version` changes only when the file's shape changes, never when keys are added or removed — it stayed 3.0.0 from 13 to 29 keys. Update `last_reviewed` on confirmed-accurate passes — `review_cadence` is enforced, so a lapsed window fails the build.
 4. Open a PR. Bridge edits, schema changes, and data additions stay separate, so a rollback stays surgical.
-5. After merge: publish the new BDS version, then bring the portal's `design_blueprints` across in **a new numbered migration**. `npx tsx scripts/generate-blueprint-seed.mts` regenerates `00114` in place, and Supabase does not re-run an applied migration — so regenerating alone changes the repo and never the database. A rename or a removal needs its own migration (`brik-client-portal/supabase/migrations/00390_rename_blueprint_keys_context_free.sql` is the worked example, from #2303). Tracked at [brik-client-portal#3952](https://github.com/brikdesigns/brik-client-portal/issues/3952).
+5. After merge: publish the new BDS version, then bring the portal's `design_blueprints` across as a **data-op**, not a migration (portal#6716). In `brik-client-portal`, `npx tsx scripts/generate-blueprint-seed.mts` writes `supabase/data-ops/<date>_sync_blueprints_from_bds.sql`, and `scripts/data-op.sh` runs it against staging then prod — see the portal's `.claude/skills/migrations/data-ops.md`. The generator never edits an applied file, so regenerating alone changes nothing until the op is shipped.
 
 Three rules hold for every edit:
 

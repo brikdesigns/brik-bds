@@ -550,46 +550,64 @@ async function validateOnDiskParity(astroDispatcherSrc, reactDispatcherSrc, read
 }
 
 /**
- * Gate: every blueprint the React dispatcher renders must have a Storybook
- * story (#2304 AC 2).
+ * Gate: every blueprint either dispatcher renders must have a Storybook story
+ * (#2304 AC 2, extended to the Astro rail by #3820).
  *
- * **React rail only, by construction.** Storybook here is
- * `@storybook/react-vite` (`.storybook/main.ts:22-25`) and its globs match
- * `.stories.{js,jsx,mjs,ts,tsx}` only, so an Astro block cannot have a story
- * until #2339 gives the rail a framework integration. Asserting story coverage
- * against the Astro registry today would fail every key by construction — a
- * rule that can only be satisfied by work in another ticket is not a gate, it
- * is a blocked build.
+ * Storybook here is `@storybook/react-vite` (`.storybook/main.ts:22-25`) and its
+ * globs match `.stories.{js,jsx,mjs,ts,tsx}` only. Astro blocks carry a
+ * `.stories.tsx` beside the `.astro` file that renders it, so the Astro rail is
+ * checked the same way as React (#2339 closed 2026-09-11; every key has one).
  *
  * The key → story mapping goes through the registry and the component file, not
  * through the story's own title string. Story slugs still carry the retired
  * pre-ADR-037 spellings (`Blueprints/hero-split-60-40`); renaming them is #2352,
  * and a gate keyed on the spelling would either fail today or freeze it.
  */
-async function validateStoryCoverage(reactDispatcherSrc, readSource) {
+async function validateStoryCoverage(astroDispatcherSrc, reactDispatcherSrc, readSource) {
   const issues = [];
   const push = (key, field, message) => issues.push({ key, field, message });
 
-  const registryBlock = reactDispatcherSrc.match(/const BLUEPRINT_REGISTRY\b[\s\S]*?=\s*\{([\s\S]*?)\n\}/);
-  if (!registryBlock) return issues; // already reported by validateRuntimeParity
+  const rails = [
+    {
+      label: 'astro',
+      dir: astroDir,
+      src: astroDispatcherSrc,
+      dispatcher: 'astro/BlueprintDispatcher.astro',
+      block: /const BLUEPRINT_REGISTRY\s*=\s*\{([\s\S]*?)\}\s*as const/,
+      entry: /^\s*([a-z][a-z0-9_]*)\s*:\s*\{\s*component:\s*([A-Z][\w$]*)/,
+    },
+    {
+      label: 'react',
+      dir: reactDir,
+      src: reactDispatcherSrc,
+      dispatcher: 'react/BlueprintDispatcher.tsx',
+      block: /const BLUEPRINT_REGISTRY\b[\s\S]*?=\s*\{([\s\S]*?)\n\}/,
+      entry: REACT_REGISTRY_ENTRY,
+    },
+  ];
 
-  const imports = localImportMap(reactDispatcherSrc);
-  const entries = registryBlock[1].split('\n').map((line) => line.match(REACT_REGISTRY_ENTRY)).filter(Boolean);
+  for (const rail of rails) {
+    const registryBlock = rail.src.match(rail.block);
+    if (!registryBlock) continue; // already reported by validateRuntimeParity
 
-  for (const [, key, identifier] of entries) {
-    const target = imports.get(identifier);
-    if (!target) {
-      push(key, 'react/BlueprintDispatcher.tsx', `Registry entry "${identifier}" has no local import — cannot locate its component file.`);
-      continue;
-    }
-    const name = componentNameOf(target);
-    const story = await readSource(reactDir, `${name}.stories`, ['.tsx']);
-    if (story === null) {
-      push(key, `react/${name}.stories.tsx`, `Wired blueprint has no Storybook story. Every renderable blueprint needs a canvas — without one it is invisible to Storybook, to \`bds-find\`, and to the MCP surface (#2301).`);
-      continue;
-    }
-    if (!/title:\s*'Blueprints\//.test(story)) {
-      push(key, `react/${name}.stories.tsx`, "Story exists but its `title` is not under `Blueprints/` — it will not appear in the Blueprints bucket (ADR-006).");
+    const imports = localImportMap(rail.src);
+    const entries = registryBlock[1].split('\n').map((line) => line.match(rail.entry)).filter(Boolean);
+
+    for (const [, key, identifier] of entries) {
+      const target = imports.get(identifier);
+      if (!target) {
+        push(key, rail.dispatcher, `Registry entry "${identifier}" has no local import — cannot locate its component file.`);
+        continue;
+      }
+      const name = componentNameOf(target);
+      const story = await readSource(rail.dir, `${name}.stories`, ['.tsx']);
+      if (story === null) {
+        push(key, `${rail.label}/${name}.stories.tsx`, `Wired blueprint has no Storybook story. Every renderable blueprint needs a canvas — without one it is invisible to Storybook, to \`bds-find\`, and to the MCP surface (#2301).`);
+        continue;
+      }
+      if (!/title:\s*'Blueprints\//.test(story)) {
+        push(key, `${rail.label}/${name}.stories.tsx`, "Story exists but its `title` is not under `Blueprints/` — it will not appear in the Blueprints bucket (ADR-006).");
+      }
     }
   }
 
@@ -798,7 +816,7 @@ try {
     ...validateRegistrySync(library, dispatcherSrc, typesSrc),
     ...validateRuntimeParity(library, dispatcherSrc, reactDispatcherSrc),
     ...(await validateOnDiskParity(dispatcherSrc, reactDispatcherSrc, readSource)),
-    ...(await validateStoryCoverage(reactDispatcherSrc, readSource)),
+    ...(await validateStoryCoverage(dispatcherSrc, reactDispatcherSrc, readSource)),
     ...validateRoadmap(
       roadmap,
       library,
