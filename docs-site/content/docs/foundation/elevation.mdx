@@ -30,14 +30,17 @@ The x-offset is always `0`. A depth whose Figma description says `inset` compose
 
 ## Depth tokens
 
-| Depth | CSS Variable | Value | Use case |
-|---|---|---|---|
-| Sunken | `--bds-shadow-sunken` | `inset 0 2px 4px 0 rgba(0,0,0,0.06)` | Wells, recessed fields |
-| Flat | `--bds-shadow-flat` | `0 0 0 0 rgba(0,0,0,0)` | No shadow, kept swappable |
-| Subtle | `--bds-shadow-subtle` | `0 2px 4px 0 rgba(0,0,0,0.06)` | Controls, toggles, sticky headers |
-| Raised | `--bds-shadow-raised` | `0 4px 12px 0 rgba(0,0,0,0.12)` | Cards, panels |
-| Lifted | `--bds-shadow-lifted` | `0 4px 16px 0 rgba(0,0,0,0.12)` | Dropdowns, popovers, menus |
-| Dramatic | `--bds-shadow-dramatic` | `0 4px 32px 0 rgba(0,0,0,0.24)` | Modals, dialogs, sheets |
+<TokenValueTable
+  extraHeaders={['Depth', 'Use case']}
+  rows={[
+    { name: '--bds-shadow-sunken', cells: ['Sunken', 'Wells, recessed fields'] },
+    { name: '--bds-shadow-flat', cells: ['Flat', 'No shadow, kept swappable'] },
+    { name: '--bds-shadow-subtle', cells: ['Subtle', 'Controls, toggles, sticky headers'] },
+    { name: '--bds-shadow-raised', cells: ['Raised', 'Cards, panels'] },
+    { name: '--bds-shadow-lifted', cells: ['Lifted', 'Dropdowns, popovers, menus'] },
+    { name: '--bds-shadow-dramatic', cells: ['Dramatic', 'Modals, dialogs, sheets'] },
+  ]}
+/>
 
 ### Renamed in #3058
 

@@ -30,12 +30,21 @@ Border radius tokens control corner rounding across components — from sharp (0
 
 `data-mode-radius` on the root element selects a radius mode (default `soft`, the attribute-absent state). The mode rewrites `--bds-border-radius-sm`, `-md` and `-lg`; `none` never changes.
 
-| Mode | Effect | Use case |
-|---|---|---|
-| Sharp | 2 / 4 / 8px (sm / md / lg) | Corporate, minimal |
-| Soft | 8 / 12 / 16px | Default, balanced |
-| Round | 16 / 24 / 40px | Friendly, modern |
-| Pill | Controls fully round (999px); containers keep the Round ramp (16 / 24 / 40px) | Pill buttons and inputs without stadium-shaped cards |
+<TokenValueTable
+  modes={[
+    { label: 'Soft (default)', selectors: [':root'] },
+    { label: 'Sharp', selectors: [':root', '[data-mode-radius="sharp"]'] },
+    { label: 'Round', selectors: [':root', '[data-mode-radius="round"]'] },
+    { label: 'Pill', selectors: [':root', '[data-mode-radius="pill"]'] },
+  ]}
+  rows={[
+    { name: '--bds-border-radius-sm' },
+    { name: '--bds-border-radius-md' },
+    { name: '--bds-border-radius-lg' },
+  ]}
+/>
+
+Sharp suits corporate, minimal brands; Soft is the balanced default; Round is friendly and modern; Pill makes controls fully round (999px) while containers keep the Round ramp, for pill buttons and inputs without stadium-shaped cards.
 
 ### Pill is a control shape, not a container shape
 
@@ -70,14 +79,21 @@ Border width tokens control line thickness for borders, dividers, and outlines.
 
 Border density is a theme-level mode. Set `data-mode-borderwidth` on `:root` (or any subtree) to shift every `--border-width-*` semantic token at once; the default (no attribute) keeps the base values. Two override modes ship — `thin` and `thick`, the Figma mode names — generated into [`tokens/modes-borderwidth.css`](https://github.com/brikdesigns/brik-bds/blob/main/tokens/modes-borderwidth.css):
 
-| Token | `default` | `thin` | `thick` |
-|---|---|---|---|
-| `--bds-border-width-none` | 0 | 0 | 0 |
-| `--bds-border-width-sm` | 0.5px | 0.25px | 1px |
-| `--bds-border-width-md` | 1px | 0.5px | 3px |
-| `--bds-border-width-lg` | 3px | 1px | 5px |
-| `--bds-border-width-xl` | 4px | 2px | 8px |
-| `--bds-border-width-huge` | 5px | 3px | 12px |
+<TokenValueTable
+  modes={[
+    { label: 'default', selectors: [':root'] },
+    { label: 'thin', selectors: [':root', '[data-mode-borderwidth="thin"]'] },
+    { label: 'thick', selectors: [':root', '[data-mode-borderwidth="thick"]'] },
+  ]}
+  rows={[
+    { name: '--bds-border-width-none' },
+    { name: '--bds-border-width-sm' },
+    { name: '--bds-border-width-md' },
+    { name: '--bds-border-width-lg' },
+    { name: '--bds-border-width-xl' },
+    { name: '--bds-border-width-huge' },
+  ]}
+/>
 
 ```html
 <html data-mode-borderwidth="thick">   <!-- whole document -->
