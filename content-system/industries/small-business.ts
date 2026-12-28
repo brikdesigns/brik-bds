@@ -49,7 +49,7 @@ export const smallBusiness: IndustryPack = {
       slug: 'contact',
       displayName: 'Contact',
       required: true,
-      blueprintDefaults: ['contact_form_split', 'cta_split_contact'],
+      blueprintDefaults: ['cta_split_contact'],
     },
     {
       slug: 'testimonials',

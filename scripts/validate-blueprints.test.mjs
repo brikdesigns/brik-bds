@@ -438,3 +438,34 @@ describe('validate-blueprints rails declaration (#2304 AC 3)', () => {
     expect(output).toContain('Unknown rail "svelte"');
   });
 });
+
+describe('validate-blueprints industry pack keys (#3819)', () => {
+  const tree = { active: ['hero_a'], registry: ['hero_a'], wired: ['hero_a'] };
+  const pack = (root, body) => {
+    mkdirSync(join(root, 'content-system', 'industries'), { recursive: true });
+    writeFileSync(join(root, 'content-system', 'industries', 'demo.ts'), body, 'utf8');
+  };
+
+  it('passes when a pack names only active library keys', () => {
+    const root = plant(tree);
+    pack(root, `export const p = { pageArchetypes: [{ blueprintDefaults: ['hero_a'] }], pageCompositions: { home: { sections: ['hero_a'] } } };\n`);
+    expect(run(root).status).toBe(0);
+  });
+
+  it('fails on a blueprintDefaults key outside the active library', () => {
+    const root = plant(tree);
+    pack(root, `export const p = { pageArchetypes: [{ blueprintDefaults: ['hero_a', 'team_roadmap'] }] };\n`);
+    const { status, output } = run(root);
+    expect(status).toBe(1);
+    expect(output).toContain('team_roadmap');
+    expect(output).toContain('industries/demo.ts');
+  });
+
+  it('fails on a pageCompositions section key outside the active library', () => {
+    const root = plant(tree);
+    pack(root, `export const p = { pageCompositions: { home: { sections: ['hero_a', 'contact_roadmap'] } } };\n`);
+    const { status, output } = run(root);
+    expect(status).toBe(1);
+    expect(output).toContain('contact_roadmap');
+  });
+});
