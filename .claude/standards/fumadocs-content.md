@@ -159,6 +159,17 @@ MDX is not plain markdown — two constructs crash the prerender build rather th
 
 **Tables over runtime data.** Use a markdown table for static reference data. Use an HTML `<table>` only when you need JSX `.map()` over runtime data (e.g. a vocabulary list built from pack data) — JSX expressions inside markdown table pipes are not re-parsed at runtime, so `{x.map(() => '| col |').join('\n')}` renders as literal text, not a table.
 
+## Data components — code-owned data reaches the twin
+
+A page shows code-owned data in one of the three ways [ADR-052 § 2](../../docs/adrs/ADR-052-one-owner-per-documented-fact.md#2-a-docs-page-shows-code-owned-data-in-one-of-three-ways) names: render it, keep a checked copy, or link to the owner. Pick by that section's table.
+
+A **data component** is a pure server function that turns imported code data into a plain HTML `<table>` or `<ul>`/`<ol>`. It takes no state and no browser API. A callout, a card, a preview or a live demo is not one.
+
+- `docs-site/lib/data-components.ts` marks every block the registry exposes as data or not-data. Registering a new block without marking it fails `docs-site/lib/data-components.test.ts`.
+- The Markdown twin (`/docs/<page>.md`, `/llms-full.txt`) replaces each data tag with the table or list it renders, so an agent reads the values, not `<SpacingScale scale={spaceScale} />`. A prop may name data the page imports; the renderer reads its value from the compiled page.
+- A data tag whose props the renderer cannot resolve fails the docs build, naming the page and the tag. Write data tags as top-level blocks, never inline inside a sentence.
+- Keep the markup semantic, since the twin is built from it: rows as `<tr>` or `<li>`, a visual bar as an inline `<span>`. A `<div>` row comes out as run-together paragraphs. Use `not-prose` on a list to keep prose styling off it.
+
 ## Token names in code blocks and tables
 
 Every Semantic-tier token name (`--text-*`, `--surface-*`, `--background-*`, `--border-*`, `--padding-*`, `--gap-*`, `--size-*`, typography families) written in a fenced code block or a markdown table must resolve to a real token in the Figma-generated files (`tokens/figma-tokens*.css`, `modes-*.css`, `layout-fluid.css`) (or a component-scoped CSS-Override-API knob). A documented-but-nonexistent name is the #512 / #553 phantom-token failure — it silently misleads every consumer who copies it. Enforced by `scripts/lint-mdx-tokens.mjs` (CI: MDX Token Check). Grep those files for the correct name rather than guessing.

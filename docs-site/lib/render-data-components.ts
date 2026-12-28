@@ -8,23 +8,27 @@ import { remark } from 'remark';
 import remarkGfm from 'remark-gfm';
 import remarkMdx from 'remark-mdx';
 
-// A page can define its own data components (`export const Settings = …` in
-// the MDX) that build tables from BDS data. The processed Markdown keeps only
-// the tag, `<Settings style="Modern" />`, so the agent surface and brik-rag got
-// the tag and none of the data (brik-llm#5604). This renders each such tag to
-// Markdown in place.
+// A data component builds a table or list from BDS data. The processed Markdown
+// keeps only its tag, `<BlueprintBridge bridge="personality" />`, so the agent
+// surface and brik-rag got the tag and none of the data (brik-llm#5604, #3807).
+// This renders each such tag to Markdown in place.
 //
-// Only page-local components are rendered. They are plain functions over BDS
-// data that return HTML elements. Shared MDX components (`Callout`, `Cards`,
-// live previews) are left as written: their props are already flattened to
-// strings in the processed text, and a preview has no text to give.
+// Two kinds are rendered: a page's own components (`export const Settings = …`
+// in the MDX) and the shared ones `data-components.ts` marks as data. Every
+// other tag (`Callout`, `Cards`, live previews) is left as written.
+//
+// Props come from the page's compiled content, not from the tag's text. The
+// processed text keeps an expression as written (`scale={spaceScale}`) and
+// drops the page's imports, so only the compiled page knows its value.
 
-type Component = (props: Record<string, unknown>) => ReactNode;
+export type DataComponent = (props: Record<string, unknown>) => ReactNode;
+type Component = DataComponent;
+type Props = Record<string, unknown>;
 
 const FRAGMENT = Symbol.for('react.fragment');
 
 /** The page's exported function components, by name. */
-function pageComponents(exports: Record<string, unknown> | undefined): Map<string, Component> {
+export function pageComponents(exports: Record<string, unknown> | undefined): Map<string, Component> {
   const found = new Map<string, Component>();
   for (const [name, value] of Object.entries(exports ?? {})) {
     if (/^[A-Z]/.test(name) && typeof value === 'function') found.set(name, value as Component);
@@ -59,49 +63,101 @@ function toHast(node: ReactNode): ElementContent[] {
   return [element];
 }
 
-/** String-valued attributes only — the processed text has already flattened expressions. */
-function stringProps(attributes: unknown[]): Record<string, unknown> | null {
-  const props: Record<string, unknown> = {};
-  for (const attribute of attributes as { type: string; name?: string; value?: unknown }[]) {
-    if (attribute.type !== 'mdxJsxAttribute' || typeof attribute.name !== 'string') return null;
-    if (attribute.value !== null && typeof attribute.value !== 'string') return null;
-    props[attribute.name] = attribute.value ?? true;
+/** Each element of a data component in `content`, in document order, by name. */
+function collectProps(
+  node: ReactNode,
+  names: ReadonlyMap<unknown, string>,
+  found: Map<string, Props[]>,
+): void {
+  if (Array.isArray(node)) {
+    for (const child of node) collectProps(child, names, found);
+    return;
   }
-  return props;
+  if (!isValidElement(node)) return;
+  const props = node.props as Props & { children?: ReactNode };
+  const name = names.get(node.type);
+  if (name === undefined) {
+    collectProps(props.children, names, found);
+    return;
+  }
+  found.set(name, [...(found.get(name) ?? []), props]);
+}
+
+/** Each flow tag of a data component in `tree`, in document order, by name. */
+function collectTags(
+  node: { type: string; name?: string | null; children?: unknown[] },
+  components: ReadonlyMap<string, Component>,
+  found: Map<string, { start: number; end: number }[]>,
+  where: string,
+): void {
+  if (node.type === 'mdxJsxFlowElement' && node.name && components.has(node.name)) {
+    const position = (node as { position?: { start: { offset?: number }; end: { offset?: number } } })
+      .position;
+    const start = position?.start.offset;
+    const end = position?.end.offset;
+    if (start === undefined || end === undefined) {
+      throw new Error(`${where}: <${node.name}> has no source position, so it cannot be rendered`);
+    }
+    found.set(node.name, [...(found.get(node.name) ?? []), { start, end }]);
+    return;
+  }
+  for (const child of (node.children ?? []) as (typeof node)[]) {
+    collectTags(child, components, found, where);
+  }
 }
 
 /**
- * Replace each page-local data component tag in `markdown` with its rendered
- * Markdown. Text outside those tags is returned byte for byte.
+ * Replace each data component tag in `markdown` with its rendered Markdown.
+ * Text outside those tags is returned byte for byte.
+ *
+ * `content` is the page's compiled content (`page.data.body(…)`), which holds
+ * each tag's resolved props in the same order as the text. A tag whose props
+ * cannot be found there throws, naming `where` and the tag.
  */
 export function renderDataComponents(
   markdown: string,
-  exports: Record<string, unknown> | undefined,
+  content: ReactNode,
+  components: ReadonlyMap<string, Component>,
+  where: string,
 ): string {
-  const components = pageComponents(exports);
-  if (components.size === 0) return markdown;
+  // Parse only a page that names a data component: some processed pages are
+  // not valid MDX (a type such as `<T>` in a table cell), and they carry no tag
+  // to render.
+  if (![...components.keys()].some((name) => markdown.includes(`<${name}`))) return markdown;
 
   const tree = remark().use(remarkMdx).use(remarkGfm).parse(markdown);
-  const edits: { start: number; end: number; text: string }[] = [];
-  for (const node of tree.children) {
-    if (node.type !== 'mdxJsxFlowElement' || !node.name) continue;
-    const component = components.get(node.name);
-    const props = stringProps(node.attributes);
-    const start = node.position?.start.offset;
-    const end = node.position?.end.offset;
-    if (!component || !props || start === undefined || end === undefined) continue;
+  const tags = new Map<string, { start: number; end: number }[]>();
+  collectTags(tree, components, tags, where);
+  if (tags.size === 0) return markdown;
 
-    const hast: HastRoot = { type: 'root', children: toHast(component(props)) };
-    const text = toMarkdown(toMdast(hast) as MdastNodes, {
-      // No column padding: aligned pipes add hundreds of spaces per row, which
-      // an agent reads and brik-rag embeds as noise.
-      extensions: [gfmToMarkdown({ tablePipeAlign: false })],
+  const names = new Map<unknown, string>();
+  for (const [name, component] of components) names.set(component, name);
+  const resolved = new Map<string, Props[]>();
+  collectProps(content, names, resolved);
+
+  const edits: { start: number; end: number; text: string }[] = [];
+  for (const [name, positions] of tags) {
+    const props = resolved.get(name) ?? [];
+    if (props.length !== positions.length) {
+      throw new Error(
+        `${where}: <${name}> appears ${positions.length} time(s) in the Markdown but ` +
+          `${props.length} time(s) in the compiled page, so its props cannot be resolved`,
+      );
+    }
+    const component = components.get(name) as Component;
+    positions.forEach(({ start, end }, index) => {
+      const hast: HastRoot = { type: 'root', children: toHast(component(props[index])) };
+      const text = toMarkdown(toMdast(hast) as MdastNodes, {
+        // No column padding: aligned pipes add hundreds of spaces per row, which
+        // an agent reads and brik-rag embeds as noise.
+        extensions: [gfmToMarkdown({ tablePipeAlign: false })],
+      });
+      edits.push({ start, end, text: text.trimEnd() });
     });
-    edits.push({ start, end, text: text.trimEnd() });
   }
 
   let out = markdown;
-  for (const { start, end, text } of edits.reverse()) {
+  for (const { start, end, text } of edits.sort((a, b) => b.start - a.start)) {
     out = out.slice(0, start) + text + out.slice(end);
   }
   return out;
