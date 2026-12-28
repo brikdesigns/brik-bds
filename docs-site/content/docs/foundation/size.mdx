@@ -60,15 +60,17 @@ Fixed element dimensions — icons, dots, indicators — use the numeric `--size
   **`--size-*` and `--space-*` are two scales, not one — don't treat `--size-400` and `--space-400` as interchangeable.** They share identical values on the low/mid steps (`0` through `2100`), but they diverge: `--space-*` adds half-steps (`--space-250` = 10px, `--space-350` = 14px, `--space-450` = 18px) and runs higher (to `--space-3000` = 176px), while `--size-*` tops out at `--size-2200` = 100px — and at that shared index the two disagree (`--space-2200` = 104px). Pick by intent: **`--size-*` for a fixed element dimension** (width/height of an icon, dot, indicator), **`--space-*` for layout spacing** (the primitive that `--padding-*` / `--gap-*` draw from). Verify the value in the built `dist/tokens.css` rather than assuming the same index matches.
 </Callout>
 
-| Token | Value |
-|---|---|
-| `--bds-size-50` | 2px |
-| `--bds-size-100` | 4px |
-| `--bds-size-200` | 8px |
-| `--bds-size-400` | 16px |
-| `--bds-size-600` | 24px |
-| `--bds-size-800` | 32px |
-| `--bds-size-1000` | 40px |
+<TokenValueTable
+  rows={[
+    { name: '--bds-size-50' },
+    { name: '--bds-size-100' },
+    { name: '--bds-size-200' },
+    { name: '--bds-size-400' },
+    { name: '--bds-size-600' },
+    { name: '--bds-size-800' },
+    { name: '--bds-size-1000' },
+  ]}
+/>
 
 The scale runs `--size-0` (0) through `--size-2200` (100px).
 
@@ -108,12 +110,16 @@ Layer the shell with [Stacking order](/docs/foundation/stacking).
 
 Four aliases point at the primitive above so intent reads at the call site — prefer them where one fits.
 
-| Alias | Resolves to | Names |
-|---|---|---|
-| `--bds-aspect-1-1` | `--bds-aspect-1-1` | Avatars, thumbnails |
-| `--bds-aspect-16-9` | `--bds-aspect-16-9` | Video, hero media |
-| `--bds-aspect-3-2` | `--bds-aspect-3-2` | Landscape photography |
-| `--bds-aspect-2-3` | `--bds-aspect-2-3` | Portrait photography |
+<TokenValueTable
+  valueHeader="Ratio"
+  extraHeaders={['Names']}
+  rows={[
+    { name: '--bds-aspect-1-1', cells: ['Avatars, thumbnails'] },
+    { name: '--bds-aspect-16-9', cells: ['Video, hero media'] },
+    { name: '--bds-aspect-3-2', cells: ['Landscape photography'] },
+    { name: '--bds-aspect-2-3', cells: ['Portrait photography'] },
+  ]}
+/>
 
 ```css
 .media-frame {

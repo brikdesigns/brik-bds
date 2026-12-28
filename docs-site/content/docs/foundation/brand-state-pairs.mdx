@@ -11,14 +11,19 @@ A brand-coloured control — a filled primary button, a brand surface — hovers
 
 Under `.theme-brand-brik`, light and dark mode resolve every brand pair to the same stops (`tokens/theme-brand-brik.generated.css`):
 
-| Token | Stop |
-|---|---|
-| `--bds-background-brand-primary` | `--bds-color-poppy-500` |
-| `--bds-background-brand-primary-hover` | `--bds-color-poppy-700` |
-| `--bds-background-brand-primary-pressed` | `--bds-color-poppy-800` |
-| `--bds-surface-brand-primary` | `--bds-color-poppy-500` |
-| `--bds-surface-brand-primary-hover` | `--bds-color-poppy-700` |
-| `--bds-surface-brand-primary-pressed` | `--bds-color-poppy-800` |
+<TokenValueTable
+  valueHeader="Stop"
+  show="raw"
+  modes={[{ label: 'Stop', selectors: ['.theme-brand-brik'] }]}
+  rows={[
+    { name: '--bds-background-brand-primary' },
+    { name: '--bds-background-brand-primary-hover' },
+    { name: '--bds-background-brand-primary-pressed' },
+    { name: '--bds-surface-brand-primary' },
+    { name: '--bds-surface-brand-primary-hover' },
+    { name: '--bds-surface-brand-primary-pressed' },
+  ]}
+/>
 
 A page with no brand class falls back to neutral values in `tokens/gap-fills.css`: grayscale `950` → `800` → `black`.
 

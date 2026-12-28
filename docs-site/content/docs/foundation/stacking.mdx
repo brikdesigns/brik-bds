@@ -19,18 +19,21 @@ One ladder orders every layer that has to outrank another. Use a `--bds-z-*` tok
 
 Listed from the bottom of the stack to the top. A higher row always paints over a lower one.
 
-| Token | Value | Layer | Used by |
-|---|---|---|---|
-| `--bds-z-sticky` | 10 | Sticky in-flow chrome, such as the sidebar | `SidebarNavigation`, `SubNavigation` |
-| `--bds-z-page-header` | 20 | Sticky page header | `PageHeader` |
-| `--bds-z-shell` | 30 | App shell top bar — above the page header | none yet (portal top bar uses 9) |
-| `--bds-z-dropdown` | 100 | Menus, popovers, date pickers, address and filter lists | `Menu`, `Popover`, `TopNavigation`, `FilterButton`, `AddressInput`, `DatePicker`, `AddableEntryList`, `AddableTagList` |
-| `--bds-z-sheet-backdrop` | 900 | Sheet scrim | `Sheet` |
-| `--bds-z-sheet` | 901 | Sheet panel | `Sheet` |
-| `--bds-z-modal` | 1000 | Modal | `Modal` |
-| `--bds-z-dialog` | 1100 | Dialog — over a modal it was opened from | `Dialog` |
-| `--bds-z-tooltip` | 1200 | Tooltip — over every surface it can point at | `Tooltip` |
-| `--bds-z-max` | 9999 | Developer tooling that must never be covered | `TaskConsole` |
+<TokenValueTable
+  extraHeaders={['Layer', 'Used by']}
+  rows={[
+    { name: '--bds-z-sticky', cells: ['Sticky in-flow chrome, such as the sidebar', '`SidebarNavigation`, `SubNavigation`'] },
+    { name: '--bds-z-page-header', cells: ['Sticky page header', '`PageHeader`'] },
+    { name: '--bds-z-shell', cells: ['App shell top bar — above the page header', 'none yet (portal top bar uses 9)'] },
+    { name: '--bds-z-dropdown', cells: ['Menus, popovers, date pickers, address and filter lists', '`Menu`, `Popover`, `TopNavigation`, `FilterButton`, `AddressInput`, `DatePicker`, `AddableEntryList`, `AddableTagList`'] },
+    { name: '--bds-z-sheet-backdrop', cells: ['Sheet scrim', '`Sheet`'] },
+    { name: '--bds-z-sheet', cells: ['Sheet panel', '`Sheet`'] },
+    { name: '--bds-z-modal', cells: ['Modal', '`Modal`'] },
+    { name: '--bds-z-dialog', cells: ['Dialog — over a modal it was opened from', '`Dialog`'] },
+    { name: '--bds-z-tooltip', cells: ['Tooltip — over every surface it can point at', '`Tooltip`'] },
+    { name: '--bds-z-max', cells: ['Developer tooling that must never be covered', '`TaskConsole`'] },
+  ]}
+/>
 
 <Callout type="info">
   Every layer value in component CSS reads from this table, so the table is the single source. A raw `z-index` of 0–4 is fine only for stacking inside one component, such as a decorative layer behind content. Moving onto the scale changed three values: `Tooltip` went from 1000 to 1200, so a tooltip inside a modal is no longer tied with it; `DatePicker` went from 50 to 100 and `AddableEntryList` / `AddableTagList` from 200 to 100, so every dropdown sits on one rung.

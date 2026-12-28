@@ -9,14 +9,21 @@ Every interactive component (button, card, tag, chip, link) uses the same state 
 
 ## State tokens
 
-| Token | Value | Purpose |
-|---|---|---|
-| `--bds-background-{role}-hover` | per role, per mode | Hover fill for a control resting on `--bds-background-{role}` |
-| `--bds-background-{role}-pressed` | per role, per mode | Press fill for the same control |
-| `--bds-border-focus` | per mode | Keyboard focus ring color |
-| `--bds-text-disabled` | per mode | Label, icon and placeholder of any disabled control |
-| `--bds-border-disabled` | per mode | Outline of a disabled control that draws one |
-| `--bds-background-disabled` | per mode | Fill of a disabled control that paints its own fill |
+<TokenValueTable
+  modes={[
+    { label: 'Light', selectors: [':root'] },
+    { label: 'Dark', selectors: [':root', ':root[data-theme="dark"]'] },
+  ]}
+  extraHeaders={['Purpose']}
+  rows={[
+    { name: '--bds-border-focus', cells: ['Keyboard focus ring color'] },
+    { name: '--bds-text-disabled', cells: ['Label, icon and placeholder of any disabled control'] },
+    { name: '--bds-border-disabled', cells: ['Outline of a disabled control that draws one'] },
+    { name: '--bds-background-disabled', cells: ['Fill of a disabled control that paints its own fill'] },
+  ]}
+/>
+
+Hover and press fills follow the same pattern for every background role: `--bds-background-{role}-hover` is the hover fill for a control resting on `--bds-background-{role}`, and `--bds-background-{role}-pressed` is its press fill. Each has a light and a dark value, per role.
 
 All six are Figma-generated Semantic tokens. `state` is not a naming segment, so no `--bds-state-*` token exists ([#3338](https://github.com/brikdesigns/brik-bds/issues/3338)).
 

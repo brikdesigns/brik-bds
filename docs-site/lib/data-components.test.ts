@@ -17,7 +17,7 @@ describe('DATA_COMPONENTS', () => {
   it('classifies every component mdx-components.tsx registers', () => {
     const missing = registered.filter((name) => !(name in DATA_COMPONENTS));
     expect(missing).toEqual([]);
-    expect(registered.length).toBe(31);
+    expect(registered.length).toBe(32);
   });
 
   it('lists no component that is not registered', () => {
