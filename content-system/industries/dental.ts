@@ -40,7 +40,7 @@ export const dental: IndustryPack = {
       slug: 'meet-the-doctor',
       displayName: 'Meet the Doctor',
       required: true,
-      blueprintDefaults: ['hero_interior_minimal', 'story_split', 'team_bio_grid'],
+      blueprintDefaults: ['hero_interior_minimal', 'story_split', 'centered_profile_grid'],
       description: 'Owner-dentist visibility is a structural moat vs DSOs. Lead with the doctor\'s face, story, and community tie-in.',
     },
     {
@@ -78,7 +78,7 @@ export const dental: IndustryPack = {
       slug: 'contact',
       displayName: 'Contact',
       required: true,
-      blueprintDefaults: ['contact_form_split', 'cta_split_contact'],
+      blueprintDefaults: ['cta_split_contact'],
     },
   ],
 
@@ -545,7 +545,7 @@ export const dental: IndustryPack = {
     home: {
       pageArchetype: 'home',
       sections: [
-        'hero_fullbleed_photo',
+        'hero_split_image_card_overlay',
         'two_column_detail',
         'story_split',
         'testimonials_featured_large',
@@ -556,7 +556,7 @@ export const dental: IndustryPack = {
       pageArchetype: 'meet-the-doctor',
       sections: [
         'hero_interior_minimal',
-        'team_bio_grid',
+        'centered_profile_grid',
         'story_split',
         'cta_split_contact',
       ],
@@ -591,7 +591,7 @@ export const dental: IndustryPack = {
       pageArchetype: 'new-patient',
       sections: [
         'hero_interior_minimal',
-        'features_3col_icon_grid',
+        'feature_grid',
         'faq_accordion_grouped',
         'cta_split_contact',
       ],
@@ -606,7 +606,7 @@ export const dental: IndustryPack = {
     },
     contact: {
       pageArchetype: 'contact',
-      sections: ['hero_interior_minimal', 'contact_form_split'],
+      sections: ['hero_interior_minimal', 'cta_split_contact'],
     },
   },
 

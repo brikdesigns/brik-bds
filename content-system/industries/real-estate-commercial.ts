@@ -51,7 +51,7 @@ export const realEstateCommercial: IndustryPack = {
       required: true,
       // Stats intentionally absent — render only when content generation
       // emits a sectionType: 'stats' section. See issue #217.
-      blueprintDefaults: ['hero_split', 'services_numbered_accordion', 'testimonials_featured_large', 'cta_centered'],
+      blueprintDefaults: ['hero_split', 'card_grid', 'testimonials_featured_large', 'cta_centered'],
       description: 'Lead with authority and segmentation. The homepage must orient three different audiences (Healthcare / Land / Commercial) without making any feel secondary. The hero introduces the broker; the navigation is the segmentation mechanism.',
     },
     {
@@ -65,7 +65,7 @@ export const realEstateCommercial: IndustryPack = {
       slug: 'land',
       displayName: 'Land Sales',
       required: true,
-      blueprintDefaults: ['hero_fullbleed_photo', 'story_split', 'two_column_detail', 'cta_split_contact'],
+      blueprintDefaults: ['hero_split_image_card_overlay', 'story_split', 'two_column_detail', 'cta_split_contact'],
       description: 'Middle Tennessee land: residential, agricultural, hunting. Local-knowledge-forward. Place-specific photography is essential — buyers want to feel the land before they call.',
     },
     {
@@ -546,7 +546,7 @@ export const realEstateCommercial: IndustryPack = {
       pageArchetype: 'home',
       sections: [
         'hero_split',
-        'services_numbered_accordion',
+        'card_grid',
         'testimonials_featured_large',
         'cta_centered',
       ],
@@ -564,7 +564,7 @@ export const realEstateCommercial: IndustryPack = {
     land: {
       pageArchetype: 'land',
       sections: [
-        'hero_fullbleed_photo',
+        'hero_split_image_card_overlay',
         'story_split',
         'two_column_detail',
         'cta_split_contact',

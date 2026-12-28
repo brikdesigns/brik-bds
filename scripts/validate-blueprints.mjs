@@ -655,6 +655,35 @@ function validateReviewCadence(doc, label, today) {
 }
 
 /**
+ * Gate: an industry pack may only name keys in the active library (#3819).
+ *
+ * `industry-pack.ts` says every `blueprintDefaults` / `pageCompositions`
+ * key "MUST be a valid Blueprint.key", but nothing read a pack, so four packs
+ * shipped roadmap keys (designed, never built) and a generated page rendered
+ * the fallback stub. Packs are TypeScript, so keys are read by pattern: every
+ * quoted key inside a `blueprintDefaults: [...]` or `sections: [...]` array.
+ */
+function validatePackKeys(library, packs) {
+  const issues = [];
+  const active = new Set(library.blueprints.filter((b) => b.is_active).map((b) => b.key));
+  const listRe = /\b(blueprintDefaults|sections):\s*\[([^\]]*)\]/g;
+  for (const { file, source } of packs) {
+    for (const [, field, body] of source.matchAll(listRe)) {
+      for (const [, key] of body.matchAll(/['"]([a-z0-9_]+)['"]/g)) {
+        if (!active.has(key)) {
+          issues.push({
+            key: file,
+            field: `pack-key:${field}`,
+            message: `"${key}" is not an active key in blueprint-library.json — a roadmap or unknown key renders the fallback stub. Use a shipped key.`,
+          });
+        }
+      }
+    }
+  }
+  return issues;
+}
+
+/**
  * Gate: the roadmap must stay schema-distinct from the inventory (#2308 AC 1).
  *
  * `blueprint-roadmap.json` holds designed-but-unbuilt layouts. The whole point
@@ -749,8 +778,23 @@ try {
     return null;
   };
 
+  const industriesDir = resolve(ROOT, 'content-system', 'industries');
+  let industryEntries = [];
+  try {
+    industryEntries = await readdir(industriesDir);
+  } catch (err) {
+    // A throwaway --root tree may plant no packs; any other failure is real.
+    if (err.code !== 'ENOENT') throw err;
+  }
+  const packFiles = industryEntries
+    .filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts') && f !== 'index.ts' && f !== 'getters.ts');
+  const packs = await Promise.all(
+    packFiles.map(async (file) => ({ file: `industries/${file}`, source: await readFile(resolve(industriesDir, file), 'utf8') })),
+  );
+
   const issues = [
     ...validateLibrary(library),
+    ...validatePackKeys(library, packs),
     ...validateRegistrySync(library, dispatcherSrc, typesSrc),
     ...validateRuntimeParity(library, dispatcherSrc, reactDispatcherSrc),
     ...(await validateOnDiskParity(dispatcherSrc, reactDispatcherSrc, readSource)),

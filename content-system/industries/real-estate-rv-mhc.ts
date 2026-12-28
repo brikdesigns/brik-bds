@@ -37,7 +37,7 @@ export const realEstateRvMhc: IndustryPack = {
       required: true,
       // Stats intentionally absent — render only when content generation
       // emits a sectionType: 'stats' section. See issue #217.
-      blueprintDefaults: ['hero_fullbleed_photo', 'two_column_detail', 'cta_split_contact'],
+      blueprintDefaults: ['hero_split_image_card_overlay', 'two_column_detail', 'cta_split_contact'],
       description: 'Lead with a hero photo of the property — drone/aerial or amenity-forward. Trust signals (years in operation, number of sites, rating) pair well here when the client has real numbers to show.',
     },
     {
@@ -51,7 +51,7 @@ export const realEstateRvMhc: IndustryPack = {
       slug: 'amenities',
       displayName: 'Amenities',
       required: true,
-      blueprintDefaults: ['features_3col_icon_grid', 'masonry_gallery'],
+      blueprintDefaults: ['feature_grid', 'masonry_gallery'],
       description: 'Photo-heavy. Reality must match photos — customer pain point is "amenities look nothing like the listing."',
     },
     {
@@ -88,7 +88,7 @@ export const realEstateRvMhc: IndustryPack = {
       slug: 'contact',
       displayName: 'Contact',
       required: true,
-      blueprintDefaults: ['contact_form_split', 'cta_split_contact'],
+      blueprintDefaults: ['cta_split_contact'],
     },
   ],
 
@@ -499,7 +499,7 @@ export const realEstateRvMhc: IndustryPack = {
     home: {
       pageArchetype: 'home',
       sections: [
-        'hero_fullbleed_photo',
+        'hero_split_image_card_overlay',
         'two_column_detail',
         'testimonials_card_grid',
         'cta_split_contact',
@@ -517,7 +517,7 @@ export const realEstateRvMhc: IndustryPack = {
       pageArchetype: 'amenities',
       sections: [
         'hero_interior_minimal',
-        'features_3col_icon_grid',
+        'feature_grid',
         'masonry_gallery',
         'cta_centered',
       ],
@@ -526,7 +526,7 @@ export const realEstateRvMhc: IndustryPack = {
       pageArchetype: 'rules-policies',
       sections: [
         'hero_interior_minimal',
-        'content_legal_centered',
+        'two_column_detail',
         'cta_centered',
       ],
     },
@@ -565,7 +565,7 @@ export const realEstateRvMhc: IndustryPack = {
     },
     contact: {
       pageArchetype: 'contact',
-      sections: ['hero_interior_minimal', 'contact_form_split'],
+      sections: ['hero_interior_minimal', 'cta_split_contact'],
     },
   },
 
