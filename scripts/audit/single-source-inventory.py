@@ -86,7 +86,8 @@ and `.mdx` under the folders given and reports the prose half of the count.
 Exit codes
   0   report written · the control pair was found · `--unchecked` listed nothing
   1   the control pair was not found · `--unchecked` listed one table or more
-  2   bad usage, an unreadable ref, an unknown surface, or a `--pair-control`
+  2   bad usage, an unreadable ref, an unknown or empty surface, a ref with no
+      code-owned set, a `--prose-only` folder with no file, or a `--pair-control`
       path that was never in the tree (a misspelt path must not pass as "gone")
 """
 from __future__ import annotations
@@ -890,6 +891,11 @@ def prose_only(ref: str, prefixes: list[str]) -> int:
         surface = next(prefix for prefix in prefixes if path.startswith(prefix))
         files[surface] += 1
         tables.extend(extract_tables(path, surface, blobs.get(path, "")))
+    empty = [prefix for prefix in prefixes if not files[prefix]]
+    if empty:
+        print(f"no .md or .mdx file under {', '.join(empty)} at {ref}; check the spelling",
+              file=sys.stderr)
+        return 2
     match_prose(tables)
     pairs: set[tuple[str, str]] = set()
     print(f"prose-only inventory at {ref} ({git('rev-parse', '--short=8', ref).strip()})")
@@ -925,6 +931,11 @@ def main() -> int:
     parser.add_argument("--prose-only", nargs="+", metavar="FOLDER",
                         help="count prose tables only, under these folders")
     args = parser.parse_args()
+    if args.prose_only and (
+        args.unchecked is not None or args.pair_control or args.json or args.pairs or args.code
+    ):
+        parser.error("--prose-only reads prose tables only; it cannot be combined with "
+                     "--unchecked, --pair-control, --json, --pairs or --code")
     if args.repo:
         _GIT[:] = ["git", "-C", args.repo]
     try:
@@ -937,7 +948,12 @@ def main() -> int:
         stderr = error.stderr.decode() if isinstance(error.stderr, bytes) else error.stderr
         print(f"cannot read {args.ref}: {(stderr or '').strip()}", file=sys.stderr)
         return 2
-    if args.unchecked:
+    if report["code_sets"] == 0:
+        print(f"no code-owned set was read at {args.ref}: every table would look "
+              "unowned. Use --prose-only for a repo this script holds no code rules for.",
+              file=sys.stderr)
+        return 2
+    if args.unchecked is not None:
         return print_unchecked(report, args.unchecked)
     if args.json:
         json.dump(report, sys.stdout, indent=2)

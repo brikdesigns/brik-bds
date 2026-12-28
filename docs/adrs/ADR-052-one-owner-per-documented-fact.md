@@ -57,7 +57,7 @@ A standalone markdown file that repeats a docs page is folded into the page and 
 
 A hand-written table with no check is a defect. 58 of 640 tables are in that state today. A checked copy may choose which rows to show; it may not hold a value the owner does not.
 
-Evidence: the 139 marked prop tables show 0 drift; `scripts/lint-mdx-tokens.mjs:8-10` records that pages rendered from live data stayed correct and hand-copied names drifted. Revert: drop the "checked copy" row, then replace each marked prop table with a rendered one.
+Evidence: the 139 marked prop tables show 0 drift (the inventory counts 114 of those 139 as held twice); `scripts/lint-mdx-tokens.mjs:8-10` records that pages rendered from live data stayed correct and hand-copied names drifted. Revert: drop the "checked copy" row, then replace each marked prop table with a rendered one.
 
 ### 3. The rendered Markdown twin is the one form an agent reads
 
@@ -98,7 +98,7 @@ Evidence: the same table comparison, run as `single-source-inventory.py --repo <
 
 ## Consequences
 
-- The work is small and named: 58 tables with no check, 40 blueprint and industry tables that one layout repeats, and six standalone files that share a topic with a docs page. The sized issues are filed as sub-issues of #3802 once this record merges.
+- The work is small and named: 58 tables with no check, 40 blueprint and industry tables that one layout repeats, and six standalone files that share a topic with a docs page (those six were counted by hand; the report's section 6 lists them). The sized issues are filed as sub-issues of #3802 once this record merges.
 - Shared data components must render into the twin before any section swaps a hand table for one. Until then a rendered table would vanish from the twin and from brik-rag.
 - `fumadocs-content.md` gains the three-way rule and the data-component definition when the twin change ships.
 - A reader of a checked prop table gets a subset. The full list stays in Storybook, as today.
@@ -112,7 +112,7 @@ Evidence: the same table comparison, run as `single-source-inventory.py --repo <
 
 ## Alternatives considered
 
-- **Render every table, no hand copies at all.** Lost: 114 prop tables are curated subsets that already cannot drift, and replacing them removes the human notes for no gain in accuracy.
+- **Render every table, no hand copies at all.** Lost: the 139 marked prop tables are curated subsets that already cannot drift, and replacing them removes the human notes for no gain in accuracy.
 - **Let each loader read the code directly** (as `vocabularies.py` does for vocabulary files). Lost as the general path: every data shape would need a second renderer in Python. It stays where it exists.
 - **Pair every docs move with a brik-llm PR.** Lost: it is a hand step someone must remember. The theming move needed one (brik-llm#6467).
 - **One shared docs site that imports all three repos.** Lost: the portal docs live inside the portal app and read its code; a shared site could import none of it.

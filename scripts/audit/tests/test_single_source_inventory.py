@@ -250,6 +250,7 @@ class Totals(unittest.TestCase):
       tokens/NOTES.md             shares its rows with an ADR only: not held twice
       getting-started/compass.mdx same keys as NOTES.md, reworded: not held twice
     Second commit deletes tokens/NOTES.md.
+    Third commit deletes the code set, so nothing owns any table.
     """
 
     @classmethod
@@ -279,6 +280,8 @@ class Totals(unittest.TestCase):
         cls.first = cls.git("rev-parse", "HEAD").strip()
         cls.git("rm", "-q", "tokens/NOTES.md")
         cls.commit("delete the standalone file")
+        cls.git("rm", "-q", "content-system/moods.ts")
+        cls.commit("delete the code set")
 
     @classmethod
     def tearDownClass(cls):
@@ -331,6 +334,25 @@ class Totals(unittest.TestCase):
 
     def test_unchecked_refuses_a_surface_that_does_not_exist(self):
         self.assertEqual(self.run_script("--unchecked", "docs:nope").returncode, 2)
+
+    def test_unchecked_refuses_an_empty_surface(self):
+        # `--unchecked "$SURFACE"` with the variable unset must not pass as clean.
+        self.assertEqual(self.run_script("--unchecked", "").returncode, 2)
+
+    def test_a_ref_with_no_code_set_is_refused(self):
+        # With no owner read, every table would look unowned and `--unchecked` would miss it.
+        result = self.run_script("--unchecked", ref="HEAD")
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("no code-owned set", result.stderr)
+
+    def test_prose_only_refuses_to_be_combined_with_unchecked(self):
+        result = self.run_script("--prose-only", "tokens/", "--unchecked")
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+
+    def test_prose_only_refuses_a_folder_with_no_file(self):
+        result = self.run_script("--prose-only", "tokens/", "no-such-folder/")
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("check the spelling", result.stderr)
 
     def test_the_control_finds_the_same_rows(self):
         result = self.run_script("--pair-control", "tokens/NOTES.md", "docs/adrs/ADR-001-compass.md")

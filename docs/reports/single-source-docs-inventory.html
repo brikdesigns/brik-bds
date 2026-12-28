@@ -221,15 +221,16 @@ python3 scripts/audit/single-source-inventory.py --ref origin/main --pair-contro
 
 <table>
 <tr><th>Docs site</th><th>Can import (render)</th><th>Cannot import (link)</th><th class="n">Prose tables that repeat today</th></tr>
-<tr><td>brik-bds <code>docs-site/</code></td><td>The design system's TypeScript and token files</td><td>—</td><td class="n">15 of 640 (section 2)</td></tr>
+<tr><td>brik-bds <code>docs-site/</code></td><td>The design system's TypeScript and token files</td><td>—</td><td class="n">15 of 640 (prose tables only; with code compared the count is 172, section 2)</td></tr>
 <tr><td>brik-client-portal <code>content/docs/</code></td><td>The portal's own TypeScript</td><td>Database schema, provider state, another repo's data</td><td class="n">2 of 415 (one pair)</td></tr>
 <tr><td>brik-llm <code>ops-docs/</code></td><td>JSON and YAML registries</td><td>Python and shell logic, another repo's data</td><td class="n">0 of 232</td></tr>
 </table>
-<pre><code># brik-client-portal at 5c4e253d: total 2 of 415
-python3 scripts/audit/single-source-inventory.py --repo ../../product/brik-client-portal --ref origin/staging \
+<pre><code># paths are relative to the primary brik-bds checkout; point --repo at your own checkouts
+# brik-client-portal at 5c4e253d: total 2 of 415
+python3 scripts/audit/single-source-inventory.py --repo ../../product/brik-client-portal --ref 5c4e253d \
   --prose-only content/docs/ .claude/references/ .claude/standards/ docs/
 # brik-llm at 800d6d4b: total 0 of 232
-python3 scripts/audit/single-source-inventory.py --repo ../brik-llm --ref origin/main \
+python3 scripts/audit/single-source-inventory.py --repo ../brik-llm --ref 800d6d4b \
   --prose-only ops-docs/content/docs/ .claude/references/ .claude/standards/</code></pre>
 <p class="note">The portal and brik-llm numbers compare docs, references and standards tables with each other only. No code was compared there, so they are a floor. The one portal pair is <code>.claude/references/routes.md:337</code> and <code>content/docs/api-routes.mdx:40</code>, a reference that repeats a docs page; it belongs to the open doc-versus-reference work in brik-llm#6440.</p>
 
