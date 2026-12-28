@@ -22,27 +22,33 @@ The numeric primitive scale. Every tween in BDS reads one of these directly.
   **The numeric suffix is a step index, not a millisecond value.** `--bds-duration-400` is `500ms`, not `400ms`. The suffix tracks milliseconds up to `--bds-duration-300` and then stops. If you reach past `--bds-duration-300`, read the value rather than the name — an animation otherwise lands 25% slower than intended and nothing errors.
 </Callout>
 
-| Token | Value | Suffix matches value |
-|---|---|---|
-| `--bds-duration-100` | `100ms` | yes |
-| `--bds-duration-200` | `200ms` | yes |
-| `--bds-duration-300` | `300ms` | yes |
-| `--bds-duration-400` | `500ms` | **no** |
-| `--bds-duration-500` | `800ms` | **no** |
-| `--bds-duration-600` | `1000ms` | **no** |
+<TokenValueTable
+  extraHeaders={['Suffix matches value']}
+  rows={[
+    { name: '--bds-duration-100', cells: ['yes'] },
+    { name: '--bds-duration-200', cells: ['yes'] },
+    { name: '--bds-duration-300', cells: ['yes'] },
+    { name: '--bds-duration-400', cells: ['no'] },
+    { name: '--bds-duration-500', cells: ['no'] },
+    { name: '--bds-duration-600', cells: ['no'] },
+  ]}
+/>
 
 ## Easing
 
 The semantic tier. Each curve names a behaviour, so the name says what the motion does rather than how long it lasts.
 
-| Token | Value | Use case |
-|---|---|---|
-| `--bds-ease-out` | `cubic-bezier(0.16, 1, 0.3, 1)` | Decelerate — entrances and most UI transitions |
-| `--bds-ease-in` | `cubic-bezier(0.7, 0, 0.84, 0)` | Accelerate — exits, collapses |
-| `--bds-ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | Symmetric — moving or resizing in place, loops |
-| `--bds-ease-spring` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | Overshoot bounce — pop-in, badge appear |
-| `--bds-ease-spring-soft` | `cubic-bezier(0, 1.08, 0.77, 1.01)` | Gentle overshoot settle — media/panel entrance (softer than `--bds-ease-spring`) |
-| `--bds-ease-linear` | `linear` | Constant velocity — marquees, continuous loops |
+<TokenValueTable
+  extraHeaders={['Use case']}
+  rows={[
+    { name: '--bds-ease-out', cells: ['Decelerate — entrances and most UI transitions'] },
+    { name: '--bds-ease-in', cells: ['Accelerate — exits, collapses'] },
+    { name: '--bds-ease-in-out', cells: ['Symmetric — moving or resizing in place, loops'] },
+    { name: '--bds-ease-spring', cells: ['Overshoot bounce — pop-in, badge appear'] },
+    { name: '--bds-ease-spring-soft', cells: ['Gentle overshoot settle — media/panel entrance (softer than `--bds-ease-spring`)'] },
+    { name: '--bds-ease-linear', cells: ['Constant velocity — marquees, continuous loops'] },
+  ]}
+/>
 
 <Callout type="info">
   Reach for `--bds-ease-out` / `--bds-ease-in` for ordinary decelerate / accelerate needs — there is deliberately no separate `--ease-decel` / `--ease-accel`. `--bds-ease-spring-soft` is the one exception the house curves did not already cover: a settle that overshoots just past its target without the visible bounce of `--bds-ease-spring`.

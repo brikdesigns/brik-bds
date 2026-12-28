@@ -18,13 +18,14 @@ export const DATA_COMPONENTS: Record<string, DataKind> = {
   BorderRadiusPreview: 'data',
   BorderWidthPreview: 'data',
   ShadowScale: 'data',
+  SemanticTypographyTable: 'data',
+  TokenValueTable: 'data',
 
   // Client components ('use client'): their values are read in the browser.
   ColorGrid: 'not-data',
   PaletteGrid: 'not-data',
   TypographyScale: 'not-data',
   FontFamilyShowcase: 'not-data',
-  SemanticTypographyTable: 'not-data',
   FontWeightShowcase: 'not-data',
   ComponentPreview: 'not-data',
   EffectGrid: 'not-data',

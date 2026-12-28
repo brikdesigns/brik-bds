@@ -14,9 +14,10 @@ import {
 import {
   TypographyScale,
   FontFamilyShowcase,
-  SemanticTypographyTable,
   FontWeightShowcase,
 } from '@/components/mdx/foundation/typography-scale';
+import { SemanticTypographyTable } from '@/components/mdx/foundation/semantic-typography-table';
+import { TokenValueTable } from '@/components/mdx/foundation/token-tables';
 import {
   BorderRadiusPreview,
   BorderWidthPreview,
@@ -70,6 +71,7 @@ export function getMDXComponents(extra?: MDXComponents): MDXComponents {
     TypographyScale,
     FontFamilyShowcase,
     SemanticTypographyTable,
+    TokenValueTable,
     FontWeightShowcase,
     BorderRadiusPreview,
     BorderWidthPreview,

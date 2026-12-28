@@ -103,6 +103,7 @@ The toggle works like this:
 
 - On the `DataSection`, render a `<ButtonGroup>` with `[View]` and `[Edit]` in the `actions` slot.
 - `[View]` opens the sheet in view mode. `[Edit]` opens it in edit mode.
+- This section `[View]` is not the table `[View]`: in a table's actions cell, `[View]` opens the record's full page, and the row's text link opens the sheet ([Table cell interactivity](/docs/components/table-cell-interactivity)).
 - The sheet header renders a second `[View]`/`[Edit]` `ButtonGroup`, so the user can flip modes without closing the sheet.
 - Footer buttons follow the mode: `[Close]` in view, `[Cancel]` and `[Save]` in edit.
 
