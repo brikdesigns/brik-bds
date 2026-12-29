@@ -43,6 +43,7 @@
  * h3. The disclosure chevron is a decorative `::after` and carries no text.
  */
 import type { BlueprintProps, KnownBlueprintKey } from './types';
+import HeadingAccent from './_HeadingAccent.astro';
 import { resolveSectionTitles } from './types';
 
 // Shared section shell (ADR-021) — global, unscoped; Astro dedupes it.
@@ -87,7 +88,7 @@ const groupList = [...groups.entries()].map(([name, items], index) => ({
       {titles.subtitle && (
         <p class="bp-faq-accordion__subtitle">{titles.subtitle}</p>
       )}
-      <h2 id={titleId} class="bp-faq-accordion__title">{titles.title}</h2>
+      <h2 id={titleId} class="bp-faq-accordion__title"><HeadingAccent text={titles.title ?? ''} /></h2>
       {section.body && (
         <p class="bp-faq-accordion__description">{section.body}</p>
       )}

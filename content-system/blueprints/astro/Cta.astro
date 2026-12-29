@@ -50,6 +50,7 @@
  * - :focus-visible ring with high contrast on every interactive surface.
  */
 import type { BlueprintAlign, BlueprintProps, CtaLayout, KnownBlueprintKey } from './types';
+import HeadingAccent from './_HeadingAccent.astro';
 import { resolveSectionTitles } from './types';
 
 // Shared section shell (ADR-021) — global, unscoped; Astro dedupes it.
@@ -114,7 +115,7 @@ const methods = isSplit
 >
   <div class="bds-blueprint-section__container bds-cta__container">
     <div class="bds-cta__message">
-      <h2 id={titleId} class="bds-cta__title">{titles.title}</h2>
+      <h2 id={titleId} class="bds-cta__title"><HeadingAccent text={titles.title ?? ''} /></h2>
       {section.body && (
         <p class="bds-cta__description">{section.body}</p>
       )}

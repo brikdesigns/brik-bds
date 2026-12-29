@@ -27,6 +27,7 @@ import { bdsClass } from '../../../components/utils';
 import { Button } from '../../../components';
 import type { BlueprintProps, KnownBlueprintKey } from '../astro/types';
 import { resolveSectionTitles } from '../astro/types';
+import { HeadingAccent } from './HeadingAccent';
 import '../section-shell.css';
 import './TierCards.css';
 
@@ -52,7 +53,7 @@ export function TierCards({ section, blueprintKey }: Props) {
         <header className="bds-tier-cards__header">
           {titles.subtitle && <p className="bds-tier-cards__subtitle">{titles.subtitle}</p>}
           <h2 id={titleId} className="bds-tier-cards__title">
-            {titles.title ?? 'Tiers'}
+            <HeadingAccent text={titles.title ?? 'Tiers'} />
           </h2>
           {section.body && <p className="bds-tier-cards__description">{section.body}</p>}
         </header>

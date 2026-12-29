@@ -31,6 +31,7 @@
 import { bdsClass } from '../../../components/utils';
 import type { BlueprintProps } from '../astro/types';
 import { resolveSectionTitles } from '../astro/types';
+import { HeadingAccent } from './HeadingAccent';
 import { BlockContentMotion } from './BlockContentMotion';
 import '../section-shell.css';
 import './LogoWall.css';
@@ -70,7 +71,7 @@ export function LogoWall({ section }: Props) {
       <div className="bds-blueprint-section__container">
         {hasHeading && (
           <h2 id={titleId} className="bds-logo-wall__title">
-            {titles.title}
+            <HeadingAccent text={titles.title ?? ''} />
           </h2>
         )}
 

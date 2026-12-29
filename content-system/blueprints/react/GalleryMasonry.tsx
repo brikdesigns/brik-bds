@@ -21,6 +21,7 @@
 import { bdsClass } from '../../../components/utils';
 import type { BlueprintProps, KnownBlueprintKey } from '../astro/types';
 import { resolveSectionTitles, visibleGalleryItems } from '../astro/types';
+import { HeadingAccent } from './HeadingAccent';
 import '../section-shell.css';
 import './GalleryMasonry.css';
 
@@ -47,7 +48,7 @@ export function GalleryMasonry({ section, blueprintKey }: Props) {
         <header className="bds-gallery-masonry__header">
           {titles.subtitle && <p className="bds-gallery-masonry__subtitle">{titles.subtitle}</p>}
           <h2 id={titleId} className="bds-gallery-masonry__title">
-            {titles.title ?? 'Gallery'}
+            <HeadingAccent text={titles.title ?? 'Gallery'} />
           </h2>
           {section.body && <p className="bds-gallery-masonry__description">{section.body}</p>}
         </header>

@@ -80,6 +80,7 @@ import type {
   KnownBlueprintKey,
 } from '../astro/types';
 import { isActionCta, resolveSectionTitles } from '../astro/types';
+import { HeadingAccent } from './HeadingAccent';
 import { BlockMedia } from './BlockMedia';
 import { BlockReveal } from './BlockReveal';
 import { ScrollMotion } from './ScrollMotion';
@@ -246,7 +247,7 @@ function HeroShell({
           {eyebrow}
           {subtitle && <p className="bds-hero__subtitle">{subtitle}</p>}
           <h1 id={titleId} className="bds-hero__title">
-            {title}
+            {typeof title === 'string' ? <HeadingAccent text={title} /> : title}
           </h1>
           {lead && <p className="bds-hero__lead">{lead}</p>}
           {cta && (

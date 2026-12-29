@@ -56,6 +56,7 @@ import type {
   KnownBlueprintKey,
 } from '../astro/types';
 import { isActionCta, resolveSectionTitles } from '../astro/types';
+import { HeadingAccent } from './HeadingAccent';
 import '../section-shell.css';
 import './Cta.css';
 
@@ -169,7 +170,7 @@ function CtaShell({
       <div className="bds-blueprint-section__container bds-cta__container">
         <div className="bds-cta__message">
           <h2 id={titleId} className="bds-cta__title">
-            {title}
+            <HeadingAccent text={title} />
           </h2>
           {body && <p className="bds-cta__description">{body}</p>}
           {(primaryCta || secondaryCta) && (

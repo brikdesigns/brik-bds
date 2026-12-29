@@ -47,6 +47,7 @@
  * lift is gated on `prefers-reduced-motion: no-preference`.
  */
 import type { BlueprintColumns, BlueprintProps, KnownBlueprintKey } from './types';
+import HeadingAccent from './_HeadingAccent.astro';
 import { resolveSectionTitles } from './types';
 
 // Shared section shell (ADR-021) — global, unscoped; Astro dedupes it.
@@ -91,7 +92,7 @@ const cards = section.items.map((item) => {
       {titles.subtitle && (
         <p class="bp-testimonials-grid__subtitle">{titles.subtitle}</p>
       )}
-      <h2 id={titleId} class="bp-testimonials-grid__title">{titles.title ?? 'What clients say'}</h2>
+      <h2 id={titleId} class="bp-testimonials-grid__title"><HeadingAccent text={titles.title ?? 'What clients say'} /></h2>
       {section.body && (
         <p class="bp-testimonials-grid__description">{section.body}</p>
       )}

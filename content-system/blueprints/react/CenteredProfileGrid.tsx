@@ -25,6 +25,7 @@
 import { bdsClass } from '../../../components/utils';
 import type { BlueprintColumns, BlueprintProps, KnownBlueprintKey } from '../astro/types';
 import { resolveSectionTitles } from '../astro/types';
+import { HeadingAccent } from './HeadingAccent';
 import '../section-shell.css';
 import './CenteredProfileGrid.css';
 
@@ -50,7 +51,7 @@ export function CenteredProfileGrid({ section, blueprintKey, columns = 4 }: Prop
         <header className="bds-profile-grid__header">
           {titles.subtitle && <p className="bds-profile-grid__subtitle">{titles.subtitle}</p>}
           <h2 id={titleId} className="bds-profile-grid__title">
-            {titles.title ?? 'Our team'}
+            <HeadingAccent text={titles.title ?? 'Our team'} />
           </h2>
           {section.body && <p className="bds-profile-grid__description">{section.body}</p>}
         </header>

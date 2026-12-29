@@ -83,6 +83,7 @@ import type {
   KnownBlueprintKey,
 } from './types';
 import { resolveSectionTitles } from './types';
+import HeadingAccent from './_HeadingAccent.astro';
 import HeroMediaCard from './HeroMediaCard.astro';
 import HeroMediaCardImage from './HeroMediaCardImage.astro';
 import HeroMediaCardPrice from './HeroMediaCardPrice.astro';
@@ -306,7 +307,7 @@ const ctaClass = isPricingCard
 
       {eyebrow && <p class="bds-hero__subtitle">{eyebrow}</p>}
 
-      <h1 id={titleId} class="bds-hero__title">{headline}</h1>
+      <h1 id={titleId} class="bds-hero__title"><HeadingAccent text={headline ?? ''} /></h1>
 
       {lead && <p class="bds-hero__lead">{lead}</p>}
 

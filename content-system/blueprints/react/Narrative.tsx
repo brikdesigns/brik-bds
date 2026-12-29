@@ -50,6 +50,7 @@ import type {
   KnownBlueprintKey,
 } from '../astro/types';
 import { resolveSectionTitles } from '../astro/types';
+import { HeadingAccent } from './HeadingAccent';
 import '../section-shell.css';
 import './Narrative.css';
 
@@ -139,7 +140,7 @@ function NarrativeShell({
         <div className="bds-narrative__narrative">
           {subtitle && <p className="bds-narrative__subtitle">{subtitle}</p>}
           <h2 id={titleId} className="bds-narrative__title">
-            {title}
+            <HeadingAccent text={title} />
           </h2>
           {body && <p className="bds-narrative__lead">{body}</p>}
         </div>

@@ -158,6 +158,13 @@ const CASES: Case[] = [
     direct: { block: CardGrid, props: { layout: 'card-grid' } },
   },
   {
+    name: 'card_grid-accent',
+    key: 'card_grid',
+    section: section('card_grid', 'grid', { items: serviceItems, title: 'Care that *feels* human' }),
+    clientFacts: facts(),
+    direct: { block: CardGrid, props: { layout: 'card-grid' } },
+  },
+  {
     name: 'two_column_detail',
     key: 'two_column_detail',
     section: section('two_column_detail', 'two-col', { items: serviceItems }),
@@ -213,6 +220,13 @@ const CASES: Case[] = [
     name: 'cta_centered',
     key: 'cta_centered',
     section: section('cta_centered', 'cta', {}),
+    clientFacts: facts(),
+    direct: { block: Cta, props: { layout: 'default', blueprintKey: 'cta_centered' } },
+  },
+  {
+    name: 'cta_centered-accent',
+    key: 'cta_centered',
+    section: section('cta_centered', 'cta', { title: 'Ready to *begin*?' }),
     clientFacts: facts(),
     direct: { block: Cta, props: { layout: 'default', blueprintKey: 'cta_centered' } },
   },
