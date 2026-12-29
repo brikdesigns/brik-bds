@@ -6,7 +6,7 @@ rag-name: fumadocs-writing-standard
 scope: brik-bds
 applies-to: "**/docs-site/content/docs/**/*.mdx"
 retrieved-via: brik-rag query "fumadocs writing standard"
-last-verified: 2026-12-22
+last-verified: 2026-12-29
 ---
 
 # Fumadocs content standard
@@ -133,6 +133,31 @@ These docs are read by people and retrieved by brik-rag in section-sized chunks.
 - **Counts must match what they count.** "Seven concepts" sits above a seven-row table. If the number can drift, drop it: "these concepts".
 - **One-sentence description, 25 words or fewer.** It shows in nav previews and search results. It says what the reader leaves with, not every topic on the page.
 - **Plain words.** Define a term on first use or link to the [Glossary](/docs/getting-started/glossary). Prefer a short common word to a precise rare one.
+- **A system-logic section is a table or at most three sentences.** It explains how an established system works (the model, the terms, the lifecycle); detail lives in the file the section cites — the grammar JSON, the ADR, the lint script — never restated on the page. To change a rule, edit its row or sentence in place; a new sentence appended to an old paragraph is how contradictions start (#3431).
+- **A procedure is numbered steps.** A runbook or SOP section stays inside the page budget; the three-sentence limit does not apply to it.
+
+### Worked example — a system-logic section
+
+`token-anatomy.mdx` § About Tier 4, extended by four PRs in six weeks (#2687, #3028, #3084, #3086):
+
+Before (148 words, one paragraph):
+
+```text
+The Component tier is **`--bds-{component}[-{part}]-{property}`** — a component- or blueprint-scoped custom property, where `{component}` is the full kebab-case component/blueprint name (`background-pattern`, `sub-navigation`), the optional `{part}` names a sub-element, and `{property}` is the styled aspect (`--bds-toast-shadow`, `--bds-slider-thumb-shadow`, `--bds-hero-media-background`). The property names *what* is styled, never a role: `--bds-social-icon-platform-color`, not `--bds-social-icon-brand`. Every segment is a full word: abbreviations such as `bg`, `pad` and `nav` and run-on stems such as `subnav` are banned, a `{part}` is never a prop, position or state word (`sticky`, `end`, `hover`), and a T-shirt step (`sm`, `md`, `lg`) belongs in a step slot, never as a `{part}` or `{property}`. The only short forms allowed are the acronyms `cta`, `ghl` and `dns` and the axis letters `x` and `y`; the banned and allowed lists live in [`tokens/naming-grammar.json`](https://github.com/brikdesigns/brik-bds/blob/main/tokens/naming-grammar.json) § `segments` and `scripts/lint-tokens.js` (`tier4-shape`) enforces them. Its ID is always `bds`. This is the only sanctioned Component-tier namespace ([ADR-014](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-014-component-token-hook-namespace.md)).
+```
+
+After (one sentence, one link, one table):
+
+```mdx
+The Component tier is `--bds-{component}[-{part}]-{property}`, the only sanctioned Component namespace ([ADR-014](…)). The word lists live in the grammar file § `segments`; `scripts/lint-tokens.js` (`tier4-shape`) enforces them.
+
+| Segment | Rule | ✅ | ❌ |
+|---|---|---|---|
+| `{component}` | The full kebab-case component or blueprint name | `--bds-sub-navigation-*` | `--bds-subnav-*` |
+| `{part}` (optional) | A sub-element; never a prop, position or state word | `--bds-slider-thumb-shadow` | `-sticky-`, `-end-`, `-hover-` |
+| `{property}` | The styled aspect, never a role | `--bds-social-icon-platform-color` | `--bds-social-icon-brand` |
+| Every segment | Full words; short forms only `cta`, `ghl`, `dns`, `x`, `y`; a T-shirt step sits in a step slot | `-background` | `-bg`, `-pad`, `-nav` |
+```
 
 ## Voice — point, don't redefine
 

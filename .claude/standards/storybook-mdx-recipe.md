@@ -5,7 +5,7 @@ type: reference
 scope: brik-bds
 applies-to: "**/components/ui/**/*.mdx, **/stories/**/*.mdx, **/content-system/**/*.mdx"
 retrieved-via: brik-rag query "storybook mdx recipe standard"
-last-verified: 2026-12-25
+last-verified: 2026-12-29
 ---
 
 # Storybook MDX recipe (BDS)
@@ -111,7 +111,7 @@ Carbon does the same split — `react.carbondesignsystem.com` (Storybook) vs `ca
 | Emoji in headings | Already in legacy CONTENT-GUIDE; reaffirmed |
 | Skipped heading levels (`# → ###`) | H1 → H2 → H3, never jump. H1 is the page title only; nothing else uses H1 |
 | Inline `<table>` HTML | Use markdown tables in MDX; use `docTable/docTh/docTd` helpers from `stories/foundation/_components/docTableStyles.ts` for TSX dashboards |
-| Bare triple-backtick code blocks | Always tag the language: `tsx`, `ts`, `js`, `bash`, `css`, `json`, `yaml`, `mdx`, `tree` |
+| Bare triple-backtick code blocks | Tag the language; the tag list is [fumadocs-content § Code blocks](./fumadocs-content.md#code-blocks--always-language-tagged) |
 
 ## Writing and formatting — every Storybook page
 
