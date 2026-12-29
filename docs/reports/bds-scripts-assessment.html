@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- report-meta: contract in docs/reports/README.md (ADR-046) -->
+<meta name="report-status" content="active">
+<meta name="report-type" content="assessment">
+<meta name="report-themes" content="tech-debt,design-system">
+<meta name="report-subject" content="bds">
+<meta name="report-owner" content="nstaner">
+<meta name="report-generated" content="2026-12-29">
+<meta name="report-supersedes" content="none">
+<meta name="report-cadence" content="once">
+<meta name="report-source" content="manual">
+<meta name="report-follow-up" content="brikdesigns/brik-bds#3848">
+<meta name="report-follow-up" content="digest:brik-llm#6471">
+<!-- /report-meta -->
+<title>BDS Scripts and Hooks Assessment</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font: 15px/1.55 -apple-system, "Segoe UI", sans-serif; max-width: 72rem; margin: 2rem auto; padding: 0 1rem; color: #222; background: #fff; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.2rem; margin-top: 2.25rem; border-bottom: 1px solid #ddd; padding-bottom: .25rem; }
+  h3 { font-size: 1.02rem; margin-top: 1.5rem; }
+  table { border-collapse: collapse; width: 100%; margin: .75rem 0; font-size: 14px; }
+  th, td { border: 1px solid #ccc; padding: .35rem .5rem; text-align: left; vertical-align: top; }
+  th { background: #f4f4f4; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: .92em; background: #f3f3f3; padding: 0 .2em; overflow-wrap: anywhere; }
+  pre { background: #f3f3f3; padding: .6rem .8rem; overflow-x: auto; font-size: 13px; }
+  pre code { background: none; padding: 0; }
+  .answer { background: #eef6ff; border-left: 4px solid #2b6cb0; padding: .75rem 1rem; margin: 1rem 0; }
+  .quote { background: #fff4e5; border-left: 4px solid #dd6b20; padding: .5rem 1rem; margin: .75rem 0; }
+  .red { background: #fdecec; border-left: 4px solid #c53030; padding: .5rem 1rem; margin: .75rem 0; }
+  .note { color: #555; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<h1>BDS Scripts and Hooks Assessment — 2026-12-29</h1>
+<p>Code read: brik-bds <code>main</code> @ <code>8f11e023</code>. All paths are in brik-bds unless they start <code>L/</code> (brik-llm). This report is the deliverable for <a href="https://github.com/brikdesigns/brik-bds/issues/3848">brik-bds#3848</a>. It changes no script. Each row the operator accepts ships later as its own sub-issue and PR. Workflows were assessed one day earlier in <code>docs/reports/bds-workflow-assessment.html</code> (#3823), so this report only cross-references them.</p>
+
+<div class="quote">
+OPERATOR SAID 2026-12-29 (claude-vscode chat, <code>89346838-4671-4ede-bcbe-cbd7e0420df5.jsonl:5</code>): "We currently have 146 scripts for our bds repo. Let's assess our bds scripts to determine any overlap and opportunities to consolidate and cleanup. The goals is to single source logic and better architect scripts for our design system as we work to converge scripts. 6 hooks 98 scripts 42 workflows https://portal.brikdesigns.com/admin/ops/automation?repo=brik-bds"
+</div>
+<div class="quote">
+The answers given for the workflow pass apply here too. OPERATOR SAID 2026-12-28 (claude-vscode chat, <code>b527d63f-0acf-40c8-930d-220c5d35c15d.jsonl:103</code>): "1 - let's flag and leave the call to that fleet-wide pass; 2 - yes, but let's be mindful not to break any logic; 3 - We'll need to ensure we're HIGHLY confident we understand stale code vs non-stale code; 4 - simpler logic first; 5 - one report"
+</div>
+
+<div class="answer">
+<strong>Short answer</strong>
+<ul>
+<li><strong>The real number is bigger than 98.</strong> There are 162 script sources in <code>scripts/</code>, not 98. The portal can't see <code>.mjs</code> or <code>.cjs</code> files, which leaves 92 of them uncounted (section 1).</li>
+<li><strong>Little is dead. Most of the waste is copied code inside scripts that are alive.</strong> No script reached the HIGH confidence a cut needs. 14 have no caller in code, and every one turned out to be a manual tool, a published API, wired by a glob, or a one-off whose output is still read (section 6).</li>
+<li><strong>Two simple merges, high confidence:</strong> the 6 standards-ingest wrappers become one script driven by frontmatter, and the contact and social icon generators become one (section 3).</li>
+<li><strong>The big win is shared libraries.</strong> At least 18 scripts hand-roll a file walk, 13 parse CSS custom properties with 13 different regexes, and 7 handle <code>bds-lint-ignore</code> without the shared helper. Three small libs (<code>css-decls</code>, <code>token-registry</code>, <code>walk</code>) single-source all of this (section 4).</li>
+<li><strong>One red finding:</strong> <code>scripts/audit/md-creation-gate.sh</code> has drifted from its brik-llm twin. <code>overlap-twin-drift.py</code> exits 1 on it. It is flagged for the fleet pass (section 8).</li>
+<li><strong>One broken script:</strong> <code>populate-notion-tokens.js</code> writes to a Notion database ID that no longer resolves. The live Design Tokens database has a different ID. Whether to fix it or retire it is your call (section 6).</li>
+</ul>
+</div>
+
+<h2>1. What the portal counts versus what is on disk</h2>
+<table>
+<tr><th>Portal says</th><th>On disk</th><th>Why they differ</th></tr>
+<tr><td>98 scripts</td><td>162 non-test sources in <code>scripts/</code>: 90 <code>.mjs</code>, 22 <code>.js</code>, 41 <code>.sh</code>, 4 <code>.py</code>, 2 <code>.cjs</code>, 2 <code>.json</code>, 1 <code>.standards-hashes</code>. 129 more are tests.</td><td><code>L/scripts/audit/scripts-census.py:164</code> counts only <code>{".py", ".sh", ".js"}</code>. It never counts the 90 <code>.mjs</code> and 2 <code>.cjs</code> files, which are most of the design-system logic. Today's census run gives 100 BDS rows: 72 bash, 22 node, 6 python.</td></tr>
+<tr><td>6 hooks</td><td>2 git hooks (<code>.husky/pre-commit</code>, <code>.husky/pre-push</code>) and 4 Claude hook entries in <code>.claude/settings.json</code> (2 run <code>worktree-check.sh</code>, 1 runs <code>secret-capture-guard.sh</code>, 1 runs <code>git-stage.sh</code>).</td><td>Matches the definition at <code>L/scripts/audit/gates-census.py:18-19</code>: one row per <code>.husky/*</code> file and one per <code>settings.json</code> hook entry.</td></tr>
+<tr><td>42 workflows</td><td>40 <code>.yml</code> files in <code>.github/workflows/</code></td><td>Covered in #3823. The gap of 2 is unexplained and is noted there.</td></tr>
+</table>
+<p>The census liveness column can't be trusted for BDS either. Of the 14 rows it marks as not wired, at least 10 are wired: <code>git-stage.sh</code> and <code>worktree-check.sh</code> by <code>.claude/settings.json</code>, the 6 ingest scripts by the glob at <code>scripts/run-standards-ingest.sh:86</code>, and <code>ensure-storybook.sh</code> by the portal's and brikdesigns' <code>scripts/session-guard.sh</code>. Both census gaps belong to brik-llm and go to the week's digest (section 9).</p>
+
+<h2>2. Verdicts by family</h2>
+<p>Every one of the 162 sources belongs to exactly one family. The appendix lists each file with its line count, callers, verdict and confidence. The script that builds the appendix fails if any file is left unassigned.</p>
+<table>
+<tr><th>#</th><th>Family</th><th class="n">Files</th><th>Verdict</th><th>Confidence</th><th>Why</th></tr>
+<tr><td>A</td><td>Token build pipeline (Style Dictionary, Tokens Studio, modes, ramps, theme compile)</td><td class="n">13</td><td>KEEP</td><td>high</td><td>Each runs one distinct stage of <code>build:sd-figma</code>. The pure halves already live in <code>lib/tokens-studio-compose.cjs</code>, <code>lib/sd-bds.mjs</code> and <code>lib/dist-assemble.mjs</code>. <code>split-tokens-studio.js</code> is a QUESTION (section 6).</td></tr>
+<tr><td>B</td><td>Figma, Paper and Notion sync</td><td class="n">8</td><td>KEEP, 2 QUESTIONs</td><td>high / med</td><td>Two producers feed one consumer by design. <code>pull-variables.js</code> goes through the relay and <code>pull-variables-headless.mjs</code> uses REST for headless hosts, and both feed <code>sync-figma-mcp.js</code>. <code>refresh-figma-modes.js</code> and <code>populate-notion-tokens.js</code> are in section 6.</td></tr>
+<tr><td>C</td><td>Token and colour lints</td><td class="n">21</td><td>SINGLE-SOURCE</td><td>high</td><td>All alive and wired. Each re-parses token CSS with its own regex (section 4). The <code>lint-tokens.js</code> monolith (2,571 lines) sits next to 8 one-rule <code>lint-token-*.mjs</code> files, two patterns for the same job (section 5).</td></tr>
+<tr><td>D</td><td>Component, story and docs lints</td><td class="n">23</td><td>KEEP + share helpers</td><td>high</td><td>Distinct rules, each tied to an ADR. The duplication is in plumbing: the file walk, arg parsing and ANSI colours.</td></tr>
+<tr><td>E</td><td>Published consumer tools (<code>bin</code>, <code>exports</code>, <code>files</code>)</td><td class="n">20</td><td>KEEP (public API)</td><td>high</td><td>Consumers install these through <code>package.json</code>: 10 <code>bin</code> entries plus exports such as <code>site-a11y</code>, <code>stylelint-plugin</code> and <code>compile-client-theme</code>. Having no caller inside BDS is expected for these.</td></tr>
+<tr><td>F</td><td>Generators and build artifacts</td><td class="n">15</td><td>KEEP; MERGE 2</td><td>high</td><td>Merge <code>gen-contact-icons</code> with <code>gen-social-icons</code> (section 3). <code>gen-logos</code> differs in 101 lines and stays separate.</td></tr>
+<tr><td>G</td><td>Health, validate and package checks</td><td class="n">13</td><td>MERGE the runners</td><td>med-high</td><td>Four runners overlap: <code>npm run validate</code>, <code>validate-all.js</code>, <code>build-health-data.js</code> and <code>health-gate.js</code> (section 3, step 3). The checks they run stay.</td></tr>
+<tr><td>H</td><td>Standards ingest</td><td class="n">10</td><td>MERGE the 6 wrappers</td><td>high</td><td>The 6 <code>ingest-*-standard.sh</code> files are 46–51-line copies that differ only in their arguments (section 3, step 1).</td></tr>
+<tr><td>I</td><td>Release and propagation</td><td class="n">9</td><td>KEEP</td><td>high</td><td>BDS-only and each is a distinct guard: <code>propagate.sh</code> plus its libs (bump-pr guard, release tag and version, self-update, binding check, widget mirror).</td></tr>
+<tr><td>J</td><td>ADR-043 prefix migration</td><td class="n">3</td><td>KEEP; 1 QUESTION</td><td>medium</td><td><code>tokens/compat/legacy-token-names.json</code> is still read by <code>lint-tokens.js</code>, <code>codemod-bds-prefix.mjs</code> and <code>lib/bds-prefix.mjs</code>, so the migration is not over.</td></tr>
+<tr><td>K</td><td>Process and session tooling</td><td class="n">27</td><td>FLAG (fleet)</td><td>—</td><td>Fleet twins or forks of brik-llm and portal scripts. No verdict, per operator answer 1 (section 8).</td></tr>
+<tr><td>L</td><td>Hooks (2 git, 4 Claude)</td><td class="n">6</td><td>KEEP; 3 FLAGs</td><td>high</td><td>Section 7.</td></tr>
+</table>
+<p class="note">Totals: 162 sources across 11 families, plus 6 hooks.</p>
+
+<h2>3. Do first: the simple merges (operator answer 4)</h2>
+<p>These come first because they are small, each touches only its own callers, and each can be checked by a diff of output before and after.</p>
+
+<h3>Step 1 — Standards ingest: six wrappers become zero</h3>
+<table>
+<tr><th>Now</th><th>After</th></tr>
+<tr><td><code>scripts/run-standards-ingest.sh:86</code> finds <code>scripts/ingest-${BASENAME}-standard.sh</code> by name. Each wrapper strips frontmatter, then calls <code>rag_ingest_standard</code> from <code>scripts/lib/rag-ingest.sh</code> with a hard-coded slug, a description, <code>reference</code> and <code>brik-bds</code> (for example <code>scripts/ingest-component-build-standard.sh:40-45</code>).</td><td><code>run-standards-ingest.sh</code> calls <code>rag_ingest_standard</code> directly. It reads the slug from <code>name</code> and the text from <code>description</code> in the standard's frontmatter. All 6 standards carry <code>name</code>, <code>description</code> and <code>type</code>. The 6 wrappers are deleted.</td></tr>
+</table>
+<p><strong>Decision: MERGE, high confidence.</strong> What callers must change so nothing breaks:</p>
+<ul>
+<li><code>.husky/pre-commit</code> keeps calling <code>run-standards-ingest.sh</code>, so nothing changes there.</li>
+<li><code>scripts/.standards-hashes</code> and <code>scripts/audit/standards-rag-drift.sh</code> stay.</li>
+<li>The pairing check at <code>run-standards-ingest.sh:92</code> changes from "a wrapper must exist" to "the frontmatter must have <code>name</code> and <code>description</code>". A new standard then needs no script at all.</li>
+<li>The path filter at <code>contracts-gate.yml:92</code> drops the <code>scripts/ingest-*-standard.sh</code> glob.</li>
+<li>One visible change: the stored description becomes the frontmatter text instead of the longer hand-written string. Re-ingest all 6 once and run each wrapper's old verify query to confirm they still come back.</li>
+</ul>
+
+<h3>Step 2 — Contact and social icon generators become one</h3>
+<p><code>scripts/gen-contact-icons.mjs</code> (144 lines) and <code>scripts/gen-social-icons.mjs</code> (145 lines) are the same code once comments are stripped and the one variable name is normalised (<code>mark</code> vs <code>platform</code>; 6 lines differ). <strong>Decision: MERGE into one script with a registry argument, high confidence.</strong> Callers to change:</p>
+<ul>
+<li><code>package.json:331-336</code>: the 6 <code>gen:*-icons{,:check,:update}</code> scripts keep their names and pass <code>contact</code> or <code>social</code>.</li>
+<li><code>assets-gate.yml:163,166</code> (path filter) and <code>:242,252</code> (comments) point at the new file.</li>
+<li>Check: <code>gen:contact-icons:check</code> and <code>gen:social-icons:check</code> must both still exit 0 against the committed <code>*.generated.ts</code>.</li>
+</ul>
+
+<h3>Step 3 — One validation runner instead of four</h3>
+<table>
+<tr><th>Runner</th><th>Who runs it</th><th>What it runs</th></tr>
+<tr><td><code>npm run validate</code> (<code>package.json:282</code>)</td><td>Nothing. <code>components-gate.yml:482</code> and <code>tokens-gate.yml:462</code> both say so, and #3470 found the same.</td><td>A 22-step <code>&amp;&amp;</code> chain</td></tr>
+<tr><td><code>validate-all.js</code> (<code>npm run validate:full</code>, <code>package.json:283</code>)</td><td><code>.husky/pre-push:42</code></td><td>About 30 checks, overlapping heavily with the chain above</td></tr>
+<tr><td><code>build-health-data.js</code></td><td><code>prestorybook</code> and <code>prebuild-storybook</code> (<code>package.json:245,247</code>)</td><td><code>health.js</code>, <code>lint-tokens.js</code>, <code>audit-grid.js</code> and <code>token-coverage.js</code> in <code>--json</code> mode</td></tr>
+<tr><td><code>health-gate.js</code></td><td><code>tokens-gate.yml:477</code>, <code>update-health-baseline.yml:60</code></td><td>The same reporters, "the same way build-health-data.js aggregates them" (<code>scripts/health-gate.js:7-8</code>)</td></tr>
+</table>
+<p><strong>Decision: MERGE, medium-high confidence.</strong> Two changes:</p>
+<ul>
+<li>Delete the dead <code>npm run validate</code> chain, or point it at <code>validate-all.js</code>. Its unique steps (<code>test:citation-sweep</code>, <code>lint-atmosphere-tokens</code>, <code>lint-retired-values</code>, the blueprint checks) move into <code>validate-all.js</code> only if CI does not already run them.</li>
+<li><code>health-gate.js</code> imports one <code>collectHealth()</code> from <code>build-health-data.js</code> instead of re-spawning the reporters itself.</li>
+</ul>
+<p>It is medium-high, not high, because the step-by-step diff of the two lists is not written yet. That diff is the first task of the sub-issue. The required check stays <code>tokens-gate</code>, so branch protection does not change. <code>pr-checklist.sh</code> stays: it is a consumer-side checklist that CLAUDE.md requires before a PR.</p>
+
+<h2>4. Single-source the shared logic (the main work)</h2>
+<p>A pattern scan read 114 node scripts. Each count below was confirmed by reading the code. The scan's own upper bound is in brackets.</p>
+<table>
+<tr><th>Copied logic</th><th class="n">Scripts</th><th>Where (file:line)</th><th>Single source</th></tr>
+<tr><td>Hand-rolled recursive file walk (<code>walk</code> / <code>findFiles</code>)</td><td class="n">18 [≤36]</td><td>build-brand-brik-theme:93, build-inspector-manifest:450, check-bds-binding:149, gen-icon-collection:62, generate-component-axes:75, lib/sd-bds:56, lint-component-props:557, lint-consumer-pairings:98, lint-consumer-shadows:96, lint-content-rhythm:147, lint-mdx-headings:139, lint-mdx-tokens:204, lint-naming-canon:589, lint-nesting-bans:82, lint-page-grid:185, lint-tokens.js:467, slot-pattern-check:155, token-coverage.js:47</td><td><code>scripts/lib/walk.mjs</code></td></tr>
+<tr><td>CSS custom-property parsing, each with its own regex</td><td class="n">13 [≤15]</td><td>lint-mdx-tokens:162, lint-theme-divergence:93, check-bds-binding:54, build-inspector-manifest:510, measure-disabled-contrast:61, lint-tokens.js:1680/1853/2214/2224, sync-paper-tokens:50, lint-foundation-figma-collections:53, validate-themes.js:87, token-coverage:36, build-brand-brik-theme:59, gen-widget-tokens:76</td><td><code>scripts/lib/css-decls.mjs</code></td></tr>
+<tr><td>Loading "the set of known tokens"</td><td class="n">7</td><td>canonical-check parseAllowlist:96/115, gen-widget-tokens parseTokenCss:74, generate-modes-css loadTokensStudio:205, lint-mdx-tokens buildKnownTokens:215, lint-tokens parseCssTokens:374 and buildTier4Registry:794, token-coverage parseDefinedTokens:31</td><td><code>scripts/lib/token-registry.mjs</code>, built on <code>css-decls</code> and reading only the Figma-generated files</td></tr>
+<tr><td><code>bds-lint-ignore</code> handled without <code>lib/bds-lint-ignore.cjs</code></td><td class="n">7</td><td>build-inspector-manifest, lint-brand-fill-text, lint-brand-text-size, lint-consumer-pairings, lint-consumer-shadows, lint-naming-canon, lint-token-shadowing</td><td>The lib that already exists. 12 scripts use it today.</td></tr>
+<tr><td>Raw <code>process.argv</code> parsing</td><td class="n">71</td><td>Only 6 scripts use <code>util.parseArgs</code></td><td><code>node:util</code> <code>parseArgs</code>, applied as each file is touched</td></tr>
+<tr><td>Hand-coded ANSI colours</td><td class="n">20</td><td>—</td><td><code>scripts/lib/log.mjs</code>, applied as each file is touched</td></tr>
+</table>
+<p><strong>Decision: SINGLE-SOURCE, high confidence on the duplication, effort M.</strong> Order: <code>css-decls</code>, then <code>token-registry</code>, then <code>walk</code>, then the 7 lint-ignore routes. Argument parsing and colours are taken up only when a file is opened for other work.</p>
+<p><strong>Why this matters beyond tidiness.</strong> The regexes disagree. Some anchor at line start (<code>^\s*</code> with the <code>m</code> flag) and some don't, and some accept <code>[\w-]</code> while others accept <code>[a-z0-9-]</code>. <code>validate-themes.js:73</code> carries a comment describing a bug of exactly this kind. #3470 measured <code>lint-tokens.js</code> seeing 758 tokens and <code>canonical-check.mjs</code> seeing 663. Differing regexes are the likely cause. That link is <strong>unverified</strong> until the first sub-issue diffs the two token sets.</p>
+<p><strong>Not breaking logic (operator answer 2).</strong> Each move ships in its own PR. Before the move, capture the script's output (or <code>--json</code>) on <code>main</code>; after the move it must match byte for byte. A change in output is either a bug found or a bug added, and the PR must say which.</p>
+
+<h2>5. Architecture direction</h2>
+<table>
+<tr><th>Topic</th><th>Today</th><th>Direction</th><th>Confidence</th></tr>
+<tr><td>Lint pattern</td><td>A 2,571-line <code>lint-tokens.js</code> holding many rules, next to 8 one-rule <code>lint-token-*.mjs</code> files</td><td>One rule per file over the shared <code>token-registry</code>. New rules go in new files, and <code>lint-tokens.js</code> shrinks as rules move out. No big-bang rewrite.</td><td>medium-high</td></tr>
+<tr><td>Module format</td><td>81 ESM, 29 CommonJS (20 of the 22 <code>.js</code> files)</td><td>New code in ESM <code>.mjs</code>; convert a <code>.js</code> file when it is next edited. Shared libs stay importable from both.</td><td>high</td></tr>
+<tr><td>Folder layout</td><td>Flat <code>scripts/</code> with 130+ files at top level</td><td>Group by family (<code>scripts/tokens/</code>, <code>scripts/lint/</code>, <code>scripts/gen/</code>, <code>scripts/release/</code>). Only after the libs land, because moving files changes every caller path in <code>package.json</code>, workflows and <code>files</code>/<code>exports</code>.</td><td>medium</td></tr>
+<tr><td>Test layout</td><td>5 layouts: <code>scripts/__tests__/</code>, <code>scripts/test/</code>, <code>scripts/lib/tests/</code>, <code>scripts/audit/tests/</code> and colocated <code>*.test.*</code></td><td>Two: <code>scripts/__tests__/</code> for node and <code>scripts/test/</code> for shell. Fleet twin tests are pinned to <code>scripts/test/</code> and <code>scripts/lib/tests/</code> by the twin registry, so those wait for the fleet pass.</td><td>medium</td></tr>
+<tr><td>Consumer CLI</td><td>10 separate <code>bin</code> entries</td><td>A single <code>bds &lt;command&gt;</code> CLI is possible, but it changes the public API every consumer uses. Flagged here only; it needs its own decision.</td><td>—</td></tr>
+</table>
+
+<h2>6. Cut candidates: none reached HIGH (operator answer 3)</h2>
+<p>A script with no caller is never cut on that alone. These are the 14 no-caller scripts and the other suspects, with what was checked.</p>
+<table>
+<tr><th>Script</th><th>Verdict</th><th>Evidence</th></tr>
+<tr><td><code>populate-notion-tokens.js</code></td><td><strong>BROKEN target — fix or retire (your call)</strong>, high that it is broken</td><td>It writes to <code>DESIGN_TOKENS_DATABASE_ID = 1c197d34…</code> (<code>:21</code>). A Notion fetch of that ID returned <code>object_not_found</code>. Positive control: the same integration fetched the registered Projects database and the script's own Modes database (<code>2e697d34…</code>, <code>:20</code>) without error. The Modes database's "Design Tokens" relation points to a different data source (<code>2ec97d34…</code>). Neither token database ID is in <code>L/.claude/references/notion-databases.md</code>. brik-llm also has <code>L/scripts/tokens/sync-tokens-to-notion.py</code>, an overlapping sync.</td></tr>
+<tr><td><code>split-tokens-studio.js</code></td><td>QUESTION, medium</td><td>Header says "One-time migration". It still has <code>split:tokens-studio</code> (<code>package.json:354</code>), and <code>merge-tokens-studio.js:51</code> tells users to run it first, so it is a referenced recovery path.</td></tr>
+<tr><td><code>refresh-figma-modes.js</code></td><td>QUESTION, medium</td><td>No caller, last changed 2026-04-16. It sends a relay command no other script sends. It may be a rare manual fix-up.</td></tr>
+<tr><td><code>snapshot-legacy-token-names.mjs</code></td><td>QUESTION, medium</td><td>Writes <code>tokens/compat/legacy-token-names.json</code> (<code>:60</code>), which three live scripts read. Re-running it would rewrite a file meant to stay frozen, so the script is risky to keep and its output is needed.</td></tr>
+<tr><td><code>backfill-introduced-in.mjs</code></td><td>KEEP</td><td>It is the only writer of <code>introduced_in</code>, which <code>build-inspector-manifest.mjs</code> and the inspect widget read. 71 entries cover 144 component folders, so the gap is still being filled.</td></tr>
+<tr><td><code>figma-pull-tokens.sh</code>, <code>pr-checklist.sh</code>, <code>audit/single-source-inventory.py</code></td><td>KEEP (manual)</td><td>Manual tools. <code>pr-checklist.sh</code> is required by CLAUDE.md; <code>single-source-inventory.py</code> is cited by ADR-052.</td></tr>
+<tr><td><code>codemod-tag-appearance.mjs</code>, <code>stylelint-plugin.mjs</code></td><td>KEEP</td><td>Published in <code>package.json</code> <code>files</code> / <code>exports</code>.</td></tr>
+<tr><td><code>ensure-storybook.sh</code>, 6 × <code>ingest-*-standard.sh</code></td><td>KEEP / MERGE</td><td>Called from other repos, or wired by glob (section 1).</td></tr>
+</table>
+
+<h2>7. Hooks (6)</h2>
+<table>
+<tr><th>Hook</th><th>Verdict</th><th>Evidence</th></tr>
+<tr><td><code>.husky/pre-commit</code></td><td>KEEP; slim later</td><td>About 20 inline steps, from the identity guard and gitleaks to the lints and typecheck, then standards ingest, anti-slop and the md-creation gate. Its lint list overlaps <code>validate-all.js</code>. Once step 3 lands, pre-commit can call the runner with a <code>--staged</code> profile instead of listing each lint.</td></tr>
+<tr><td><code>.husky/pre-push</code></td><td>KEEP</td><td><code>lib/prepush-guards.sh</code>, <code>check-install-freshness.mjs</code>, then <code>npm run validate:full</code> (<code>:42</code>). Already thin.</td></tr>
+<tr><td><code>git-stage.sh</code> (PostToolUse Edit|Write)</td><td>FLAG (fleet)</td><td>Your user-level <code>~/.claude/settings.json</code> also runs <code>~/.claude/hooks/git-stage.sh</code> on the same event, so it runs twice on this machine. The repo copy is an older fork of <code>L/operations/hooks/git-stage.sh</code> and lacks the symlink fix from brik-llm#2832. Removing it relies on every host having the user-level install, which is a fleet question.</td></tr>
+<tr><td><code>worktree-check.sh</code> (SessionStart; PreToolUse Edit|Write)</td><td>FLAG (fleet)</td><td>A governed twin, reported OK by <code>overlap-twin-drift.py</code>. It overlaps the user-level <code>worktree-block.sh</code> (634 lines of diff, different scripts, same goal).</td></tr>
+<tr><td><code>secret-capture-guard.sh</code> (PreToolUse Bash)</td><td>FLAG (fleet)</td><td>Same goal as the user-level <code>L/operations/hooks/bash-leak-guard.sh</code>: block shell commands that dump secrets. Written after a 2026-04-24 leak. A repo-level copy protects hosts without the user-level install.</td></tr>
+</table>
+
+<h2>8. Fleet flags — no verdict (operator answer 1)</h2>
+<div class="red">
+<strong>Live drift:</strong> <code>scripts/audit/md-creation-gate.sh</code> differs from its brik-llm twin. <code>L/scripts/audit/overlap-twin-drift.py --path scripts/audit/md-creation-gate.sh</code> exits 1 with an undeclared change around a <code>grep -qE "$PRE…</code> line.
+</div>
+<table>
+<tr><th>Group</th><th>Files</th><th>State</th></tr>
+<tr><td>Governed twins, in sync</td><td><code>worktree-check.sh</code>, <code>worktree-guard.sh</code>, <code>lib/{base-freshness, gh-error-classify, identity-guard, issue-claim, issue-overlap, issue-path-overlap, pr-path-overlap}.sh</code>, <code>audit/unguarded-grep-scan.py</code>, <code>reports/report-meta.py</code>, <code>lint-merge-queue-readiness.mjs</code>, <code>lint-orphan-issues.mjs</code>, <code>lint-test-git-env.mjs</code>, plus their tests in <code>scripts/test/</code></td><td>OK (exit 0, run one path at a time)</td></tr>
+<tr><td>Byte-identical, not governed</td><td><code>lib/overlap-filters.sh</code></td><td>BDS is not a declared consumer in the twin registry</td></tr>
+<tr><td>Drifted forks, not governed</td><td><code>new-task.sh</code> (628 lines vs 711 in brik-llm and 865 in portal), <code>pr-task.sh</code> (597 vs 738 and 1,032), <code>audit/automerge-eligibility.py</code> (110 lines differ), <code>lib/pr-labels.sh</code> (226), <code>lib/session-budget.sh</code> (503), <code>.claude/hooks/git-stage.sh</code> (18)</td><td>The twin registry notes that BDS <code>new-task.sh</code> "has no preflight yet, so brik-bds is NOT a consumer"</td></tr>
+<tr><td>BDS-only process scripts</td><td><code>sweep-merged-worktrees.sh</code> (1,426 lines), <code>sweep-board-claims.sh</code>, <code>lib/{issue-links, prepush-guards, slug-claim}.sh</code>, <code>orphan-issue-baseline.json</code>, <code>audit/single-source-inventory.py</code></td><td>Candidates for the fleet pass to lift into brik-llm</td></tr>
+</table>
+
+<h2>9. Findings for brik-llm (sent to the digest, not filed)</h2>
+<ul>
+<li><code>L/scripts/audit/scripts-census.py:164</code> does not count <code>.mjs</code>/<code>.cjs</code>, so 92 BDS sources never reach the portal.</li>
+<li>The census marks wired scripts as unreferenced: it doesn't see wiring through <code>settings.json</code>, a glob, or another repo (10 or more of 14 BDS rows are wrong).</li>
+<li>The md-creation-gate drift in section 8.</li>
+</ul>
+<p>These go on the week's digest, <a href="https://github.com/brikdesigns/brik-llm/issues/6471">brik-llm#6471</a>.</p>
+
+<h2>10. Method and controls</h2>
+<ul>
+<li><strong>Callers:</strong> for each of the 162 sources, its file name was searched across <code>package.json</code>, <code>.github/workflows/</code>, <code>.husky/</code>, <code>.claude/</code>, <code>scripts/</code>, config files, docs, and the portal and brikdesigns checkouts (<code>grep -rlF</code>, <code>node_modules</code> excluded). Positive control: <code>lint-tokens.js</code>, which is known to be wired, came back with npm, workflow, hook, script and config callers.</li>
+<li><strong>Twins:</strong> <code>overlap-twin-drift.py</code> run with <code>--path</code> for every twin path in its <code>TWINS</code> registry. The default run checks only one twin. Control: 25 paths came back OK and 1 drifted, so the tool can tell the two apart.</li>
+<li><strong>Duplication:</strong> a pattern scan over 114 node scripts, then each hit was read by hand. The tables give the confirmed count, with the scan's upper bound in brackets.</li>
+<li><strong>Near-copies:</strong> diffs with comments stripped and names normalised (6 lines for contact/social icons, 101 for logos, 14–18 for the ingest wrappers).</li>
+<li><strong>Not done:</strong> the step-by-step diff of <code>npm run validate</code> against <code>validate-all.js</code>, and the token-set diff behind the #3470 mismatch. Both are the first task of their sub-issues.</li>
+</ul>
+
+<h2>Appendix — every script source</h2>
+<p class="note">Family letters match section 2. "Callers" lists where the file name is referenced: npm = <code>package.json</code> script, wf = workflow, hook = husky, script = another script, config = a config file. "none in repo" is not the same as dead; see section 6.</p>
+<table>
+<tr><th>Fam</th><th>File (in <code>scripts/</code>)</th><th class="n">Lines</th><th>Callers</th><th>Verdict</th><th>Confidence</th></tr>
+<tr><td>A</td><td><code>build-brand-brik-theme.mjs</code></td><td class="n">169</td><td>npm, 1 wf, 1 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>A</td><td><code>build-dist-tokens.js</code></td><td class="n">114</td><td>npm, 2 wf, 7 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>A</td><td><code>flatten-tokens-studio.js</code></td><td class="n">75</td><td>npm, 1 wf, 2 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>A</td><td><code>generate-color-ramps.mjs</code></td><td class="n">528</td><td>npm, 1 wf, 2 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>A</td><td><code>generate-modes-css.mjs</code></td><td class="n">510</td><td>npm, 1 wf, 6 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>A</td><td><code>lib/dist-assemble.mjs</code></td><td class="n">78</td><td>3 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>A</td><td><code>lib/layout-fluid.mjs</code></td><td class="n">136</td><td>8 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>A</td><td><code>lib/oklch.mjs</code></td><td class="n">168</td><td>1 wf, 2 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>A</td><td><code>lib/sd-bds.mjs</code></td><td class="n">165</td><td>1 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>A</td><td><code>lib/tokens-studio-compose.cjs</code></td><td class="n">388</td><td>4 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>A</td><td><code>lib/wcag.mjs</code></td><td class="n">60</td><td>7 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>A</td><td><code>merge-tokens-studio.js</code></td><td class="n">97</td><td>npm, 1 wf, 6 script, config</td><td>KEEP</td><td>high</td></tr>
+<tr><td>A</td><td><code>split-tokens-studio.js</code></td><td class="n">80</td><td>npm, 1 script</td><td>QUESTION (still referenced)</td><td>medium</td></tr>
+<tr><td>B</td><td><code>figma-pull-tokens.sh</code></td><td class="n">339</td><td>1 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>B</td><td><code>populate-notion-tokens.js</code></td><td class="n">510</td><td>npm, 1 script</td><td>BROKEN target: fix or retire</td><td>high (broken)</td></tr>
+<tr><td>B</td><td><code>pull-variables-headless.mjs</code></td><td class="n">496</td><td>2 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>B</td><td><code>pull-variables.js</code></td><td class="n">84</td><td>3 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>B</td><td><code>refresh-figma-modes.js</code></td><td class="n">112</td><td>none in repo</td><td>QUESTION (no caller since 2026-04-16)</td><td>medium</td></tr>
+<tr><td>B</td><td><code>start-figma-relay.sh</code></td><td class="n">69</td><td>npm</td><td>KEEP</td><td>high</td></tr>
+<tr><td>B</td><td><code>sync-figma-mcp.js</code></td><td class="n">981</td><td>npm, 2 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>B</td><td><code>sync-paper-tokens.mjs</code></td><td class="n">134</td><td>npm</td><td>KEEP</td><td>high</td></tr>
+<tr><td>C</td><td><code>check-dist-custom-media.mjs</code></td><td class="n">18</td><td>npm</td><td>SINGLE-SOURCE</td><td>high</td></tr>
+<tr><td>C</td><td><code>lib/bds-lint-ignore.cjs</code></td><td class="n">92</td><td>8 script</td><td>SINGLE-SOURCE</td><td>high</td></tr>
+<tr><td>C</td><td><code>lint-atmosphere-tokens.mjs</code></td><td class="n">118</td><td>npm, 1 wf</td><td>SINGLE-SOURCE</td><td>high</td></tr>
+<tr><td>C</td><td><code>lint-brand-fill-text.js</code></td><td class="n">117</td><td>npm, 1 wf</td><td>SINGLE-SOURCE</td><td>high</td></tr>
+<tr><td>C</td><td><code>lint-brand-text-size.js</code></td><td class="n">82</td><td>npm, 1 wf, 1 script</td><td>SINGLE-SOURCE</td><td>high</td></tr>
+<tr><td>C</td><td><code>lint-deleted-token-consumers.mjs</code></td><td class="n">394</td><td>npm, 1 wf</td><td>SINGLE-SOURCE</td><td>high</td></tr>
+<tr><td>C</td><td><code>lint-disabled-fade.mjs</code></td><td class="n">289</td><td>npm, 1 wf, 1 script</td><td>SINGLE-SOURCE</td><td>high</td></tr>
+<tr><td>C</td><td><code>lint-foundation-figma-collections.mjs</code></td><td class="n">178</td><td>npm, 1 wf</td><td>SINGLE-SOURCE</td><td>high</td></tr>
+<tr><td>C</td><td><code>lint-inline-var.mjs</code></td><td class="n">147</td><td>npm, 1 wf, hook, 2 script</td><td>SINGLE-SOURCE</td><td>high</td></tr>
+<tr><td>C</td><td><code>lint-mode-emission-coverage.mjs</code></td><td class="n">154</td><td>npm, 1 wf</td><td>SINGLE-SOURCE</td><td>high</td></tr>
+<tr><td>C</td><td><code>lint-naming-canon.mjs</code></td><td class="n">1590</td><td>npm, 1 script</td><td>SINGLE-SOURCE</td><td>high</td></tr>
+<tr><td>C</td><td><code>lint-naming-grammar-docs.mjs</code></td><td class="n">75</td><td>npm</td><td>SINGLE-SOURCE</td><td>high</td></tr>
+<tr><td>C</td><td><code>lint-theme-divergence.mjs</code></td><td class="n">281</td><td>npm, 1 wf, 1 script</td><td>SINGLE-SOURCE</td><td>high</td></tr>
+<tr><td>C</td><td><code>lint-token-purpose-slots.mjs</code></td><td class="n">380</td><td>npm, 1 wf, 2 script</td><td>SINGLE-SOURCE</td><td>high</td></tr>
+<tr><td>C</td><td><code>lint-token-self-reference.mjs</code></td><td class="n">219</td><td>npm, 1 wf, 2 script</td><td>SINGLE-SOURCE</td><td>high</td></tr>
+<tr><td>C</td><td><code>lint-token-shadowing.mjs</code></td><td class="n">222</td><td>npm, 1 wf, 6 script</td><td>SINGLE-SOURCE</td><td>high</td></tr>
+<tr><td>C</td><td><code>lint-token-tiers.mjs</code></td><td class="n">286</td><td>npm, 1 wf, 1 script</td><td>SINGLE-SOURCE</td><td>high</td></tr>
+<tr><td>C</td><td><code>lint-tokens.js</code></td><td class="n">2571</td><td>npm, 2 wf, hook, 8 script, config</td><td>SINGLE-SOURCE</td><td>high</td></tr>
+<tr><td>C</td><td><code>measure-disabled-contrast.mjs</code></td><td class="n">321</td><td>1 script</td><td>SINGLE-SOURCE</td><td>high</td></tr>
+<tr><td>C</td><td><code>token-cascade-vocab-check.mjs</code></td><td class="n">242</td><td>npm, 1 wf, 1 script</td><td>SINGLE-SOURCE</td><td>high</td></tr>
+<tr><td>C</td><td><code>validate-themes.js</code></td><td class="n">389</td><td>npm, 1 wf, 3 script</td><td>SINGLE-SOURCE</td><td>high</td></tr>
+<tr><td>D</td><td><code>bcs-vocab-check.mjs</code></td><td class="n">331</td><td>npm, 1 wf, 3 script</td><td>KEEP + share helpers</td><td>high</td></tr>
+<tr><td>D</td><td><code>check-docs-surfaces.mjs</code></td><td class="n">53</td><td>npm, 1 script</td><td>KEEP + share helpers</td><td>high</td></tr>
+<tr><td>D</td><td><code>check-netlify-build-cmd.mjs</code></td><td class="n">74</td><td>npm, 1 wf, 1 script</td><td>KEEP + share helpers</td><td>high</td></tr>
+<tr><td>D</td><td><code>check-unknown-blueprint-keys.mjs</code></td><td class="n">71</td><td>1 script</td><td>KEEP + share helpers</td><td>high</td></tr>
+<tr><td>D</td><td><code>lint-blueprint-naming.mjs</code></td><td class="n">625</td><td>npm, hook, 3 script</td><td>KEEP + share helpers</td><td>high</td></tr>
+<tr><td>D</td><td><code>lint-component-props.mjs</code></td><td class="n">749</td><td>npm, 1 wf, 3 script</td><td>KEEP + share helpers</td><td>high</td></tr>
+<tr><td>D</td><td><code>lint-content-rhythm.mjs</code></td><td class="n">273</td><td>npm, 1 wf, hook</td><td>KEEP + share helpers</td><td>high</td></tr>
+<tr><td>D</td><td><code>lint-doc-links.js</code></td><td class="n">507</td><td>npm, 1 wf, 2 script</td><td>KEEP + share helpers</td><td>high</td></tr>
+<tr><td>D</td><td><code>lint-gate-pathspecs.mjs</code></td><td class="n">348</td><td>npm, 2 wf</td><td>KEEP + share helpers</td><td>high</td></tr>
+<tr><td>D</td><td><code>lint-hand-rolled-sections.mjs</code></td><td class="n">200</td><td>npm</td><td>KEEP + share helpers</td><td>high</td></tr>
+<tr><td>D</td><td><code>lint-jsdoc.js</code></td><td class="n">273</td><td>npm, hook, 1 script</td><td>KEEP + share helpers</td><td>high</td></tr>
+<tr><td>D</td><td><code>lint-mdx-coverage.mjs</code></td><td class="n">114</td><td>npm, 1 wf, 1 script</td><td>KEEP + share helpers</td><td>high</td></tr>
+<tr><td>D</td><td><code>lint-mdx-deprecations.mjs</code></td><td class="n">200</td><td>npm, 1 wf, 3 script</td><td>KEEP + share helpers</td><td>high</td></tr>
+<tr><td>D</td><td><code>lint-mdx-headings.mjs</code></td><td class="n">290</td><td>npm, 1 wf, 1 script</td><td>KEEP + share helpers</td><td>high</td></tr>
+<tr><td>D</td><td><code>lint-mdx-tokens.mjs</code></td><td class="n">364</td><td>npm, 1 wf, 5 script</td><td>KEEP + share helpers</td><td>high</td></tr>
+<tr><td>D</td><td><code>lint-nesting-bans.mjs</code></td><td class="n">187</td><td>npm, 1 script</td><td>KEEP + share helpers</td><td>high</td></tr>
+<tr><td>D</td><td><code>lint-page-grid.mjs</code></td><td class="n">273</td><td>npm, 1 wf, hook</td><td>KEEP + share helpers</td><td>high</td></tr>
+<tr><td>D</td><td><code>lint-retired-values.mjs</code></td><td class="n">185</td><td>npm, 1 wf, hook</td><td>KEEP + share helpers</td><td>high</td></tr>
+<tr><td>D</td><td><code>lint-story-shape.js</code></td><td class="n">819</td><td>npm, 1 wf, hook, 1 script</td><td>KEEP + share helpers</td><td>high</td></tr>
+<tr><td>D</td><td><code>lint-storybook-recipe.js</code></td><td class="n">500</td><td>npm, 1 wf, hook, 1 script</td><td>KEEP + share helpers</td><td>high</td></tr>
+<tr><td>D</td><td><code>slot-pattern-check.mjs</code></td><td class="n">300</td><td>npm, 1 wf, hook, 3 script</td><td>KEEP + share helpers</td><td>high</td></tr>
+<tr><td>D</td><td><code>validate-blueprints.mjs</code></td><td class="n">846</td><td>npm, 2 script</td><td>KEEP + share helpers</td><td>high</td></tr>
+<tr><td>D</td><td><code>verify-blueprints-astro-exports.mjs</code></td><td class="n">1214</td><td>npm, 1 wf</td><td>KEEP + share helpers</td><td>high</td></tr>
+<tr><td>E</td><td><code>bds-find.mjs</code></td><td class="n">281</td><td>npm, 4 script</td><td>KEEP (public API)</td><td>high</td></tr>
+<tr><td>E</td><td><code>canonical-check.mjs</code></td><td class="n">701</td><td>npm, 8 script</td><td>KEEP (public API)</td><td>high</td></tr>
+<tr><td>E</td><td><code>canonical-class-check.mjs</code></td><td class="n">650</td><td>npm, 5 script</td><td>KEEP (public API)</td><td>high</td></tr>
+<tr><td>E</td><td><code>cascade-contract-check.mjs</code></td><td class="n">531</td><td>npm, 7 script</td><td>KEEP (public API)</td><td>high</td></tr>
+<tr><td>E</td><td><code>check-bds-binding.mjs</code></td><td class="n">253</td><td>1 script</td><td>KEEP (public API)</td><td>high</td></tr>
+<tr><td>E</td><td><code>check-widget-drift.mjs</code></td><td class="n">70</td><td>1 script</td><td>KEEP (public API)</td><td>high</td></tr>
+<tr><td>E</td><td><code>class-hooks-gate.mjs</code></td><td class="n">146</td><td>npm</td><td>KEEP (public API)</td><td>high</td></tr>
+<tr><td>E</td><td><code>codemod-tag-appearance.mjs</code></td><td class="n">168</td><td>none in repo</td><td>KEEP (public API)</td><td>high</td></tr>
+<tr><td>E</td><td><code>compile-client-theme.mjs</code></td><td class="n">92</td><td>1 wf, 5 script</td><td>KEEP (public API)</td><td>high</td></tr>
+<tr><td>E</td><td><code>ensure-storybook.sh</code></td><td class="n">70</td><td>none in repo</td><td>KEEP (public API)</td><td>high</td></tr>
+<tr><td>E</td><td><code>gen-icon-collection.mjs</code></td><td class="n">256</td><td>npm, 1 wf, 3 script</td><td>KEEP (public API)</td><td>high</td></tr>
+<tr><td>E</td><td><code>lint-consumer-pairings.mjs</code></td><td class="n">305</td><td>npm, 1 script</td><td>KEEP (public API)</td><td>high</td></tr>
+<tr><td>E</td><td><code>lint-consumer-shadows.mjs</code></td><td class="n">265</td><td>npm, 1 script</td><td>KEEP (public API)</td><td>high</td></tr>
+<tr><td>E</td><td><code>lint-icon-weight-parity.mjs</code></td><td class="n">178</td><td>npm, 1 wf, 2 script</td><td>KEEP (public API)</td><td>high</td></tr>
+<tr><td>E</td><td><code>site-a11y/audit.mjs</code></td><td class="n">207</td><td>8 script</td><td>KEEP (public API)</td><td>high</td></tr>
+<tr><td>E</td><td><code>site-a11y/baseline-match.mjs</code></td><td class="n">181</td><td>3 script</td><td>KEEP (public API)</td><td>high</td></tr>
+<tr><td>E</td><td><code>site-a11y/goto-rendered.mjs</code></td><td class="n">113</td><td>3 script</td><td>KEEP (public API)</td><td>high</td></tr>
+<tr><td>E</td><td><code>site-a11y/grade.mjs</code></td><td class="n">88</td><td>8 script</td><td>KEEP (public API)</td><td>high</td></tr>
+<tr><td>E</td><td><code>site-a11y/index.mjs</code></td><td class="n">11</td><td>npm, 8 script</td><td>KEEP (public API)</td><td>high</td></tr>
+<tr><td>E</td><td><code>stylelint-plugin.mjs</code></td><td class="n">101</td><td>none in repo</td><td>KEEP (public API)</td><td>high</td></tr>
+<tr><td>F</td><td><code>backfill-introduced-in.mjs</code></td><td class="n">127</td><td>none in repo</td><td>KEEP</td><td>high</td></tr>
+<tr><td>F</td><td><code>build-class-hooks.mjs</code></td><td class="n">97</td><td>npm</td><td>KEEP</td><td>high</td></tr>
+<tr><td>F</td><td><code>build-inspector-manifest.mjs</code></td><td class="n">560</td><td>npm, config</td><td>KEEP</td><td>high</td></tr>
+<tr><td>F</td><td><code>capture-story-shots.mjs</code></td><td class="n">96</td><td>1 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>F</td><td><code>extract-component-inventory.mjs</code></td><td class="n">390</td><td>npm</td><td>KEEP</td><td>high</td></tr>
+<tr><td>F</td><td><code>gen-contact-icons.mjs</code></td><td class="n">144</td><td>npm, 1 wf, 1 script</td><td>MERGE into one</td><td>high</td></tr>
+<tr><td>F</td><td><code>gen-logos.mjs</code></td><td class="n">126</td><td>npm, 1 wf</td><td>KEEP</td><td>high</td></tr>
+<tr><td>F</td><td><code>gen-social-icons.mjs</code></td><td class="n">145</td><td>npm, 1 wf, 1 script</td><td>MERGE into one</td><td>high</td></tr>
+<tr><td>F</td><td><code>gen-widget-tokens.mjs</code></td><td class="n">199</td><td>npm, 1 wf, config</td><td>KEEP</td><td>high</td></tr>
+<tr><td>F</td><td><code>generate-component-axes.mjs</code></td><td class="n">294</td><td>npm, 1 wf</td><td>KEEP</td><td>high</td></tr>
+<tr><td>F</td><td><code>inspector-overrides.json</code></td><td class="n">328</td><td>2 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>F</td><td><code>render-astro-blueprints.mjs</code></td><td class="n">459</td><td>npm, 1 wf, 2 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>F</td><td><code>server-safe-modules.mjs</code></td><td class="n">63</td><td>1 wf, 2 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>F</td><td><code>wrap-component-layers.mjs</code></td><td class="n">91</td><td>1 wf</td><td>KEEP</td><td>high</td></tr>
+<tr><td>F</td><td><code>write-skew-protection.mjs</code></td><td class="n">44</td><td>npm</td><td>KEEP</td><td>high</td></tr>
+<tr><td>G</td><td><code>audit-grid.js</code></td><td class="n">262</td><td>npm, 3 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>G</td><td><code>build-health-data.js</code></td><td class="n">55</td><td>npm, 1 script</td><td>MERGE runners</td><td>med-high</td></tr>
+<tr><td>G</td><td><code>check-drift.mjs</code></td><td class="n">239</td><td>1 wf</td><td>KEEP</td><td>high</td></tr>
+<tr><td>G</td><td><code>check-esm-bundle.mjs</code></td><td class="n">323</td><td>npm, 1 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>G</td><td><code>check-install-freshness.mjs</code></td><td class="n">131</td><td>hook, 1 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>G</td><td><code>classify-visual-failure.mjs</code></td><td class="n">222</td><td>2 wf</td><td>KEEP</td><td>high</td></tr>
+<tr><td>G</td><td><code>health-gate.js</code></td><td class="n">130</td><td>npm</td><td>MERGE runners</td><td>med-high</td></tr>
+<tr><td>G</td><td><code>health.js</code></td><td class="n">422</td><td>npm, 8 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>G</td><td><code>pr-checklist.sh</code></td><td class="n">142</td><td>none in repo</td><td>KEEP</td><td>high</td></tr>
+<tr><td>G</td><td><code>test-citation-sweep.mjs</code></td><td class="n">218</td><td>npm</td><td>KEEP</td><td>high</td></tr>
+<tr><td>G</td><td><code>test-rsc-smoke.sh</code></td><td class="n">86</td><td>npm</td><td>KEEP</td><td>high</td></tr>
+<tr><td>G</td><td><code>token-coverage.js</code></td><td class="n">204</td><td>4 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>G</td><td><code>validate-all.js</code></td><td class="n">167</td><td>npm, 1 wf, 2 script</td><td>MERGE runners</td><td>med-high</td></tr>
+<tr><td>H</td><td><code>.standards-hashes</code></td><td class="n">6</td><td>1 wf, hook, 2 script</td><td>KEEP (host for the merge)</td><td>high</td></tr>
+<tr><td>H</td><td><code>audit/standards-rag-drift.sh</code></td><td class="n">196</td><td>1 wf, hook, 1 script</td><td>KEEP (host for the merge)</td><td>high</td></tr>
+<tr><td>H</td><td><code>ingest-component-build-standard.sh</code></td><td class="n">47</td><td>none in repo</td><td>MERGE wrappers</td><td>high</td></tr>
+<tr><td>H</td><td><code>ingest-fumadocs-content-standard.sh</code></td><td class="n">51</td><td>none in repo</td><td>MERGE wrappers</td><td>high</td></tr>
+<tr><td>H</td><td><code>ingest-read-edit-parity-standard.sh</code></td><td class="n">47</td><td>none in repo</td><td>MERGE wrappers</td><td>high</td></tr>
+<tr><td>H</td><td><code>ingest-storybook-mdx-recipe-standard.sh</code></td><td class="n">46</td><td>none in repo</td><td>MERGE wrappers</td><td>high</td></tr>
+<tr><td>H</td><td><code>ingest-storybook-story-shape-standard.sh</code></td><td class="n">46</td><td>none in repo</td><td>MERGE wrappers</td><td>high</td></tr>
+<tr><td>H</td><td><code>ingest-storybook-toolbar-globals-standard.sh</code></td><td class="n">46</td><td>none in repo</td><td>MERGE wrappers</td><td>high</td></tr>
+<tr><td>H</td><td><code>lib/rag-ingest.sh</code></td><td class="n">148</td><td>6 script</td><td>KEEP (host for the merge)</td><td>high</td></tr>
+<tr><td>H</td><td><code>run-standards-ingest.sh</code></td><td class="n">133</td><td>1 wf, hook, 1 script</td><td>KEEP (host for the merge)</td><td>high</td></tr>
+<tr><td>I</td><td><code>lib/binding-check.sh</code></td><td class="n">81</td><td>1 wf, 1 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>I</td><td><code>lib/bump-pr-guard.sh</code></td><td class="n">164</td><td>1 wf, 1 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>I</td><td><code>lib/mirror-widgets.sh</code></td><td class="n">53</td><td>1 wf, 1 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>I</td><td><code>lib/neutralize-closing-keywords.mjs</code></td><td class="n">84</td><td>1 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>I</td><td><code>lib/release-tag-guard.sh</code></td><td class="n">78</td><td>1 wf, 1 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>I</td><td><code>lib/release-version.sh</code></td><td class="n">103</td><td>4 wf</td><td>KEEP</td><td>high</td></tr>
+<tr><td>I</td><td><code>lib/self-update.sh</code></td><td class="n">59</td><td>1 wf, 1 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>I</td><td><code>propagate.sh</code></td><td class="n">908</td><td>npm, 3 wf, 8 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>I</td><td><code>sync-devbar-widgets.sh</code></td><td class="n">233</td><td>npm, 1 wf, 2 script</td><td>KEEP</td><td>high</td></tr>
+<tr><td>J</td><td><code>codemod-bds-prefix.mjs</code></td><td class="n">90</td><td>1 script</td><td>KEEP</td><td>medium</td></tr>
+<tr><td>J</td><td><code>lib/bds-prefix.mjs</code></td><td class="n">226</td><td>8 script</td><td>KEEP</td><td>medium</td></tr>
+<tr><td>J</td><td><code>snapshot-legacy-token-names.mjs</code></td><td class="n">61</td><td>none in repo</td><td>QUESTION (regenerates a frozen file)</td><td>medium</td></tr>
+<tr><td>K</td><td><code>audit/automerge-eligibility.py</code></td><td class="n">327</td><td>2 wf, 2 script</td><td>FLAG</td><td>—</td></tr>
+<tr><td>K</td><td><code>audit/md-creation-gate.sh</code></td><td class="n">224</td><td>1 wf, hook</td><td>FLAG</td><td>—</td></tr>
+<tr><td>K</td><td><code>audit/single-source-inventory.py</code></td><td class="n">971</td><td>none in repo</td><td>FLAG</td><td>—</td></tr>
+<tr><td>K</td><td><code>audit/unguarded-grep-scan.py</code></td><td class="n">359</td><td>1 wf</td><td>FLAG</td><td>—</td></tr>
+<tr><td>K</td><td><code>lib/base-freshness.sh</code></td><td class="n">363</td><td>2 wf, 3 script</td><td>FLAG</td><td>—</td></tr>
+<tr><td>K</td><td><code>lib/gh-error-classify.sh</code></td><td class="n">236</td><td>1 wf, 5 script</td><td>FLAG</td><td>—</td></tr>
+<tr><td>K</td><td><code>lib/identity-guard.sh</code></td><td class="n">156</td><td>1 wf, hook, 1 script</td><td>FLAG</td><td>—</td></tr>
+<tr><td>K</td><td><code>lib/issue-claim.sh</code></td><td class="n">1786</td><td>1 wf, 6 script</td><td>FLAG</td><td>—</td></tr>
+<tr><td>K</td><td><code>lib/issue-links.sh</code></td><td class="n">266</td><td>1 wf, 2 script</td><td>FLAG</td><td>—</td></tr>
+<tr><td>K</td><td><code>lib/issue-overlap.sh</code></td><td class="n">1214</td><td>8 script</td><td>FLAG</td><td>—</td></tr>
+<tr><td>K</td><td><code>lib/issue-path-overlap.sh</code></td><td class="n">476</td><td>1 wf, 1 script</td><td>FLAG</td><td>—</td></tr>
+<tr><td>K</td><td><code>lib/overlap-filters.sh</code></td><td class="n">86</td><td>1 wf, 7 script</td><td>FLAG</td><td>—</td></tr>
+<tr><td>K</td><td><code>lib/pr-labels.sh</code></td><td class="n">115</td><td>1 wf, 1 script</td><td>FLAG</td><td>—</td></tr>
+<tr><td>K</td><td><code>lib/pr-path-overlap.sh</code></td><td class="n">414</td><td>1 wf, 7 script</td><td>FLAG</td><td>—</td></tr>
+<tr><td>K</td><td><code>lib/prepush-guards.sh</code></td><td class="n">49</td><td>hook, 1 script</td><td>FLAG</td><td>—</td></tr>
+<tr><td>K</td><td><code>lib/session-budget.sh</code></td><td class="n">286</td><td>1 wf, 2 script</td><td>FLAG</td><td>—</td></tr>
+<tr><td>K</td><td><code>lib/slug-claim.sh</code></td><td class="n">240</td><td>1 wf, 3 script</td><td>FLAG</td><td>—</td></tr>
+<tr><td>K</td><td><code>lint-merge-queue-readiness.mjs</code></td><td class="n">253</td><td>npm, 2 wf</td><td>FLAG</td><td>—</td></tr>
+<tr><td>K</td><td><code>lint-orphan-issues.mjs</code></td><td class="n">366</td><td>npm, 1 wf, 1 script</td><td>FLAG</td><td>—</td></tr>
+<tr><td>K</td><td><code>lint-test-git-env.mjs</code></td><td class="n">306</td><td>2 script</td><td>FLAG</td><td>—</td></tr>
+<tr><td>K</td><td><code>new-task.sh</code></td><td class="n">628</td><td>1 wf, hook, 8 script</td><td>FLAG</td><td>—</td></tr>
+<tr><td>K</td><td><code>orphan-issue-baseline.json</code></td><td class="n">23</td><td>1 script</td><td>FLAG</td><td>—</td></tr>
+<tr><td>K</td><td><code>pr-task.sh</code></td><td class="n">597</td><td>5 wf, 7 script</td><td>FLAG</td><td>—</td></tr>
+<tr><td>K</td><td><code>reports/report-meta.py</code></td><td class="n">572</td><td>1 wf</td><td>FLAG</td><td>—</td></tr>
+<tr><td>K</td><td><code>sweep-board-claims.sh</code></td><td class="n">180</td><td>1 wf, 1 script</td><td>FLAG</td><td>—</td></tr>
+<tr><td>K</td><td><code>sweep-merged-worktrees.sh</code></td><td class="n">1426</td><td>1 wf, 3 script</td><td>FLAG</td><td>—</td></tr>
+<tr><td>K</td><td><code>worktree-guard.sh</code></td><td class="n">125</td><td>hook, 1 script</td><td>FLAG</td><td>—</td></tr>
+</table>
+
+</body>
+</html>
