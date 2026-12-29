@@ -15,17 +15,7 @@ Pick [Tier Cards](/docs/theming/blueprints/tier-cards) when each tier lists feat
 
 The block reads these fields. It needs no client facts. The headline is an `h2`, and defaults to "Tickets" when `section.title` is empty.
 
-| Field | Renders as | Required |
-|---|---|---|
-| `section.subtitle` | eyebrow above the headline | no |
-| `section.title` | `h2` headline | yes |
-| `section.body` | lead paragraph under the headline | no |
-| `section.cta.label` | the button label, shared by every card | no |
-| `section.cta.url` | the fallback link for a card with no `href` | no |
-| `section.items[].title` | ticket or tier name, an `h3` | yes |
-| `section.items[].stat` | the price, as display text | no |
-| `section.items[].description` | what is included | no |
-| `section.items[].href` | this card's purchase link | no |
+<BlueprintFields blueprint="ticket_card" />
 
 The price is authored text, such as `$499`. The block never computes currency or period. A card with neither an `href` nor a `section.cta.url`, or a section with no `cta`, renders without a button. Each button's accessible name is the shared label plus the card name, such as "Get tickets: General admission".
 

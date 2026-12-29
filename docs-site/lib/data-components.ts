@@ -13,6 +13,7 @@ export type DataKind = 'data' | 'not-data';
 export const DATA_COMPONENTS: Record<string, DataKind> = {
   // Data: tables or lists over imported code data.
   BlueprintBridge: 'data',
+  BlueprintFields: 'data',
   SemanticSpacing: 'data',
   SpacingScale: 'data',
   BorderRadiusPreview: 'data',

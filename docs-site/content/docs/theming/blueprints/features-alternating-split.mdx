@@ -13,18 +13,9 @@ Pick the [Feature Card Grid](/docs/theming/blueprints/feature-grid) for equal ca
 
 ## Content
 
-The block reads these fields. It needs no client facts. The headline is an `h2`.
+The block reads these fields. It needs no client facts.
 
-| Field | Renders as | Required |
-|---|---|---|
-| `section.subtitle` | eyebrow above the headline | no |
-| `section.title` | `h2` headline | yes |
-| `section.body` | lead paragraph under the headline | no |
-| `section.items[].title` | row heading | yes |
-| `section.items[].description` | short row description | no |
-| `section.items[].href` | the row's link with an arrow; no link is drawn without it | no |
-| `section.items[].imageUrl` | image in the media side, cropped to 4:3 | no |
-| `section.items[].imageAlt` | the image's `alt`; empty, so decorative, when omitted | no |
+<BlueprintFields blueprint="features_alternating_split" />
 
 A row with no `imageUrl` shows the labelled `bds-blueprint-section__missing` placeholder, so a missing image is visible on the page. The block never draws or generates art.
 

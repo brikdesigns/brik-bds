@@ -13,20 +13,9 @@ Put the lead item first. Pick the [Feature Card Grid](/docs/theming/blueprints/f
 
 ## Content
 
-The block reads these fields. It needs no client facts. The headline is an `h2`.
+The block reads these fields. It needs no client facts.
 
-| Field | Renders as | Required |
-|---|---|---|
-| `section.subtitle` | eyebrow above the headline | no |
-| `section.title` | `h2` headline | yes |
-| `section.body` | lead paragraph under the headline | no |
-| `section.items[0]` | the featured cell, spanning two rows from 992px | yes |
-| `section.items[].title` | cell heading; the descriptor under the figure in a stat cell | yes |
-| `section.items[].description` | short cell description | no |
-| `section.items[].href` | the cell's link with an arrow | no |
-| `section.items[].imageUrl` | image in the media box, cropped to 4:3 | no |
-| `section.items[].imageAlt` | the image's `alt`; empty, so decorative, when omitted | no |
-| `section.items[].stat` | headline figure, such as `98%`; makes the item a stat cell | no |
+<BlueprintFields blueprint="features_bento_asymmetric" />
 
 A stat cell shows the figure large on the brand fill, with the title and description beneath and no media. A media cell with no `imageUrl` shows the labelled `bds-blueprint-section__missing` placeholder. The block never draws or generates art.
 

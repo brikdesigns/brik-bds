@@ -15,16 +15,7 @@ Pick [Speaker Card Grid](/docs/theming/blueprints/speaker-card-grid) for present
 
 The block reads these fields. It needs no client facts. The headline is an `h2`, and defaults to "Our team" when `section.title` is empty.
 
-| Field | Renders as | Required |
-|---|---|---|
-| `section.subtitle` | eyebrow above the headline | no |
-| `section.title` | `h2` headline | yes |
-| `section.body` | lead paragraph under the headline | no |
-| `section.items[].title` | the member's name, an `h3` | yes |
-| `section.items[].role` | muted role line | no |
-| `section.items[].organisation` | muted organisation line | no |
-| `section.items[].description` | short bio | no |
-| `section.items[].imageUrl`, `imageAlt` | round avatar | no |
+<BlueprintFields blueprint="centered_profile_grid" />
 
 The avatar renders only when `imageUrl` is supplied; there is no generated fallback. Its `alt` is `imageAlt`, or empty when that is omitted. The fields map from the brikdesigns `SpeakerProps`: `title` is the name, `description` the bio.
 

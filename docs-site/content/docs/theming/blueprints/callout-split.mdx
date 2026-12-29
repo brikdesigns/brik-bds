@@ -17,14 +17,7 @@ Pick [Centered CTA](/docs/theming/blueprints/cta-centered) when there is no plan
 
 The Callout Panel reads these fields. The card shows the first entry of `section.items`; later entries are ignored.
 
-| Field | Renders as | Required |
-|---|---|---|
-| `section.title` | `h2` section headline | yes |
-| `section.subtitle` | eyebrow above the headline | no |
-| `section.body` | lead paragraph under the headline | no |
-| `section.items[0].title` | `h3` plan name in the card | yes |
-| `section.items[0].description` | plan description in the card | no |
-| `section.cta` | primary button in the card, `md` size | no |
+<BlueprintFields blueprint="callout_split" />
 
 On Astro the button renders only for a link call to action (`url`). The block needs no client facts.
 

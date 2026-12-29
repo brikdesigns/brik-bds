@@ -17,11 +17,7 @@ Pair it with [Centered Hero](/docs/theming/blueprints/hero-centered), which leav
 
 The block reads these fields. It needs no client facts.
 
-| Field | Renders as | Required |
-|---|---|---|
-| `section.title` | visually hidden `h2` that names the region; without it the region is labelled "Key stats" | no |
-| `section.items[].title` | the large number or string, such as `12+` or `98%` | yes |
-| `section.items[].description` | the caption under the number | yes |
+<BlueprintFields blueprint="stats_bar" />
 
 The items render as a list. The numbers are real text, so screen readers read them.
 

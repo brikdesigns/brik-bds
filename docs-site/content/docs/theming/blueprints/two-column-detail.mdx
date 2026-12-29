@@ -13,15 +13,9 @@ Pick [3-Column Card Grid](/docs/theming/blueprints/card-grid) when each item nee
 
 ## Content
 
-The block reads these fields. It needs no client facts. The headline is an `h2`.
+The block reads these fields. It needs no client facts.
 
-| Field | Renders as | Required |
-|---|---|---|
-| `section.subtitle` | eyebrow above the headline | no |
-| `section.title` | `h2` headline | yes |
-| `section.body` | lead paragraph under the headline | no |
-| `section.items[].title` | item title, an `h3` | yes |
-| `section.items[].description` | item description | yes |
+<BlueprintFields blueprint="two_column_detail" />
 
 <Callout type="warn">
   The library entry's `layout_spec` describes bordered cards with a 32px icon, an optional price or tier badge, a "Learn more" link and a hover shadow. The block renders each item as a plain title and description row in a two-column list, with no card surface, icon, badge, link or hover. Use [3-Column Card Grid](/docs/theming/blueprints/card-grid) for a link, or compose the cards yourself.

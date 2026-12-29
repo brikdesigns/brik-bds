@@ -15,15 +15,9 @@ Pick [Centered CTA](/docs/theming/blueprints/cta-centered) when the client has n
 
 ## Content
 
-The Split CTA reads these fields. The headline is an `h2`.
+The Split CTA reads these fields.
 
-| Field | Renders as | Required |
-|---|---|---|
-| `section.title` | `h2` headline | yes |
-| `section.body` | supporting paragraph | no |
-| `section.cta` | primary button, `md` size | no |
-| `clientFacts.phone` | a `tel:` link in the right column | yes, as `required_facts: phone` |
-| `clientFacts.email` | a `mailto:` link in the right column | yes, as `required_facts: email` |
+<BlueprintFields blueprint="cta_split_contact" />
 
 A missing phone or email renders a labelled stub with `data-content-needed="phone"` or `"email"`, which CI greps for in a client build, so the page cannot publish without both.
 

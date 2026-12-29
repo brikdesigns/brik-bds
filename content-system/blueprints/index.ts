@@ -60,3 +60,10 @@ export {
   type BlueprintShortlistEntry,
   type ResolveBlueprintShortlistOptions,
 } from './resolver';
+
+export {
+  BLUEPRINT_FIELD_CONTRACTS,
+  fieldPaths,
+  type BlueprintField,
+  type BlueprintRail,
+} from './field-contracts';

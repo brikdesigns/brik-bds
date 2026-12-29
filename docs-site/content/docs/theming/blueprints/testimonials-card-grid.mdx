@@ -13,17 +13,9 @@ Pick [Featured Large Testimonial](/docs/theming/blueprints/testimonials-featured
 
 ## Content
 
-The block reads these fields. It needs no client facts. The headline is an `h2`.
+The block reads these fields. It needs no client facts.
 
-| Field | Renders as | Required |
-|---|---|---|
-| `section.subtitle` | eyebrow above the headline | no |
-| `section.title` | `h2` headline | yes |
-| `section.body` | lead paragraph under the headline | no |
-| `section.items[].description` | the quote, in italic | yes |
-| `section.items[].title` | attribution, written as `name · role · company`: the first part is the name, the rest the muted role line | yes |
-| `section.items[].rating` | 1 to 5 stars above the quote; announced once as "Rated N out of 5" | no |
-| `section.items[].avatarUrl` | author photo beside the name | no |
+<BlueprintFields blueprint="testimonials_card_grid" />
 
 A card shows stars or a photo only when its item supplies one. The block never generates an avatar and never calls an avatar service. The photo is decorative, with an empty `alt`, because the name sits beside it.
 
