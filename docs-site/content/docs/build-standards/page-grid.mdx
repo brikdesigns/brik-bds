@@ -34,10 +34,6 @@ This is the gap-vs-padding rule from [Content Rhythm](/docs/build-standards/cont
 
 `--page-inset` (renamed from `--gutter-page`; the old name survives as a deprecated alias) is part of the [layout tier](/docs/foundation/spacing#layout-tier): it scales with the viewport — **16px at 320, 32px at 768, 96px at 1440 and above** — and does **not** change with [spacing modes](/docs/foundation/spacing#spacing-modes) ([ADR-042](https://github.com/brikdesigns/brik-bds/blob/main/docs/adrs/ADR-042-layout-tier-device-clamp.md); its old density ladder is gone). The fluid value lives only on this one BDS token. Never re-declare it with a site-level `clamp()`: brikdesigns once did, and its nav drifted from its sections because two tokens disagreed — one shared token can't. In TS, import `pageInset` from `@bds-tokens` rather than writing the `var()` string inline.
 
-## Content width roles
-
-Moved to [Content Width Roles](/docs/build-standards/content-width-roles).
-
 ## The column rule
 
 > **A column has one content width and one left edge.** The element that OWNS the column sets the width; blocks nested inside it never re-cap themselves. Two caps in one column is the defect, not the fix.
@@ -60,10 +56,6 @@ If a block genuinely needs a different width from its siblings, it is not in tha
 ## Read-mode field grid
 
 Inside the band, a record's own attributes are a `FieldGrid columns={4}` that steps 4 → 3 → 2 by container width, with a fixed gap and `span="full"` for long values. The rule is stated once, in [Record Read § Grid](/docs/build-standards/page-archetypes/record-read#grid); this page does not restate it.
-
-## Text column vs band
-
-Moved to [Content Width Roles](/docs/build-standards/content-width-roles).
 
 ## Where the recipe is set
 

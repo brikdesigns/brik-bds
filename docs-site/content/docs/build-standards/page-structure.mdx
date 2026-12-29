@@ -137,19 +137,8 @@ Both components draw their slot and element rhythm from the same role→step sca
 
 ## Container widths
 
-Sections span full viewport width. Content is constrained by an inner container slot — this is CSS, not a wrapper element with a `.container` class. The recipe, default band (`--content-width-xl`), width roles, and the `--page-inset` are locked in [Page Grid](/docs/build-standards/page-grid).
+Sections span full viewport width. Content is constrained by an inner container slot — this is CSS, not a wrapper element with a `.container` class. The width-container recipe (`max-width`, centred `margin-inline`, `--page-inset` padding), the default band (`--content-width-xl`) and the width roles are locked in [Page Grid](/docs/build-standards/page-grid#the-width-container-recipe); put the recipe on the section's `__content` slot.
 
-```css
-.bds-features {
-  /* section fills viewport */
-}
-
-.bds-features__content {
-  max-width: var(--bds-content-width-xl);
-  margin-inline: auto;
-  padding-inline: var(--bds-page-inset);
-}
-```
 
 Variants (narrow, wide, full-bleed) are expressed as structural modifiers on the section, not as a separate `.container--narrow` wrapper element.
 
@@ -227,29 +216,22 @@ export function Features({ title, subtitle, actions, children }: FeaturesProps) 
 
 Product apps (like brik-client-portal) use a sidebar + main-content shell rather than marketing-style sections. The landmark rules still apply; the blueprint section pattern does not.
 
+The frame itself is the [AppShell](/docs/components/app-shell) component: it owns the `<main>` landmark, the sticky offsets and the sidebar collapse, so a layout never builds the flex shell by hand.
+
 ```tsx
 // app/(auth)/dashboard/layout.tsx
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <>
-      {/* Skip-link must be the first focusable element — WCAG 2.4.1 */}
-      <a href="#main-content" className="skip-link">Skip to content</a>
-      <div style={{ display: 'flex', minHeight: '100vh' }}>
-        {/* BDS SidebarNavigation renders <aside> + <nav> — correct landmarks */}
-        <SidebarNavigation ... />
-        <main id="main-content" style={{ flex: 1 }}>
-          {children}
-        </main>
-      </div>
-    </>
-  );
-}
+<>
+  {/* Skip-link must be the first focusable element — WCAG 2.4.1 */}
+  <a href="#main-content" className="skip-link">Skip to content</a>
+  <AppShell nav={<SidebarNavigation ... />} main={children} />
+</>
 ```
+
 
 | Rule | Detail |
 |---|---|
 | Skip-link first | `<a href="#main-content" className="skip-link">` must be the first child of the layout — before the sidebar — so keyboard users can bypass nav (WCAG 2.4.1) |
-| `id="main-content"` on `<main>` | Required as the skip-link target. Every app layout that renders a sidebar must have this. |
+| Skip-link target | `AppShell` renders the `<main>` landmark but sets no `id` on it (`components/ui/AppShell/AppShell.tsx:90`), so `#main-content` has no target until the shell takes one. Track in the PR; don't work around it with a hand-built `<main>`. |
 | `<aside>` + `<nav>` for sidebar | BDS `SidebarNavigation` provides this automatically. Never replace with a bare `<div>`. |
 | No `<header>` / `<footer>` | Product apps have no site header or footer landmark — the sidebar is the persistent nav landmark. |
 | No blueprint classes | `bds-hero`, `bds-features` etc. are for marketing sections. Content inside `<main>` uses BDS `Page` / `PageContent` layout primitives. |
