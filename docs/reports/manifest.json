@@ -2,7 +2,7 @@
   "schema": 1,
   "generated_by": "brikdesigns/brik-llm:scripts/reports/report-meta.py",
   "contract": "docs/reports/README.md#metadata-contract",
-  "count": 29,
+  "count": 30,
   "reports": [
     {
       "path": "docs/reports/2026-09-26-foundations-disconnect-assessment.html",
@@ -514,6 +514,26 @@
         "digest:brikdesigns/brik-llm#6054",
         "dropped: #2119 gate-scope widening needs the operator to name the class (CLAUDE.md gate rule); carried in the session hand-off",
         "digest:brik-llm#6216"
+      ]
+    },
+    {
+      "path": "docs/reports/style-breadth-assessment.html",
+      "title": "Style Breadth Assessment",
+      "status": "active",
+      "type": "assessment",
+      "themes": [
+        "design-system"
+      ],
+      "subject": "bds",
+      "owner": "nstaner",
+      "generated": "2026-12-29",
+      "supersedes": "none",
+      "cadence": "once",
+      "source": "manual",
+      "followups": [
+        "brikdesigns/brik-bds#3815",
+        "brikdesigns/brik-client-portal#8925",
+        "brikdesigns/brik-client-portal#8922"
       ]
     },
     {

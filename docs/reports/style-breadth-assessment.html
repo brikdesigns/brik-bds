@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- report-meta: contract in docs/reports/README.md (ADR-046) -->
+<meta name="report-status" content="active">
+<meta name="report-type" content="assessment">
+<meta name="report-themes" content="design-system">
+<meta name="report-subject" content="bds">
+<meta name="report-owner" content="nstaner">
+<meta name="report-generated" content="2026-12-29">
+<meta name="report-supersedes" content="none">
+<meta name="report-cadence" content="once">
+<meta name="report-source" content="manual">
+<meta name="report-follow-up" content="brikdesigns/brik-bds#3815">
+<meta name="report-follow-up" content="brikdesigns/brik-client-portal#8925">
+<meta name="report-follow-up" content="brikdesigns/brik-client-portal#8922">
+<!-- /report-meta -->
+<title>Style Breadth Assessment</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font: 15px/1.55 -apple-system, "Segoe UI", sans-serif; max-width: 72rem; margin: 2rem auto; padding: 0 1rem; color: #222; background: #fff; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.2rem; margin-top: 2.25rem; border-bottom: 1px solid #ddd; padding-bottom: .25rem; }
+  table { border-collapse: collapse; width: 100%; margin: .75rem 0; font-size: 14px; }
+  th, td { border: 1px solid #ccc; padding: .35rem .5rem; text-align: left; vertical-align: top; }
+  th { background: #f4f4f4; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: .92em; background: #f3f3f3; padding: 0 .2em; overflow-wrap: anywhere; }
+  .answer { background: #eef6ff; border-left: 4px solid #2b6cb0; padding: .75rem 1rem; margin: 1rem 0; }
+  .quote { background: #fff4e5; border-left: 4px solid #dd6b20; padding: .5rem 1rem; margin: .75rem 0; }
+</style>
+</head>
+<body>
+
+<h1>Style Breadth Assessment — 2026-12-29</h1>
+<p>Question: can the style catalogue at <a href="https://www.uistyleguide.com/">uistyleguide.com</a> broaden Brik's theming? Code read: brik-bds <code>main</code> @ <code>49199bdb</code> and brik-client-portal <code>staging</code> @ <code>67bffb917</code>. Paths starting <code>P/</code> are in the portal; all other paths are in brik-bds. The reference site's index was read whole (67 styles). Eight style pages were read in full, plus the Glassmorphism entry the index prints whole; the other 58 are classed from their one-line index description only.</p>
+
+<div class="quote">
+<p>OPERATOR SAID 2026-12-29 (Claude Code chat, <code>c0aeb667-db76-4175-b9b3-d7f5d862e3ac.jsonl:5</code>): "Let's assess this site's style options to see how we can mature our own theming system for building websites. We currently have 6 atmospheres that seem limited (editorial-luxury, warm soft, etc.). Let's assess the following resources to broaden our theming capabilities. https://www.uistyleguide.com/ https://design.brikdesigns.com/docs/theming https://design.brikdesigns.com/docs/theming/atmospheres"</p>
+</div>
+
+<div class="answer">
+<p><strong>Verdict: do not grow the atmosphere list toward the reference site's 67. Grow what a Visual Style is able to change.</strong> Confidence: high on where the gap is. Medium on the order of the fixes, because none has had a design pass.</p>
+<ol>
+<li><strong>A "style" on the reference site is a bundle of about a dozen levers.</strong> Palette, fonts, heading weight, corners, borders, shadows, section colour, background decoration, motion. An atmosphere is one of those levers: background decoration.</li>
+<li><strong>At most 32 of the 67 are not looks for a marketing site.</strong> They are dashboards, voice and AI interfaces, motion patterns, page strategies and accessibility stances. The other 35 are looks.</li>
+<li><strong>Brik's 13 Visual Styles already name every family that fits.</strong> The limit is not the names. It is that a Visual Style sets only 7 things (<code>content-system/vocabularies/visual-style.ts:53-63</code>).</li>
+<li><strong>Two levers that separate the reference styles have no setting here.</strong> Shadow kind is fixed for every brand. Section colour has an axis now (portal #8925) but no Visual Style seeds it.</li>
+<li><strong>One atmosphere is missing, and it is already filed.</strong> The restrained one for light professional sites (brik-bds #3815). The reference site's Swiss family gives its recipe.</li>
+</ol>
+<p>The atmosphere enum has 7 values, not 6: 4 with an effect, <code>none</code>, and 2 deprecated names that render nothing (<code>content-system/vocabularies/atmosphere.ts:60-68</code>; rule counts measured in brik-bds #3815).</p>
+</div>
+
+<h2>1. What the reference site holds</h2>
+<p>67 styles in 10 categories. Each style page carries a live demo, a palette, a block of CSS, a prompt for an AI coding agent, and three fit lists: best for, avoid for, common industries. The footer credits the definitions to "UI UX Pro Max (MIT)".</p>
+<table>
+<tr><th>Category</th><th>Styles</th><th>What it is, in Brik terms</th></tr>
+<tr><td>Modern SaaS</td><td>14</td><td>Looks</td></tr>
+<tr><td>Experimental &amp; Artistic</td><td>8</td><td>Looks</td></tr>
+<tr><td>Retro &amp; Nostalgia</td><td>6</td><td>Looks</td></tr>
+<tr><td>Gaming &amp; Entertainment</td><td>4</td><td>Looks</td></tr>
+<tr><td>Nature &amp; Organic</td><td>3</td><td>Looks</td></tr>
+<tr><td>BI &amp; Analytics</td><td>10</td><td>Product dashboards. Not a website look.</td></tr>
+<tr><td>Landing Page Styles</td><td>8</td><td>Page strategy (what sections, in what order). Blueprint territory. One of the 8 was read in full, Trust &amp; Authority, and it is in fact a look.</td></tr>
+<tr><td>Motion &amp; Interactive</td><td>6</td><td>The Motion tenet and the animation tier.</td></tr>
+<tr><td>Futuristic &amp; Tech</td><td>5</td><td>Interface paradigms (voice, AI chat, headset). Not a website look.</td></tr>
+<tr><td>Accessibility &amp; Ethical</td><td>3</td><td>A compliance stance. Client sites already carry a WCAG 2.1 AA profile.</td></tr>
+<tr><th>Total</th><th>67</th><th>35 looks, at most 32 not</th></tr>
+</table>
+
+<h2>2. Lever map</h2>
+<p>Each row is one thing a reference style changes, and who owns it in Brik today. "Seen" values come from the nine styles read (eight pages, plus Glassmorphism on the index).</p>
+<table>
+<tr><th>Lever</th><th>Seen on the reference site</th><th>Brik owner</th><th>Values today</th><th>Gap</th></tr>
+<tr><td>Palette</td><td>Every style ships its own hex list</td><td>Tokens (client brand)</td><td>Per client</td><td>None. Keep presets colour-free (<code>visual-style.ts:50</code>).</td></tr>
+<tr><td>Font family</td><td>Georgia, Helvetica, Space Grotesk, Nunito</td><td>Tokens (client brand)</td><td>Per client (<code>docs-site/content/docs/theming/client-themes/theme-overrides.mdx:37</code>)</td><td>None</td></tr>
+<tr><td>Heading weight</td><td>300 (Swiss), 700 (Neubrutalism), 900 (Exaggerated Minimalism)</td><td>Tokens, role weights</td><td>A client theme may rebind them (<code>tokens/figma-tokens.css:274-277</code>)</td><td>None</td></tr>
+<tr><td>Heading case and tracking</td><td>Uppercase at -0.05em (Exaggerated Minimalism); uppercase eyebrow at 0.1em (Swiss)</td><td>Nobody</td><td>No token. Search of <code>tokens/figma-tokens*.css</code>, <code>modes-*.css</code> and <code>layout-fluid.css</code> for letter-spacing, tracking, text-transform and text-case names came back empty; the same search shape finds 11 font-weight lines.</td><td>Gap, low priority</td></tr>
+<tr><td>Corners</td><td>0, 12 to 24px, pill</td><td>Expression Mode</td><td>sharp, round, pill</td><td>None</td></tr>
+<tr><td>Border width</td><td>1px hairline; 4px (Neubrutalism, Claymorphism)</td><td>Expression Mode</td><td>thin, thick</td><td>None</td></tr>
+<tr><td>Density</td><td>8rem hero padding (Exaggerated Minimalism)</td><td>Expression Mode</td><td>compact, comfortable, spacious</td><td>None</td></tr>
+<tr><td><strong>Shadow kind</strong></td><td>Seven pages state it: none on 3 (Swiss, Trust &amp; Authority, Exaggerated Minimalism), soft on 1 (Glassmorphism), hard offset with no blur on 1 (Neubrutalism), inset plus outer on 1 (Claymorphism), a four-step scale on 1 (Dimensional Layering)</td><td>Nobody</td><td>One kind, soft, in six depths (<code>tokens/figma-tokens.css:307-312</code>). Marked not overridable per brand (<code>theme-overrides.mdx:41</code>). The elevation mode axis was removed (<code>content-system/vocabularies/elevation-mode.ts:1-11</code>, #3058).</td><td><strong>Gap, new</strong></td></tr>
+<tr><td>Surface blur</td><td>Backdrop blur of 10 to 20px (Glassmorphism)</td><td>Nobody</td><td>No token (same empty search, for backdrop)</td><td>Gap, not proposed</td></tr>
+<tr><td><strong>Colour on sections</strong></td><td>Alternate bands (Swiss), navy hero (Trust &amp; Authority), colour blocks</td><td>Blueprint <code>surface</code> prop (portal #8925)</td><td>base, subtle, tint, inverse, brand (<code>P/src/lib/design/composition-plan.ts:60</code>)</td><td><strong>No Visual Style seeds it.</strong> <code>Colorful</code> and <code>Monochrome</code> set no colour-related key (<code>visual-style.ts:82-83</code>).</td></tr>
+<tr><td>Background decoration</td><td>Film grain, paper texture, blurred colour blobs, gradient mesh</td><td>Atmosphere</td><td>4 with an effect, plus <code>none</code></td><td>The restrained one (#3815)</td></tr>
+<tr><td>Motion</td><td>100 to 200ms transitions, hover lift, press</td><td>Animation tier</td><td>subtle, moderate, expressive</td><td>None</td></tr>
+<tr><td>Layout</td><td>Bento grid, magazine grid</td><td>Blueprints</td><td>A separate library</td><td>Not a theming question</td></tr>
+</table>
+
+<h2>3. The 35 looks, by family</h2>
+<p>"Read" marks a page read in full. Trust &amp; Authority sits outside the 35 (it is filed under Landing Page Styles) and is shown because it is a look.</p>
+<table>
+<tr><th>Family</th><th>Reference styles</th><th>Count</th><th>Nearest Brik Visual Style</th><th>What is lost today</th></tr>
+<tr><td>Swiss, restrained</td><td>Minimalism &amp; Swiss Style (read), Swiss Modernism 2.0, Flat Design, Exaggerated Minimalism (read). Also Trust &amp; Authority (read).</td><td>4</td><td>Minimal, Classic, Luxurious</td><td>No way to turn shadows off. No restrained atmosphere (#3815). No heading case.</td></tr>
+<tr><td>Editorial</td><td>Editorial Grid / Magazine (read)</td><td>1</td><td>Editorial</td><td>Little. Drop caps and pull quotes are content, so blueprint work.</td></tr>
+<tr><td>Cards and depth</td><td>Bento Box Grid, Bento Grids, Dimensional Layering (read), Soft UI Evolution</td><td>4</td><td>Modern</td><td>Bento is a blueprint (<code>features-bento-asymmetric</code>). The six shadow depths exist but a theme cannot pick how much depth a site uses.</td></tr>
+<tr><td>Colour-led</td><td>Vibrant &amp; Block-based, Memphis Design, Gen Z Chaos / Maximalism</td><td>3</td><td>Colorful, Bold, Playful</td><td>The style does not reach section colour.</td></tr>
+<tr><td>Gradient and glow</td><td>Aurora UI, Gradient Mesh / Aurora Evolved</td><td>2</td><td>Bold, Dark</td><td>Nothing. <code>cinematic-dramatic</code> covers it.</td></tr>
+<tr><td>Dark</td><td>Dark Mode (OLED)</td><td>1</td><td>Dark</td><td>Nothing. Theme Mode covers it.</td></tr>
+<tr><td>Organic, textured</td><td>Organic Biophilic, Biomimetic / Organic 2.0, Nature Distilled (read), Vintage Analog / Retro Film, Anti-Polish / Raw Aesthetic, Skeuomorphism</td><td>6</td><td>Textural</td><td>Grain is covered by <code>organic-textured</code>. Illustration is portal #8930.</td></tr>
+<tr><td>Brutalist</td><td>Brutalism, Neubrutalism (read)</td><td>2</td><td>Brutalist</td><td>The hard offset shadow, which is the look's signature.</td></tr>
+<tr><td>Soft 3D</td><td>Neumorphism, Claymorphism (read)</td><td>2</td><td>None</td><td>Inset shadows. The Claymorphism page lists medical, finance and professional services under "avoid for".</td></tr>
+<tr><td>Glass</td><td>Glassmorphism (read on the index), Liquid Glass</td><td>2</td><td>None</td><td>Blur. The Glassmorphism entry lists "critical accessibility" under "avoid for".</td></tr>
+<tr><td>Retro, game, sci-fi</td><td>Retro-Futurism, Y2K Aesthetic, Vaporwave, Pixel Art, 3D &amp; Hyperrealism, Cyberpunk UI, 3D Product Preview, Chromatic Aberration / RGB Split</td><td>8</td><td>None</td><td>Not assessed further.</td></tr>
+<tr><th>Total</th><th></th><th>35</th><th></th><th></th></tr>
+</table>
+
+<h2>4. Proposed work</h2>
+<p>These are proposals. Rows 1 to 3 change what a client site looks like, so each waits for the operator's own words. No effort is quoted: none has been sized against <code>estimation.md</code>.</p>
+<table>
+<tr><th>#</th><th>Proposal</th><th>Why, from the reference site</th><th>Lands on</th><th>Open call</th></tr>
+<tr><td>1</td><td><strong>Make shadow kind a theme setting.</strong> Three values to start: none (a hairline rule does the separating), soft (today), hard (offset, no blur).</td><td>It is the lever that differs most across the pages read: 4 kinds on 7 pages. Brik has 1.</td><td>New. Figma first, because a shadow is five Figma variables per depth (x, y, blur, spread, colour; #3058) and names come only from Figma. Then a key on <code>VisualStylePreset</code>.</td><td>It reverses <code>theme-overrides.mdx:41</code> ("not expected to vary per brand"). It does not bring back the removed depth modes: this is which kind, not how much.</td></tr>
+<tr><td>2</td><td><strong>Let a Visual Style seed section colour.</strong> Colorful leans on <code>brand</code> and <code>tint</code>; Monochrome stays on <code>base</code>, <code>subtle</code> and <code>inverse</code>.</td><td>Colour blocking and band rhythm define the colour-led and Swiss families.</td><td>Extends portal #8925 (the axis exists). Adds one key to <code>VisualStylePreset</code>.</td><td>Which surfaces each of the 13 styles leans on.</td></tr>
+<tr><td>3</td><td><strong>Build the restrained atmosphere from the Swiss recipe.</strong> 1px section rules, a 2px top rule on cards, one warm-neutral alternate band, no grain, no glow, colour-only hovers at 200ms.</td><td>Minimalism &amp; Swiss Style and Trust &amp; Authority both list legal, corporate and fintech as common industries.</td><td>brik-bds #3815, already filed. This is design input for it, not a new ticket.</td><td>The name.</td></tr>
+<tr><td>4</td><td><strong>Add an "avoid for" list beside "natural fit".</strong> On atmospheres and on Visual Styles.</td><td>All nine styles read carry a best-for and an avoid-for list; the eight full pages also list common industries.</td><td>Extends <code>naturalFit</code> (<code>content-system/atmospheres/index.ts:91</code>). Visual Styles carry no fit list at all. Feeds <code>P/src/lib/design/atmosphere-suggestion.ts</code>.</td><td>None. Internal.</td></tr>
+<tr><td>5</td><td><strong>Heading case and tracking tokens.</strong></td><td>Exaggerated Minimalism and Swiss both depend on it.</td><td>Figma first. Sits beside portal #8926 (accented heading word).</td><td>Later. No client need shown.</td></tr>
+</table>
+
+<h2>5. What not to take from it</h2>
+<table>
+<tr><th>Item</th><th>Call</th><th>Reason</th></tr>
+<tr><td>More atmospheres beyond #3815</td><td>No</td><td>Of the 35 looks, the background-decoration differences are grain, paper, blobs and mesh, and the four live atmospheres cover those. The uncovered differences sit in other levers (§ 2).</td></tr>
+<tr><td>Their palettes and fonts per style</td><td>No</td><td>A Brik preset never sets a colour, font or logo (<code>visual-style.ts:50</code>). That rule is why one preset works for every client.</td></tr>
+<tr><td>Their CSS or agent prompts</td><td>No</td><td>They restyle with raw values. Brik themes through tokens.</td></tr>
+<tr><td>Glass and soft-3D</td><td>Not now</td><td>Each needs a new token family, and each page's own "avoid for" list names accessibility or professional services. Client sites are held to WCAG 2.1 AA.</td></tr>
+<tr><td>Retro, game and sci-fi family</td><td>Not now</td><td>AGENT DECIDED (revisable): not assessed further — evidence: none of the 8 pages was read, and no Visual Style maps to them — revert: read the 8 pages when a client asks for one.</td></tr>
+<tr><td>A new Visual Style name</td><td>No</td><td>Every family in § 3 that fits has a nearest style already.</td></tr>
+</table>
+
+<h2>6. Not verified</h2>
+<ul>
+<li>58 of the 67 style pages were not read. Their rows in § 1 and § 3 rest on the index's one-line description.</li>
+<li>Whether the portal's page composer reads the Visual Style when it alternates section surfaces. The BDS side is verified: the preset has no surface key.</li>
+<li>Whether a hard or absent shadow holds up across BDS components. No component was rendered with one.</li>
+<li>Nothing here was drawn or prototyped. Rows 1 to 3 each need a design pass before a build ticket.</li>
+<li>"UI UX Pro Max" was not read. Only the reference site's footer credit was.</li>
+</ul>
+
+</body>
+</html>
