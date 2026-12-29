@@ -44,6 +44,7 @@
  * a11y: h2 + aria-labelledby; body headings follow it without skipping a level.
  */
 import type { BlueprintProps, KnownBlueprintKey } from './types';
+import HeadingAccent from './_HeadingAccent.astro';
 import { resolveSectionTitles } from './types';
 import { parseEntryBody } from './entry-body';
 
@@ -76,7 +77,7 @@ const blocks = parseEntryBody(section.body ?? '');
         {titles.subtitle && (
           <p class="bp-collection-entry__subtitle">{titles.subtitle}</p>
         )}
-        <h2 id={titleId} class="bp-collection-entry__title">{titles.title}</h2>
+        <h2 id={titleId} class="bp-collection-entry__title"><HeadingAccent text={titles.title ?? ''} /></h2>
       </header>
 
       <div class="bp-collection-entry__content">

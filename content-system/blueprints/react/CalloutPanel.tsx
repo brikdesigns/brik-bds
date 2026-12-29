@@ -40,6 +40,7 @@ import { Button, Card, Stack } from '../../../components';
 import { bdsClass } from '../../../components/utils';
 import type { BlueprintCta, BlueprintProps } from '../astro/types';
 import { isActionCta, resolveSectionTitles } from '../astro/types';
+import { HeadingAccent } from './HeadingAccent';
 import '../section-shell.css';
 import './CalloutPanel.css';
 
@@ -105,7 +106,7 @@ function CalloutPanelShell({
               <p className="bds-callout-panel__subtitle">{subtitle}</p>
             )}
             <h2 id={titleId} className="bds-callout-panel__title">
-              {title}
+              <HeadingAccent text={title} />
             </h2>
             {description && (
               <p className="bds-callout-panel__description">{description}</p>

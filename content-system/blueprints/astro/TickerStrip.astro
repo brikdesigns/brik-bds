@@ -37,6 +37,7 @@
  */
 import type { BlueprintProps, KnownBlueprintKey } from './types';
 import { resolveSectionTitles } from './types';
+import { plainText } from './heading-accent';
 import Marquee from './_Marquee.astro';
 
 interface Props extends BlueprintProps {
@@ -50,7 +51,7 @@ const titles = resolveSectionTitles(section);
 
 <section
   class="bp-ticker-strip"
-  aria-label={titles.title ?? 'Highlights'}
+  aria-label={titles.title != null ? plainText(titles.title) : 'Highlights'}
   data-blueprint-key={blueprintKey}
   data-surface={section.surface}
 >

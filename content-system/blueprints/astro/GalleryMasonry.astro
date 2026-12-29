@@ -29,6 +29,7 @@
  * a11y: h2 + aria-labelledby; the photos are an unordered list of figures.
  */
 import type { BlueprintProps, KnownBlueprintKey } from './types';
+import HeadingAccent from './_HeadingAccent.astro';
 import { resolveSectionTitles, visibleGalleryItems } from './types';
 
 // Shared section shell (ADR-021) — global, unscoped; Astro dedupes it.
@@ -57,7 +58,7 @@ const items = visibleGalleryItems(section.items.filter((item) => item.imageUrl))
         {titles.subtitle && (
           <p class="bp-gallery-masonry__subtitle">{titles.subtitle}</p>
         )}
-        <h2 id={titleId} class="bp-gallery-masonry__title">{titles.title ?? 'Gallery'}</h2>
+        <h2 id={titleId} class="bp-gallery-masonry__title"><HeadingAccent text={titles.title ?? 'Gallery'} /></h2>
         {section.body && (
           <p class="bp-gallery-masonry__description">{section.body}</p>
         )}

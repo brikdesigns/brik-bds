@@ -51,6 +51,7 @@
  *   item desc   : --bds-font-family-body     + --bds-body-md
  */
 import type { BlueprintColumns, BlueprintProps, CardGridLayout } from './types';
+import HeadingAccent from './_HeadingAccent.astro';
 import { resolveSectionTitles } from './types';
 import Media from './_Media.astro';
 
@@ -115,7 +116,7 @@ const categoryLabels: Record<NonNullable<typeof section.items[number]['category'
       {subtitle && (
         <p class="bds-card-grid__subtitle">{subtitle}</p>
       )}
-      <h2 id={titleId} class="bds-card-grid__title">{title}</h2>
+      <h2 id={titleId} class="bds-card-grid__title"><HeadingAccent text={title} /></h2>
       {description && (
         <p class="bds-card-grid__description">{description}</p>
       )}

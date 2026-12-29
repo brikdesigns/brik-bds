@@ -6,6 +6,7 @@ import defaultLayout from './__generated__/Cta--default.html?raw';
 import splitLayout from './__generated__/Cta--split.html?raw';
 import surfaceBase from './__generated__/Cta--default-surface-base.html?raw';
 import surfaceBrand from './__generated__/Cta--default-surface-brand.html?raw';
+import accent from './__generated__/Cta--default-accent.html?raw';
 
 /**
  * `Cta.astro` on the canonical rail (ADR-037), pre-rendered by
@@ -43,3 +44,6 @@ export const Surfaces: Story = {
     </>
   ),
 };
+
+/** @summary Heading accent — a `*word*` in the title renders as `<em>`. */
+export const HeadingAccent: Story = { render: () => <AstroFrame html={accent} /> };

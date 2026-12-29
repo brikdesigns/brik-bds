@@ -40,6 +40,7 @@
  * card), so there is a single tab stop and no duplicate link text.
  */
 import type { BlueprintProps, KnownBlueprintKey } from './types';
+import HeadingAccent from './_HeadingAccent.astro';
 import { resolveSectionTitles } from './types';
 import Media from './_Media.astro';
 
@@ -79,7 +80,7 @@ const categoryLabels: Record<NonNullable<typeof section.items[number]['category'
       {titles.subtitle && (
         <p class="bp-collection-index__subtitle">{titles.subtitle}</p>
       )}
-      <h2 id={titleId} class="bp-collection-index__title">{titles.title}</h2>
+      <h2 id={titleId} class="bp-collection-index__title"><HeadingAccent text={titles.title ?? ''} /></h2>
       {section.body && (
         <p class="bp-collection-index__description">{section.body}</p>
       )}

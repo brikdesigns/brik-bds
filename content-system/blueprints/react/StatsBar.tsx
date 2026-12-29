@@ -36,6 +36,7 @@
 import { bdsClass } from '../../../components/utils';
 import type { BlueprintProps } from '../astro/types';
 import { resolveSectionTitles } from '../astro/types';
+import { HeadingAccent } from './HeadingAccent';
 import { BlockContentMotion } from './BlockContentMotion';
 import '../section-shell.css';
 import './StatsBar.css';
@@ -66,7 +67,7 @@ export function StatsBar({ section }: Props) {
       <div className="bds-blueprint-section__container">
         {hasHeading && (
           <h2 id={titleId} className="bds-visually-hidden">
-            {titles.title}
+            <HeadingAccent text={titles.title ?? ''} />
           </h2>
         )}
 

@@ -65,6 +65,7 @@ import type {
   KnownBlueprintKey,
 } from '../astro/types';
 import { resolveSectionTitles } from '../astro/types';
+import { HeadingAccent } from './HeadingAccent';
 import { BlockContentMotion } from './BlockContentMotion';
 import '../section-shell.css';
 import './Features.css';
@@ -213,7 +214,7 @@ function FeaturesShell({
             {subtitle && <p className="bds-features__subtitle">{subtitle}</p>}
             {title && (
               <h2 id={titleId} className="bds-features__title">
-                {title}
+                <HeadingAccent text={title} />
               </h2>
             )}
             {body && <p className="bds-features__lead">{body}</p>}

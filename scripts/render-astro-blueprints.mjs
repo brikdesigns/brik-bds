@@ -134,6 +134,9 @@ const AXIS_VARIANTS = [
     slug: `Cta--default-surface-${surface}`,
     sectionPatch: { surface },
   })),
+  // Heading accent (brik-client-portal#8926): a `*word*` in the title renders as `<em>`.
+  { name: 'CardGrid', layout: 'card-grid', slug: 'CardGrid--card-grid-accent', sectionPatch: { title: 'Featured *services*' } },
+  { name: 'Cta', layout: 'default', slug: 'Cta--default-accent', sectionPatch: { title: 'Ready to *begin*?' } },
 ];
 
 /**

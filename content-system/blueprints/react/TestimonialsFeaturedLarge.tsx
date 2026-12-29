@@ -38,6 +38,7 @@ import { bdsClass } from '../../../components/utils';
 import { Testimonial } from '../../../components/ui/Testimonial';
 import type { BlueprintProps } from '../astro/types';
 import { resolveSectionTitles } from '../astro/types';
+import { HeadingAccent } from './HeadingAccent';
 import { BlockMedia } from './BlockMedia';
 import '../section-shell.css';
 
@@ -66,7 +67,7 @@ export function TestimonialsFeaturedLarge({ section }: Props) {
     >
       <div className="bds-blueprint-section__container">
         <h2 id={titleId} className="bds-visually-hidden">
-          {titles.title ?? 'Featured testimonial'}
+          <HeadingAccent text={titles.title ?? 'Featured testimonial'} />
         </h2>
 
         {featured && featured.videoUrl && (

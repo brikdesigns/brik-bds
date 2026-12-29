@@ -32,6 +32,7 @@
  * (16px label) — DO NOT downgrade to `sm` on this surface.
  */
 import type { BlueprintProps } from './types';
+import HeadingAccent from './_HeadingAccent.astro';
 import { resolveSectionTitles } from './types';
 
 export interface Props extends BlueprintProps {}
@@ -67,7 +68,7 @@ const ctaUrl = cta && 'url' in cta ? cta.url : undefined;
     {(subtitle || title || description) && (
       <header class="bds-callout-panel__header">
         {subtitle && <p class="bds-callout-panel__subtitle">{subtitle}</p>}
-        <h2 id={titleId} class="bds-callout-panel__title">{title}</h2>
+        <h2 id={titleId} class="bds-callout-panel__title"><HeadingAccent text={title} /></h2>
         {description && (
           <p class="bds-callout-panel__description">{description}</p>
         )}

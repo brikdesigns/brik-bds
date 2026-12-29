@@ -10,6 +10,7 @@ import surfaceSubtle from './__generated__/CardGrid--card-grid-surface-subtle.ht
 import surfaceTint from './__generated__/CardGrid--card-grid-surface-tint.html?raw';
 import surfaceInverse from './__generated__/CardGrid--card-grid-surface-inverse.html?raw';
 import surfaceBrand from './__generated__/CardGrid--card-grid-surface-brand.html?raw';
+import accent from './__generated__/CardGrid--card-grid-accent.html?raw';
 
 /**
  * `CardGrid.astro` on the canonical rail (ADR-037), pre-rendered by
@@ -33,6 +34,9 @@ export const Default: Story = { render: () => <AstroFrame html={cardGrid} /> };
 
 /** @summary Two-column-list — dense text catalog, no imagery. */
 export const TwoColumnList: Story = { render: () => <AstroFrame html={twoColumnList} /> };
+
+/** @summary Heading accent — a `*word*` in the title renders as `<em>`. */
+export const HeadingAccent: Story = { render: () => <AstroFrame html={accent} /> };
 
 /**
  * Cards keep their own fill and dark text on `inverse` and `brand`; only the band and
