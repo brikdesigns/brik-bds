@@ -15,15 +15,7 @@ Pick [Ticker Strip](/docs/theming/blueprints/ticker-strip) for scrolling text, n
 
 The block reads these fields. It needs no client facts. The headline is an `h2` and is optional: with no title the section is labelled "Trusted by" instead.
 
-| Field | Renders as | Required |
-|---|---|---|
-| `section.title` | `h2` heading above the strip | no |
-| `section.description` | description under the heading (React only) | no |
-| `section.items[].imageUrl` | the logo | yes |
-| `section.items[].imageAlt` | the logo's alt text; falls back to `title` | no |
-| `section.items[].title` | alt text when `imageAlt` is empty | yes |
-| `section.items[].href` | links the logo | no |
-| `section.items[].external` | opens the link in a new tab (React only) | no |
+<BlueprintFields blueprint="logo_wall" />
 
 The consumer supplies each logo already reduced to one colour, as an SVG or PNG. The block does not recolour it.
 

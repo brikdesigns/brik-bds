@@ -13,19 +13,9 @@ Pick [Collection Entry](/docs/theming/blueprints/collection-entry) for the page 
 
 ## Content
 
-The block reads these fields. It needs no client facts. The headline is an `h2`.
+The block reads these fields. It needs no client facts.
 
-| Field | Renders as | Required |
-|---|---|---|
-| `section.subtitle` | eyebrow above the headline | no |
-| `section.title` | `h2` headline | yes |
-| `section.body` | lead paragraph under the headline | no |
-| `section.items[].title` | entry title, an `h3`; a link when `href` is set | yes |
-| `section.items[].description` | the excerpt | no |
-| `section.items[].href` | the entry URL | no |
-| `section.items[].imageUrl` | card image at a 3:2 ratio | no |
-| `section.items[].imageAlt` | the image's `alt`; empty, so decorative, when omitted | no |
-| `section.items[].category` | service-line label above the title | no |
+<BlueprintFields blueprint="collection_index" />
 
 The category is one of `brand`, `marketing`, `information`, `product`, `back-office` or `service`; `service` shows as "Back Office". The block shows no date, because the item shape carries none and the block never invents one.
 

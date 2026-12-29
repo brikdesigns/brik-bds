@@ -15,11 +15,7 @@ Pick [Logo Wall](/docs/theming/blueprints/logo-wall) for logos. The Ticker Strip
 
 The block reads these fields. It needs no client facts.
 
-| Field | Renders as | Required |
-|---|---|---|
-| `section.title` | the strip's accessible label; defaults to "Highlights" | no |
-| `section.items[].title` | one scrolling item | yes |
-| `section.items[].href` | links the item | no |
+<BlueprintFields blueprint="ticker_strip" />
 
 Nothing else is read. The title is never shown, only announced. The strip scrolls through the Marquee primitive with an edge fade and pauses on hover. A second copy of the items sits on the track and is hidden from assistive technology, so each item is announced once.
 

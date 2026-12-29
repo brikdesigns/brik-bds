@@ -15,15 +15,7 @@ Pick [Team Cards Centered](/docs/theming/blueprints/centered-profile-grid) for a
 
 The block reads these fields. It needs no client facts. The headline is an `h2`, and defaults to "Speakers" when `section.title` is empty.
 
-| Field | Renders as | Required |
-|---|---|---|
-| `section.subtitle` | eyebrow above the headline | no |
-| `section.title` | `h2` headline | yes |
-| `section.body` | lead paragraph under the headline | no |
-| `section.items[].title` | the speaker's name, an `h3` | yes |
-| `section.items[].description` | one muted role-and-affiliation line | no |
-| `section.items[].imageUrl` | round headshot | no |
-| `section.items[].href` | links the name to a profile | no |
+<BlueprintFields blueprint="speaker_card_grid" />
 
 The headshot renders only when `imageUrl` is supplied; there is no generated or third-party fallback avatar. Its `alt` is empty, because the name beside it is the accessible name, so `imageAlt` is not read. A speaker with no headshot renders as text.
 

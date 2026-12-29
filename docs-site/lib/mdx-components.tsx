@@ -38,6 +38,7 @@ import {
 import { AtmospherePreview } from '@/components/mdx/theming/atmosphere-preview';
 import { NavigationIASpec } from '@/components/mdx/theming/navigation-ia-spec';
 import { BlueprintBridge } from '@/components/mdx/theming/blueprint-bridges';
+import { BlueprintFields } from '@/components/mdx/theming/blueprint-fields';
 import { BlueprintLibrary } from '@/components/mdx/theming/blueprint-library';
 import * as BDS from '@brikdesigns/bds';
 
@@ -89,6 +90,7 @@ export function getMDXComponents(extra?: MDXComponents): MDXComponents {
     AtmospherePreview,
     NavigationIASpec,
     BlueprintBridge,
+    BlueprintFields,
     BlueprintLibrary,
     // The BDS namespace export includes hooks (useTheme) alongside components.
     // MDX's component-map type rejects that mix; cast since MDX only ever calls

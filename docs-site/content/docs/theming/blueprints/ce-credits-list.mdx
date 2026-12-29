@@ -15,15 +15,7 @@ Pick [Speaker Card Grid](/docs/theming/blueprints/speaker-card-grid) for the peo
 
 The block reads these fields. It needs no client facts. The headline is an `h2`, and defaults to "Continuing education credits" when `section.title` is empty.
 
-| Field | Renders as | Required |
-|---|---|---|
-| `section.subtitle` | eyebrow above the headline | no |
-| `section.title` | `h2` headline | yes |
-| `section.body` | lead paragraph under the headline | no |
-| `section.items[].title` | the session name, an `h3` | yes |
-| `section.items[].href` | links the session name | no |
-| `section.items[].description` | muted detail line under the name | no |
-| `section.items[].stat` | the credit amount, such as `1.5 CE`, on the trailing edge | no |
+<BlueprintFields blueprint="ce_credits_list" />
 
 The credit is authored text. The block never computes or totals it. A row with no `stat` omits the credit and keeps its divider. On a narrow screen the credit wraps beneath the text.
 

@@ -330,9 +330,94 @@ async function main() {
     sectionFor,
   });
 
+  await assertFieldContracts(server, {
+    theme: baseTheme,
+    clientFacts: baseClientFacts,
+    placeholderImage,
+    sectionFor,
+  });
+
   await server.close();
   assertStylesheetCoverage();
   return emitted;
+}
+
+/**
+ * Field-contract gate (brik-bds#3810). Every blueprint page renders its
+ * `Content` table from `BLUEPRINT_FIELD_CONTRACTS`, so a declared field the
+ * block no longer reads would put a wrong field in front of the agent that
+ * builds a site section from the page.
+ *
+ * Renders every canonical fixture through `BlueprintDispatcher` with its
+ * `section` and `clientFacts` wrapped in a read-recording Proxy, unions the
+ * reads per blueprint key, and fails on any declared Astro-rail field no
+ * fixture of that key read. A slot field is checked against the block's
+ * source instead, since a slot is never in `section`. React-only fields are
+ * traced in `content-system/blueprints/field-contracts.test.ts`.
+ */
+async function assertFieldContracts(server, { theme, clientFacts, placeholderImage, sectionFor }) {
+  const { BLUEPRINT_FIELD_CONTRACTS, traceFieldReads, unreadDeclaredFields } = await server.ssrLoadModule(
+    join(root, 'content-system/blueprints/field-contracts.ts'),
+  );
+  const { TRACE_ONLY_SECTIONS } = await server.ssrLoadModule(join(astroDir, '__fixtures__/sections.ts'));
+  const mod = await server.ssrLoadModule(join(astroDir, 'BlueprintDispatcher.astro'));
+
+  const runs = [
+    ...BLOCKS.flatMap(({ name, layouts }) => layouts.map((l) => ({ name, section: sectionFor(name, l) }))),
+    ...AXIS_VARIANTS.map(({ name, layout, fixture = layout, sectionPatch }) => ({
+      name,
+      section: { ...sectionFor(name, fixture), ...sectionPatch },
+    })),
+    ...TRACE_ONLY_SECTIONS.map(({ block, section }) => ({ name: block, section })),
+  ];
+
+  const traced = new Map();
+  const blockOf = new Map();
+  for (const { name, section } of runs) {
+    const key = section.visualNotes?.blueprintKey;
+    if (!key) continue;
+    if (!traced.has(key)) traced.set(key, new Set());
+    blockOf.set(key, name);
+    const seen = traced.get(key);
+    const container = await experimental_AstroContainer.create();
+    await container.renderToString(mod.default, {
+      props: {
+        sections: [traceFieldReads(section, 'section', seen)],
+        clientFacts: traceFieldReads(
+          { ...clientFacts, heroImageUrl: placeholderImage(960, 1200, '#eaf1fb', '#1f3d70', 'trace') },
+          'clientFacts',
+          seen,
+        ),
+        theme,
+      },
+    });
+  }
+
+  const failures = [];
+  for (const [key, fields] of Object.entries(BLUEPRINT_FIELD_CONTRACTS)) {
+    const seen = traced.get(key);
+    if (!seen) {
+      failures.push(`${key}: no canonical fixture dispatches this key, so its fields cannot be traced`);
+      continue;
+    }
+    for (const path of unreadDeclaredFields(fields, seen, 'astro')) {
+      failures.push(`${key}: declares \`${path}\`, which no ${blockOf.get(key)} fixture read`);
+    }
+    const source = readFileSync(join(astroDir, `${blockOf.get(key)}.astro`), 'utf8');
+    for (const { path } of fields.filter((f) => f.source === 'slot')) {
+      if (!source.includes(`Astro.slots.has('${path}')`) && !source.includes(`<slot name="${path}"`)) {
+        failures.push(`${key}: declares the slot \`${path}\`, which ${blockOf.get(key)}.astro does not read`);
+      }
+    }
+  }
+
+  if (failures.length > 0) {
+    console.error('✗ A blueprint field contract declares a field its block does not read:');
+    for (const f of failures) console.error(`    ${f}`);
+    console.error('\n  Fix content-system/blueprints/field-contracts.ts, or enrich the fixture in');
+    console.error('  content-system/blueprints/astro/__fixtures__/sections.ts when the read sits behind a guard.');
+    process.exit(1);
+  }
 }
 
 /**

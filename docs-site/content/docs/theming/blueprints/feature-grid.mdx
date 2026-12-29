@@ -13,19 +13,9 @@ Pick [Alternating Content Splits](/docs/theming/blueprints/features-alternating-
 
 ## Content
 
-The block reads these fields. It needs no client facts. The headline is an `h2` and each card title is an `h3`.
+The block reads these fields. It needs no client facts.
 
-| Field | Renders as | Required |
-|---|---|---|
-| `section.subtitle` | uppercase eyebrow above the headline | no |
-| `section.title` | `h2` headline | yes |
-| `section.body` | one-line lead under the headline | no |
-| `section.items[].title` | card title, an `h3` | yes |
-| `section.items[].description` | one-sentence card body | no |
-| `section.items[].href` | target of the whole card; `#` when omitted | no |
-| `section.items[].imageUrl` | image at the top of the card | no |
-| `section.items[].imageAlt` | the image's `alt`; empty, so decorative, when omitted | no |
-| `section.items[].serviceLine` | service line that re-binds the card's brand colour | no |
+<BlueprintFields blueprint="feature_grid" />
 
 Three cards fit the layout best; two to four work. The whole card is one link, so a reader tabbing through the grid stops once per card.
 

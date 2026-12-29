@@ -17,16 +17,7 @@ The section sits on a soft, audience-tinted background. The consumer site declar
 
 The Split Hero With Price Card reads these fields. The headline is the page's only `h1`.
 
-| Field | Renders as | Required |
-|---|---|---|
-| `section.title` | `h1` headline | yes |
-| `section.subtitle` | eyebrow above the headline | no |
-| `section.body` | lead paragraph, one to three lines | no |
-| `section.cta` | one inverse button | no |
-| `section.breadcrumb` | the trail above the eyebrow, last crumb marked current | no |
-| `section.serviceLine` | the service-line slug that tints the hero | no |
-| `section.iconUrl` | an eyebrow icon | no |
-| `section.priceCard` | the right-hand card: image, price label, price and its own button | yes |
+<BlueprintFields blueprint="hero_split_image_card_overlay" />
 
 A missing `priceCard` renders a labelled stub with `data-content-needed`, which CI greps for in a client build.
 

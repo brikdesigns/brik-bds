@@ -930,6 +930,30 @@ const SECTIONS: Record<string, Section> = {
   'TierCards:tiers-4': tierCards4,
 };
 
+/**
+ * Trace-only sections (brik-bds#3810). Never rendered to a story: the
+ * field-contract gate in `render-astro-blueprints.mjs` traces them beside the
+ * fixtures above, so a field the block reads only behind a guard is still
+ * exercised. Each changes one thing from a story fixture.
+ */
+export const TRACE_ONLY_SECTIONS: readonly { block: string; section: Section }[] = [
+  // `feature_grid` reads `imageAlt` only on a card that has an image.
+  {
+    block: 'Features',
+    section: {
+      ...features,
+      items: features.items.map((item) => ({
+        ...item,
+        imageUrl: placeholderImage(640, 427, '#eaf1fb', '#1f3d70', 'Card'),
+        imageAlt: 'A card illustration',
+      })),
+    },
+  },
+  // LogoWall and GalleryMasonry read `title` for the alt only when `imageAlt` is empty.
+  { block: 'LogoWall', section: { ...logoWallStatic, items: logoWallStatic.items.map((item) => ({ ...item, imageAlt: undefined })) } },
+  { block: 'GalleryMasonry', section: { ...galleryMasonry, items: galleryMasonry.items.map((item) => ({ ...item, imageAlt: undefined })) } },
+];
+
 /** Resolves the fixture for a block, optionally narrowed to one layout. */
 export function sectionFor(block: string, layout: string | null): Section {
   const key = layout ? `${block}:${layout}` : block;

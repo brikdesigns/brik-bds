@@ -17,11 +17,7 @@ Pick [Split CTA With Contact](/docs/theming/blueprints/cta-split-contact) when t
 
 The Centered CTA reads these fields. The headline is an `h2`, so the hero keeps the page's only `h1`. It needs no client facts.
 
-| Field | Renders as | Required |
-|---|---|---|
-| `section.title` | `h2` headline | yes |
-| `section.body` | supporting paragraph | no |
-| `section.cta` | one large primary button | no |
+<BlueprintFields blueprint="cta_centered" />
 
 <Callout type="warn">
   The library entry's `layout_spec` describes an uppercase eyebrow label, a radial accent glow behind the content, and a second ghost button beside the primary. Neither rail renders the eyebrow or the glow from the dispatched section. Both rails render a secondary button only when `<Cta>` is composed with `secondaryCta`; the dispatched path passes the primary only.
