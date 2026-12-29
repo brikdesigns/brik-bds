@@ -109,9 +109,9 @@ export interface PageHeaderProps extends HTMLAttributes<HTMLDivElement> {
    * `DataSection`'s `headerControl`.
    */
   headerControl?: ReactNode;
-  /** Optional `TabBar` (or equivalent) rendered at the bottom of the header — status on lists, topics on records. */
+  /** Optional `TabBar` (or equivalent) rendered at the bottom of the header — status on lists, sections on records (record categories go in the side rail). */
   tabs?: ReactNode;
-  /** Key/value pairs rendered below the title row (e.g. Owner, Status, Updated). */
+  /** Key/value pairs rendered below the title row (e.g. Owner, Status, Updated). At most five; a sixth goes in the body's first `DataSection`. */
   metadata?: MetadataItem[];
   /**
    * Title scale. Default: 'lg'.

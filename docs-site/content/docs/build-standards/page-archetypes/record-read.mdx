@@ -11,7 +11,7 @@ Reach for it when the page is about one record and the reader is reading. If the
 
 ## Composition
 
-`PageHeader` names the record, then the body is a flat stack of `DataSection` siblings, each holding one `FieldGrid` of `Field` pairs.
+`PageHeader` names the record (its `metadata` holds at most five items, see [PageHeader](/docs/components/page-header#with-metadata)), then the body is a flat stack of `DataSection` siblings, each holding one `FieldGrid` of `Field` pairs.
 
 ```tsx
 <Page padding="md" gap="xl">
