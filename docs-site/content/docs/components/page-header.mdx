@@ -31,7 +31,7 @@ PageHeader has six optional regions plus a required title. From top to bottom:
 3. **`subtitle`** — supporting paragraph under the title
 4. **`actions`** — right-aligned action buttons (typically a [Button](/docs/components/button) or [ButtonGroup](/docs/components/button-group))
    - **`headerControl`** — one control that changes what the whole page shows (a dashboard time range), before the buttons. Not a button, so it does not count toward the 3-button max.
-5. **`metadata`** — built-in key/value grid (Owner, Status, Updated)
+5. **`metadata`** — built-in key/value grid (Owner, Status, Updated), at most five items
 6. **`tabs`** — [TabBar](/docs/components/tab-bar) for in-page section nav
 
 ## Variants
@@ -81,7 +81,7 @@ PageHeader has six optional regions plus a required title. From top to bottom:
 
 ### With metadata
 
-`metadata` is a built-in key/value grid for page-level facts.
+`metadata` is a built-in key/value grid for page-level facts. It holds at most five items; a sixth goes in the body's first [DataSection](/docs/components/data-section).
 
 ```tsx
 <PageHeader
@@ -212,6 +212,7 @@ The canonical layout — breadcrumb + identity mark + title + actions + metadata
 
 - **Don't use PageHeader inside a Sheet.** Use [Sheet](/docs/components/sheet)'s built-in header instead — different shape, different semantics.
 - **Don't use PageHeader without a `title`.** It's required and serves as the page H1; without it, the page outline breaks.
+- **Don't put more than five items in `metadata`.** Past five the row is too dense to read; move the sixth into the body's first [DataSection](/docs/components/data-section).
 - **Don't put complex JSX in `metadata` values.** Metadata is for short pinned facts. For richer per-section content, use [DataSection](/docs/components/data-section).
 
 ## Accessibility
