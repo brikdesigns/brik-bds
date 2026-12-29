@@ -44,6 +44,7 @@ export function CenteredProfileGrid({ section, blueprintKey, columns = 4 }: Prop
       className={bdsClass('bds-blueprint-section', 'bds-profile-grid', `bds-profile-grid--cols-${columns}`)}
       aria-labelledby={titleId}
       data-blueprint-key={blueprintKey}
+      data-surface={section.surface}
     >
       <div className="bds-blueprint-section__container">
         <header className="bds-profile-grid__header">

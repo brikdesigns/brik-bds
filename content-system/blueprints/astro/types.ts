@@ -402,6 +402,52 @@ export type BlueprintScrollMotion = 'none' | 'parallax' | 'zoom' | 'mask-reveal'
 export type BlueprintContentMotion = 'none' | 'marquee' | 'count-up' | 'animated-svg';
 
 /**
+ * Surface axis — the band a section sits on (brik-client-portal#8925).
+ *
+ * A curated closed union an agent picks per section so a page can alternate
+ * bands without a hand-written background. The block stamps `data-surface` on
+ * its root element; `../section-shell.css` resolves it to a background and the
+ * section-level text colour. Omitted → no attribute, so the block renders
+ * exactly as it did before the axis existed.
+ *
+ *   `base`    — the page surface (`--bds-page-primary`).
+ *   `subtle`  — a quiet step off the page (`--bds-page-secondary`).
+ *   `tint`    — the brand's secondary surface (`--bds-surface-brand-secondary`).
+ *   `inverse` — a dark band (`--bds-surface-inverse`); heading, eyebrow and intro
+ *               text flip to `--bds-text-inverse`.
+ *   `brand`   — the brand fill (`--bds-surface-brand-primary`); heading, eyebrow
+ *               and intro text are white (`--bds-text-on-color-dark`) at every
+ *               weight and size, and a primary button turns white with
+ *               brand-colour text.
+ *
+ * **Cards keep their own fill.** On `inverse` and `brand` only the band and the
+ * section-level text flip. A card painted inside the band keeps its fill and its
+ * own dark-on-light text.
+ *
+ * **Named brand palettes.** BDS stores no client colour. `brand` and `tint` read
+ * only the brand tokens, so a page can offer more than one brand colour by
+ * re-pointing those tokens under a page-level scope — the site owns the scope
+ * and its values, BDS owns the contract:
+ *
+ *   [data-brand-palette="harbor"] {
+ *     --bds-surface-brand-primary: <the palette's fill>;
+ *     --bds-background-brand-primary: <the same fill>;
+ *     --bds-text-brand-primary: <the palette's accent text>;
+ *     --bds-border-brand-primary: <the same fill>;
+ *     --bds-surface-brand-secondary: <the palette's tint>;
+ *   }
+ *
+ * Put the attribute on the page wrapper to re-colour every `brand` / `tint`
+ * band under it, or on one section's wrapper for a single band. Point each
+ * declaration at an existing token; `--bds-text-on-color-dark` is never
+ * re-pointed, so text on the fill stays white.
+ *
+ * Declared here — the framework-agnostic contract both rails share (#2302) — so
+ * the axis cannot be added to one rail only.
+ */
+export type BlueprintSurface = 'base' | 'subtle' | 'tint' | 'inverse' | 'brand';
+
+/**
  * Fallback stub payload for `<HeroMediaCard missing>` (brik-bds#2312) —
  * renders the same `data-content-needed` stub `Hero.astro`'s
  * `with-pricing-card` layout renders inline when `priceCard` data is absent.
@@ -709,6 +755,15 @@ export interface BlueprintSectionContent {
    * Additive, optional — blueprints that don't read it are unaffected.
    */
   readonly scrollMotion?: BlueprintScrollMotion;
+  /**
+   * Surface axis — the band this section sits on (brik-client-portal#8925). A
+   * curated closed union the block stamps as `data-surface` on its root and
+   * `../section-shell.css` resolves through declared tokens. Omitted → no
+   * attribute, so the axis is additive and changes no existing rendering.
+   *
+   * Additive, optional — blueprints that don't read it are unaffected.
+   */
+  readonly surface?: BlueprintSurface;
   /**
    * Motion axis — content-specific motion treatment (ADR-039 §Decision 2, #2494).
    * A curated closed union rendered through the shared `BlockContentMotion`

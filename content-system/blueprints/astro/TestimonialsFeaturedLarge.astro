@@ -52,6 +52,7 @@ const featured = section.items[0];
   class="bp-testimonials-featured"
   aria-labelledby={titleId}
   data-blueprint-key="testimonials_featured_large"
+  data-surface={section.surface}
 >
   <div class="bp-testimonials-featured__container">
     <h2 id={titleId} class="bds-visually-hidden">
@@ -82,7 +83,7 @@ const featured = section.items[0];
 
 <style>
   .bp-testimonials-featured {
-    background: var(--bds-testimonials-featured-background, var(--bds-testimonials-featured-bg, var(--bds-surface-primary)));
+    background: var(--bds-testimonials-featured-background, var(--bds-testimonials-featured-bg, var(--bds-blueprint-section-background, var(--bds-surface-primary))));
     padding-block: var(--bds-testimonials-featured-padding-y, var(--bds-section-padding-block));
   }
 

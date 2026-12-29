@@ -46,6 +46,7 @@ export function TierCards({ section, blueprintKey }: Props) {
       className={bdsClass('bds-blueprint-section', 'bds-tier-cards', `bds-tier-cards--cols-${columns}`)}
       aria-labelledby={titleId}
       data-blueprint-key={blueprintKey}
+      data-surface={section.surface}
     >
       <div className="bds-blueprint-section__container">
         <header className="bds-tier-cards__header">

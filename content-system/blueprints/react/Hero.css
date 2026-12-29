@@ -13,7 +13,7 @@
  */
 
 .bds-hero {
-  background: var(--bds-hero-background, var(--bds-hero-bg, var(--bds-page-primary)));
+  background: var(--bds-hero-background, var(--bds-hero-bg, var(--bds-blueprint-section-background, var(--bds-page-primary))));
 }
 
 .bds-hero__content {
@@ -275,7 +275,7 @@
  * token, so anything else nested in a tinted hero keeps the canon's pairing. */
 
 .bds-hero--layout-with-pricing-card {
-  background: var(--bds-hero-background, var(--bds-hero-bg, var(--bds-page-secondary)));
+  background: var(--bds-hero-background, var(--bds-hero-bg, var(--bds-blueprint-section-background, var(--bds-page-secondary))));
   padding-block: var(
     --bds-hero-padding-y,
     clamp(var(--bds-padding-xl), 6vw, var(--bds-padding-huge))

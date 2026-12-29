@@ -94,6 +94,7 @@ const callout = section.items[0];
   class={`bds-blueprint-section bds-narrative${align === 'center' ? ' bds-narrative--align-center' : ''}`}
   aria-labelledby={titleId}
   data-blueprint-key={blueprintKey}
+  data-surface={section.surface}
   data-media-position={mediaPosition !== 'end' ? mediaPosition : undefined}
   data-orientation={orientation !== 'horizontal' ? orientation : undefined}
 >
@@ -122,7 +123,7 @@ const callout = section.items[0];
 <style>
   /* Section rhythm + centred container: ../section-shell.css (ADR-021). */
   .bds-narrative {
-    background: var(--bds-narrative-background, var(--bds-narrative-bg, var(--bds-page-primary)));
+    background: var(--bds-narrative-background, var(--bds-narrative-bg, var(--bds-blueprint-section-background, var(--bds-page-primary))));
   }
 
   .bds-narrative__container {

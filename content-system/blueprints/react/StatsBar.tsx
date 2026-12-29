@@ -58,6 +58,7 @@ export function StatsBar({ section }: Props) {
       aria-labelledby={hasHeading ? titleId : undefined}
       aria-label={hasHeading ? undefined : 'Key stats'}
       data-blueprint-key="stats_bar"
+      data-surface={section.surface}
     >
       {/* No family `__container` — the shell's centred band (ADR-021) is all
           this bar needs; the Astro twin's `bp-*__container` only re-declared

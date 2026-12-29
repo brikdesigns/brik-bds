@@ -317,6 +317,7 @@ function HeroFromSection({ section, clientFacts, layout = 'split', blueprintKey 
       orientation={section.orientation}
       media={media}
       data-blueprint-key={blueprintKey}
+      data-surface={section.surface}
     />
   );
 }

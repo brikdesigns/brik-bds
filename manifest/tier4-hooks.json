@@ -109,6 +109,108 @@
         "components/ui/AmbientField/AmbientField.css"
       ]
     },
+    "--bds-blueprint-section-background": {
+      "kind": "knob",
+      "readBy": [
+        "callout-panel",
+        "cta",
+        "features",
+        "hero",
+        "narrative",
+        "section-shell",
+        "stats-bar",
+        "testimonials-featured-large",
+        "ticker-strip"
+      ],
+      "readIn": [
+        "content-system/blueprints/astro/CalloutPanel.astro",
+        "content-system/blueprints/astro/Cta.astro",
+        "content-system/blueprints/astro/Features.astro",
+        "content-system/blueprints/astro/Hero.astro",
+        "content-system/blueprints/astro/Narrative.astro",
+        "content-system/blueprints/astro/StatsBar.astro",
+        "content-system/blueprints/astro/TestimonialsFeaturedLarge.astro",
+        "content-system/blueprints/astro/TickerStrip.astro",
+        "content-system/blueprints/astro/__generated__/CalloutPanel.css",
+        "content-system/blueprints/astro/__generated__/Cta.css",
+        "content-system/blueprints/astro/__generated__/Features.css",
+        "content-system/blueprints/astro/__generated__/Hero.css",
+        "content-system/blueprints/astro/__generated__/Narrative.css",
+        "content-system/blueprints/astro/__generated__/StatsBar.css",
+        "content-system/blueprints/astro/__generated__/TestimonialsFeaturedLarge.css",
+        "content-system/blueprints/astro/__generated__/TickerStrip.css",
+        "content-system/blueprints/react/CalloutPanel.css",
+        "content-system/blueprints/react/Cta.css",
+        "content-system/blueprints/react/Features.css",
+        "content-system/blueprints/react/Hero.css",
+        "content-system/blueprints/react/Narrative.css",
+        "content-system/blueprints/react/StatsBar.css",
+        "content-system/blueprints/section-shell.css"
+      ],
+      "setIn": [
+        "content-system/blueprints/section-shell.css"
+      ]
+    },
+    "--bds-blueprint-section-card-accent-color": {
+      "kind": "knob",
+      "readBy": [
+        "section-shell"
+      ],
+      "readIn": [
+        "content-system/blueprints/section-shell.css"
+      ],
+      "setIn": [
+        "content-system/blueprints/section-shell.css"
+      ]
+    },
+    "--bds-blueprint-section-card-color": {
+      "kind": "knob",
+      "readBy": [
+        "section-shell"
+      ],
+      "readIn": [
+        "content-system/blueprints/section-shell.css"
+      ],
+      "setIn": [
+        "content-system/blueprints/section-shell.css"
+      ]
+    },
+    "--bds-blueprint-section-card-muted-color": {
+      "kind": "knob",
+      "readBy": [
+        "section-shell"
+      ],
+      "readIn": [
+        "content-system/blueprints/section-shell.css"
+      ],
+      "setIn": [
+        "content-system/blueprints/section-shell.css"
+      ]
+    },
+    "--bds-blueprint-section-color": {
+      "kind": "knob",
+      "readBy": [
+        "cta",
+        "features",
+        "section-shell",
+        "stats-bar"
+      ],
+      "readIn": [
+        "content-system/blueprints/astro/Cta.astro",
+        "content-system/blueprints/astro/Features.astro",
+        "content-system/blueprints/astro/StatsBar.astro",
+        "content-system/blueprints/astro/__generated__/Cta.css",
+        "content-system/blueprints/astro/__generated__/Features.css",
+        "content-system/blueprints/astro/__generated__/StatsBar.css",
+        "content-system/blueprints/react/Cta.css",
+        "content-system/blueprints/react/Features.css",
+        "content-system/blueprints/react/StatsBar.css",
+        "content-system/blueprints/section-shell.css"
+      ],
+      "setIn": [
+        "content-system/blueprints/section-shell.css"
+      ]
+    },
     "--bds-blueprint-section-content-width": {
       "kind": "knob",
       "readBy": [
@@ -250,7 +352,9 @@
       "readIn": [
         "components/ui/Button/Button.css"
       ],
-      "setIn": []
+      "setIn": [
+        "content-system/blueprints/section-shell.css"
+      ]
     },
     "--bds-button-primary-background-hover": {
       "kind": "knob",
@@ -260,7 +364,9 @@
       "readIn": [
         "components/ui/Button/Button.css"
       ],
-      "setIn": []
+      "setIn": [
+        "content-system/blueprints/section-shell.css"
+      ]
     },
     "--bds-button-primary-background-pressed": {
       "kind": "knob",
@@ -270,7 +376,9 @@
       "readIn": [
         "components/ui/Button/Button.css"
       ],
-      "setIn": []
+      "setIn": [
+        "content-system/blueprints/section-shell.css"
+      ]
     },
     "--bds-button-primary-color": {
       "kind": "knob",
@@ -280,7 +388,9 @@
       "readIn": [
         "components/ui/Button/Button.css"
       ],
-      "setIn": []
+      "setIn": [
+        "content-system/blueprints/section-shell.css"
+      ]
     },
     "--bds-button-radius": {
       "kind": "knob",

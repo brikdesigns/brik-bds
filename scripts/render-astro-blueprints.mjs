@@ -118,6 +118,22 @@ const AXIS_VARIANTS = [
   // Tier count is the item count, so the 2- and 4-tier runs are fixture variants (#3476).
   { name: 'TierCards', layout: null, slug: 'TierCards--tiers-2', fixture: 'tiers-2' },
   { name: 'TierCards', layout: null, slug: 'TierCards--tiers-4', fixture: 'tiers-4' },
+  // Surface axis (brik-client-portal#8925): one block, `sectionPatch` merged over the
+  // fixture section so each of the five `BlueprintSurface` values is browsable.
+  ...['base', 'subtle', 'tint', 'inverse', 'brand'].map((surface) => ({
+    name: 'CardGrid',
+    layout: 'card-grid',
+    slug: `CardGrid--card-grid-surface-${surface}`,
+    sectionPatch: { surface },
+  })),
+  // The brand band re-points the primary button (white fill, brand text); CardGrid's
+  // own CTAs sit inside light cards, so the `bds-button` proof is a Cta on each band.
+  ...['base', 'brand'].map((surface) => ({
+    name: 'Cta',
+    layout: 'default',
+    slug: `Cta--default-surface-${surface}`,
+    sectionPatch: { surface },
+  })),
 ];
 
 /**
@@ -159,13 +175,13 @@ async function main() {
 
   const emitted = [];
 
-  const renderBlock = async (mod, name, layout, slug, axisProps = {}, slots = undefined, fixture = layout) => {
+  const renderBlock = async (mod, name, layout, slug, axisProps = {}, slots = undefined, fixture = layout, sectionPatch = undefined) => {
     const container = await experimental_AstroContainer.create();
     const html = await container.renderToString(mod.default, {
       props: {
         theme: baseTheme,
         clientFacts: { ...baseClientFacts, heroImageUrl: placeholderImage(960, 1200, '#eaf1fb', '#1f3d70', name) },
-        section: sectionFor(name, fixture),
+        section: { ...sectionFor(name, fixture), ...sectionPatch },
         ...(layout ? { layout } : {}),
         ...axisProps,
       },
@@ -201,9 +217,9 @@ async function main() {
     }
   }
 
-  for (const { name, layout, slug, props, slots, fixture } of AXIS_VARIANTS) {
+  for (const { name, layout, slug, props, slots, fixture, sectionPatch } of AXIS_VARIANTS) {
     const mod = await server.ssrLoadModule(join(astroDir, `${name}.astro`));
-    await renderBlock(mod, name, layout, slug, props, slots, fixture);
+    await renderBlock(mod, name, layout, slug, props, slots, fixture, sectionPatch);
   }
 
   // SiteHeader — the site-shell nav component. Not a blueprint (it takes direct

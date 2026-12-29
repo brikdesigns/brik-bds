@@ -194,6 +194,7 @@ export function HeroSplitImageCardOverlay({
       media={media}
       data-service-line={serviceLine}
       data-blueprint-key="hero_split_image_card_overlay"
+      data-surface={section.surface}
       data-ambient={dataAmbient}
     />
   );
