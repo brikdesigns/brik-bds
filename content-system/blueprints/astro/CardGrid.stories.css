@@ -1,0 +1,30 @@
+/*
+ * Story-local named brand palettes (brik-client-portal#8925). A palette is a page-level
+ * `[data-brand-palette="<name>"]` scope that re-points the five brand tokens a `brand`
+ * / `tint` section reads — see `BlueprintSurface` in `types.ts`. BDS stores no client
+ * colour, so these read declared accent tokens only; a real page's palette comes from
+ * the client's theme layer. `--bds-text-on-color-dark` is never re-pointed.
+ */
+[data-brand-palette="ocean"] {
+  --bds-surface-brand-primary: var(--bds-background-accent-blue);
+  --bds-background-brand-primary: var(--bds-background-accent-blue);
+  --bds-text-brand-primary: var(--bds-background-accent-blue);
+  --bds-border-brand-primary: var(--bds-border-accent-blue);
+  --bds-surface-brand-secondary: var(--bds-surface-accent-blue);
+}
+
+[data-brand-palette="forest"] {
+  --bds-surface-brand-primary: var(--bds-background-accent-green);
+  --bds-background-brand-primary: var(--bds-background-accent-green);
+  --bds-text-brand-primary: var(--bds-background-accent-green);
+  --bds-border-brand-primary: var(--bds-border-accent-green);
+  --bds-surface-brand-secondary: var(--bds-surface-accent-green);
+}
+
+[data-brand-palette="plum"] {
+  --bds-surface-brand-primary: var(--bds-background-accent-purple);
+  --bds-background-brand-primary: var(--bds-background-accent-purple);
+  --bds-text-brand-primary: var(--bds-background-accent-purple);
+  --bds-border-brand-primary: var(--bds-border-accent-purple);
+  --bds-surface-brand-secondary: var(--bds-surface-accent-purple);
+}

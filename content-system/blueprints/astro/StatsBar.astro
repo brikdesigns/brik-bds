@@ -57,6 +57,7 @@ const motion = section.contentMotion ?? 'none';
   aria-labelledby={hasHeading ? titleId : undefined}
   aria-label={!hasHeading ? 'Key stats' : undefined}
   data-blueprint-key="stats_bar"
+  data-surface={section.surface}
 >
   <div class="bp-stats-bar__container">
     {hasHeading && (
@@ -77,7 +78,7 @@ const motion = section.contentMotion ?? 'none';
 
 <style>
   .bp-stats-bar {
-    background: var(--bds-stats-bar-background, var(--bds-stats-bar-bg, var(--bds-surface-inverse, var(--bds-color-grayscale-black))));
+    background: var(--bds-stats-bar-background, var(--bds-stats-bar-bg, var(--bds-blueprint-section-background, var(--bds-surface-inverse, var(--bds-color-grayscale-black)))));
     padding-block: var(
       --bds-stats-bar-padding-y,
       clamp(var(--bds-padding-lg), 5vw, var(--bds-padding-xl))
@@ -134,7 +135,7 @@ const motion = section.contentMotion ?? 'none';
     font-size: clamp(var(--bds-heading-xl), 4vw, var(--bds-heading-huge));
     font-weight: var(--bds-font-weight-semibold);
     line-height: var(--bds-font-line-height-tight);
-    color: var(--bds-text-inverse, var(--bds-color-grayscale-white));
+    color: var(--bds-blueprint-section-color, var(--bds-text-inverse, var(--bds-color-grayscale-white)));
   }
 
   .bp-stats-bar__label {
@@ -142,6 +143,6 @@ const motion = section.contentMotion ?? 'none';
     font-size: var(--bds-label-lg);
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--bds-text-inverse, var(--bds-color-grayscale-100));
+    color: var(--bds-blueprint-section-color, var(--bds-text-inverse, var(--bds-color-grayscale-100)));
   }
 </style>

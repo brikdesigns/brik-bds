@@ -1,8 +1,8 @@
 /* Section rhythm + centred container: ../section-shell.css (ADR-021).
      This family's rhythm moved from 9vw to the harmonised 7vw. */
   .bds-features {
-    background: var(--bds-features-background, var(--bds-features-bg, var(--bds-page-inverse)));
-    color: var(--bds-text-on-color-dark);
+    background: var(--bds-features-background, var(--bds-features-bg, var(--bds-blueprint-section-background, var(--bds-page-inverse))));
+    color: var(--bds-blueprint-section-color, var(--bds-text-on-color-dark));
   }
 
   /* ── Section header ─────────────────────────────────────────── */
@@ -34,7 +34,7 @@
     font-weight: var(--bds-font-weight-medium);
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--bds-text-on-color-dark);
+    color: var(--bds-blueprint-section-color, var(--bds-text-on-color-dark));
     opacity: 0.85;
   }
 
@@ -44,7 +44,7 @@
     font-size: clamp(var(--bds-heading-lg), 3.5vw, var(--bds-heading-xl));
     font-weight: var(--bds-font-weight-semibold);
     line-height: var(--bds-font-line-height-tight);
-    color: var(--bds-text-on-color-dark);
+    color: var(--bds-blueprint-section-color, var(--bds-text-on-color-dark));
   }
 
   .bds-features__lead {
@@ -52,7 +52,7 @@
     font-family: var(--bds-font-family-body);
     font-size: var(--bds-heading-sm);
     line-height: var(--bds-font-line-height-relaxed);
-    color: var(--bds-text-on-color-dark);
+    color: var(--bds-blueprint-section-color, var(--bds-text-on-color-dark));
     opacity: 0.85;
   }
 
@@ -230,7 +230,7 @@
      hooks still rethemes it. Mirrors ../react/Features.css. */
 
   .bds-features--alternating-split {
-    background: var(--bds-features-background, var(--bds-features-bg, var(--bds-page-primary)));
+    background: var(--bds-features-background, var(--bds-features-bg, var(--bds-blueprint-section-background, var(--bds-page-primary))));
     color: var(--bds-text-primary);
   }
 
@@ -337,7 +337,7 @@
      brand-filled figure. Mirrors ../react/Features.css. */
 
   .bds-features--bento {
-    background: var(--bds-features-background, var(--bds-features-bg, var(--bds-page-primary)));
+    background: var(--bds-features-background, var(--bds-features-bg, var(--bds-blueprint-section-background, var(--bds-page-primary))));
     color: var(--bds-text-primary);
   }
 

@@ -110,6 +110,7 @@ const methods = isSplit
   class={`bds-blueprint-section bds-cta${isSplit ? ' bds-cta--split' : ''}${alignLeft ? ' bds-cta--align-left' : ''}`}
   aria-labelledby={titleId}
   data-blueprint-key={blueprintKey}
+  data-surface={section.surface}
 >
   <div class="bds-blueprint-section__container bds-cta__container">
     <div class="bds-cta__message">
@@ -156,7 +157,7 @@ const methods = isSplit
   /* ── Shared spine ─────────────────────────────────────────────── */
 
   .bds-cta {
-    background: var(--bds-cta-background, var(--bds-cta-bg, var(--bds-surface-inverse, var(--bds-color-grayscale-black))));
+    background: var(--bds-cta-background, var(--bds-cta-bg, var(--bds-blueprint-section-background, var(--bds-surface-inverse, var(--bds-color-grayscale-black)))));
   }
 
   .bds-cta__container {
@@ -184,7 +185,7 @@ const methods = isSplit
     font-size: clamp(var(--bds-heading-xl), 4vw, var(--bds-display-sm));
     font-weight: var(--bds-font-weight-semibold);
     line-height: var(--bds-font-line-height-tight);
-    color: var(--bds-text-inverse, var(--bds-color-grayscale-white));
+    color: var(--bds-blueprint-section-color, var(--bds-text-inverse, var(--bds-color-grayscale-white)));
   }
 
   .bds-cta__description {
@@ -192,7 +193,7 @@ const methods = isSplit
     font-family: var(--bds-font-family-body);
     font-size: var(--bds-heading-sm);
     line-height: var(--bds-font-line-height-relaxed);
-    color: var(--bds-text-inverse, var(--bds-color-grayscale-100));
+    color: var(--bds-blueprint-section-color, var(--bds-text-inverse, var(--bds-color-grayscale-100)));
     max-width: 55ch;
   }
 
@@ -227,7 +228,7 @@ const methods = isSplit
   /* ── --split: message column + contact-method aside ─────────────── */
 
   .bds-cta--split {
-    background: var(--bds-cta-background, var(--bds-cta-bg, var(--bds-surface-primary)));
+    background: var(--bds-cta-background, var(--bds-cta-bg, var(--bds-blueprint-section-background, var(--bds-surface-primary))));
   }
 
   .bds-cta--split .bds-cta__container {

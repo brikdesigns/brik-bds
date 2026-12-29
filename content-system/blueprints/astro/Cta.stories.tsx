@@ -4,6 +4,8 @@ import { AstroFrame } from './_AstroFrame';
 import './__generated__/Cta.css';
 import defaultLayout from './__generated__/Cta--default.html?raw';
 import splitLayout from './__generated__/Cta--split.html?raw';
+import surfaceBase from './__generated__/Cta--default-surface-base.html?raw';
+import surfaceBrand from './__generated__/Cta--default-surface-brand.html?raw';
 
 /**
  * `Cta.astro` on the canonical rail (ADR-037), pre-rendered by
@@ -27,3 +29,17 @@ export const Default: Story = { render: () => <AstroFrame html={defaultLayout} /
 
 /** @summary Split — CTA beside direct contact details. */
 export const Split: Story = { render: () => <AstroFrame html={splitLayout} /> };
+
+/**
+ * On `brand` the primary button is white with brand-colour text (portal#8925).
+ *
+ * @summary Surface axis — the prompt on a base and a brand band.
+ */
+export const Surfaces: Story = {
+  render: () => (
+    <>
+      <AstroFrame html={surfaceBase} />
+      <AstroFrame html={surfaceBrand} />
+    </>
+  ),
+};

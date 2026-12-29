@@ -52,6 +52,7 @@ const titles = resolveSectionTitles(section);
   class="bp-ticker-strip"
   aria-label={titles.title ?? 'Highlights'}
   data-blueprint-key={blueprintKey}
+  data-surface={section.surface}
 >
   <Marquee items={section.items} itemClass="bp-ticker-strip__item" pauseOnHover />
 </section>
@@ -59,7 +60,7 @@ const titles = resolveSectionTitles(section);
 <style>
   .bp-ticker-strip {
     padding-block: var(--bds-padding-md);
-    background: var(--bds-surface-secondary);
+    background: var(--bds-blueprint-section-background, var(--bds-surface-secondary));
     border-block: var(--bds-border-width-sm) solid var(--bds-border-secondary);
   }
 </style>

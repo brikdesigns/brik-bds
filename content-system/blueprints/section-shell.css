@@ -51,6 +51,17 @@
  * heavier bottom inset, and `.bds-hero--layout-with-pricing-card`'s tighter interior
  * rhythm — and `scripts/lint-blueprint-naming.mjs` accepts exactly that shape
  * (modifier- or descendant-scoped) while rejecting a bare re-declaration.
+ *
+ * ── Surface axis (brik-client-portal#8925) ────────────────────────────────
+ * A section whose data carries `surface` stamps `data-surface` on its root
+ * (`BlueprintSurface`, ./astro/types.ts). The block at the foot of this file
+ * keys on that attribute alone — not on `.bds-blueprint-section`, which not
+ * every block carries — and sets two Tier-4 hooks, `-background` and `-color`.
+ * The root reads them directly; a block that paints its own unlayered root
+ * background or section-level text reads the hook inside its own fallback chain
+ * (`var(--bds-cta-background, var(--bds-cta-bg, var(--bds-blueprint-section-
+ * background, <its default>)))`). With no `data-surface` the hooks are unset,
+ * every chain falls through to its default, and nothing renders differently.
  */
 
 @layer bds-components {
@@ -106,5 +117,103 @@
     font-size: var(--bds-body-xl);
     color: var(--bds-text-secondary);
     text-align: center;
+  }
+
+  /* ── Surface axis ────────────────────────────────────────────────────────
+     One declaration of each band, for every block. Brand tokens only for
+     `tint` and `brand`: a named palette is a page-level re-point of those
+     tokens (the `data-brand-palette` contract on `BlueprintSurface`), so this
+     file stores no client colour. */
+  [data-surface] {
+    background: var(--bds-blueprint-section-background);
+    color: var(--bds-blueprint-section-color);
+
+    /* The text colours a card paints on its own fill. Captured here, on the
+       root, BEFORE a dark band re-points the text tokens one level down — a
+       custom property declared on the same element would read its own
+       re-pointed value, so the capture and the re-point cannot share an element.
+       They resolve to the page's own colours in light and dark mode alike. */
+    --bds-blueprint-section-card-color: var(--bds-text-primary);
+    --bds-blueprint-section-card-muted-color: var(--bds-text-secondary);
+    --bds-blueprint-section-card-accent-color: var(--bds-text-brand-primary);
+  }
+
+  [data-surface="base"] {
+    --bds-blueprint-section-background: var(--bds-page-primary);
+    --bds-blueprint-section-color: var(--bds-text-primary);
+  }
+
+  [data-surface="subtle"] {
+    --bds-blueprint-section-background: var(--bds-page-secondary);
+    --bds-blueprint-section-color: var(--bds-text-primary);
+  }
+
+  [data-surface="tint"] {
+    --bds-blueprint-section-background: var(--bds-surface-brand-secondary);
+    --bds-blueprint-section-color: var(--bds-text-primary);
+  }
+
+  [data-surface="inverse"] {
+    --bds-blueprint-section-background: var(--bds-surface-inverse);
+    --bds-blueprint-section-color: var(--bds-text-inverse);
+  }
+
+  [data-surface="brand"] {
+    --bds-blueprint-section-background: var(--bds-surface-brand-primary);
+    --bds-blueprint-section-color: var(--bds-text-on-color-dark);
+
+    /* Primary button on the brand fill: white fill, brand-colour text (the
+       operator's 2026-12-28 call). Declared here, on the root, where
+       `--bds-text-brand-primary` is still the palette's own colour — the
+       re-point below is one level down. The Button hooks are Button.css's
+       own (ADR-014); hover and pressed track the new fill. */
+    --bds-button-primary-background: var(--bds-background-on-color-dark);
+    --bds-button-primary-color: var(--bds-text-brand-primary);
+    --bds-button-primary-background-hover: var(--bds-background-primary-hover);
+    --bds-button-primary-background-pressed: var(--bds-background-secondary-hover);
+  }
+
+  /* The band flips only its own text. The re-point sits on the root's children
+     so the card capture above still reads the page's colours; every block
+     centres its content in a direct child (container, grid or header). */
+  [data-surface="inverse"] > * {
+    --bds-text-primary: var(--bds-text-inverse);
+    --bds-text-secondary: var(--bds-text-inverse);
+  }
+
+  /* White on the brand fill at every weight and size — never a darker brand
+     fill, and `--bds-text-on-color-dark` itself is never re-pointed. */
+  [data-surface="brand"] > * {
+    --bds-text-primary: var(--bds-text-on-color-dark);
+    --bds-text-secondary: var(--bds-text-on-color-dark);
+    --bds-text-brand-primary: var(--bds-text-on-color-dark);
+  }
+
+  /* Keep light cards (the operator's 2026-12-28 call): inside a dark band a
+     card keeps its own fill, so it takes back the page's own text colours and
+     its own primary button. Every selector below paints its own fill; a card
+     that does not (`bds-card--variant-borderless`) stays on the band. */
+  :is([data-surface="inverse"], [data-surface="brand"]) :is(
+    .bds-card:not(.bds-card--variant-borderless),
+    .bds-callout-panel__main,
+    .bds-features--bento .bds-features__item,
+    .bds-hero__media-card,
+    .bds-narrative__callout,
+    .bds-tier-cards__card,
+    .bp-collection-index__card,
+    .bp-services-grid__card,
+    .bp-speaker-grid__card,
+    .bp-testimonials-grid__card,
+    .bp-ticket-card__card,
+    .bp-tier-cards__card
+  ) {
+    --bds-text-primary: var(--bds-blueprint-section-card-color);
+    --bds-text-secondary: var(--bds-blueprint-section-card-muted-color);
+    --bds-text-brand-primary: var(--bds-blueprint-section-card-accent-color);
+    --bds-button-primary-background: initial;
+    --bds-button-primary-color: initial;
+    --bds-button-primary-background-hover: initial;
+    --bds-button-primary-background-pressed: initial;
+    color: var(--bds-text-primary);
   }
 }

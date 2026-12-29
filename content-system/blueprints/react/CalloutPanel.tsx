@@ -163,6 +163,7 @@ function CalloutPanelFromSection({ section }: CalloutPanelSectionProps) {
       panelTitle={plan?.title ?? ''}
       panelDescription={plan?.description ?? undefined}
       cta={section.cta ?? undefined}
+      data-surface={section.surface}
     />
   );
 }

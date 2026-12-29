@@ -2,8 +2,14 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { AstroFrame } from './_AstroFrame';
 import './__generated__/CardGrid.css';
+import './CardGrid.stories.css';
 import cardGrid from './__generated__/CardGrid--card-grid.html?raw';
 import twoColumnList from './__generated__/CardGrid--two-column-list.html?raw';
+import surfaceBase from './__generated__/CardGrid--card-grid-surface-base.html?raw';
+import surfaceSubtle from './__generated__/CardGrid--card-grid-surface-subtle.html?raw';
+import surfaceTint from './__generated__/CardGrid--card-grid-surface-tint.html?raw';
+import surfaceInverse from './__generated__/CardGrid--card-grid-surface-inverse.html?raw';
+import surfaceBrand from './__generated__/CardGrid--card-grid-surface-brand.html?raw';
 
 /**
  * `CardGrid.astro` on the canonical rail (ADR-037), pre-rendered by
@@ -27,3 +33,39 @@ export const Default: Story = { render: () => <AstroFrame html={cardGrid} /> };
 
 /** @summary Two-column-list — dense text catalog, no imagery. */
 export const TwoColumnList: Story = { render: () => <AstroFrame html={twoColumnList} /> };
+
+/**
+ * Cards keep their own fill and dark text on `inverse` and `brand`; only the band and
+ * the section-level text flip.
+ *
+ * @summary Surface axis — all five bands on one card grid.
+ */
+export const Surfaces: Story = {
+  render: () => (
+    <>
+      <AstroFrame html={surfaceBase} />
+      <AstroFrame html={surfaceSubtle} />
+      <AstroFrame html={surfaceTint} />
+      <AstroFrame html={surfaceInverse} />
+      <AstroFrame html={surfaceBrand} />
+    </>
+  ),
+};
+
+/**
+ * The palette is a `[data-brand-palette]` scope; the section markup does not change.
+ *
+ * @summary Brand palettes — tint and brand under three palettes.
+ */
+export const BrandPalettes: Story = {
+  render: () => (
+    <>
+      {['ocean', 'forest', 'plum'].map((palette) => (
+        <div key={palette} data-brand-palette={palette}>
+          <AstroFrame html={surfaceTint} />
+          <AstroFrame html={surfaceBrand} />
+        </div>
+      ))}
+    </>
+  ),
+};

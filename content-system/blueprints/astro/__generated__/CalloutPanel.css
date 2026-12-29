@@ -6,7 +6,7 @@
   /* Section rhythm + centred container: ../section-shell.css (ADR-021).
      This family's rhythm moved from 9vw to the harmonised 7vw. */
   .bds-callout-panel {
-    background: var(--bds-callout-panel-background, var(--bds-callout-panel-bg, var(--bds-page-primary)));
+    background: var(--bds-callout-panel-background, var(--bds-callout-panel-bg, var(--bds-blueprint-section-background, var(--bds-page-primary))));
   }
 
   /* ── Section header ─────────────────────────────────────────── */

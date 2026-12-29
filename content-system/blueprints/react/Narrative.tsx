@@ -176,6 +176,7 @@ function NarrativeFromSection({ section, blueprintKey }: NarrativeSectionProps) 
       mediaPosition={section.mediaPosition}
       orientation={section.orientation}
       data-blueprint-key={blueprintKey}
+      data-surface={section.surface}
     />
   );
 }

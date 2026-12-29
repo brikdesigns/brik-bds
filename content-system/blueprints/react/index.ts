@@ -34,6 +34,7 @@ export type {
   // the portal generator (#4004) validates section data against them.
   BlueprintReveal,
   BlueprintScrollMotion,
+  BlueprintSurface,
   BlueprintContentMotion,
 } from '../astro/types';
 

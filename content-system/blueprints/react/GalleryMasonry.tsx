@@ -41,6 +41,7 @@ export function GalleryMasonry({ section, blueprintKey }: Props) {
       className={bdsClass('bds-blueprint-section', 'bds-gallery-masonry')}
       aria-labelledby={titleId}
       data-blueprint-key={blueprintKey}
+      data-surface={section.surface}
     >
       <div className="bds-blueprint-section__container">
         <header className="bds-gallery-masonry__header">

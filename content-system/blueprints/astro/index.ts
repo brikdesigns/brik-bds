@@ -46,6 +46,7 @@ export type {
   // the portal generator (#4004) validates section data against them.
   BlueprintReveal,
   BlueprintScrollMotion,
+  BlueprintSurface,
   BlueprintContentMotion,
   // `<HeroMediaCard missing>` payload (#2312) — shared with the React rail's
   // `HeroMediaCardMissing` (declared inline on `HeroMediaCard.tsx` there;
