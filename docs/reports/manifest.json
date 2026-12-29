@@ -2,7 +2,7 @@
   "schema": 1,
   "generated_by": "brikdesigns/brik-llm:scripts/reports/report-meta.py",
   "contract": "docs/reports/README.md#metadata-contract",
-  "count": 30,
+  "count": 31,
   "reports": [
     {
       "path": "docs/reports/2026-09-26-foundations-disconnect-assessment.html",
@@ -146,6 +146,26 @@
       "cadence": "once",
       "source": "manual",
       "followups": []
+    },
+    {
+      "path": "docs/reports/bds-scripts-assessment.html",
+      "title": "BDS Scripts and Hooks Assessment",
+      "status": "active",
+      "type": "assessment",
+      "themes": [
+        "tech-debt",
+        "design-system"
+      ],
+      "subject": "bds",
+      "owner": "nstaner",
+      "generated": "2026-12-29",
+      "supersedes": "none",
+      "cadence": "once",
+      "source": "manual",
+      "followups": [
+        "brikdesigns/brik-bds#3856",
+        "digest:brik-llm#6471"
+      ]
     },
     {
       "path": "docs/reports/bds-workflow-assessment.html",
