@@ -216,4 +216,13 @@
     --bds-button-primary-background-pressed: initial;
     color: var(--bds-text-primary);
   }
+
+  /* Heading accent: a `*word*` in a section heading renders as `<em>` (see
+     astro/heading-accent.ts). Default treatment is italic in the display family;
+     the heading's own size, weight and colour are inherited. Scoped to the h1/h2
+     section titles, so item-level h3 titles are never touched. */
+  :is(h1, h2)[class*='__title'] em {
+    font-family: var(--bds-font-family-display);
+    font-style: italic;
+  }
 }

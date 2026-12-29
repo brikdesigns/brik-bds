@@ -44,6 +44,7 @@
  * name (visually hidden), so repeated "Choose plan" links stay distinguishable.
  */
 import type { BlueprintProps, KnownBlueprintKey } from './types';
+import HeadingAccent from './_HeadingAccent.astro';
 import { resolveSectionTitles } from './types';
 
 // Shared section shell (ADR-021) — global, unscoped; Astro dedupes it.
@@ -73,7 +74,7 @@ const sectionClass = ['bds-blueprint-section', 'bp-tier-cards', `bp-tier-cards--
       {titles.subtitle && (
         <p class="bp-tier-cards__subtitle">{titles.subtitle}</p>
       )}
-      <h2 id={titleId} class="bp-tier-cards__title">{titles.title ?? 'Tiers'}</h2>
+      <h2 id={titleId} class="bp-tier-cards__title"><HeadingAccent text={titles.title ?? 'Tiers'} /></h2>
       {section.body && (
         <p class="bp-tier-cards__description">{section.body}</p>
       )}

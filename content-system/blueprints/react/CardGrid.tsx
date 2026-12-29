@@ -69,6 +69,7 @@ import {
 import { bdsClass } from '../../../components/utils';
 import type { BlueprintProps, CardGridLayout } from '../astro/types';
 import { resolveSectionTitles } from '../astro/types';
+import { HeadingAccent } from './HeadingAccent';
 import { BlockMedia } from './BlockMedia';
 import '../section-shell.css';
 import './CardGrid.css';
@@ -130,7 +131,7 @@ function CardGridShell({
             <p className="bds-card-grid__subtitle">{subtitle}</p>
           )}
           <h2 id={titleId} className="bds-card-grid__title">
-            {title}
+            <HeadingAccent text={title} />
           </h2>
           {description && (
             <p className="bds-card-grid__description">{description}</p>

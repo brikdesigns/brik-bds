@@ -38,6 +38,7 @@
  * alt is empty — the name beside it is the accessible name.
  */
 import type { BlueprintColumns, BlueprintProps, KnownBlueprintKey } from './types';
+import HeadingAccent from './_HeadingAccent.astro';
 import { resolveSectionTitles } from './types';
 
 // Shared section shell (ADR-021) — global, unscoped; Astro dedupes it.
@@ -68,7 +69,7 @@ const sectionClass = ['bds-blueprint-section', 'bp-speaker-grid', `bp-speaker-gr
       {titles.subtitle && (
         <p class="bp-speaker-grid__subtitle">{titles.subtitle}</p>
       )}
-      <h2 id={titleId} class="bp-speaker-grid__title">{titles.title ?? 'Speakers'}</h2>
+      <h2 id={titleId} class="bp-speaker-grid__title"><HeadingAccent text={titles.title ?? 'Speakers'} /></h2>
       {section.body && (
         <p class="bp-speaker-grid__description">{section.body}</p>
       )}

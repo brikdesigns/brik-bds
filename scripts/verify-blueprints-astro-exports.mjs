@@ -1179,6 +1179,8 @@ const expectedFiles = [
   'content-system/blueprints/astro/GalleryMasonry.astro',
   'content-system/blueprints/astro/TierCards.astro',
   'content-system/blueprints/astro/entry-body.ts',
+  'content-system/blueprints/astro/heading-accent.ts',
+  'content-system/blueprints/astro/_HeadingAccent.astro',
   // Dispatch surface (PR #7)
   'content-system/blueprints/astro/BlueprintDispatcher.astro',
   'content-system/blueprints/astro/BlueprintFallback.astro',

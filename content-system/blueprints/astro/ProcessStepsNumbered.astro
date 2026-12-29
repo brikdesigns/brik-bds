@@ -42,6 +42,7 @@
  * announces position, so the visible numeral is aria-hidden.
  */
 import type { BlueprintProps, KnownBlueprintKey } from './types';
+import HeadingAccent from './_HeadingAccent.astro';
 import { resolveSectionTitles } from './types';
 
 // Shared section shell (ADR-021) — global, unscoped; Astro dedupes it.
@@ -75,7 +76,7 @@ const sectionClass = ['bds-blueprint-section', 'bp-process-steps', `bp-process-s
       {titles.subtitle && (
         <p class="bp-process-steps__subtitle">{titles.subtitle}</p>
       )}
-      <h2 id={titleId} class="bp-process-steps__title">{titles.title ?? 'How it works'}</h2>
+      <h2 id={titleId} class="bp-process-steps__title"><HeadingAccent text={titles.title ?? 'How it works'} /></h2>
       {section.body && (
         <p class="bp-process-steps__description">{section.body}</p>
       )}

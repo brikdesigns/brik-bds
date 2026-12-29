@@ -102,6 +102,7 @@ import type {
   KnownBlueprintKey,
 } from './types';
 import { resolveSectionTitles } from './types';
+import HeadingAccent from './_HeadingAccent.astro';
 
 // Shared section shell (ADR-021) — global, unscoped; Astro dedupes it.
 import '../section-shell.css';
@@ -174,7 +175,7 @@ const sectionClass = [
         )}
         {titles.title && (
           <h2 id={titleId} class="bds-features__title">
-            {titles.title}
+            <HeadingAccent text={titles.title} />
           </h2>
         )}
         {section.body && (

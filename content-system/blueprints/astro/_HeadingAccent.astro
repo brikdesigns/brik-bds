@@ -1,0 +1,25 @@
+---
+/**
+ * _HeadingAccent — renders a section heading's text with `*word*` accents as
+ * `<em>`. Emits no wrapper: a block places it inside its own `<h1>`/`<h2>`, so the
+ * heading element, its classes and its id stay the block's. Text nodes only —
+ * never `set:html` — so a CMS heading cannot become markup. A heading with no
+ * marker renders exactly the string it was given.
+ *
+ * Underscore-prefixed: a presentational partial composed by blocks, not a
+ * dispatched blueprint (same as `_Media.astro` / `_CountUp.astro`). The parser is
+ * `heading-accent.ts`; the React twin is `../react/HeadingAccent.tsx`.
+ *
+ * @summary Blueprint heading partial — renders `*word*` accents inside a heading as `<em>`, text nodes only.
+ */
+import { parseHeadingAccent } from './heading-accent';
+
+interface Props {
+  /** The resolved heading text (after `resolveSectionTitles`). */
+  text: string;
+}
+
+const { text } = Astro.props;
+const segments = parseHeadingAccent(text);
+---
+{segments.map((segment) => (segment.accent ? <em>{segment.text}</em> : segment.text))}

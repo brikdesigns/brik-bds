@@ -34,6 +34,7 @@
  * a11y: h2 + aria-labelledby; the rows are an unordered list.
  */
 import type { BlueprintProps, KnownBlueprintKey } from './types';
+import HeadingAccent from './_HeadingAccent.astro';
 import { resolveSectionTitles } from './types';
 
 // Shared section shell (ADR-021) — global, unscoped; Astro dedupes it.
@@ -60,7 +61,7 @@ const titleId = `${section.sectionKey}-title`;
       {titles.subtitle && (
         <p class="bp-credits-list__subtitle">{titles.subtitle}</p>
       )}
-      <h2 id={titleId} class="bp-credits-list__title">{titles.title ?? 'Continuing education credits'}</h2>
+      <h2 id={titleId} class="bp-credits-list__title"><HeadingAccent text={titles.title ?? 'Continuing education credits'} /></h2>
       {section.body && (
         <p class="bp-credits-list__description">{section.body}</p>
       )}

@@ -27,6 +27,7 @@
  * `bds-*` class.
  */
 import type { BlueprintProps } from './types';
+import HeadingAccent from './_HeadingAccent.astro';
 import { resolveSectionTitles } from './types';
 // The file is underscore-prefixed (a partial excluded from the reachability
 // gate), but the imported identifier must be Capitalized for Astro to render it
@@ -56,7 +57,7 @@ const items = section.items;
 >
   <div class="bp-logo-wall__container">
     {hasHeading && (
-      <h2 id={titleId} class="bp-logo-wall__title">{titles.title}</h2>
+      <h2 id={titleId} class="bp-logo-wall__title"><HeadingAccent text={titles.title ?? ''} /></h2>
     )}
 
     <div class="bp-logo-wall__strip" data-motion={motion}>
