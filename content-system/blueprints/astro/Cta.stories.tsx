@@ -47,3 +47,21 @@ export const Surfaces: Story = {
 
 /** @summary Heading accent — a `*word*` in the title renders as `<em>`. */
 export const HeadingAccent: Story = { render: () => <AstroFrame html={accent} /> };
+
+/** @summary Heading accent, colour — brand colour, upright. */
+export const HeadingAccentColor: Story = {
+  render: () => (
+    <div data-heading-accent="color">
+      <AstroFrame html={accent} />
+    </div>
+  ),
+};
+
+/** @summary Heading accent, both — italic and brand colour. */
+export const HeadingAccentBoth: Story = {
+  render: () => (
+    <div data-heading-accent="both">
+      <AstroFrame html={accent} />
+    </div>
+  ),
+};

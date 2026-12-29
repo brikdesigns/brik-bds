@@ -222,7 +222,35 @@
      the heading's own size, weight and colour are inherited. Scoped to the h1/h2
      section titles, so item-level h3 titles are never touched. */
   :is(h1, h2)[class*='__title'] em {
-    font-family: var(--bds-font-family-display);
-    font-style: italic;
+    font-family: var(--bds-blueprint-section-accent-font-family, var(--bds-font-family-display));
+    font-style: var(--bds-blueprint-section-accent-font-style, italic);
+    color: var(--bds-blueprint-section-accent-color, inherit);
+  }
+
+  /* Heading-accent style (brik-client-portal#8926 AC2). `theme.headingAccent`
+     is page-level: the site layout stamps `data-heading-accent` on a root
+     (html/body) for `color` and `both` only. Absent = italic, the default, and
+     nothing above changes. The hooks are set on that root and inherited by the
+     `<em>`; `color` reads the brand text token, `both` keeps the italic too. */
+  [data-heading-accent="color"] {
+    --bds-blueprint-section-accent-font-style: normal;
+    --bds-blueprint-section-accent-color: var(--bds-text-brand-primary);
+  }
+
+  [data-heading-accent="both"] {
+    --bds-blueprint-section-accent-color: var(--bds-text-brand-primary);
+  }
+
+  /* Dark bands. A brand-coloured accent does not survive either one: on a brand
+     band `--bds-text-brand-primary` is re-pointed to white (above), so a
+     colour-only accent would be invisible; on an inverse band it is not
+     re-pointed, so the brand colour would sit on the dark fill with no contrast
+     guarantee. On both bands the accent therefore drops its colour (inherits
+     the band's own readable heading colour) and falls back to italic, so a
+     `color` setting still reads as an accent instead of vanishing. Set on the
+     band root, so it beats the page-level hook by inheritance, not specificity. */
+  :is([data-surface="inverse"], [data-surface="brand"]) {
+    --bds-blueprint-section-accent-font-style: italic;
+    --bds-blueprint-section-accent-color: inherit;
   }
 }

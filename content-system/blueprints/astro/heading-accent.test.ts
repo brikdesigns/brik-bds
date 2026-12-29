@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { parseHeadingAccent, plainText } from './heading-accent';
+import { headingAccentAttribute, parseHeadingAccent, plainText } from './heading-accent';
+import css from '../section-shell.css?raw';
 
 describe('parseHeadingAccent', () => {
   it('returns one plain segment when there is no marker', () => {
@@ -60,5 +61,40 @@ describe('plainText', () => {
     expect(plainText('Care that *feels* human')).toBe('Care that feels human');
     expect(plainText('5* rated')).toBe('5* rated');
     expect(plainText('**x**')).toBe('**x**');
+  });
+});
+
+describe('headingAccentAttribute', () => {
+  it('stamps nothing for the italic default so output stays byte-identical', () => {
+    expect(headingAccentAttribute({})).toBeUndefined();
+    expect(headingAccentAttribute({ headingAccent: 'italic' })).toBeUndefined();
+  });
+
+  it('stamps color and both', () => {
+    expect(headingAccentAttribute({ headingAccent: 'color' })).toBe('color');
+    expect(headingAccentAttribute({ headingAccent: 'both' })).toBe('both');
+  });
+});
+
+describe('heading-accent CSS contract (section-shell.css)', () => {
+  it('keeps the italic display default when no hook is set', () => {
+    expect(css).toContain('var(--bds-blueprint-section-accent-font-family, var(--bds-font-family-display))');
+    expect(css).toContain('var(--bds-blueprint-section-accent-font-style, italic)');
+    expect(css).toContain('var(--bds-blueprint-section-accent-color, inherit)');
+  });
+
+  it('color is upright brand text; both keeps the italic', () => {
+    const color = css.match(/\[data-heading-accent="color"\]\s*\{([^}]*)\}/)?.[1] ?? '';
+    expect(color).toContain('font-style: normal');
+    expect(color).toContain('var(--bds-text-brand-primary)');
+    const both = css.match(/\[data-heading-accent="both"\]\s*\{([^}]*)\}/)?.[1] ?? '';
+    expect(both).toContain('var(--bds-text-brand-primary)');
+    expect(both).not.toContain('font-style');
+  });
+
+  it('inverse and brand bands fall back to italic with no brand colour', () => {
+    const band = css.match(/:is\(\[data-surface="inverse"\], \[data-surface="brand"\]\)\s*\{([^}]*)\}/)?.[1] ?? '';
+    expect(band).toContain('font-style: italic');
+    expect(band).toContain('accent-color: inherit');
   });
 });
