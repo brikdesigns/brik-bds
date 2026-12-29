@@ -955,6 +955,15 @@ export interface ResolvedTheme {
    * component reads it. Reduced motion keeps native scrolling.
    */
   readonly smoothScroll?: boolean;
+  /**
+   * How `<em>` accent words in blueprint headings are styled (brik-client-portal#8926).
+   * `italic` (default) — display-family italic. `color` — brand text colour, upright.
+   * `both` — italic and brand colour. Page-level: the site layout stamps
+   * `data-heading-accent` on a root via `headingAccentAttribute(theme)` for
+   * `color`/`both` only; the default stamps nothing. On inverse and brand
+   * bands the colour is dropped and the accent falls back to italic.
+   */
+  readonly headingAccent?: 'italic' | 'color' | 'both';
 }
 
 /**

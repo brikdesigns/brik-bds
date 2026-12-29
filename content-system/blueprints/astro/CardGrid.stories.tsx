@@ -11,6 +11,8 @@ import surfaceTint from './__generated__/CardGrid--card-grid-surface-tint.html?r
 import surfaceInverse from './__generated__/CardGrid--card-grid-surface-inverse.html?raw';
 import surfaceBrand from './__generated__/CardGrid--card-grid-surface-brand.html?raw';
 import accent from './__generated__/CardGrid--card-grid-accent.html?raw';
+import accentInverse from './__generated__/CardGrid--card-grid-accent-inverse.html?raw';
+import accentBrand from './__generated__/CardGrid--card-grid-accent-brand.html?raw';
 
 /**
  * `CardGrid.astro` on the canonical rail (ADR-037), pre-rendered by
@@ -71,5 +73,33 @@ export const BrandPalettes: Story = {
         </div>
       ))}
     </>
+  ),
+};
+
+/** @summary Heading accent, colour — brand colour, upright. */
+export const HeadingAccentColor: Story = {
+  render: () => (
+    <div data-heading-accent="color">
+      <AstroFrame html={accent} />
+    </div>
+  ),
+};
+
+/** @summary Heading accent, both — italic and brand colour. */
+export const HeadingAccentBoth: Story = {
+  render: () => (
+    <div data-heading-accent="both">
+      <AstroFrame html={accent} />
+    </div>
+  ),
+};
+
+/** @summary Heading accent colour on dark bands — italic only. */
+export const HeadingAccentColorOnBands: Story = {
+  render: () => (
+    <div data-heading-accent="color">
+      <AstroFrame html={accentInverse} />
+      <AstroFrame html={accentBrand} />
+    </div>
   ),
 };

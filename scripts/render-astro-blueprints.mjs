@@ -137,6 +137,13 @@ const AXIS_VARIANTS = [
   // Heading accent (brik-client-portal#8926): a `*word*` in the title renders as `<em>`.
   { name: 'CardGrid', layout: 'card-grid', slug: 'CardGrid--card-grid-accent', sectionPatch: { title: 'Featured *services*' } },
   { name: 'Cta', layout: 'default', slug: 'Cta--default-accent', sectionPatch: { title: 'Ready to *begin*?' } },
+  // Accent on the dark bands, where the colour accent drops to italic-only (section-shell.css).
+  ...['inverse', 'brand'].map((surface) => ({
+    name: 'CardGrid',
+    layout: 'card-grid',
+    slug: `CardGrid--card-grid-accent-${surface}`,
+    sectionPatch: { title: 'Featured *services*', surface },
+  })),
 ];
 
 /**

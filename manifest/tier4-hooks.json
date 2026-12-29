@@ -109,6 +109,40 @@
         "components/ui/AmbientField/AmbientField.css"
       ]
     },
+    "--bds-blueprint-section-accent-color": {
+      "kind": "knob",
+      "readBy": [
+        "section-shell"
+      ],
+      "readIn": [
+        "content-system/blueprints/section-shell.css"
+      ],
+      "setIn": [
+        "content-system/blueprints/section-shell.css"
+      ]
+    },
+    "--bds-blueprint-section-accent-font-family": {
+      "kind": "knob",
+      "readBy": [
+        "section-shell"
+      ],
+      "readIn": [
+        "content-system/blueprints/section-shell.css"
+      ],
+      "setIn": []
+    },
+    "--bds-blueprint-section-accent-font-style": {
+      "kind": "knob",
+      "readBy": [
+        "section-shell"
+      ],
+      "readIn": [
+        "content-system/blueprints/section-shell.css"
+      ],
+      "setIn": [
+        "content-system/blueprints/section-shell.css"
+      ]
+    },
     "--bds-blueprint-section-background": {
       "kind": "knob",
       "readBy": [
