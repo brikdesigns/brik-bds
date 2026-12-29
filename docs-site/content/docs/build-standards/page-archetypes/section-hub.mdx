@@ -53,13 +53,7 @@ The live canvas is the `Layouts / section-hub` story in Storybook (`layouts-sect
 
 ## URLs
 
-| Layer | URL |
-|---|---|
-| Rail item | `/{section}/{subsection}`; the section segment is required, and a route group is never a section boundary |
-| Status tab | `?status=`; the default tab omits the param and the server resolves it |
-| Filter | A param named after the field; kept when the status tab changes, dropped when the rail item changes |
-
-`?tab=` is reserved for detail pages. Putting status or a filter in `?tab=` makes a list URL look like a record.
+Each layer's URL key is in [page chrome placement](/docs/build-standards/page-chrome-placement#three-levels). In a section hub the rail's path segment is required, and a route group is never a section boundary.
 
 Switching the rail item drops the filters because they belong to that entity's fields; a service-line filter on Projects means nothing on Releases. Switching the status tab keeps them: the user is still narrowing the same rows.
 
@@ -69,20 +63,18 @@ Follows the display, as in [Collection](/docs/build-standards/page-archetypes/co
 
 ## Wide tables
 
-A section hub's display is usually a table, and a wide table raises the sticky-header question. Choose per the [sticky headers and horizontal scroll](/docs/build-standards/page-chrome-placement#sticky-headers-and-horizontal-scroll) rule before wrapping it in `overflow-x`.
+A section hub's display is usually a table, and a wide table raises the sticky-header question. Choose per the [sticky headers and horizontal scroll](/docs/components/table#sticky-headers-and-horizontal-scroll) rule before wrapping it in `overflow-x`.
 
 ## Don'ts
 
-- **Don't put an entity switch in the header tabs.** Entities are the rail; two entities in tabs make the rail redundant.
-- **Don't put an attribute in the header tabs.** A value that can be empty, holds several values, or has many values is a filter. If a user would expect to combine it with another, it is a filter.
+- **Don't put an entity or an attribute in the header tabs.** Entities are the rail and attributes are filters, per [page chrome placement](/docs/build-standards/page-chrome-placement).
 - **Don't nest a second `TabBar` under the header tabs.** A second level of tabs is a filter in disguise.
-- **Don't use a `SegmentedControl` to pick a data segment.** It is for view mode (list, grid) only.
 - **Don't put `SubNavigation` inside `PageContent`.** It is a full-height sibling of `Page`.
 - **Don't carry filters across a rail item.** They are fields of the entity you left.
 
 ## Related
 
 - [Collection](/docs/build-standards/page-archetypes/collection) — the body of a section hub.
-- [Page Chrome Placement](/docs/build-standards/page-chrome-placement) — the layer rule and the sticky-header rule.
+- [Page Chrome Placement](/docs/build-standards/page-chrome-placement) — which bar a choice goes in, and its URL key.
 - [Profile](/docs/build-standards/page-archetypes/profile) — one entity across tabs, which is where `?tab=` belongs.
 - [Page Structure](/docs/build-standards/page-structure#product-app-shell) — the landmark and skip-link rules the surrounding shell satisfies.

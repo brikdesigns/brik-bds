@@ -111,6 +111,19 @@ Moved to [Table Cell Interactivity](/docs/components/table-cell-interactivity#to
 
 Moved to [Table Cell Interactivity](/docs/components/table-cell-interactivity#typed-cells).
 
+## Sticky headers and horizontal scroll
+
+A `thead` cannot stick to the page from inside an `overflow-x` wrapper. A sticky element sticks to its nearest scrolling ancestor, and any `overflow` value other than `visible` on an ancestor makes that ancestor the scroll container, even when it never actually scrolls. The header then pins to the wrapper's box, which does not move, so it never appears to stick. Pinned end columns resolve the same way.
+
+BDS's own `Table` shows the trap. Its two rounded-corner options are on by default, and `.bds-table[data-rounded-top="true"]` / `[data-rounded-bottom="true"]` set `overflow: hidden` on the table itself (`components/ui/Table/Table.css:20-23`; defaults at `Table.tsx:62-63`). BDS ships no sticky header; a consumer that adds one inherits that clip.
+
+Pick one behaviour per table, because a table cannot have both:
+
+| The table must | Do this | Not this |
+| --- | --- | --- |
+| Keep its header pinned to the page as the page scrolls | Keep every ancestor between the table and the page's scroll container at `overflow: visible`, turn the rounded options off, and make the table fit its width (merge or drop columns, or switch to a card list at narrow widths) | Wrap the table in `overflow-x: auto` to rescue a wide table |
+| Scroll sideways because it is wide | Let the wrapper own both axes: give it a bounded height so the header sticks to the wrapper's top, not the page's | Expect the header to follow the page past the wrapper |
+
 ## When *not* to use
 
 - **Don't use Table for self-contained card grids.** Cards belong in [CardList](/docs/components/card-list).

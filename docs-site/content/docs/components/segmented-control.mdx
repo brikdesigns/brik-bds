@@ -5,9 +5,8 @@ description: Pill-shaped toggle for switching between mutually exclusive views o
 
 <PlatformTag platform="both" />
 
-import { Callout } from 'fumadocs-ui/components/callout';
 
-SegmentedControl is a horizontal pill switcher for **mutually exclusive views in the same panel** — Grid / List, Monthly / Yearly, This Week / This Month. Unlike TabBar (which navigates between page sections), SegmentedControl swaps content in-place.
+SegmentedControl is a horizontal pill switcher for **mutually exclusive views of the same data** — Grid / List, Monthly / Yearly, This Week / This Month. It changes how the content is shown, never which content; whether a choice belongs here, in tabs, the sub-nav rail or a filter bar is [page chrome placement](/docs/build-standards/page-chrome-placement).
 
 <ComparisonGrid
   items={[
@@ -15,7 +14,7 @@ SegmentedControl is a horizontal pill switcher for **mutually exclusive views in
       title: 'SegmentedControl',
       preview: <BDS.SegmentedControl items={[{label: 'Grid', value: 'grid'}, {label: 'List', value: 'list'}]} value="grid" />,
       whenToUse: 'Toggle between 2-5 views in the same panel. Inline, compact, mutually exclusive.',
-      whenNotToUse: 'Page-level navigation — that\'s TabBar.',
+      whenNotToUse: 'Picking different content — see page chrome placement.',
       code: `<SegmentedControl items={...} />`,
     },
     {
@@ -106,10 +105,6 @@ SegmentedControl tolerates up to ~5 segments before the labels feel cramped. Bey
 ```
 
 ## When *not* to use
-
-<Callout type="warn">
-  **Don't use SegmentedControl for page-level navigation.** TabBar carries the right semantic for "navigate to a different section"; SegmentedControl is for "swap content in place." The visual treatments are similar; the navigation model is not.
-</Callout>
 
 - **Don't use SegmentedControl for >5 options.** Long pills wrap or truncate. Use [Select](/docs/components/select).
 - **Don't use SegmentedControl for binary on/off.** Use [Toggle Switch](/docs/components/toggle-switch) — the affordance is correct.

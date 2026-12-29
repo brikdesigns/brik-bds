@@ -12,6 +12,7 @@ SubNavigation is the second column of a two-column app shell — it pairs a coll
 ## Use it for
 
 - The section-nav column in a two-column app shell (collapsed rail + sub-nav + content)
+- A page's primary categories: a section's sibling entities, or a record's top-level groups. Which bar a choice goes in is [page chrome placement](/docs/build-standards/page-chrome-placement)
 - Grouping the pages of one product area behind a shared section header
 - Any vertical list of section links that needs a header, footer, or a panel divider
 
@@ -74,9 +75,8 @@ import Link from 'next/link';
   **Don't use SubNavigation as the primary app rail.** The top-level product navigation is [SidebarNavigation](/docs/components/sidebar-navigation). SubNavigation is the *second* column — it assumes a primary nav already exists.
 </Callout>
 
-- **Don't use it for in-page tabs.** Switching panels within a single page is [TabBar](/docs/components/tab-bar).
 - **Don't hand-build the rows.** Each item is a [NavItem](/docs/components/nav-item) — pass the `items` array rather than composing children.
-- **Don't nest SubNavigation inside SubNavigation, or stack two on one route.** One section-nav column per shell — further drill-down is [PageHeader](/docs/components/page-header)'s `tabs` (TabBar) or inline sections in the content column.
+- **Don't nest SubNavigation inside SubNavigation, or stack two on one route.** One section-nav column per shell.
 
 ## Accessibility
 
