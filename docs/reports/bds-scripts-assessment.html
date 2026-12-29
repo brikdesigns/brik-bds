@@ -114,7 +114,7 @@ The answers given for the workflow pass apply here too. OPERATOR SAID 2026-12-28
 <h3>Step 3 — One validation runner instead of four</h3>
 <table>
 <tr><th>Runner</th><th>Who runs it</th><th>What it runs</th></tr>
-<tr><td><code>npm run validate</code> (<code>package.json:282</code>)</td><td>Nothing. <code>components-gate.yml:482</code> and <code>tokens-gate.yml:462</code> both say so, and #3470 found the same.</td><td>A 22-step <code>&amp;&amp;</code> chain</td></tr>
+<tr><td><code>npm run validate</code> (<code>package.json:282</code>)</td><td>Nothing. <code>components-gate.yml:482</code> and <code>tokens-gate.yml:462</code> both say so, and #3470 found the same.</td><td>A 21-step <code>&amp;&amp;</code> chain</td></tr>
 <tr><td><code>validate-all.js</code> (<code>npm run validate:full</code>, <code>package.json:283</code>)</td><td><code>.husky/pre-push:42</code></td><td>About 30 checks, overlapping heavily with the chain above</td></tr>
 <tr><td><code>build-health-data.js</code></td><td><code>prestorybook</code> and <code>prebuild-storybook</code> (<code>package.json:245,247</code>)</td><td><code>health.js</code>, <code>lint-tokens.js</code>, <code>audit-grid.js</code> and <code>token-coverage.js</code> in <code>--json</code> mode</td></tr>
 <tr><td><code>health-gate.js</code></td><td><code>tokens-gate.yml:477</code>, <code>update-health-baseline.yml:60</code></td><td>The same reporters, "the same way build-health-data.js aggregates them" (<code>scripts/health-gate.js:7-8</code>)</td></tr>
