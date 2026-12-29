@@ -2,6 +2,7 @@
 name: Fumadocs content standard (BDS docs-site)
 description: Canonical rules for authoring MDX in docs-site/content/docs. Frontmatter shape, IA decision tree, Title Case nav labels, page budget, writing rules, anti-patterns.
 type: reference
+rag-name: fumadocs-writing-standard
 scope: brik-bds
 applies-to: "**/docs-site/content/docs/**/*.mdx"
 retrieved-via: brik-rag query "fumadocs writing standard"

@@ -227,7 +227,7 @@ fi
 npm run typecheck
 
 # ── Standards auto-ingest (brik-bds#744) ──
-# When .claude/standards/*.md is staged, run the paired ingest-<name>-standard.sh
+# When .claude/standards/*.md is staged, ingest it from its frontmatter via run-standards-ingest.sh
 # so brik-rag never falls behind a committed edit. The runner updates
 # scripts/.standards-hashes; we auto-stage it so the hash always travels with
 # the standard. CI uses scripts/audit/standards-rag-drift.sh --ci to catch

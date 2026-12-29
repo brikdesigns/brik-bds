@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # run-standards-ingest.sh — auto-ingest paired BDS standards into brik-rag.
 #
-# Pairing rule (glob-driven, not table-driven):
-#   .claude/standards/<name>.md  ↔  scripts/ingest-<name>-standard.sh
+# Frontmatter-driven: a standard needs no script, only frontmatter.
+#   .claude/standards/<name>.md must carry `description` and `type` in its
+#   frontmatter, and `scope` (the brik-rag project). The brik-rag lesson name
+#   is `<name>-standard`, or the optional `rag-name:` key when a standard's
+#   stored name predates that rule (keeps the chunk_id stable).
 #
-# Missing pair = hard fail. A future standard added without a paired script
-# fails this gate at commit time, so brik-rag never falls behind a committed
-# edit (the failure mode brik-bds#744 was filed to close).
+# A standard missing a required key = hard fail at commit time, so brik-rag
+# never falls behind a committed edit (the failure mode brik-bds#744 was
+# filed to close).
 #
 # Usage:
 #   run-standards-ingest.sh <standard-path> [<standard-path>...]
@@ -16,8 +19,8 @@
 #                            Ingest every .claude/standards/*.md. Bootstrap
 #                            + manual full refresh.
 #   run-standards-ingest.sh --check
-#                            Verify every standard has a paired script; do
-#                            not run ingest. CI-side pairing audit.
+#                            Verify every standard has the required frontmatter;
+#                            do not run ingest. CI-side audit.
 #
 # After successful ingest, writes scripts/.standards-hashes (one line per
 # standard, sorted). Pre-commit auto-stages it so the hash always travels
@@ -28,14 +31,27 @@ set -euo pipefail
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 STANDARDS_DIR="$REPO_ROOT/.claude/standards"
-INGEST_DIR="$REPO_ROOT/scripts"
 HASH_FILE="$REPO_ROOT/scripts/.standards-hashes"
+
+# shellcheck source=lib/rag-ingest.sh
+source "$REPO_ROOT/scripts/lib/rag-ingest.sh"
+
+# Value of a top-level frontmatter key, quotes stripped. Empty if absent.
+_fm() {
+  awk -v key="$2" '
+    /^---$/ { c++; next }
+    c == 1 && index($0, key ":") == 1 {
+      sub("^" key ":[ ]*", ""); gsub(/^"|"$/, ""); print; exit
+    }
+    c >= 2 { exit }
+  ' "$1"
+}
 
 MODE="run"
 case "${1:-}" in
   --check) MODE="check"; shift ;;
   --all)   MODE="all";   shift ;;
-  -h|--help) sed -n '2,28p' "$0"; exit 0 ;;
+  -h|--help) sed -n '2,30p' "$0"; exit 0 ;;
 esac
 
 TARGETS=()
@@ -83,14 +99,20 @@ for STANDARD in "${TARGETS[@]}"; do
   fi
 
   BASENAME="$(basename "$STANDARD" .md)"
-  PAIRED_SCRIPT="$INGEST_DIR/ingest-${BASENAME}-standard.sh"
+  DESCRIPTION="$(_fm "$STANDARD" description)"
+  TYPE="$(_fm "$STANDARD" type)"
+  PROJECT="$(_fm "$STANDARD" scope)"
+  NAME="$(_fm "$STANDARD" rag-name)"
+  NAME="${NAME:-${BASENAME}-standard}"
 
-  if [ ! -x "$PAIRED_SCRIPT" ]; then
+  MISSING=""
+  [ -n "$DESCRIPTION" ] || MISSING="$MISSING description"
+  [ -n "$TYPE" ]        || MISSING="$MISSING type"
+  [ -n "$PROJECT" ]     || MISSING="$MISSING scope"
+  if [ -n "$MISSING" ]; then
     echo "" >&2
-    echo "ERROR: unpaired standard: ${STANDARD#$REPO_ROOT/}" >&2
-    echo "  Expected paired script: ${PAIRED_SCRIPT#$REPO_ROOT/}" >&2
-    echo "  Convention: .claude/standards/<name>.md ↔ scripts/ingest-<name>-standard.sh" >&2
-    echo "  Add the paired ingest script before committing this standard." >&2
+    echo "ERROR: ${STANDARD#$REPO_ROOT/} frontmatter is missing:$MISSING" >&2
+    echo "  A standard is ingested from its frontmatter (description, type, scope)." >&2
     echo "" >&2
     FAILED=1
     continue
@@ -100,10 +122,17 @@ for STANDARD in "${TARGETS[@]}"; do
     continue
   fi
 
-  echo "▸ Ingesting ${STANDARD#$REPO_ROOT/} → ${PAIRED_SCRIPT#$REPO_ROOT/}"
-  if ! "$PAIRED_SCRIPT"; then
+  BODY="$(awk 'BEGIN{c=0} /^---$/{c++; next} c>=2' "$STANDARD")"
+  if [ -z "$BODY" ]; then
+    echo "ERROR: standard body is empty after frontmatter strip: ${STANDARD#$REPO_ROOT/}" >&2
+    FAILED=1
+    continue
+  fi
+
+  echo "▸ Ingesting ${STANDARD#$REPO_ROOT/} as $NAME ($(echo "$BODY" | wc -l | tr -d ' ') lines)"
+  if ! rag_ingest_standard "$NAME" "$DESCRIPTION" "$TYPE" "$PROJECT" "$BODY"; then
     echo "" >&2
-    echo "ERROR: ingest failed: ${PAIRED_SCRIPT#$REPO_ROOT/}" >&2
+    echo "ERROR: ingest failed: ${STANDARD#$REPO_ROOT/}" >&2
     FAILED=1
     continue
   fi
