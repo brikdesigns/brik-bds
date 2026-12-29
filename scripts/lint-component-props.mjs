@@ -387,6 +387,7 @@ const DOC_NAME_ALLOWLIST = new Map([
   ['ClientBody', 'placeholder: consumer page body'],
   ['OverviewTab', 'placeholder: consumer tab content'],
   ['EngagementsTab', 'placeholder: consumer tab content'],
+  ['SectionBody', 'placeholder: consumer tab content'],
   ['DetailsTab', 'placeholder: consumer tab content'],
   ['SourcesTab', 'placeholder: consumer tab content'],
   ['HistoryTab', 'placeholder: consumer tab content'],

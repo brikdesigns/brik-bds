@@ -5,48 +5,69 @@ description: One entity across tabs, where each tab picks its own archetype — 
 
 import { Callout } from 'fumadocs-ui/components/callout';
 
-The page for one entity too large for a single view. `PageHeader` establishes the entity once and never changes; a `TabBar` partitions everything about it. A company profile, a client workspace, an engagement hub.
+The page for one entity too large for a single view. `PageHeader` establishes the entity once and never changes; a rail holds the entity's primary categories and the header tabs the sections of the open one. A company profile, a client workspace, an engagement hub.
 
-Reach for it when one record's material splits into groups a user moves between rather than scrolls through, and when some of those groups are *other records* — a company's own attributes in one tab, its engagements in the next. That mix is what distinguishes a profile from a long [record read](/docs/build-standards/page-archetypes/record-read).
+Reach for it when one record's material splits into groups a user moves between rather than scrolls through, and when some of those groups are *other records* — a company's own attributes in one category, its engagements in the next. That mix is what distinguishes a profile from a long [record read](/docs/build-standards/page-archetypes/record-read).
 
 ## Composition
 
-The header is the entity. The body is one tab panel at a time, and each panel is a whole archetype in miniature.
+The profile is rail-first. Which bar holds which level, and the URL each one writes, is [page chrome placement](/docs/build-standards/page-chrome-placement).
+
+| Region | Component | Holds | URL |
+|---|---|---|---|
+| Left column | `SubNavigation` | The record's primary categories | `?tab=` |
+| Page header | `PageHeader`, with a `TabBar` in `tabs` | The sections of the open category | `?section=` |
+| Body | One archetype per section | The open section's content | n/a |
 
 ```tsx
-<Page padding="md" gap="xl">
-  <PageHeader
-    title={company.name}
-    subtitle={company.tagline}
-    media={<Avatar name={company.name} src={company.logoUrl} />}
-    breadcrumbs={<Breadcrumb items={crumbs} />}
-    metadata={[
-      { label: 'Owner', value: company.owner },
-      { label: 'Status', value: <Badge status="positive">Active</Badge> },
+<div style={{ display: 'flex', minHeight: '100vh' }}>
+  <SubNavigation
+    ariaLabel="Company categories"
+    items={[
+      { label: 'Overview', href: '?tab=overview', active: tab === 'overview' },
+      { label: 'Details', href: '?tab=details', active: tab === 'details' },
+      { label: 'Engagements', href: '?tab=engagements', active: tab === 'engagements' },
     ]}
-    actions={{ primary: <Button variant="primary">Add engagement</Button> }}
-    tabs={
-      <TabBar
-        variant="tab"
-        items={[
-          { label: 'Overview', active: tab === 'overview', onClick: () => setTab('overview') },
-          { label: 'Engagements', active: tab === 'engagements', onClick: () => setTab('engagements') },
-        ]}
-      />
-    }
   />
-  <PageContent>
-    {tab === 'overview' && <OverviewTab company={company} />}
-    {tab === 'engagements' && <EngagementsTab companyId={company.id} />}
-  </PageContent>
-</Page>
+  <main style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+    <Page padding="md" gap="xl">
+      <PageHeader
+        title={company.name}
+        media={<Avatar name={company.name} src={company.logoUrl} />}
+        breadcrumbs={<Breadcrumb items={crumbs} />}
+        metadata={[
+          { label: 'Owner', value: company.owner },
+          { label: 'Status', value: <Badge status="positive">Active</Badge> },
+        ]}
+        tabs={
+          tab === 'details' && (
+            <TabBar
+              variant="tab"
+              items={[
+                { label: 'Profile', active: section === 'profile', onClick: () => setSection('profile') },
+                { label: 'Brand', active: section === 'brand', onClick: () => setSection('brand') },
+              ]}
+            />
+          )
+        }
+      />
+      <PageContent>
+        <SectionBody tab={tab} section={section} company={company} />
+      </PageContent>
+    </Page>
+  </main>
+</div>
 ```
 
-Filling `tabs` suppresses the header's bottom divider — the `TabBar` baseline becomes the handoff to the body, so nothing else draws a rule there.
+A category with one section draws no tabs. Filling `tabs` suppresses the header's bottom divider — the `TabBar` baseline becomes the handoff to the body, so nothing else draws a rule there.
+
+### Under a section rail
+
+A record whose route already sits under a section rail gets no second rail. Its primary categories move up into the header tabs, keyed `?tab=`, and the sections inside a category stack as regions in that tab's body rather than a second tab row.
 
 ## Switching archetype per tab
 
-**Each tab picks its own archetype from the other three. The page picks none.** A profile is a container for archetypes, not a fourth shape competing with them.
+**Each tab picks its own archetype from the other three. The page picks none.** A profile is a container for archetypes, not a fourth shape competing with them. A tab, here and below, is whichever panel is open: a rail category with no header tabs, or one header tab inside a category.
 
 | The tab is about | Tab body | Follow |
 |---|---|---|
@@ -66,7 +87,7 @@ Three rules make the switch safe:
 
 ## Heading ramp inside a tab
 
-**A tab adds no heading level.** `TabBar` renders `role="tablist"` with `role="tab"` children — navigation, not an outline node — so a tab panel's first heading is still an `<h2>` under the page's single `<h1>`.
+**A tab adds no heading level.** `TabBar` renders `role="tablist"` with `role="tab"` children and the rail renders links — navigation, not an outline node — so a tab panel's first heading is still an `<h2>` under the page's single `<h1>`.
 
 | Region | Element | How |
 |---|---|---|

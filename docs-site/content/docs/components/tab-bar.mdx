@@ -7,21 +7,15 @@ description: Horizontal tab navigation. Three style variants, on-color mode for 
 
 import { Callout } from 'fumadocs-ui/components/callout';
 
-TabBar is for **splitting one page into smaller parts** — lifecycle status on a list, topics on a record. It renders buttons and never owns a URL path; switching to a different kind of thing, or to a subsection, is the sub-navigation rail's job. For switching content in-place inside a single panel, use [SegmentedControl](/docs/components/segmented-control).
+TabBar is for **splitting one page into smaller parts**: the sections of a record's open category, or lifecycle status on a list. It renders buttons and never owns a URL path. Whether a choice belongs in tabs, the sub-nav rail, a segmented control or a filter bar is decided once, on [page chrome placement](/docs/build-standards/page-chrome-placement).
 
 <ComparisonGrid
   items={[
     {
       title: 'TabBar',
-      whenToUse: 'Lifecycle status on a list (All / Active / Archived) or topics on a record (Overview / Activity / Billing).',
-      whenNotToUse: 'In-panel content switcher — that\'s SegmentedControl.',
+      whenToUse: 'Sections of a record category (Profile / Brand / Contacts) or lifecycle status on a list (All / Active / Archived).',
+      whenNotToUse: 'Position in a hierarchy — that\'s Breadcrumb.',
       code: `<TabBar items={...} variant="tab" />`,
-    },
-    {
-      title: 'SegmentedControl',
-      whenToUse: 'Switch content in-place inside a single panel (Grid / List, Monthly / Yearly).',
-      whenNotToUse: 'Choosing a status or a topic — use TabBar. Choosing a page — use the sub-navigation rail.',
-      code: `<SegmentedControl items={...} />`,
     },
     {
       title: 'Breadcrumb',
@@ -35,7 +29,7 @@ TabBar is for **splitting one page into smaller parts** — lifecycle status on 
 ## Use it for
 
 - Lifecycle status on a list (All / Active / Archived)
-- Topics on a record (Overview / Activity / Connections)
+- Sections of a record's open category (Profile / Brand / Contacts)
 
 ## Import
 
@@ -106,7 +100,6 @@ Set `disabled: true` on individual items.
 
 ## When *not* to use
 
-- **Don't use TabBar for in-panel content switching.** Use [SegmentedControl](/docs/components/segmented-control) — different visual treatment, different navigation model.
 - **Don't use TabBar for hierarchical navigation.** Use [Breadcrumb](/docs/components/breadcrumb).
 - **Don't put more than ~6 tabs in a row.** Long tab strips wrap awkwardly. Switch to [SidebarNavigation](/docs/components/sidebar-navigation) for vertical nav with more items.
 
@@ -174,7 +167,8 @@ interface TabItem {
 
 ## Related
 
-- [SegmentedControl](/docs/components/segmented-control) — in-panel content switcher
+- [Page Chrome Placement](/docs/build-standards/page-chrome-placement) — tabs, rail, segmented control or filter bar
+- [SegmentedControl](/docs/components/segmented-control) — another view of the same data
 - [Breadcrumb](/docs/components/breadcrumb) — hierarchical position
 - [SidebarNavigation](/docs/components/sidebar-navigation) — vertical nav for many items
 - **[Storybook playground](https://storybook.brikdesigns.com/?path=/docs/navigation-tab-bar--overview)**

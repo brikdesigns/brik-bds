@@ -1,42 +1,58 @@
 ---
 title: Page Chrome Placement
-description: Where the sub-nav rail, page-header tabs, filter bar and segmented control go, what each one carries in the URL, and how a wide table keeps a sticky header.
+description: Which of the sub-nav rail, page-header tabs, segmented control and filter bar a choice goes in, and what each one puts in the URL.
 ---
 
-The [composition layers](/docs/build-standards/composition-layers) say what a thing *is*. The Control layer holds four bars that all look like "a row of choices" — a sub-nav rail, page-header tabs, a filter bar, and a segmented control — and consumers have picked between them by feel. Each carries exactly one kind of thing:
+The sub-nav rail, page-header tabs, segmented control and filter bar all look like "a row of choices", and each carries exactly one kind of thing. This page is the one place that says which bar a choice goes in; component pages link here instead of restating it. The bars belong to the Control layer of the [composition layers](/docs/build-standards/composition-layers).
 
-| Chrome | Carries | URL |
-| --- | --- | --- |
-| Sub-nav rail (`SubNavigation`) | The entity or structural segment that partitions rows | A path segment, `/{section}/{subsection}` |
-| Page-header tabs (`TabBar` in `PageHeader`) | Lifecycle status on a list, topics on a record | `?status=` on lists, default omitted, resolved on the server; `?tab=` on records only |
-| Filters (`FilterBar`) | Non-partitioning, nullable, multi-valued or high-cardinality attributes | Params named after the field; kept across status tabs, dropped across rail items |
-| Segmented control (`SegmentedControl`) | A view mode or a time window, never a data segment | None for a view mode; `?range=` for a time window, so it survives a shared link |
+## Three levels
 
-`?tab=` is reserved for detail pages.
+Page chrome sorts a page's content into at most three levels, outside in. Ask the tests top to bottom and stop at the first yes.
 
-In one line: **rail = entity, page-header tabs = status (lists) or topics (records), filters = attributes, segmented control = view mode or time window.**
+| Level | Chrome | Holds | Test | URL key |
+| --- | --- | --- | --- | --- |
+| 1 | Sub-nav rail (`SubNavigation`) | Primary categories: topics that may not relate to each other. A section's sibling entities, or a record's top-level groups | Would this be its own page? | A path segment, `/{section}/{subsection}`, for a section; `?tab=` for a record |
+| 2 | Page-header tabs (`TabBar` in `PageHeader`) | Sub-categories of the current rail item; each tab shows different content. On a list, its lifecycle status | Is this a separate set of content inside the same category? | `?status=` on a list, default omitted and resolved on the server; `?section=` on a record |
+| 3 | Segmented control (`SegmentedControl`) | The same content in another view or format: list or grid, a time window | Is the data the same and only the presentation changes? | None for a view mode; `?range=` for a time window, so it survives a shared link |
+| n/a | Filter bar (`FilterBar`) | Fewer rows of the same list, by an attribute | Does it only narrow the rows? | A param named after the field; kept across tabs, dropped across rail items |
 
-Any choice control is one of three things, depending on whether picking it changes:
+In one line: **rail = primary categories, tabs = sub-categories (status on a list), segmented control = another view of the same data, filter bar = fewer rows.**
 
-- **Which page you are on** — rail: a path segment, `<a href>` with `aria-current`.
-- **Which part of the same page you see** — tabs: `?status=` on lists, `?tab=` on records only, `role="tablist"`.
-- **How the same data is drawn** — segmented control: no URL for a view mode, `?range=` for a time window, `role="radiogroup"`.
+The rail renders links with `aria-current`, the tabs `role="tablist"`, and the segmented control `role="radiogroup"`.
 
-Each component has one thing it never does:
+## One rail per page
 
-| Component | Never |
-| --- | --- |
-| Sub-nav rail | A query parameter, or an item built from a data value |
-| Page-header tabs | A switch to a different kind of thing, or a path segment |
-| Filter | Taking a rail slot |
-| Segmented control | Picking a page, a status or a kind of thing |
+A page has one rail. A record that already sits under a section rail gets no rail of its own: its primary categories move up into the header tabs and keep `?tab=`. The sections inside each of those tabs stack as regions in the tab body, because a third level of navigation is never a second tab row.
 
-Two tests settle the borderline cases:
+`?tab=` names a record's level-1 category and `?section=` its level-2 one, whichever bar draws them. A list never uses either: putting status or a filter in `?tab=` makes a list URL look like a record.
+
+## Worked example
+
+A company record shows all three levels. The rail holds its primary categories, the header tabs the sections of the open one, and a segmented control redraws one section's data.
+
+| Level | Chrome | Items | URL |
+| --- | --- | --- | --- |
+| 1 | Rail | Overview, Details, Engagements, Billing | `?tab=billing` |
+| 2 | Header tabs, under Billing | Invoices, Payment methods, Plans | `&section=invoices` |
+| 3 | Segmented control, in Invoices | This month, This quarter, This year | `&range=quarter` |
+
+The whole URL is `/companies/acme?tab=billing&section=invoices&range=quarter`. The assembled page is the rail-first form of the [Profile](/docs/build-standards/page-archetypes/profile) archetype.
+
+## Borderline cases
+
+Two tests settle a choice the table leaves open:
 
 - **Does it change which rows exist, or how they look?** "Companies / People / Vendors" are different row sets: rail. "List / Grid" is the same rows drawn differently: segmented control. A data segment in a segmented control is the mistake.
 - **Is every row in exactly one of the values?** Lifecycle status is: a project is Planned, In progress, or Done, and the tabs partition it. An attribute that can be empty, holds several values, or has many values (industry, owner, tag) is not a partition: a filter.
 
-Order on the page, outside in: the rail is a full-height sibling column of `Page`, `PageHeader` and its tabs head the body to the rail's right, and the `FilterBar` heads the display inside `PageContent`. The rail is never inside `PageContent`, and tabs never nest inside tabs; a second level of tabs is a filter in disguise. The assembled page is the [Section hub](/docs/build-standards/page-archetypes/section-hub).
+Each bar has one thing it never does:
+
+| Chrome | Never |
+| --- | --- |
+| Sub-nav rail | An item built from a data value, or a second rail on the same page |
+| Page-header tabs | A second row of tabs, or a path segment |
+| Segmented control | Picking a page, a status or a different set of content |
+| Filter bar | Taking a rail or tab slot |
 
 ```tsx
 // ❌ An attribute in the tab slot — industry is not a lifecycle status
@@ -49,21 +65,17 @@ Order on the page, outside in: the rail is a full-height sibling column of `Page
 </FilterBar>
 ```
 
+## Order on the page
+
+The bars sit outside in. The rail is a full-height sibling column of `Page`; `PageHeader` and its tabs head the body to the rail's right; the `FilterBar` or segmented control heads the display inside `PageContent`. The rail is never inside `PageContent`, and tabs never nest inside tabs. A section's list page is the [Section hub](/docs/build-standards/page-archetypes/section-hub); one record across categories is the [Profile](/docs/build-standards/page-archetypes/profile).
+
 ## Sticky headers and horizontal scroll
 
-A `thead` cannot stick to the page from inside an `overflow-x` wrapper. A sticky element sticks to its nearest scrolling ancestor, and any `overflow` value other than `visible` on an ancestor makes that ancestor the scroll container, even when it never actually scrolls. The header then pins to the wrapper's box, which does not move, so it never appears to stick. Pinned end columns resolve the same way.
-
-BDS's own `Table` shows the trap. Its two rounded-corner options are on by default, and `.bds-table[data-rounded-top="true"]` / `[data-rounded-bottom="true"]` set `overflow: hidden` on the table itself (`components/ui/Table/Table.css:20-23`; defaults at `Table.tsx:62-63`). BDS ships no sticky header; a consumer that adds one inherits that clip.
-
-Pick one behaviour per table, because a table cannot have both:
-
-| The table must | Do this | Not this |
-| --- | --- | --- |
-| Keep its header pinned to the page as the page scrolls | Keep every ancestor between the table and the page's scroll container at `overflow: visible`, turn the rounded options off, and make the table fit its width (merge or drop columns, or switch to a card list at narrow widths) | Wrap the table in `overflow-x: auto` to rescue a wide table |
-| Scroll sideways because it is wide | Let the wrapper own both axes: give it a bounded height so the header sticks to the wrapper's top, not the page's | Expect the header to follow the page past the wrapper |
+A wide table's sticky header is a property of the table, documented on [Table](/docs/components/table#sticky-headers-and-horizontal-scroll).
 
 ## Related
 
 - [Composition Layers](/docs/build-standards/composition-layers) — the Control layer these four bars belong to
-- [Section Hub](/docs/build-standards/page-archetypes/section-hub) — the assembled page with the rail, status tabs and filter bar in place
+- [Section Hub](/docs/build-standards/page-archetypes/section-hub) — a section's list page with the rail, status tabs and filter bar in place
+- [Profile](/docs/build-standards/page-archetypes/profile) — one record across rail categories and header tabs
 - [Display Choice](/docs/build-standards/display-choice) — which display the filter bar heads
