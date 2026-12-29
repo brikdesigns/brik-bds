@@ -531,6 +531,7 @@
       "cadence": "once",
       "source": "manual",
       "followups": [
+        "brikdesigns/brik-bds#3850",
         "brikdesigns/brik-bds#3815",
         "brikdesigns/brik-client-portal#8925",
         "brikdesigns/brik-client-portal#8922"
