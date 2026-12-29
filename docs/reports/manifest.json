@@ -163,7 +163,7 @@
       "cadence": "once",
       "source": "manual",
       "followups": [
-        "brikdesigns/brik-bds#3848",
+        "brikdesigns/brik-bds#3856",
         "digest:brik-llm#6471"
       ]
     },

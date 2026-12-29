@@ -12,7 +12,7 @@
 <meta name="report-supersedes" content="none">
 <meta name="report-cadence" content="once">
 <meta name="report-source" content="manual">
-<meta name="report-follow-up" content="brikdesigns/brik-bds#3848">
+<meta name="report-follow-up" content="brikdesigns/brik-bds#3856">
 <meta name="report-follow-up" content="digest:brik-llm#6471">
 <!-- /report-meta -->
 <title>BDS Scripts and Hooks Assessment</title>
@@ -37,7 +37,7 @@
 <body>
 
 <h1>BDS Scripts and Hooks Assessment — 2026-12-29</h1>
-<p>Code read: brik-bds <code>main</code> @ <code>8f11e023</code>. All paths are in brik-bds unless they start <code>L/</code> (brik-llm). This report is the deliverable for <a href="https://github.com/brikdesigns/brik-bds/issues/3848">brik-bds#3848</a>. It changes no script. Each row the operator accepts ships later as its own sub-issue and PR. Workflows were assessed one day earlier in <code>docs/reports/bds-workflow-assessment.html</code> (#3823), so this report only cross-references them.</p>
+<p>Code read: brik-bds <code>main</code> @ <code>8f11e023</code>. All paths are in brik-bds unless they start <code>L/</code> (brik-llm). This report is the deliverable for <a href="https://github.com/brikdesigns/brik-bds/issues/3848">brik-bds#3848</a>. It changes no script. Each row ships later as its own sub-issue and PR under the Project <a href="https://github.com/brikdesigns/brik-bds/issues/3856">brik-bds#3856</a>. Workflows were assessed one day earlier in <code>docs/reports/bds-workflow-assessment.html</code> (#3823), so this report only cross-references them.</p>
 
 <div class="quote">
 OPERATOR SAID 2026-12-29 (claude-vscode chat, <code>89346838-4671-4ede-bcbe-cbd7e0420df5.jsonl:5</code>): "We currently have 146 scripts for our bds repo. Let's assess our bds scripts to determine any overlap and opportunities to consolidate and cleanup. The goals is to single source logic and better architect scripts for our design system as we work to converge scripts. 6 hooks 98 scripts 42 workflows https://portal.brikdesigns.com/admin/ops/automation?repo=brik-bds"
@@ -54,7 +54,7 @@ The answers given for the workflow pass apply here too. OPERATOR SAID 2026-12-28
 <li><strong>Two simple merges, high confidence:</strong> the 6 standards-ingest wrappers become one script driven by frontmatter, and the contact and social icon generators become one (section 3).</li>
 <li><strong>The big win is shared libraries.</strong> At least 18 scripts hand-roll a file walk, 13 parse CSS custom properties with 13 different regexes, and 7 handle <code>bds-lint-ignore</code> without the shared helper. Three small libs (<code>css-decls</code>, <code>token-registry</code>, <code>walk</code>) single-source all of this (section 4).</li>
 <li><strong>One red finding:</strong> <code>scripts/audit/md-creation-gate.sh</code> has drifted from its brik-llm twin. <code>overlap-twin-drift.py</code> exits 1 on it. It is flagged for the fleet pass (section 8).</li>
-<li><strong>One broken script:</strong> <code>populate-notion-tokens.js</code> writes to a Notion database ID that no longer resolves. The live Design Tokens database has a different ID. Whether to fix it or retire it is your call (section 6).</li>
+<li><strong>One broken script:</strong> <code>populate-notion-tokens.js</code> writes to a Notion database ID that no longer resolves. The live Design Tokens database has a different ID. #3866 decides fix or retire: retire it if the brik-llm sync already writes the live database, and repoint it if not (section 6).</li>
 </ul>
 </div>
 
@@ -155,7 +155,7 @@ The answers given for the workflow pass apply here too. OPERATOR SAID 2026-12-28
 <p>A script with no caller is never cut on that alone. These are the 14 no-caller scripts and the other suspects, with what was checked.</p>
 <table>
 <tr><th>Script</th><th>Verdict</th><th>Evidence</th></tr>
-<tr><td><code>populate-notion-tokens.js</code></td><td><strong>BROKEN target — fix or retire (your call)</strong>, high that it is broken</td><td>It writes to <code>DESIGN_TOKENS_DATABASE_ID = 1c197d34…</code> (<code>:21</code>). A Notion fetch of that ID returned <code>object_not_found</code>. Positive control: the same integration fetched the registered Projects database and the script's own Modes database (<code>2e697d34…</code>, <code>:20</code>) without error. The Modes database's "Design Tokens" relation points to a different data source (<code>2ec97d34…</code>). Neither token database ID is in <code>L/.claude/references/notion-databases.md</code>. brik-llm also has <code>L/scripts/tokens/sync-tokens-to-notion.py</code>, an overlapping sync.</td></tr>
+<tr><td><code>populate-notion-tokens.js</code></td><td><strong>BROKEN target — fix or retire (#3866)</strong>, high that it is broken</td><td>It writes to <code>DESIGN_TOKENS_DATABASE_ID = 1c197d34…</code> (<code>:21</code>). A Notion fetch of that ID returned <code>object_not_found</code>. Positive control: the same integration fetched the registered Projects database and the script's own Modes database (<code>2e697d34…</code>, <code>:20</code>) without error. The Modes database's "Design Tokens" relation points to a different data source (<code>2ec97d34…</code>). Neither token database ID is in <code>L/.claude/references/notion-databases.md</code>. brik-llm also has <code>L/scripts/tokens/sync-tokens-to-notion.py</code>, an overlapping sync.</td></tr>
 <tr><td><code>split-tokens-studio.js</code></td><td>QUESTION, medium</td><td>Header says "One-time migration". It still has <code>split:tokens-studio</code> (<code>package.json:354</code>), and <code>merge-tokens-studio.js:51</code> tells users to run it first, so it is a referenced recovery path.</td></tr>
 <tr><td><code>refresh-figma-modes.js</code></td><td>QUESTION, medium</td><td>No caller, last changed 2026-04-16. It sends a relay command no other script sends. It may be a rare manual fix-up.</td></tr>
 <tr><td><code>snapshot-legacy-token-names.mjs</code></td><td>QUESTION, medium</td><td>Writes <code>tokens/compat/legacy-token-names.json</code> (<code>:60</code>), which three live scripts read. Re-running it would rewrite a file meant to stay frozen, so the script is risky to keep and its output is needed.</td></tr>
