@@ -89,7 +89,7 @@ jobs:
   #
   # `scripts/**` rather than `scripts/**/*.sh`: shell-syntax-check used the
   # narrow form, but standards-rag-drift-check watches `scripts/.standards-hashes`
-  # and `scripts/ingest-*-standard.sh`, and the union of the two is the broad
+  # and `scripts/run-standards-ingest.sh`, and the union of the two is the broad
   # form. Two members also watch OTHER workflow files — `pr-issue-link-gate.yml`
   # and `pr-label-gate.yml`, both themselves required contexts — because they
   # gate the resolvers those workflows consume.
@@ -488,7 +488,7 @@ jobs:
       # CLI (run-standards-ingest.sh:61-63 says so explicitly, and the workflow
       # has been green on GitHub runners where the CLI is absent). That is what
       # makes this member safe to put behind a required context.
-      - name: Pairing audit (every standard has a paired ingest script)
+      - name: Frontmatter audit (every standard has the keys its ingest reads)
         if: always()
         run: scripts/run-standards-ingest.sh --check
 
