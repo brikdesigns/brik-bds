@@ -176,6 +176,7 @@ One line per ruling: what was decided, where, and when. Read it before you add a
 | Each documented fact has one owner: code owns data, one docs page owns the model and its rules, one standalone file owns a procedure. A standalone file that repeats a docs page is folded in and deleted. | [ADR-052 § 1](./ADR-052-one-owner-per-documented-fact.md) | 2026-12-27 |
 | A docs page shows code-owned data one of three ways: rendered by a data component, a hand table a required check compares to its owner, or a link. A hand table with no check is a defect (agent-decided). | [ADR-052 § 2](./ADR-052-one-owner-per-documented-fact.md) | 2026-12-27 |
 | In the portal and brik-llm, one owner per fact holds unchanged; a docs site renders data only from code it can import, links to every other owner, and shows another repo's data only through a published package (agent-decided). | [ADR-052 § 5](./ADR-052-one-owner-per-documented-fact.md) | 2026-12-27 |
+| A brik-rag loader lists its docs-site section by recursive glob, the coverage audit has a `bds-docs-site` scope, and the weekly re-ingest removes what moved; a stale chunk may live up to seven days (agent-decided). | [ADR-052 § 4](./ADR-052-one-owner-per-documented-fact.md) | 2026-12-30 |
 
 ## From PRs and issues
 

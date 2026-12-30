@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { JSX } from 'react';
+import { expect, waitFor } from 'storybook/test';
 
 import type { BlueprintProps } from '../astro/types';
 import { Features } from './Features';
@@ -96,6 +97,7 @@ const meta: Meta<typeof Features> = {
     columns: { control: 'inline-radio', options: [undefined, 2, 3, 4], description: 'Widest-breakpoint column count (structure axis, ADR-039). Omitted → the default 1 → 2 → 3 ramp; set → `bds-features--cols-*`.' },
     layout: { control: 'inline-radio', options: ['grid', 'alternating-split', 'bento'], description: 'Structure axis (ADR-039, #3189, #3188). `bento` is the asymmetric card grid: first item featured (spans two rows from desktop), an item with `stat` is a stat cell; emits `bds-features--bento`. `grid` default is the card grid; `alternating-split` renders text + media rows with the sides swapped on even rows, and emits `bds-features--alternating-split`.' },
     mediaPosition: { control: 'inline-radio', options: ['end', 'start'], description: '`alternating-split` media-side start (structure axis, ADR-039). `end` default; `start` emits `data-media-position="start"` and puts the first row\'s media first. Ignored by `grid`.' },
+    scrollMotion: { control: 'inline-radio', options: ['none', 'pin-horizontal'], description: 'Motion axis (ADR-039 § B1, #8931). `pin-horizontal` on `alternating-split` pins the section and slides its rows sideways as full-viewport panels from the tablet rung up; at rest (reduced motion, no JavaScript, phones) the plain split rows. Ignored by every other layout.' },
     contentMotion: { control: 'inline-radio', options: ['none', 'animated-svg'], description: 'Content-motion axis (ADR-039 §Decision 2, #2533). `animated-svg` animates each card icon via the Lottie `AnimatedIcon` primitive (from `items[].animationUrl`), React rail only; the Astro twin renders the static `imageUrl` poster. `none` (default) is static.' },
   },
   parameters: {
@@ -161,6 +163,45 @@ export const AlternatingSplit: Story = {
         href: '#',
       },
     ],
+  },
+};
+
+/**
+ * Distinct meaningful state: `scrollMotion="pin-horizontal"` on `alternating-split`.
+ * Scroll the preview: from the tablet rung up the section pins and its rows slide
+ * sideways, one full-viewport panel each, media first. Tabbing to an off-screen
+ * panel's link scrolls the page to it. Under `prefers-reduced-motion: reduce` the
+ * runtime does not start and the rows read as the plain split. The Astro twin is
+ * `Blueprints/astro-features`.
+ *
+ * @summary Pin-horizontal — split rows slide sideways on scroll
+ */
+export const AlternatingSplitPinHorizontal: Story = {
+  args: {
+    sectionKey: 'features-alternating-split-pin',
+    layout: 'alternating-split',
+    mediaPosition: 'start',
+    scrollMotion: 'pin-horizontal',
+    subtitle: 'How it works',
+    title: 'One story, told in rows',
+    body: 'Each feature gets a row of its own, so the page can tell a longer story than a single split.',
+    items: [1, 2, 3].map((n) => ({
+      title: ['Start with a conversation', 'See the plan in writing', 'Review as it comes together'][n - 1],
+      description: 'A short line on what this step means for the reader.',
+      href: '#',
+      imageUrl: placeholderImage(960, 720, '#eaf1fb', '#1f3d70', `Feature ${n}`),
+      imageAlt: `Feature ${n}`,
+    })),
+  },
+  play: async ({ canvasElement }) => {
+    const pin = canvasElement.querySelector<HTMLElement>('[data-bds-scroll-motion="pin-horizontal"]');
+    await expect(pin).not.toBeNull();
+    await expect(pin!.querySelectorAll('[data-bds-scroll-motion-panel]')).toHaveLength(3);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      await expect(pin!.hasAttribute('data-bds-scroll-motion-active')).toBe(false);
+      return;
+    }
+    await waitFor(() => expect(pin!.hasAttribute('data-bds-scroll-motion-active')).toBe(true));
   },
 };
 

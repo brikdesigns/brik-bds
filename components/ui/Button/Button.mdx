@@ -28,6 +28,8 @@ One prop picks the style: `variant`, from a curated list of ten. Every value is 
 
 <Canvas of={Stories.Default} />
 
+{/* values-check: ButtonVariant @ components/ui/Button/Button.tsx */}
+
 | `variant` | Use for |
 |---|---|
 | `primary` (default) | The main action on a surface |
@@ -94,6 +96,8 @@ Setting `href` renders the component as `<a>` instead of `<button>` — same vis
 ## CSS Override API
 
 Component-scoped CSS variables exposed on `.bds-button`. Set on a wrapping element or directly on the button to override without touching BDS internals.
+
+{/* css-check: Button @ components/ui/Button/Button.css */}
 
 | Variable | Default | Controls |
 |---|---|---|

@@ -33,6 +33,15 @@
  * renders the `bds-blueprint-section__missing` placeholder. Below the tablet rung
  * the cells stack in one column. `columns` and `mediaPosition` are ignored.
  *
+ * `section.scrollMotion: pin-horizontal` (motion axis, ADR-039 § B1, #8931) is
+ * read by `alternating-split` only. From the tablet rung up, while the runtime is
+ * active, the section pins and its rows become full-bleed panels that slide
+ * sideways as the page scrolls, the media side on `mediaPosition` for every
+ * panel. The rows sit in `__pin` (marked `data-bds-scroll-motion`) and each row
+ * carries `data-bds-scroll-motion-panel`, so keyboard focus scrolls to it. At
+ * rest (reduced motion, no JavaScript, below the tablet rung) it is the plain
+ * split rows. Every other layout ignores the value.
+ *
  * Spec: PR #477 (design proposal archived to brik-rag: blueprint-proposal-features-3col-branded-dark).
  *
  * Contract: BlueprintProps.
@@ -103,6 +112,7 @@ import type {
 } from './types';
 import { resolveSectionTitles } from './types';
 import HeadingAccent from './_HeadingAccent.astro';
+import ScrollMotion from './_ScrollMotion.astro';
 
 // Shared section shell (ADR-021) — global, unscoped; Astro dedupes it.
 import '../section-shell.css';
@@ -148,6 +158,17 @@ const {
 } = Astro.props;
 const isSplit = layout === 'alternating-split';
 const isBento = layout === 'bento';
+// `pin-horizontal` (motion axis, #8931): split rows become a pinned sideways track.
+const pinOn = isSplit && section.scrollMotion === 'pin-horizontal';
+// No wrapper when the pin is off, so every other render keeps its markup.
+const PinTag = pinOn ? 'div' : Fragment;
+const pinAttrs = pinOn
+  ? {
+      class: 'bds-features__pin bds-scroll-motion',
+      'data-bds-scroll-motion': 'pin-horizontal',
+      style: `--bds-features-pin-count: ${section.items.length}`,
+    }
+  : {};
 const titles = resolveSectionTitles(section);
 const titleId = `${section.sectionKey}-title`;
 const sectionClass = [
@@ -156,6 +177,7 @@ const sectionClass = [
   align === 'left' ? 'bds-features--align-left' : null,
   isSplit ? 'bds-features--alternating-split' : null,
   isBento ? 'bds-features--bento' : null,
+  pinOn ? 'bds-features--pin' : null,
   !isSplit && !isBento && columns ? `bds-features--cols-${columns}` : null,
 ].filter(Boolean).join(' ');
 ---
@@ -184,6 +206,7 @@ const sectionClass = [
       </header>
     )}
 
+    <PinTag {...pinAttrs}>
     <ul class="bds-features__grid" role="list">
       {section.items.map((item) => {
         if (isBento) {
@@ -239,7 +262,7 @@ const sectionClass = [
         }
         if (isSplit) {
           return (
-            <li class="bds-features__item">
+            <li class="bds-features__item" data-bds-scroll-motion-panel={pinOn ? '' : undefined}>
               <div class="bds-features__content">
                 <h3 class="bds-features__title">{item.title}</h3>
                 {item.description && (
@@ -314,8 +337,10 @@ const sectionClass = [
         );
       })}
     </ul>
+    </PinTag>
   </div>
 </section>
+{pinOn && <ScrollMotion />}
 
 <style>
   /* Section rhythm + centred container: ../section-shell.css (ADR-021).
@@ -647,6 +672,70 @@ const sectionClass = [
     height: 100%;
     box-sizing: border-box;
     border-radius: inherit;
+  }
+
+  /* ── pin-horizontal: motion axis (#8931) ─────────────────────────────────────
+     `section.scrollMotion: pin-horizontal` on `alternating-split`. The section is a
+     size container, so `cqw` is its width (the viewport less any scrollbar). Only
+     while the runtime is active (`data-bds-scroll-motion-active`) and from the
+     tablet rung up: `__pin` is one viewport tall per row and full-bleed, the list
+     sticks to the top and slides left by `--bds-scroll-motion-x` of its
+     overflow, and each row is a full-viewport panel with its media on the
+     `mediaPosition` side (no alternation). Inactive — reduced motion, no
+     JavaScript, phones — these rules do not apply and the rows read as the plain
+     split layout above. Scroll-driven, so no transition and no duration. */
+
+  .bds-features--pin {
+    container-type: inline-size;
+  }
+
+  @media (min-width: 768px) {
+    .bds-features__pin[data-bds-scroll-motion-active] {
+      height: calc(100vh * var(--bds-features-pin-count));
+      width: 100cqw;
+      margin-inline: calc(50% - 50cqw);
+      overflow-x: clip;
+    }
+
+    .bds-features__pin[data-bds-scroll-motion-active] .bds-features__grid {
+      position: sticky;
+      top: 0;
+      display: flex;
+      gap: 0;
+      width: max-content;
+      height: 100vh;
+      transform: translate3d(calc(var(--bds-scroll-motion-x) * (var(--bds-features-pin-count) - 1) * -100cqw), 0, 0);
+      will-change: transform;
+    }
+
+    .bds-features__pin[data-bds-scroll-motion-active] .bds-features__item {
+      flex: none;
+      width: 100cqw;
+      height: 100vh;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0;
+      align-items: stretch;
+    }
+
+    .bds-features__pin[data-bds-scroll-motion-active] .bds-features__item:nth-child(even) .bds-features__media {
+      order: 0;
+    }
+
+    .bds-features--alternating-split[data-media-position='start'] .bds-features__pin[data-bds-scroll-motion-active] .bds-features__item .bds-features__media {
+      order: -1;
+    }
+
+    .bds-features__pin[data-bds-scroll-motion-active] .bds-features__content {
+      justify-content: center;
+      box-sizing: border-box;
+      padding: var(--bds-section-padding-block) var(--bds-padding-huge);
+    }
+
+    .bds-features__pin[data-bds-scroll-motion-active] .bds-features__media {
+      aspect-ratio: auto;
+      height: 100%;
+      border-radius: 0;
+    }
   }
 
   /* ── --bento: layout (#3188) ─────────────────────────────────────────────────

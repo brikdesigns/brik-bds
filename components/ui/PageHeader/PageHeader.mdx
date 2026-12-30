@@ -93,6 +93,8 @@ Set `condenseOnScroll` (with `sticky`) for a minimized header once the page has 
 
 `variant` fixes the header's shape for the page. No variant changes shape on scroll; `condenseOnScroll` is a separate opt-in that applies to any of them.
 
+{/* values-check: PageHeaderVariant @ components/ui/PageHeader/PageHeader.tsx */}
+
 | `variant` | Renders |
 | --- | --- |
 | `full` (default) | Every slot |
@@ -139,6 +141,8 @@ Set `condenseOnScroll` (with `sticky`) for a minimized header once the page has 
 ## CSS Override API
 
 Four component-scoped CSS variables on `.bds-page-header` tune the internal rhythm without forking the component. Override at any cascade level (theme file, `globals.css`, `style` prop). Defaults preserve the lean 0.57.0 shape.
+
+{/* css-check: PageHeader @ components/ui/PageHeader/PageHeader.css */}
 
 | Variable | Default | Controls |
 | --- | --- | --- |

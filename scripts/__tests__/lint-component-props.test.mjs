@@ -407,3 +407,104 @@ describe('lint-component-props — docs names must be real exports', () => {
     expect(r).toEqual({ code: 0, names: [] });
   });
 });
+
+// ── values-check / const-check / css-check (#3808) ─────────────────────────────
+// Three more table kinds that repeat a set code owns. Each test that expects a
+// pass has a twin that drifts one row and expects the failure, so a green run
+// shows the check could have said otherwise.
+describe('source tables', () => {
+  const run2 = (marker, rows, header = '| Key | Use |') => {
+    const file = join(root, 'docs', 'source-table.mdx');
+    writeFileSync(file, `${marker}\n\n${header}\n|---|---|\n${rows.join('\n')}\n`);
+    let code = 0;
+    let stdout = '';
+    try {
+      stdout = execFileSync('node', [SCRIPT, '--json', '--root', root, '--files', file], { encoding: 'utf8' });
+    } catch (err) {
+      code = err.status ?? 1;
+      stdout = err.stdout?.toString() ?? '';
+    }
+    return { code, json: JSON.parse(stdout) };
+  };
+
+  beforeAll(() => {
+    writeFileSync(
+      join(root, 'components', 'ui', 'Widget', 'tones.ts'),
+      [
+        "export const WIDGET_TONES = { calm: 1, loud: 2 } as const;",
+        "export const WIDGET_LINES = ['brand', 'back-office'] as const;",
+      ].join('\n'),
+    );
+    writeFileSync(
+      join(root, 'components', 'ui', 'Widget', 'Widget.css'),
+      '.bds-widget { gap: var(--bds-widget-gap, 4px); --bds-widget-tint: red; }\n',
+    );
+  });
+
+  const VALUES = '{/* values-check: WidgetSize @ components/ui/Widget/Widget.tsx */}';
+  const CONST_OBJ = '{/* const-check: WIDGET_TONES @ components/ui/Widget/tones.ts */}';
+  const CONST_ARR = '{/* const-check: WIDGET_LINES @ components/ui/Widget/tones.ts */}';
+  const CSS = '{/* css-check: Widget @ components/ui/Widget/Widget.css */}';
+
+  it('passes a values table that names every member, with a (default) note', () => {
+    const { code, json } = run2(VALUES, ['| `sm` | Small |', '| `md` (default) | Medium |', '| `lg` | Large |']);
+    expect(json.violations).toEqual([]);
+    expect(json.tables).toBe(1);
+    expect(code).toBe(0);
+  });
+
+  it('FAILS a values table with a member the type does not hold', () => {
+    const { code, json } = run2(VALUES, ['| `sm` | S |', '| `md` | M |', '| `lg` | L |', '| `xl` | XL |']);
+    expect(code).toBe(1);
+    expect(kinds(json)).toContain('xl:values-phantom');
+  });
+
+  it('FAILS a values table that leaves a member out, and omit= lifts it', () => {
+    const rows = ['| `sm` | S |', '| `md` | M |'];
+    expect(kinds(run2(VALUES, rows).json)).toContain('lg:values-undocumented');
+    const omitted = VALUES.replace(' */}', ' omit=lg */}');
+    expect(run2(omitted, rows).code).toBe(0);
+  });
+
+  it('reads numeric literal members of a type', () => {
+    const marker = '{/* values-check: WidgetLevel @ components/ui/Widget/Widget.tsx */}';
+    expect(run2(marker, ['| `1` | a |', '| `2` | b |', '| `3` | c |']).code).toBe(0);
+    expect(kinds(run2(marker, ['| `1` | a |', '| `2` | b |', '| `3` | c |', '| `4` | d |']).json)).toContain('4:values-phantom');
+  });
+
+  it('passes a const table for an object literal and FAILS a drifted row', () => {
+    expect(run2(CONST_OBJ, ['| `calm` | a |', '| `loud` | b |']).code).toBe(0);
+    const bad = run2(CONST_OBJ, ['| `calm` | a |', '| `shout` | b |']);
+    expect(bad.code).toBe(1);
+    expect(kinds(bad.json)).toEqual(expect.arrayContaining(['shout:const-phantom', 'loud:const-undocumented']));
+  });
+
+  it('reads a plain-text key as lowercase with hyphens (array const)', () => {
+    expect(run2(CONST_ARR, ['| Brand | a |', '| Back Office | b |']).code).toBe(0);
+    expect(kinds(run2(CONST_ARR, ['| Brand | a |', '| Backoffice | b |']).json)).toContain('backoffice:const-phantom');
+  });
+
+  it('passes a css table for a declared and a read property, FAILS an unknown one', () => {
+    expect(run2(CSS, ['| `--bds-widget-gap` | `4px` |', '| `--bds-widget-tint` | `red` |']).code).toBe(0);
+    const bad = run2(CSS, ['| `--bds-widget-gap` | `4px` |', '| `--bds-widget-hue` | `red` |']);
+    expect(bad.code).toBe(1);
+    expect(kinds(bad.json)).toContain('--bds-widget-hue:css-phantom');
+  });
+
+  it('does not demand a row for every property the css holds (curated subset)', () => {
+    expect(run2(CSS, ['| `--bds-widget-gap` | `4px` |']).code).toBe(0);
+  });
+
+  it('FAILS when the marker names a type or file that is not there', () => {
+    const noType = run2('{/* values-check: Nope @ components/ui/Widget/Widget.tsx */}', ['| `a` | b |']);
+    expect(kinds(noType.json)).toContain('Nope:source-unresolved');
+    const noFile = run2('{/* const-check: X @ components/ui/Widget/missing.ts */}', ['| `a` | b |']);
+    expect(kinds(noFile.json)).toContain('components/ui/Widget/missing.ts:source-missing');
+  });
+
+  it('FAILS a marker that does not parse, so a typo cannot switch the check off', () => {
+    const { code, json } = run2('{/* css-check: Widget */}', ['| `--a` | b |']);
+    expect(code).toBe(1);
+    expect(kinds(json)).toContain('marker:marker-malformed');
+  });
+});

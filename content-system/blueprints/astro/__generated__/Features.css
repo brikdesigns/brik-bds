@@ -329,6 +329,70 @@
     border-radius: inherit;
   }
 
+  /* ── pin-horizontal: motion axis (#8931) ─────────────────────────────────────
+     `section.scrollMotion: pin-horizontal` on `alternating-split`. The section is a
+     size container, so `cqw` is its width (the viewport less any scrollbar). Only
+     while the runtime is active (`data-bds-scroll-motion-active`) and from the
+     tablet rung up: `__pin` is one viewport tall per row and full-bleed, the list
+     sticks to the top and slides left by `--bds-scroll-motion-x` of its
+     overflow, and each row is a full-viewport panel with its media on the
+     `mediaPosition` side (no alternation). Inactive — reduced motion, no
+     JavaScript, phones — these rules do not apply and the rows read as the plain
+     split layout above. Scroll-driven, so no transition and no duration. */
+
+  .bds-features--pin {
+    container-type: inline-size;
+  }
+
+  @media (min-width: 768px) {
+    .bds-features__pin[data-bds-scroll-motion-active] {
+      height: calc(100vh * var(--bds-features-pin-count));
+      width: 100cqw;
+      margin-inline: calc(50% - 50cqw);
+      overflow-x: clip;
+    }
+
+    .bds-features__pin[data-bds-scroll-motion-active] .bds-features__grid {
+      position: sticky;
+      top: 0;
+      display: flex;
+      gap: 0;
+      width: max-content;
+      height: 100vh;
+      transform: translate3d(calc(var(--bds-scroll-motion-x) * (var(--bds-features-pin-count) - 1) * -100cqw), 0, 0);
+      will-change: transform;
+    }
+
+    .bds-features__pin[data-bds-scroll-motion-active] .bds-features__item {
+      flex: none;
+      width: 100cqw;
+      height: 100vh;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0;
+      align-items: stretch;
+    }
+
+    .bds-features__pin[data-bds-scroll-motion-active] .bds-features__item:nth-child(even) .bds-features__media {
+      order: 0;
+    }
+
+    .bds-features--alternating-split[data-media-position='start'] .bds-features__pin[data-bds-scroll-motion-active] .bds-features__item .bds-features__media {
+      order: -1;
+    }
+
+    .bds-features__pin[data-bds-scroll-motion-active] .bds-features__content {
+      justify-content: center;
+      box-sizing: border-box;
+      padding: var(--bds-section-padding-block) var(--bds-padding-huge);
+    }
+
+    .bds-features__pin[data-bds-scroll-motion-active] .bds-features__media {
+      aspect-ratio: auto;
+      height: 100%;
+      border-radius: 0;
+    }
+  }
+
   /* ── --bento: layout (#3188) ─────────────────────────────────────────────────
      An asymmetric card grid on the page surface. One column below the tablet rung;
      two from the tablet rung (the featured cell spans the row); from the desktop

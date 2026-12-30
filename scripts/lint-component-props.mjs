@@ -122,7 +122,7 @@
 
 import { createRequire } from 'node:module';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
-import { resolve, join, dirname, relative, sep } from 'node:path';
+import { resolve, join, dirname, relative, sep, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -553,6 +553,177 @@ function checkDocExports(mdxFiles) {
   return out;
 }
 
+// ── Source tables: values of a type, rows of a constant, custom properties ───
+//
+// Three more kinds of docs table repeat a set that code owns (ADR-052 § 2, #3808).
+// Each opts in with a marker on the line before the table, like `props-check:`:
+//
+//   {/* values-check: AvatarSize @ components/ui/Avatar/Avatar.tsx */}   union members
+//   {/* const-check: SERVICE_LINES @ components/ui/ServiceTag/service-config.ts */}   object keys / array items
+//   {/* css-check: Button @ components/ui/Button/Button.css */}          `--custom-property` names
+//
+// The first column names the member. A key cell is read from its backticked
+// tokens (`md` (default) → md); a cell with none is read as plain text, lowercased,
+// spaces to hyphens (`Back Office` → back-office). Checked per table:
+//   • Existence — every documented member is in the source set.
+//   • Coverage  — every source member has a row (values and const only), unless
+//     the marker lists it in `omit=`. A CSS table is a curated subset of a file
+//     that declares many private properties, so it is existence-only.
+// A `*` in a css path matches within that one directory (`tokens/*.css`).
+
+const SOURCE_MARKER_RE =
+  /(values|const|css)-check:\s*([A-Za-z_]\w*)\s*@\s*(\S+?\.(?:tsx?|css))((?:\s+omit=[\w,-]+)?)/;
+const CSS_PROP_RE = /--[A-Za-z0-9_-]+/g;
+
+function readTable(lines, i) {
+  let j = i + 1;
+  while (j < lines.length && lines[j].trim() === '') j++;
+  if (j >= lines.length || !/^\s*\|/.test(lines[j]) || !isDivider(lines[j + 1] || '')) return null;
+  const rows = [];
+  for (let k = j + 2; k < lines.length && /^\s*\|/.test(lines[k]); k++) {
+    rows.push({ cells: cells(lines[k]), line: k + 1 });
+  }
+  return { header: cells(lines[j]), rows };
+}
+
+function findSourceTables(mdxFile) {
+  const lines = readFileSync(mdxFile, 'utf8').split('\n');
+  const out = [];
+  const bad = [];
+  let inFence = false;
+  for (let i = 0; i < lines.length; i++) {
+    if (/^\s*(```|~~~)/.test(lines[i])) { inFence = !inFence; continue; }
+    if (inFence) continue;
+    if (!/\b(values|const|css)-check:/.test(lines[i])) continue;
+    // A marker that parses to nothing would switch its check off without a word.
+    const m = lines[i].match(SOURCE_MARKER_RE);
+    const table = m && readTable(lines, i);
+    if (!m || !table) {
+      bad.push({ line: i + 1, detail: m ? 'marker is not followed by a table' : 'marker does not match `<kind>-check: Name @ path.(ts|tsx|css) [omit=a,b]`' });
+      continue;
+    }
+    const omit = new Set((m[4] || '').replace(/\s*omit=/, '').split(',').map((x) => x.trim()).filter(Boolean));
+    out.push({ kind: m[1], name: m[2], file: m[3], omit, markerLine: i + 1, ...table });
+  }
+  return { tables: out, bad };
+}
+
+// A key cell → the members it names.
+function keyTokens(cell, kind) {
+  if (kind === 'css') return cell.match(CSS_PROP_RE) ?? [];
+  const ticked = [...cell.matchAll(/`([^`]+)`/g)].map((x) => x[1].trim());
+  if (ticked.length) return ticked;
+  const plain = cell.replace(/\([^)]*\)/g, '').trim().toLowerCase().replace(/\s+/g, '-');
+  return plain ? [plain] : [];
+}
+
+// Members of an exported literal-union type, by the type-checker.
+function unionMembers(program, checker, abs, typeName) {
+  const sf = program.getSourceFile(abs);
+  if (!sf) return { error: `source file not found in program: ${relPosix(abs)}` };
+  let decl = null;
+  ts.forEachChild(sf, (n) => {
+    if (ts.isTypeAliasDeclaration(n) && n.name.text === typeName) decl = n;
+  });
+  if (!decl) return { error: `type "${typeName}" not declared in ${relPosix(abs)}` };
+  const type = checker.getTypeAtLocation(decl.name);
+  const parts = type.isUnion() ? type.types : [type];
+  if (!parts.every((t) => t.isStringLiteral() || t.isNumberLiteral())) {
+    return { error: `type "${typeName}" is not a union of string or number literals` };
+  }
+  return { members: new Set(parts.map((t) => String(t.value))) };
+}
+
+// Keys of an exported object literal, or the string items of an exported array.
+function constMembers(program, abs, constName) {
+  const sf = program.getSourceFile(abs);
+  if (!sf) return { error: `source file not found in program: ${relPosix(abs)}` };
+  let init = null;
+  ts.forEachChild(sf, (n) => {
+    if (!ts.isVariableStatement(n)) return;
+    for (const d of n.declarationList.declarations) {
+      if (ts.isIdentifier(d.name) && d.name.text === constName) init = d.initializer;
+    }
+  });
+  if (!init) return { error: `const "${constName}" not declared in ${relPosix(abs)}` };
+  while (init && (ts.isAsExpression(init) || ts.isSatisfiesExpression?.(init) || ts.isParenthesizedExpression(init))) {
+    init = init.expression;
+  }
+  const members = new Set();
+  if (ts.isObjectLiteralExpression(init)) {
+    for (const p of init.properties) {
+      if (p.name && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name))) members.add(p.name.text);
+    }
+  } else if (ts.isArrayLiteralExpression(init)) {
+    for (const e of init.elements) if (ts.isStringLiteral(e)) members.add(e.text);
+  } else {
+    return { error: `const "${constName}" is not an object or array literal` };
+  }
+  return { members };
+}
+
+// Custom properties a css file declares or reads, across one file, or every file a `dir/*.css` glob names.
+function cssMembers(rel) {
+  const abs = resolve(ROOT, rel);
+  let files = [abs];
+  if (rel.includes('*')) {
+    const re = new RegExp('^' + basename(rel).replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$');
+    const dir = dirname(abs);
+    files = existsSync(dir) ? readdirSync(dir).filter((f) => re.test(f)).map((f) => join(dir, f)) : [];
+  }
+  const members = new Set();
+  for (const f of files.filter((x) => existsSync(x))) {
+    // Declared (`--x:`) or read (`var(--x`): an override API is a property the
+    // component reads and the consumer sets, so it is never declared in the file.
+    for (const m of readFileSync(f, 'utf8').matchAll(/(?:(--[A-Za-z0-9_-]+)\s*:|var\(\s*(--[A-Za-z0-9_-]+))/g)) members.add(m[1] ?? m[2]);
+  }
+  return members.size ? { members } : { error: `no custom property declared or read in ${rel}` };
+}
+
+function checkSourceTables(mdxFiles) {
+  const found = mdxFiles.map((mdx) => ({ mdx, ...findSourceTables(mdx) }));
+  const tables = found.flatMap((f) => f.tables.map((t) => ({ mdx: f.mdx, ...t })));
+  const violations = found.flatMap((f) => f.bad.map((b) => ({
+    file: relPosix(f.mdx), line: b.line, type: 'marker', prop: 'marker', kind: 'marker-malformed', detail: b.detail,
+  })));
+  const tsSources = tables.filter((t) => t.kind !== 'css').map((t) => resolve(ROOT, t.file));
+  const program = tsSources.length ? buildProgram([...new Set(tsSources)].filter((f) => existsSync(f))) : null;
+  const checker = program?.getTypeChecker();
+
+  for (const t of tables) {
+    const loc = { file: relPosix(t.mdx), type: t.name };
+    const abs = resolve(ROOT, t.file);
+    if (t.kind !== 'css' && !existsSync(abs)) {
+      violations.push({ ...loc, line: t.markerLine, prop: t.file, kind: 'source-missing', detail: `marker source not found: ${t.file}` });
+      continue;
+    }
+    const src = t.kind === 'values' ? unionMembers(program, checker, abs, t.name)
+      : t.kind === 'const' ? constMembers(program, abs, t.name)
+        : cssMembers(t.file);
+    if (src.error) {
+      violations.push({ ...loc, line: t.markerLine, prop: t.name, kind: 'source-unresolved', detail: src.error });
+      continue;
+    }
+    const documented = new Set();
+    for (const row of t.rows) {
+      for (const key of keyTokens(row.cells[0] ?? '', t.kind)) {
+        documented.add(key);
+        if (!src.members.has(key)) {
+          violations.push({ ...loc, line: row.line, prop: key, kind: `${t.kind}-phantom`,
+            detail: `"${key}" is not in ${t.name} (${[...src.members].slice(0, 12).join(', ')}${src.members.size > 12 ? ', …' : ''})` });
+        }
+      }
+    }
+    if (t.kind === 'css') continue;
+    for (const key of src.members) {
+      if (documented.has(key) || t.omit.has(key)) continue;
+      violations.push({ ...loc, line: t.markerLine, prop: key, kind: `${t.kind}-undocumented`,
+        detail: `${t.name} holds "${key}" but this table has no row for it (add the row, or list it in omit=)` });
+    }
+  }
+  return { count: tables.length, violations };
+}
+
 // ── Main ────────────────────────────────────────────────────────────────────
 
 function walk(dir, pred, acc = []) {
@@ -589,6 +760,12 @@ function main() {
         ],
   );
 
+  // values-check / const-check / css-check tables also live in Storybook MDX.
+  const sourceTableMdx = explicit
+    ? mdxFiles
+    : [...mdxFiles, ...walk(join(ROOT, 'components'), (f) => f.endsWith('.mdx'))];
+  const sourceTables = checkSourceTables(sourceTableMdx);
+
   // Gather every marked table first, so we build ONE program over all sources.
   const tablesByFile = [];
   const sourceFiles = new Set();
@@ -611,8 +788,8 @@ function main() {
     process.exit(2);
   }
 
-  if (tablesByFile.length === 0 && exportViolations.length === 0) {
-    const msg = 'lint-component-props: no {/* props-check: … */} markers found — nothing to verify.';
+  if (tablesByFile.length === 0 && sourceTables.count === 0 && sourceTables.violations.length === 0 && exportViolations.length === 0) {
+    const msg = 'lint-component-props: no {/* props-check: … */} (or values-, const-, css-check) markers found — nothing to verify.';
     if (jsonMode) console.log(JSON.stringify({ tables: 0, violations: [] }));
     else console.log(msg + '\n');
     process.exit(0);
@@ -624,7 +801,8 @@ function main() {
   const typeCache = new Map(); // `${abs}#${typeName}` → propsOfType result
   const defaultsCache = new Map(); // abs → Map
 
-  const violations = [...exportViolations];
+  const violations = [...exportViolations, ...sourceTables.violations];
+  const markedTables = tablesByFile.length + sourceTables.count;
   const documentedByType = new Map(); // `${abs}#${typeName}` → Set<propName>
   const firstTableForType = new Map(); // same key → the table to report against
   for (const t of tablesByFile) {
@@ -718,13 +896,13 @@ function main() {
   }
 
   if (jsonMode) {
-    console.log(JSON.stringify({ tables: tablesByFile.length, violations }, null, 2));
+    console.log(JSON.stringify({ tables: markedTables, violations }, null, 2));
     process.exit(violations.length > 0 ? 1 : 0);
   }
 
   if (violations.length === 0) {
     console.log(
-      `lint-component-props: clean — ${tablesByFile.length} marked table(s) verified against source, 0 drift; docs names all real exports\n`,
+      `lint-component-props: clean — ${markedTables} marked table(s) verified against source, 0 drift; docs names all real exports\n`,
     );
     process.exit(0);
   }

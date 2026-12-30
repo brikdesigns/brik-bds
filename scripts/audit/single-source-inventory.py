@@ -43,6 +43,9 @@ compares it to its owner on every PR:
   props   the table sits under a `props-check:` marker, so
           `scripts/lint-component-props.mjs` fails a prop name, type or default
           that differs from the component's source.
+  source  the table sits under a `values-check:`, `const-check:` or `css-check:`
+          marker, so the same script fails a row that is not in the exported
+          type, the exported constant or the component's CSS.
   vocab   a docs-site table whose key column is a Brik Content System vocabulary
           (`VOCAB_HEADERS`, mirrored from `scripts/bcs-vocab-check.mjs` VOCABS),
           so that script fails a value the enum does not hold.
@@ -111,6 +114,9 @@ VOCAB_HEADERS = frozenset({
     "navarchetype", "footerarchetype",
 })
 _PROPS_MARKER = re.compile(r"props-check:\s*[A-Za-z_]\w*\s*@")
+# The three kinds `scripts/lint-component-props.mjs` added in #3808: union members,
+# an exported constant's rows, and custom property names.
+_SOURCE_MARKER = re.compile(r"(values|const|css)-check:\s*[A-Za-z_]\w*\s*@")
 
 GENERIC_KEYS = frozenset(
     "xs sm md lg xl xxl 2xl 3xl 4xl tiny huge none default auto small medium large "
@@ -253,7 +259,7 @@ class Table:
     keys: list[str] = field(default_factory=list)
     code: dict | None = None
     pairs: list[dict] = field(default_factory=list)
-    check: str = ""                 # props | vocab | "" (no required check compares it)
+    check: str = ""                 # props | source | vocab | "" (no required check compares it)
 
     @property
     def ref(self) -> str:
@@ -286,6 +292,8 @@ def check_of(surface: str, header: list[str], lines: list[str], at: int) -> str:
         before -= 1
     if before >= 0 and _PROPS_MARKER.search(lines[before]):
         return "props"
+    if before >= 0 and _SOURCE_MARKER.search(lines[before]):
+        return "source"
     first = re.sub(r"[^a-z]", "", header[0].lower()) if header else ""
     if surface.startswith("docs:") and first in VOCAB_HEADERS:
         return "vocab"

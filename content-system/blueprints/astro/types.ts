@@ -361,11 +361,18 @@ export type BlueprintReveal = 'none' | 'fade' | 'rise' | 'stagger' | 'kinetic';
  *                the page scrolls (scroll-mask-reveal). Fully open by the time
  *                the section reaches the middle of the viewport.
  *
+ *   `pin-horizontal` — the section pins and its rows slide sideways as the page
+ *                scrolls, one full-viewport panel per row (#8931; shipped on
+ *                vale-partners' audience pathways). Not an image treatment: read
+ *                by Features' `alternating-split` layout only; Hero ignores it.
+ *                Keyboard focus on an off-screen panel scrolls to it.
+ *
  * **Reduced-motion-gated by construction** (ADR-039 § B4): the runtime does not
  * start under `prefers-reduced-motion: reduce`, so the image sits at rest, full
- * size and unclipped. That is also the no-JavaScript state.
+ * size and unclipped, and a pin reads as its plain rows. That is also the
+ * no-JavaScript state.
  */
-export type BlueprintScrollMotion = 'none' | 'parallax' | 'zoom' | 'mask-reveal';
+export type BlueprintScrollMotion = 'none' | 'parallax' | 'zoom' | 'mask-reveal' | 'pin-horizontal';
 
 /**
  * Motion axis — content-specific motion treatment (ADR-039 §Decision 2, #2494).
