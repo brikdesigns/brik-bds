@@ -145,7 +145,7 @@ BAD_PREFIX=""
 BAD_PLACEMENT=""
 while IFS= read -r f; do
   [ -z "$f" ] && continue
-  if printf '%s' "$f" | grep -qE "$PREFIX_PATTERN"; then
+  if grep -qE "$PREFIX_PATTERN" <<<"$f"; then
     BAD_PREFIX="${BAD_PREFIX}${f}"$'\n'
   elif ! is_placed_ok "$f"; then
     BAD_PLACEMENT="${BAD_PLACEMENT}${f}"$'\n'
@@ -204,7 +204,7 @@ echo "" >&2
 echo "Where this content belongs (documentation-standards skill § Decision Tree):" >&2
 echo "" >&2
 echo "  Operational know-how, lessons, runbook narrative:" >&2
-echo "    brik-rag remember --workflow-type <topic>" >&2
+echo '    brik-rag remember --name <name> --description <desc> --lesson-type <type> --project <project> "<lesson>"' >&2
 echo "" >&2
 echo "  Nick-specific preferences / cross-session feedback:" >&2
 echo "    ~/.claude/projects/.../memory/  (Tier 4, indexed in MEMORY.md)" >&2
