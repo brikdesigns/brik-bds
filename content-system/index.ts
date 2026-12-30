@@ -21,7 +21,9 @@ export {
   getAtmosphereImportPath,
   getAtmosphereSafePairings,
   getSafePairingsForThemeMode,
+  type AtmosphereAmbient,
   type AtmosphereManifestEntry,
+  type AtmosphereSectionHooks,
   type SafePairing,
   type SurfaceProfile,
 } from './atmospheres';

@@ -460,6 +460,41 @@ export type BlueprintContentMotion = 'none' | 'marquee' | 'count-up' | 'animated
 export type BlueprintSurface = 'base' | 'subtle' | 'tint' | 'inverse' | 'brand';
 
 /**
+ * Ambient axis — the glow or orb an atmosphere draws behind a section
+ * (brik-client-portal#8928).
+ *
+ * A curated closed union an agent picks per section. The block stamps
+ * `data-ambient` on its root element; the active atmosphere's CSS
+ * (`../../atmospheres/*.css`) matches `section[data-ambient="<value>"]` and
+ * draws the orb on the section's `::before` / `::after`. Omitted → no attribute,
+ * so the block renders exactly as it did before the axis existed.
+ *
+ *   `top-right` / `top-left` — an orb in that corner.
+ *   `split`                  — a pair of orbs, one each side.
+ *   `center`                 — a centred radial glow.
+ *   `bottom`                 — an ellipse along the bottom edge.
+ *   `depth`                  — a far-cool and a near-warm orb, stacked.
+ *   `spotlight`              — a conic spotlight above the section.
+ *
+ * Which atmosphere draws which value is `ATMOSPHERE_MANIFEST[slug].sectionHooks`
+ * (`../../atmospheres/index.ts`); an atmosphere that draws nothing for a value
+ * leaves the attribute inert. A section carries at most ONE of `ambient` and
+ * `edge`, because both rules draw on the same `::before` / `::after`.
+ *
+ * Declared here — the framework-agnostic contract both rails share (#2302) — so
+ * the axis cannot be added to one rail only. `atmospheres/` cannot import this
+ * file, so it restates the union as `AtmosphereAmbient`; a test pins the two equal.
+ */
+export type BlueprintAmbient =
+  | 'top-right'
+  | 'top-left'
+  | 'split'
+  | 'center'
+  | 'bottom'
+  | 'depth'
+  | 'spotlight';
+
+/**
  * Decor axis — where a section's decorative art sits (brik-client-portal#8930).
  *
  *   `edge-start` / `edge-end` — straddles the TOP edge of the section's band at
@@ -806,6 +841,29 @@ export interface BlueprintSectionContent {
    * Additive, optional — blueprints that don't read it are unaffected.
    */
   readonly surface?: BlueprintSurface;
+  /**
+   * Ambient axis — the glow or orb the active atmosphere draws behind this
+   * section (brik-client-portal#8928). A curated closed union the block stamps as
+   * `data-ambient` on its root. Omitted → no attribute, so the axis is additive
+   * and changes no existing rendering.
+   *
+   * Carry at most ONE of `ambient` and `edge`: both atmosphere rules draw on the
+   * section's `::before` / `::after` and would collide.
+   *
+   * Additive, optional — blueprints that don't read it are unaffected.
+   */
+  readonly ambient?: BlueprintAmbient;
+  /**
+   * Edge axis — fade this section's top and bottom into the page colour, a
+   * "page-turn" between sections (brik-client-portal#8928). `true` stamps a bare
+   * `data-edge` on the block's root; omitted or `false` → no attribute, so the axis
+   * is additive and changes no existing rendering.
+   *
+   * Carry at most ONE of `ambient` and `edge` — see `ambient`.
+   *
+   * Additive, optional — blueprints that don't read it are unaffected.
+   */
+  readonly edge?: boolean;
   /**
    * Decor axis — one piece of decorative art on this section
    * (brik-client-portal#8930). The dispatcher — not the block — wraps the

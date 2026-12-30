@@ -272,6 +272,8 @@ function CtaFromSection({ section, clientFacts, layout = 'default', blueprintKey
       photos={section.items.flatMap((item) => (item.imageUrl ? [item.imageUrl] : []))}
       data-blueprint-key={blueprintKey}
       data-surface={section.surface}
+      data-ambient={section.ambient}
+      data-edge={section.edge ? '' : undefined}
       aside={
         layout === 'split' ? (
           <>

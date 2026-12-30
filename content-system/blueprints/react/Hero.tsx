@@ -323,6 +323,8 @@ function HeroFromSection({ section, clientFacts, layout = 'split', blueprintKey 
       media={media}
       data-blueprint-key={blueprintKey}
       data-surface={section.surface}
+      data-ambient={section.ambient}
+      data-edge={section.edge ? '' : undefined}
     />
   );
 }

@@ -64,6 +64,8 @@ export function TestimonialsFeaturedLarge({ section }: Props) {
       aria-labelledby={titleId}
       data-blueprint-key="testimonials_featured_large"
       data-surface={section.surface}
+      data-ambient={section.ambient}
+      data-edge={section.edge ? '' : undefined}
     >
       <div className="bds-blueprint-section__container">
         <h2 id={titleId} className="bds-visually-hidden">

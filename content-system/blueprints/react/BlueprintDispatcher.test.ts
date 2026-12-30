@@ -49,6 +49,7 @@ import { TierCards } from './TierCards';
 import { CenteredProfileGrid } from './CenteredProfileGrid';
 import { Features } from './Features';
 import { Hero } from './Hero';
+import { HeroSplitImageCardOverlay } from './HeroSplitImageCardOverlay';
 import { baseClientFacts, baseTheme } from './_fixtures';
 
 /* ─── Fixtures ─────────────────────────────────────────────────── */
@@ -608,5 +609,58 @@ describe('decor axis — rendered once, at the dispatcher (brik-client-portal#89
     );
     expect(html).toContain('bp-section-decor');
     expect(html).toContain('data-blueprint-unknown-key');
+  });
+});
+
+describe('atmosphere hooks — ambient and edge stamped on the section root (brik-client-portal#8928)', () => {
+  // The blocks that stamp `data-surface` are the blocks that stamp the hooks: they share a root.
+  const stamping = CASES.filter(
+    (c) => dispatch({ ...c, section: { ...c.section, surface: 'base' } }).includes('data-surface="base"'),
+  );
+
+  it('every dispatched case stamps `data-surface`, so every case is checked below', () => {
+    expect(stamping).toEqual(CASES);
+  });
+
+  it('omitted, `edge: false` and `ambient: undefined` add no attribute', () => {
+    for (const c of stamping) {
+      const bare = dispatch(c);
+      expect(bare, c.name).not.toMatch(/data-ambient|data-edge/);
+      expect(dispatch({ ...c, section: { ...c.section, edge: false, ambient: undefined } }), c.name).toBe(bare);
+    }
+  });
+
+  it('`ambient` stamps data-ambient on the root', () => {
+    for (const c of stamping) {
+      const html = dispatch({ ...c, section: { ...c.section, ambient: 'top-right' } });
+      expect(html, c.name).toContain('data-ambient="top-right"');
+      expect(html, c.name).not.toContain('data-edge');
+    }
+  });
+
+  it('`edge: true` stamps a bare data-edge on the root', () => {
+    for (const c of stamping) {
+      const html = dispatch({ ...c, section: { ...c.section, edge: true } });
+      expect(html, c.name).toContain('data-edge=""');
+      expect(html, c.name).not.toContain('data-ambient');
+    }
+  });
+
+  it('HeroSplitImageCardOverlay: the `data-ambient` prop wins over `section.ambient`', () => {
+    const c = CASES.find((x) => x.name === 'hero_split_image_card_overlay');
+    expect(c, 'no hero_split_image_card_overlay case').toBeDefined();
+    const withSection = { ...c!.section, ambient: 'center' as const };
+    const viaDispatcher = dispatch({ ...c!, section: withSection });
+    expect(viaDispatcher).toContain('data-ambient="center"');
+    const viaProp = renderToStaticMarkup(
+      createElement(HeroSplitImageCardOverlay, {
+        section: withSection,
+        clientFacts: c!.clientFacts,
+        theme: baseTheme,
+        'data-ambient': 'spotlight',
+      }),
+    );
+    expect(viaProp).toContain('data-ambient="spotlight"');
+    expect(viaProp).not.toContain('data-ambient="center"');
   });
 });

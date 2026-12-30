@@ -149,6 +149,10 @@ const AXIS_VARIANTS = [
     slug: `CardGrid--card-grid-accent-${surface}`,
     sectionPatch: { title: 'Featured *services*', surface },
   })),
+  // Atmosphere hooks (brik-client-portal#8928): `ambient` stamps `data-ambient`, `edge: true`
+  // stamps a bare `data-edge`. The markup is inert until an atmosphere stylesheet is loaded.
+  { name: 'CardGrid', layout: 'card-grid', slug: 'CardGrid--card-grid-ambient-top-right', sectionPatch: { ambient: 'top-right' } },
+  { name: 'CardGrid', layout: 'card-grid', slug: 'CardGrid--card-grid-edge', sectionPatch: { edge: true } },
 ];
 
 /**
