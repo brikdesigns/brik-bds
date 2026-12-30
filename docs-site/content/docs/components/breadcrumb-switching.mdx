@@ -92,6 +92,8 @@ Options can carry a `hint` — secondary text under the label — which is displ
 
 When a breadcrumb sits inside a `[data-service-line='X']` subtree, the current-page label and separators take the matching `--text-service-{name}-on-light` value (`brand`, `marketing`, `information`, `product`, and `service` → back-office). The cascade sets the breadcrumb's own Component-tier hooks, never a Semantic token, so nothing else in the subtree changes colour:
 
+{/* css-check: Breadcrumb @ components/ui/Breadcrumb/Breadcrumb.css */}
+
 | Variable | Default | Controls |
 |---|---|---|
 | `--bds-breadcrumb-link-color` | `var(--bds-text-brand-primary)` | Ancestor crumb links. A service-line Hero sets it to the line's tint |

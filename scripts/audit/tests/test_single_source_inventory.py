@@ -112,6 +112,20 @@ class CheckedCopies(unittest.TestCase):
         (table,) = tables(DOCS + "components/card.mdx", marked)
         self.assertEqual(table.check, "props")
 
+    def test_each_source_marker_kind_is_a_checked_copy(self):
+        for marker in (
+            "values-check: CardTone @ components/ui/Card/Card.tsx",
+            "const-check: CARD_TONES @ components/ui/Card/tones.ts",
+            "css-check: Card @ components/ui/Card/Card.css",
+        ):
+            with self.subTest(marker=marker):
+                (table,) = tables(DOCS + "components/card.mdx", "{/* " + marker + " */}\n\n" + self.PROPS)
+                self.assertEqual(table.check, "source")
+
+    def test_a_check_marker_with_no_source_path_is_not_a_check(self):
+        (table,) = tables(DOCS + "components/card.mdx", "{/* css-check: Card */}\n\n" + self.PROPS)
+        self.assertEqual(table.check, "")
+
     def test_the_same_table_without_the_marker_has_no_check(self):
         (table,) = tables(DOCS + "components/card.mdx", "Some prose.\n\n" + self.PROPS)
         self.assertEqual(table.check, "")
