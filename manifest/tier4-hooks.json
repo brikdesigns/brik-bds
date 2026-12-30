@@ -654,6 +654,20 @@
       ],
       "setIn": []
     },
+    "--bds-features-pin-count": {
+      "kind": "runtime",
+      "readBy": [
+        "features"
+      ],
+      "readIn": [
+        "content-system/blueprints/astro/Features.astro",
+        "content-system/blueprints/astro/__generated__/Features.css",
+        "content-system/blueprints/react/Features.css"
+      ],
+      "setIn": [
+        "content-system/blueprints/astro/Features.astro"
+      ]
+    },
     "--bds-field-label-size": {
       "kind": "knob",
       "readBy": [
@@ -1196,6 +1210,20 @@
       ],
       "readIn": [
         "content-system/blueprints/react/ScrollMotion.css"
+      ],
+      "setIn": [
+        "content-system/blueprints/astro/scroll-motion.ts"
+      ]
+    },
+    "--bds-scroll-motion-x": {
+      "kind": "runtime",
+      "readBy": [
+        "features"
+      ],
+      "readIn": [
+        "content-system/blueprints/astro/Features.astro",
+        "content-system/blueprints/astro/__generated__/Features.css",
+        "content-system/blueprints/react/Features.css"
       ],
       "setIn": [
         "content-system/blueprints/astro/scroll-motion.ts"

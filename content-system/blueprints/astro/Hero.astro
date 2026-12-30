@@ -212,9 +212,10 @@ const contentClass = ['bds-hero__content', reveal !== 'none' && `bds-block-revea
 // Marks the `bds-hero__media` element directly — a wrapper partial would move it
 // out of this block's style scope — and renders the runtime partial only when a
 // value is set, so the script is on the page only when a plan uses one. Applies
-// to an image; a video or `none` media keeps its own treatment.
+// to an image; a video or `none` media keeps its own treatment. `pin-horizontal`
+// pins a row of panels, not an image, so the hero ignores it (Features reads it).
 const scrollMotion = section.scrollMotion ?? 'none';
-const scrollMotionOn = scrollMotion !== 'none' && media === 'image';
+const scrollMotionOn = scrollMotion !== 'none' && scrollMotion !== 'pin-horizontal' && media === 'image';
 
 const isSplit = layout === 'split';
 const isPricingCard = layout === 'with-pricing-card';

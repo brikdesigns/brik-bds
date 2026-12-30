@@ -320,6 +320,14 @@ const featuresAlternatingSplitImages: Section = {
   })),
 };
 
+// The pin-horizontal treatment of the split layout (motion axis, #8931). Same content as
+// `featuresAlternatingSplitImages`; only `scrollMotion` differs.
+const featuresAlternatingSplitPin: Section = {
+  ...featuresAlternatingSplitImages,
+  sectionKey: 'features-alternating-split-pin',
+  scrollMotion: 'pin-horizontal',
+};
+
 // `bento` is dispatched by `features_bento_asymmetric`. The first item is the
 // featured cell and the third carries a `stat`, so one fixture exercises the
 // featured, media and stat cells. No images are supplied, so every media cell
@@ -899,6 +907,7 @@ const SECTIONS: Record<string, Section> = {
   Features: features,
   'Features:alternating-split': featuresAlternatingSplit,
   'Features:alternating-split-images': featuresAlternatingSplitImages,
+  'Features:alternating-split-pin': featuresAlternatingSplitPin,
   'Features:bento': featuresBento,
   'Features:bento-images': featuresBentoImages,
   CalloutPanel: calloutPanel,

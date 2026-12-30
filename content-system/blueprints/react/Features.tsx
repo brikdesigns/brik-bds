@@ -51,7 +51,7 @@
  *
  * @summary Feature grid — optional header above a responsive grid of brand-colored, audience-scoped feature cards on a dark default surface.
  */
-import { type HTMLAttributes } from 'react';
+import { type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 
 import { Card, ServiceTag, Stack, type ServiceLine } from '../../../components';
 import { bdsClass } from '../../../components/utils';
@@ -61,12 +61,14 @@ import type {
   BlueprintContentMotion,
   BlueprintMediaPosition,
   BlueprintProps,
+  BlueprintScrollMotion,
   FeaturesLayout,
   KnownBlueprintKey,
 } from '../astro/types';
 import { resolveSectionTitles } from '../astro/types';
 import { HeadingAccent } from './HeadingAccent';
 import { BlockContentMotion } from './BlockContentMotion';
+import { ScrollMotion } from './ScrollMotion';
 import '../section-shell.css';
 import './Features.css';
 
@@ -155,6 +157,15 @@ export interface FeaturesProps extends HTMLAttributes<HTMLElement> {
    * Ignored by the `grid` layout.
    */
   mediaPosition?: BlueprintMediaPosition;
+  /**
+   * Motion axis (ADR-039 § B1, #8931). `pin-horizontal` on `alternating-split`
+   * pins the section and slides its rows sideways as full-viewport panels, from
+   * the tablet rung up, through the shared scroll-motion runtime. At rest
+   * (reduced motion, no JavaScript, phones) the rows read as the plain split.
+   * Every other value, and every other layout, renders unchanged. Twin of the
+   * Astro block's `section.scrollMotion`.
+   */
+  scrollMotion?: BlueprintScrollMotion;
 }
 
 /**
@@ -179,6 +190,7 @@ function FeaturesShell({
   contentMotion = 'none',
   layout = 'grid',
   mediaPosition = 'end',
+  scrollMotion = 'none',
   className,
   ...rest
 }: FeaturesProps) {
@@ -186,6 +198,21 @@ function FeaturesShell({
   const hasHeader = Boolean(title || subtitle || body);
   const isSplit = layout === 'alternating-split';
   const isBento = layout === 'bento';
+  // `pin-horizontal` (#8931): the split rows become a pinned sideways track. No
+  // wrapper when the pin is off, so every other render keeps its markup.
+  const pinOn = isSplit && scrollMotion === 'pin-horizontal';
+  const wrapPin = (list: ReactNode) =>
+    pinOn ? (
+      <ScrollMotion
+        value="pin-horizontal"
+        className="bds-features__pin"
+        style={{ ['--bds-features-pin-count' as string]: items.length } as CSSProperties}
+      >
+        {list}
+      </ScrollMotion>
+    ) : (
+      list
+    );
 
   return (
     <section
@@ -195,6 +222,7 @@ function FeaturesShell({
         align === 'left' && 'bds-features--align-left',
         isSplit && 'bds-features--alternating-split',
         isBento && 'bds-features--bento',
+        pinOn && 'bds-features--pin',
         !isSplit && !isBento && columns && `bds-features--cols-${columns}`,
         className,
       )}
@@ -221,7 +249,7 @@ function FeaturesShell({
           </Stack>
         )}
 
-        <ul className="bds-features__grid" role="list">
+        {wrapPin(<ul className="bds-features__grid" role="list">
           {items.map((item, idx) => {
             if (isBento) {
               const figure = item.stat;
@@ -276,7 +304,11 @@ function FeaturesShell({
             }
             if (isSplit) {
               return (
-                <li key={`${sectionKey}-${idx}`} className="bds-features__item">
+                <li
+                  key={`${sectionKey}-${idx}`}
+                  className="bds-features__item"
+                  data-bds-scroll-motion-panel={pinOn ? '' : undefined}
+                >
                   <div className="bds-features__content">
                     <h3 className="bds-features__title">{item.title}</h3>
                     {item.description && (
@@ -401,7 +433,7 @@ function FeaturesShell({
               </li>
             );
           })}
-        </ul>
+        </ul>)}
       </div>
     </section>
   );
