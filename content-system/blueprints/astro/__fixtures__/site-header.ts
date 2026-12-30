@@ -35,6 +35,7 @@ export interface SiteHeaderFixtureProps {
   navItems: readonly NavItem[];
   primaryCta?: { label: string; href: string } | null;
   currentPath?: string | null;
+  announcement?: string | null;
   servicesMegaMenu?: ServicesMegaMenu | null;
   scrollBehavior?: ScrollBehavior | null;
   mobileDrawer?: DrawerPattern | null;
@@ -213,6 +214,24 @@ export const SITE_HEADER_FIXTURES: readonly SiteHeaderFixtureProps[] = [
           { label: 'Couples Counseling', href: '/services/couples' },
         ],
       },
+      { label: 'Approach', href: '/approach' },
+      { label: 'Contact', href: '/contact' },
+    ],
+    primaryCta: { label: 'Book Session', href: '/book' },
+    currentPath: '/approach',
+    scrollBehavior: 'sticky-solid',
+    mobileDrawer: 'fullscreen-overlay',
+  },
+  {
+    // Announcement bar: a non-blank `announcement` renders a band above the
+    // header; every other fixture omits it and renders none
+    // (brik-client-portal#8927).
+    archetype: 'calm-flat',
+    slug: 'announcement',
+    brandName: 'Still Water Counseling',
+    announcement: 'Now accepting new clients — evening sessions available.',
+    navItems: [
+      { label: 'Services', href: '/services' },
       { label: 'Approach', href: '/approach' },
       { label: 'Contact', href: '/contact' },
     ],

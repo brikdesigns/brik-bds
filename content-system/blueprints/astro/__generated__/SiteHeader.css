@@ -120,6 +120,21 @@
     padding-block: var(--bds-padding-md);
   }
 
+  /* Announcement bar — a sibling above the sticky header, so it scrolls away
+   * and never joins the header's hide/reveal runtime. Brand fill with white
+   * text (--bds-text-on-color-dark) at body weight, per canon. */
+  .bp-site-header-announcement {
+    margin: 0;
+    padding-block: var(--bds-padding-sm);
+    padding-inline: var(--bds-padding-md);
+    background: var(--bds-background-brand-primary);
+    color: var(--bds-text-on-color-dark, var(--bds-text-inverse));
+    font-family: var(--bds-font-family-label);
+    font-size: var(--bds-label-md);
+    font-weight: var(--bds-font-weight-medium);
+    text-align: center;
+  }
+
   .bp-site-header__container {
     max-width: var(--bds-content-width-xl);
     margin-inline: auto;
