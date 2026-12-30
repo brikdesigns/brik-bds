@@ -760,10 +760,16 @@ function main() {
         ],
   );
 
-  // values-check / const-check / css-check tables also live in Storybook MDX.
+  // values-check / const-check / css-check tables also live in Storybook MDX and the
+  // build-standards and motion docs (#3811).
   const sourceTableMdx = explicit
     ? mdxFiles
-    : [...mdxFiles, ...walk(join(ROOT, 'components'), (f) => f.endsWith('.mdx'))];
+    : [
+        ...mdxFiles,
+        ...walk(join(ROOT, 'components'), (f) => f.endsWith('.mdx')),
+        ...walk(join(ROOT, 'docs-site', 'content', 'docs', 'build-standards'), (f) => f.endsWith('.mdx')),
+        ...walk(join(ROOT, 'docs-site', 'content', 'docs', 'motion'), (f) => f.endsWith('.mdx')),
+      ];
   const sourceTables = checkSourceTables(sourceTableMdx);
 
   // Gather every marked table first, so we build ONE program over all sources.

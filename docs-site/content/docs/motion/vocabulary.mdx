@@ -15,6 +15,8 @@ This value is the **source of truth** for which motion tier a mockup worker is a
 
 ### Values
 
+{/* const-check: ANIMATION_TIER_VALUES @ content-system/vocabularies/animation-tier.ts */}
+
 | Value | Motion Tier | What it unlocks |
 |---|---|---|
 | `subtle` | **Lightweight** | `.fade-up` IntersectionObserver only. No GSAP. No premium effects. Transitions exist but do not call attention to themselves. Appropriate for professional services, law, healthcare contexts where motion confidence is low. |
@@ -66,6 +68,8 @@ This vocabulary is distinct from `VISUAL_STYLE_VALUES` — visual style describe
 
 ### Values
 
+{/* const-check: IMAGE_MOOD_VALUES @ content-system/vocabularies/image-mood.ts */}
+
 | Value | Connotation | Typical fit |
 |---|---|---|
 | `editorial` | Magazine-styled, composed, aspirational | Luxury hospitality, high-end services, design-forward brands |
@@ -108,6 +112,8 @@ The portal reads `company_profiles.image_mood` (type `text[]`) and exposes it to
 ### Mood-to-atmosphere natural pairings
 
 Image mood pairs with [atmosphere choice](/docs/theming/atmospheres) — each atmosphere reinforces a mood without locking it. These are *suggestions*, not constraints; clients can mix:
+
+{/* const-check: IMAGE_MOOD_VALUES @ content-system/vocabularies/image-mood.ts */}
 
 | Image mood | Natural atmosphere pairing |
 |---|---|

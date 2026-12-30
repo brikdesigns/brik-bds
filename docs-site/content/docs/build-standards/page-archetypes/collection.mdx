@@ -97,11 +97,11 @@ Pass the same value for `total` and `filtered` when no filter is active. An unfi
 
 The shell follows the display, not the archetype. Every one of them resolves error, loading, and empty in that precedence order, and renders a skeleton shaped like the display it wraps.
 
-| Display | Shell | Selected when |
-|---|---|---|
-| `Table` | `TableView` | Items share a peer attribute set you would scan down a column |
-| `CardList` or a card `Grid` | `ListView` | Peer entities, each with its own identity and action |
-| `Board` with `BoardColumn` | `BoardView` | Items grouped into kanban columns |
+The display-to-shell mapping is the [state shells table](/docs/build-standards/page-archetypes#state-shells). For a collection the three displays are chosen like this:
+
+- **`Table` → `TableView`** when items share a peer attribute set you would scan down a column.
+- **`CardList` or a card `Grid` → `ListView`** for peer entities, each with its own identity and action.
+- **`Board` with `BoardColumn` → `BoardView`** when items are grouped into kanban columns.
 
 The shell wraps the **display only**. `FilterBar` stays outside it, above, and keeps rendering while the display is loading or empty — its counter reading zero is the signal, and hiding the bar would take the Clear button away exactly when the user needs it.
 
