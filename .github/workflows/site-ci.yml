@@ -1,0 +1,113 @@
+name: Site CI (reusable)
+
+# The shared CI floor for Brik client sites (brikdesigns/brik-bds#3880, part of
+# brikdesigns/brik-llm#6525): install, build, placeholder check, a11y-route
+# coverage and the unguarded-grep scan, run from one workflow instead of six
+# differently-drifted `content-service-gate.yml` copies.
+#
+# NOT a BDS gate. It triggers only on `workflow_call`, so it never runs on a
+# brik-bds PR and is not in .github/required-checks.json. Sits beside
+# site-a11y.yml, which keeps the a11y audit itself.
+#
+# Caller shape (a site's one thin `.github/workflows/ci.yml`):
+#
+#   on:
+#     pull_request: { branches: [staging, main] }
+#     push: { branches: [staging, main] }
+#   permissions: { contents: read }
+#   jobs:
+#     ci:
+#       uses: brikdesigns/brik-bds/.github/workflows/site-ci.yml@<release-tag>
+#       with:
+#         build-command: npm run build
+#         a11y-routes: true
+#       secrets: inherit
+#
+# Site-only jobs (a headless contract, a content guard) stay in the caller's
+# ci.yml as extra jobs beside `ci`; they are not this workflow's business.
+#
+# The grep scan comes from the installed `@brikdesigns/bds` package
+# (scripts/audit/unguarded-grep-scan.py is in its `files`), so a site carries
+# no vendored copy and the scan versions with the workflow under one BDS tag.
+#
+# Placeholder check: runs `scripts/check-placeholders.mjs` when the site has it.
+# A site without the script gets a visible ::notice, never a silent pass.
+#
+# Vendor facts this relies on (docs.github.com, "Reuse workflows"): the
+# `github` context is the caller's; `secrets: inherit` passes the caller's
+# secrets within the org; the check-run is reported under the CALLER's job id.
+
+on:
+  workflow_call:
+    inputs:
+      build-command:
+        description: "Command that builds the site (the integrity gate)"
+        required: false
+        type: string
+        default: "npm run build"
+      a11y-routes:
+        description: "Run `npm run test:a11y-routes` (every src/pages route has an a11y route)"
+        required: false
+        type: boolean
+        default: false
+      node-version:
+        description: "Node version for the site's npm ci"
+        required: false
+        type: string
+        default: "22"
+    secrets:
+      PACKAGES_READ_TOKEN:
+        description: "Reads @brikdesigns/* from GitHub Packages via the site's .npmrc"
+        # Not `required: true`: callers pass it with `secrets: inherit`, and an
+        # absent token already fails `npm ci` loudly on the 401.
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site-ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: ${{ hashFiles('package-lock.json') != '' && 'npm' || '' }}
+
+      # @brikdesigns/bds is on GitHub Packages; the site's .npmrc reads this token.
+      - name: Install dependencies
+        env:
+          PACKAGES_READ_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN }}
+        run: npm ci
+
+      - name: A11y route coverage
+        if: ${{ inputs.a11y-routes }}
+        run: npm run test:a11y-routes
+
+      - name: Build (integrity gate)
+        env:
+          BUILD_COMMAND: ${{ inputs.build-command }}
+        run: bash -e -c "$BUILD_COMMAND"
+
+      - name: Placeholder check
+        run: |
+          if [ -f scripts/check-placeholders.mjs ]; then
+            node scripts/check-placeholders.mjs
+          else
+            echo "::notice::scripts/check-placeholders.mjs is absent — placeholder check not run"
+          fi
+
+      # `grep` in a command substitution under `set -e` exits 1 on no-match —
+      # normally the healthy case — which aborts the script on its success path.
+      - name: Grep-scan gate still fails the case it was written for
+        run: python3 node_modules/@brikdesigns/bds/scripts/audit/unguarded-grep-scan.py --negative-control
+
+      - name: No unguarded grep substitutions under set -e
+        run: python3 node_modules/@brikdesigns/bds/scripts/audit/unguarded-grep-scan.py --ci .
