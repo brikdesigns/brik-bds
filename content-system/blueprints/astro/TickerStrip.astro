@@ -54,6 +54,8 @@ const titles = resolveSectionTitles(section);
   aria-label={titles.title != null ? plainText(titles.title) : 'Highlights'}
   data-blueprint-key={blueprintKey}
   data-surface={section.surface}
+  data-ambient={section.ambient}
+  data-edge={section.edge ? '' : undefined}
 >
   <Marquee items={section.items} itemClass="bp-ticker-strip__item" pauseOnHover />
 </section>

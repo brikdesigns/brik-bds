@@ -71,6 +71,37 @@ export type SurfaceProfile =
   | 'dual-mode'
   | 'passthrough';
 
+/**
+ * The `data-ambient` values an atmosphere's CSS can draw
+ * (`section[data-ambient="<value>"]`). Restated from the blueprint contract's
+ * `BlueprintAmbient` (`../blueprints/astro/types.ts`), which this file cannot
+ * import without pointing `atmospheres/` at `blueprints/`; `index.test.ts` pins
+ * the two equal, the same way `ResolvedAtmosphere` is pinned to
+ * `ATMOSPHERE_VALUES`.
+ */
+export type AtmosphereAmbient =
+  | 'top-right'
+  | 'top-left'
+  | 'split'
+  | 'center'
+  | 'bottom'
+  | 'depth'
+  | 'spotlight';
+
+/**
+ * Which per-section hooks an atmosphere's CSS reacts to
+ * (brik-client-portal#8928). A section stamps `data-ambient` / `data-edge`
+ * (`BlueprintSectionContent.ambient` / `.edge`); an atmosphere that draws nothing
+ * for the hook leaves the attribute inert, so a page composer reads this to
+ * offer, and to emit, only what the active atmosphere renders.
+ */
+export interface AtmosphereSectionHooks {
+  /** The `data-ambient` values the atmosphere CSS has a `section[data-ambient="<v>"]` rule for. */
+  ambient: readonly AtmosphereAmbient[];
+  /** True when the atmosphere CSS has a `section[data-edge]` rule. */
+  edge: boolean;
+}
+
 export interface AtmosphereManifestEntry {
   slug: Atmosphere;
   cssPath: string;
@@ -113,6 +144,12 @@ export interface AtmosphereManifestEntry {
    * brik-bds#2818.
    */
   safePairings: readonly SafePairing[];
+  /**
+   * Per-section hooks the atmosphere CSS draws — see AtmosphereSectionHooks.
+   * `{ ambient: [], edge: false }` on an atmosphere whose CSS is inert for both.
+   * Pinned to the CSS file by `index.test.ts`, both ways.
+   */
+  sectionHooks: AtmosphereSectionHooks;
 }
 
 // ── Canonical pairing sets ──────────────────────────────────────────
@@ -194,6 +231,7 @@ export const ATMOSPHERE_MANIFEST: Record<Atmosphere, AtmosphereManifestEntry> = 
     naturalFit: ['luxury dental', 'med-aesthetic', 'editorial hospitality'],
     surfaceProfile: 'single-tone-dark',
     safePairings: [...DARK_TONE_PAIRINGS, ...BASELINE_BRAND_PAIRINGS_DARK_THEME],
+    sectionHooks: { ambient: ['top-right', 'top-left', 'split', 'center', 'bottom', 'depth'], edge: true },
   },
   'cinematic-dramatic': {
     slug: 'cinematic-dramatic',
@@ -203,6 +241,7 @@ export const ATMOSPHERE_MANIFEST: Record<Atmosphere, AtmosphereManifestEntry> = 
     naturalFit: ['legal', 'agency', 'finance', 'dark-mode SaaS'],
     surfaceProfile: 'single-tone-dark',
     safePairings: [...DARK_TONE_PAIRINGS, ...BASELINE_BRAND_PAIRINGS_DARK_THEME],
+    sectionHooks: { ambient: ['spotlight', 'center'], edge: true },
   },
   'minimal-clinical': {
     slug: 'minimal-clinical',
@@ -216,6 +255,7 @@ export const ATMOSPHERE_MANIFEST: Record<Atmosphere, AtmosphereManifestEntry> = 
     // same page. No atmosphere decoration; theme layer decides both.
     surfaceProfile: 'dual-mode',
     safePairings: [...LIGHT_TONE_PAIRINGS, ...BASELINE_BRAND_PAIRINGS_LIGHT_THEME],
+    sectionHooks: { ambient: [], edge: false },
   },
   'warm-soft': {
     slug: 'warm-soft',
@@ -225,6 +265,7 @@ export const ATMOSPHERE_MANIFEST: Record<Atmosphere, AtmosphereManifestEntry> = 
     naturalFit: ['wellness', 'therapy', 'mental health', 'recovery'],
     surfaceProfile: 'single-tone-light',
     safePairings: [...LIGHT_TONE_PAIRINGS, ...BASELINE_BRAND_PAIRINGS_LIGHT_THEME],
+    sectionHooks: { ambient: [], edge: true },
   },
   'clean-bright': {
     slug: 'clean-bright',
@@ -235,6 +276,7 @@ export const ATMOSPHERE_MANIFEST: Record<Atmosphere, AtmosphereManifestEntry> = 
     naturalFit: ['SaaS', 'tech', 'startups', 'utility marketing'],
     surfaceProfile: 'single-tone-light',
     safePairings: [...LIGHT_TONE_PAIRINGS, ...BASELINE_BRAND_PAIRINGS_LIGHT_THEME],
+    sectionHooks: { ambient: [], edge: false },
   },
   'organic-textured': {
     slug: 'organic-textured',
@@ -244,6 +286,7 @@ export const ATMOSPHERE_MANIFEST: Record<Atmosphere, AtmosphereManifestEntry> = 
     naturalFit: ['MUA', 'organic beauty', 'artisan', 'natural products'],
     surfaceProfile: 'single-tone-light',
     safePairings: [...LIGHT_TONE_PAIRINGS, ...BASELINE_BRAND_PAIRINGS_LIGHT_THEME],
+    sectionHooks: { ambient: [], edge: false },
   },
   'none': {
     slug: 'none',
@@ -256,6 +299,7 @@ export const ATMOSPHERE_MANIFEST: Record<Atmosphere, AtmosphereManifestEntry> = 
     // preflight falls back to its own default pairings list when
     // safePairings is empty.
     safePairings: [],
+    sectionHooks: { ambient: [], edge: false },
   },
 };
 

@@ -460,6 +460,8 @@ function FeaturesFromSection({ section, blueprintKey }: FeaturesSectionProps) {
       items={items}
       data-blueprint-key={blueprintKey ?? 'feature_grid'}
       data-surface={section.surface}
+      data-ambient={section.ambient}
+      data-edge={section.edge ? '' : undefined}
     />
   );
 }

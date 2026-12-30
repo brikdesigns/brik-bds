@@ -232,6 +232,8 @@ function CtaFromSection({ section, clientFacts, layout = 'default', blueprintKey
       primaryCta={section.cta ?? undefined}
       data-blueprint-key={blueprintKey}
       data-surface={section.surface}
+      data-ambient={section.ambient}
+      data-edge={section.edge ? '' : undefined}
       aside={
         layout === 'split' ? (
           <>

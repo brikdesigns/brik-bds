@@ -178,6 +178,8 @@ function NarrativeFromSection({ section, blueprintKey }: NarrativeSectionProps) 
       orientation={section.orientation}
       data-blueprint-key={blueprintKey}
       data-surface={section.surface}
+      data-ambient={section.ambient}
+      data-edge={section.edge ? '' : undefined}
     />
   );
 }

@@ -47,6 +47,7 @@ export type {
   BlueprintReveal,
   BlueprintScrollMotion,
   BlueprintSurface,
+  BlueprintAmbient,
   BlueprintDecorPlacement,
   BlueprintSectionDecor,
   BlueprintContentMotion,

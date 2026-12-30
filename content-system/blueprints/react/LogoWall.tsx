@@ -67,6 +67,8 @@ export function LogoWall({ section }: Props) {
       aria-label={hasHeading ? undefined : 'Trusted by'}
       data-blueprint-key="logo_wall"
       data-surface={section.surface}
+      data-ambient={section.ambient}
+      data-edge={section.edge ? '' : undefined}
     >
       <div className="bds-blueprint-section__container">
         {hasHeading && (

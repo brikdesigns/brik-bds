@@ -152,6 +152,8 @@ function CardGridFromSection({ section, layout = 'card-grid' }: CardGridSectionP
       subtitle={titles.subtitle ?? undefined}
       description={section.body ?? undefined}
       data-surface={section.surface}
+      data-ambient={section.ambient}
+      data-edge={section.edge ? '' : undefined}
     >
       {layout === 'two-column-list' ? (
         <Grid as="ul" columns={2} gap="xl" role="list" style={LIST_RESET}>

@@ -59,6 +59,8 @@ const motion = section.contentMotion ?? 'none';
   aria-label={!hasHeading ? 'Key stats' : undefined}
   data-blueprint-key="stats_bar"
   data-surface={section.surface}
+  data-ambient={section.ambient}
+  data-edge={section.edge ? '' : undefined}
 >
   <div class="bp-stats-bar__container">
     {hasHeading && (

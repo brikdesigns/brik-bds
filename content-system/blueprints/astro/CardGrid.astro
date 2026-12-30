@@ -110,6 +110,8 @@ const categoryLabels: Record<NonNullable<typeof section.items[number]['category'
   aria-labelledby={titleId}
   data-blueprint-key="card_grid"
   data-surface={section.surface}
+  data-ambient={section.ambient}
+  data-edge={section.edge ? '' : undefined}
 >
   <div class="bds-blueprint-section__container">
     <header class="bds-card-grid__header">

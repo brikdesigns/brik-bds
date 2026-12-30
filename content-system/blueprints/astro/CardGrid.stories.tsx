@@ -10,6 +10,8 @@ import surfaceSubtle from './__generated__/CardGrid--card-grid-surface-subtle.ht
 import surfaceTint from './__generated__/CardGrid--card-grid-surface-tint.html?raw';
 import surfaceInverse from './__generated__/CardGrid--card-grid-surface-inverse.html?raw';
 import surfaceBrand from './__generated__/CardGrid--card-grid-surface-brand.html?raw';
+import ambientTopRight from './__generated__/CardGrid--card-grid-ambient-top-right.html?raw';
+import edge from './__generated__/CardGrid--card-grid-edge.html?raw';
 import accent from './__generated__/CardGrid--card-grid-accent.html?raw';
 import accentInverse from './__generated__/CardGrid--card-grid-accent-inverse.html?raw';
 import accentBrand from './__generated__/CardGrid--card-grid-accent-brand.html?raw';
@@ -103,3 +105,19 @@ export const HeadingAccentColorOnBands: Story = {
     </div>
   ),
 };
+
+/**
+ * The markup carries `data-ambient="top-right"`; the glow is drawn by the active
+ * atmosphere's stylesheet (`ATMOSPHERE_MANIFEST[slug].sectionHooks` lists which).
+ *
+ * @summary Ambient axis — `data-ambient` on the section root.
+ */
+export const Ambient: Story = { render: () => <AstroFrame html={ambientTopRight} /> };
+
+/**
+ * `edge: true` stamps a bare `data-edge`; the active atmosphere fades the section's top
+ * and bottom into the page colour.
+ *
+ * @summary Edge axis — `data-edge` on the section root.
+ */
+export const Edge: Story = { render: () => <AstroFrame html={edge} /> };

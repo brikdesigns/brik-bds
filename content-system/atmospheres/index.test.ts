@@ -6,7 +6,16 @@ import {
   getAtmosphereSafePairings,
   getSafePairingsForThemeMode,
 } from './index';
-import { ATMOSPHERE_VALUES, DEPRECATED_ATMOSPHERES } from '../vocabularies/atmosphere';
+import { ATMOSPHERE_VALUES, DEPRECATED_ATMOSPHERES, type Atmosphere } from '../vocabularies/atmosphere';
+import type { BlueprintAmbient } from '../blueprints/astro/types';
+import type { AtmosphereAmbient } from './index';
+import cinematicDramatic from './cinematic-dramatic.css?raw';
+import cleanBright from './clean-bright.css?raw';
+import editorialLuxury from './editorial-luxury.css?raw';
+import minimalClinical from './minimal-clinical.css?raw';
+import none from './none.css?raw';
+import organicTextured from './organic-textured.css?raw';
+import warmSoft from './warm-soft.css?raw';
 
 /**
  * Atmosphere manifest contract tests.
@@ -196,3 +205,73 @@ describe('getSafePairingsForThemeMode', () => {
 // in `npm run validate`, NOT here: `import.meta.glob(…?raw)` returns empty
 // strings under Vite 8 + Vitest, so a vitest content assertion passes
 // vacuously on '' (brik-bds#2378). The lint reads real file content with fs.
+
+// ── sectionHooks ↔ the atmosphere CSS ───────────────────────────────
+//
+// `sectionHooks` is the capability map a page composer reads to decide which
+// `data-ambient` / `data-edge` a section may carry (brik-client-portal#8928).
+// It is hand-written, so it is pinned to the CSS it describes in both
+// directions: nothing listed that the CSS does not draw, nothing drawn that is
+// not listed. The CSS comes in through a static `?raw` import (the
+// `import.meta.glob(…?raw)` form returns '' under Vitest and would pass
+// vacuously, brik-bds#2378; the "not vacuous" test below guards the static one).
+// Comments are stripped first, since the CSS headers document values in prose.
+
+const ATMOSPHERE_CSS: Record<Atmosphere, string> = {
+  'editorial-luxury': editorialLuxury,
+  'cinematic-dramatic': cinematicDramatic,
+  'minimal-clinical': minimalClinical,
+  'warm-soft': warmSoft,
+  'clean-bright': cleanBright,
+  'organic-textured': organicTextured,
+  none,
+};
+
+const readAtmosphereCss = (slug: Atmosphere): string =>
+  ATMOSPHERE_CSS[slug].replace(/\/\*[\s\S]*?\*\//g, '');
+
+const ambientValuesInCss = (css: string): string[] => [
+  ...new Set([...css.matchAll(/section\[data-ambient="([^"]+)"\]/g)].map((m) => m[1])),
+];
+
+// Compile-time pin: `atmospheres/` cannot import the blueprint contract, so
+// `AtmosphereAmbient` restates `BlueprintAmbient`. Each direction fails to
+// typecheck if one union gains or loses a member the other lacks.
+type Equal<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
+const ambientUnionsMatch: Equal<AtmosphereAmbient, BlueprintAmbient> = true;
+
+describe('ATMOSPHERE_MANIFEST sectionHooks', () => {
+  it('keeps AtmosphereAmbient equal to BlueprintAmbient', () => {
+    expect(ambientUnionsMatch).toBe(true);
+  });
+
+  it('reads real CSS (the parser is not vacuous)', () => {
+    for (const slug of ATMOSPHERE_VALUES) {
+      expect(readAtmosphereCss(slug).length).toBeGreaterThan(0);
+    }
+    expect(ambientValuesInCss(readAtmosphereCss('editorial-luxury')).length).toBeGreaterThan(0);
+  });
+
+  for (const slug of ATMOSPHERE_VALUES) {
+    describe(slug, () => {
+      const hooks = ATMOSPHERE_MANIFEST[slug].sectionHooks;
+      const css = readAtmosphereCss(slug);
+
+      it('lists only ambient values its CSS draws', () => {
+        for (const value of hooks.ambient) {
+          expect(css, `${slug}.css has no section[data-ambient="${value}"] rule`).toContain(
+            `section[data-ambient="${value}"]`,
+          );
+        }
+      });
+
+      it('lists every ambient value its CSS draws', () => {
+        expect([...hooks.ambient].sort()).toEqual(ambientValuesInCss(css).sort());
+      });
+
+      it('declares edge exactly when its CSS has a section[data-edge] rule', () => {
+        expect(hooks.edge).toBe(css.includes('section[data-edge]'));
+      });
+    });
+  }
+});
