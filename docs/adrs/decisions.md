@@ -177,6 +177,7 @@ One line per ruling: what was decided, where, and when. Read it before you add a
 | A docs page shows code-owned data one of three ways: rendered by a data component, a hand table a required check compares to its owner, or a link. A hand table with no check is a defect (agent-decided). | [ADR-052 § 2](./ADR-052-one-owner-per-documented-fact.md) | 2026-12-27 |
 | In the portal and brik-llm, one owner per fact holds unchanged; a docs site renders data only from code it can import, links to every other owner, and shows another repo's data only through a published package (agent-decided). | [ADR-052 § 5](./ADR-052-one-owner-per-documented-fact.md) | 2026-12-27 |
 | A brik-rag loader lists its docs-site section by recursive glob, the coverage audit has a `bds-docs-site` scope, and the weekly re-ingest removes what moved; a stale chunk may live up to seven days (agent-decided). | [ADR-052 § 4](./ADR-052-one-owner-per-documented-fact.md) | 2026-12-30 |
+| Every brik-rag loader that reads a docs-site page reads the rendered Markdown twin for a page that uses a data component, through the existing fetch-with-fallback path; a failed fetch reads the raw file (agent-decided). | [ADR-052 § 3](./ADR-052-one-owner-per-documented-fact.md) | 2026-12-30 |
 
 ## From PRs and issues
 
