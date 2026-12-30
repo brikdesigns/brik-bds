@@ -184,6 +184,21 @@ export const SITE_HEADER_FIXTURES: readonly SiteHeaderFixtureProps[] = [
     mobileDrawer: 'fullscreen-overlay',
   },
   {
+    // Floating bar: inset, rounded, raised surface; no dropdowns, never hides.
+    archetype: 'floating-bar',
+    brandName: 'Alder & Finch',
+    navItems: [
+      { label: 'Services', href: '/services' },
+      { label: 'About', href: '/about' },
+      { label: 'Journal', href: '/journal' },
+      { label: 'Contact', href: '/contact' },
+    ],
+    primaryCta: { label: 'Book a Visit', href: '/book' },
+    currentPath: '/services',
+    scrollBehavior: 'sticky-solid',
+    mobileDrawer: 'fullscreen-overlay',
+  },
+  {
     // Nested nav: a group entry with `children` renders a desktop disclosure
     // list and a nested drawer list (brik-client-portal#8706).
     archetype: 'calm-flat',

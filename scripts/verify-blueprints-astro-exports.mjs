@@ -574,6 +574,21 @@ const ARCHETYPE_FIXTURES = [
       scrollBehavior="sticky-solid"
       mobileDrawer="fullscreen-overlay"`,
   },
+  {
+    slug: 'floating-bar',
+    // Inset rounded surface, no dropdowns, always solid, never hides.
+    props: `archetype="floating-bar"
+      brandName="Verify Scratch"
+      navItems={[
+        { label: 'Services', href: '/services' },
+        { label: 'About', href: '/about' },
+        { label: 'Contact', href: '/contact' },
+      ]}
+      primaryCta={{ label: 'Book a Visit', href: '/book' }}
+      currentPath="/services"
+      scrollBehavior="sticky-solid"
+      mobileDrawer="fullscreen-overlay"`,
+  },
 ];
 
 for (const fixture of ARCHETYPE_FIXTURES) {
@@ -898,6 +913,7 @@ const archetypeHtmlPaths = Object.fromEntries(
 const scHtml = readFileSync(archetypeHtmlPaths['service-centric'], 'utf8');
 const pmHtml = readFileSync(archetypeHtmlPaths['portfolio-minimal'], 'utf8');
 const cfHtml = readFileSync(archetypeHtmlPaths['calm-flat'], 'utf8');
+const fbHtml = readFileSync(archetypeHtmlPaths['floating-bar'], 'utf8');
 
 const assertions = [
   // Every shipped blueprint's marker present across direct-import pages
@@ -952,6 +968,8 @@ const assertions = [
   { name: 'SiteHeader portfolio-minimal implemented', pass: pmHtml.includes('data-nav-archetype="portfolio-minimal"') && !pmHtml.includes('data-unimplemented-archetype') },
   { name: 'SiteHeader portfolio-minimal reveal-on-scroll + no dropdowns', pass: pmHtml.includes('data-scroll-behavior="reveal-on-scroll"') && !pmHtml.includes('bp-site-header__mega-trigger') },
   { name: 'SiteHeader calm-flat implemented',         pass: cfHtml.includes('data-nav-archetype="calm-flat"') && !cfHtml.includes('data-unimplemented-archetype') },
+  { name: 'SiteHeader floating-bar implemented',       pass: fbHtml.includes('data-nav-archetype="floating-bar"') && !fbHtml.includes('data-unimplemented-archetype') },
+  { name: 'SiteHeader floating-bar sticky-solid + no dropdowns', pass: fbHtml.includes('data-scroll-behavior="sticky-solid"') && !fbHtml.includes('bp-site-header__mega-trigger') && fbHtml.includes('bp-site-header__cta') },
   { name: 'SiteHeader calm-flat sticky-solid + no dropdowns', pass: cfHtml.includes('data-scroll-behavior="sticky-solid"') && !cfHtml.includes('bp-site-header__mega-trigger') && cfHtml.includes('bp-site-header__cta') },
 
   // Dispatcher assertions (dispatched page)

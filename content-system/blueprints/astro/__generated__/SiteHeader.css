@@ -102,6 +102,24 @@
     box-shadow: var(--bds-shadow-subtle);
   }
 
+  /* floating-bar — the header itself is a transparent, sticky inset; the
+   * container is the solid rounded surface that floats. Never hides and
+   * never changes on scroll, so the shadow is constant rather than gated on
+   * [data-scrolled]. */
+  .bp-site-header--floating-bar {
+    --bds-site-header-background: transparent;
+    top: var(--bds-padding-md);
+    padding-block: 0;
+    padding-inline: var(--bds-padding-md);
+  }
+
+  .bp-site-header--floating-bar .bp-site-header__container {
+    background: var(--bds-surface-nav);
+    border-radius: var(--bds-border-radius-lg);
+    box-shadow: var(--bds-shadow-raised);
+    padding-block: var(--bds-padding-md);
+  }
+
   .bp-site-header__container {
     max-width: var(--bds-content-width-xl);
     margin-inline: auto;

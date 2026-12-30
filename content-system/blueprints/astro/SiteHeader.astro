@@ -4,13 +4,13 @@
  * `archetype` prop to render one of the locked navigation archetypes
  * from the vocabulary (`NAV_ARCHETYPE_VALUES`).
  *
- * All 5 archetypes in `NAV_ARCHETYPE_VALUES` now render distinctly
+ * All 6 archetypes in `NAV_ARCHETYPE_VALUES` now render distinctly
  * (#2373). Each `.bp-site-header--<archetype>` CSS block below tunes the
  * background, scroll behavior, and typographic treatment per the
  * semantics in `content-system/vocabularies/nav-archetype.ts`; the shared
  * markup + runtime carry the rest. `data-unimplemented-archetype` is no
  * longer emitted for any vocabulary value — `IMPLEMENTED_ARCHETYPES`
- * lists all 5, so the silent-fallback CI grep only fires on a value
+ * lists all 6, so the silent-fallback CI grep only fires on a value
  * outside the vocabulary.
  *
  * This is NOT a blueprint — SiteHeader takes direct site-shell props,
@@ -83,6 +83,15 @@
  *   Always solid at low contrast (`--bds-surface-muted`), no dropdowns, never
  *   hides, single warm CTA. Predictable and still — nothing moves on
  *   scroll beyond the elevation shadow.
+ *
+ * ## floating-bar archetype
+ *
+ *   An inset, rounded bar that floats above the page instead of spanning
+ *   edge to edge. The outer header is transparent and carries only the inset
+ *   from the viewport edge; the inner container is the solid navigation
+ *   surface (`--bds-surface-nav`) with a raised shadow. No dropdowns, never
+ *   hides, no state change on scroll — the shadow is constant, so the bar
+ *   reads the same at the top and mid-page.
  *
  * ## a11y
  *
@@ -158,6 +167,7 @@ const IMPLEMENTED_ARCHETYPES = [
   'service-centric',
   'portfolio-minimal',
   'calm-flat',
+  'floating-bar',
 ] as const;
 const isImplemented = (IMPLEMENTED_ARCHETYPES as readonly string[]).includes(archetype);
 
@@ -516,6 +526,24 @@ const megaMenuTriggerLabel = servicesMegaMenu?.triggerLabel ?? null;
 
   .bp-site-header--calm-flat[data-scrolled] {
     box-shadow: var(--bds-shadow-subtle);
+  }
+
+  /* floating-bar — the header itself is a transparent, sticky inset; the
+   * container is the solid rounded surface that floats. Never hides and
+   * never changes on scroll, so the shadow is constant rather than gated on
+   * [data-scrolled]. */
+  .bp-site-header--floating-bar {
+    --bds-site-header-background: transparent;
+    top: var(--bds-padding-md);
+    padding-block: 0;
+    padding-inline: var(--bds-padding-md);
+  }
+
+  .bp-site-header--floating-bar .bp-site-header__container {
+    background: var(--bds-surface-nav);
+    border-radius: var(--bds-border-radius-lg);
+    box-shadow: var(--bds-shadow-raised);
+    padding-block: var(--bds-padding-md);
   }
 
   .bp-site-header__container {
