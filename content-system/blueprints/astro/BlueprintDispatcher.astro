@@ -168,11 +168,19 @@ const { sections, clientFacts, theme } = Astro.props;
     key && key in BLUEPRINT_REGISTRY
       ? BLUEPRINT_REGISTRY[key as keyof typeof BLUEPRINT_REGISTRY]
       : null;
-  if (!entry) {
-    return <BlueprintFallback section={section} clientFacts={clientFacts} theme={theme} />;
-  }
-  const Component = entry.component;
-  return (
-    <Component section={section} clientFacts={clientFacts} theme={theme} {...resolveSectionProps(entry.props, section)} />
+  const Component = entry ? entry.component : null;
+  const block = Component && entry
+    ? <Component section={section} clientFacts={clientFacts} theme={theme} {...resolveSectionProps(entry.props, section)} />
+    : <BlueprintFallback section={section} clientFacts={clientFacts} theme={theme} />;
+  const { decor } = section;
+  // Decor axis (brik-client-portal#8930): wrapped here, once, so every block and the fallback
+  // get it. No `decor` → no wrapper, and the markup is unchanged.
+  return decor ? (
+    <div class="bp-section-decor" data-decor-placement={decor.placement}>
+      <img class="bp-section-decor__art" src={decor.src} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+      {block}
+    </div>
+  ) : (
+    block
   );
 })}

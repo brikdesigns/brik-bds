@@ -28,6 +28,7 @@ import type {
   BlueprintProps,
   BlueprintSection,
   BlueprintSectionContent,
+  BlueprintSectionDecor,
   ClientFacts,
   KnownBlueprintKey,
 } from '../astro/types';
@@ -551,5 +552,61 @@ describe('mediaPosition / orientation section axes reach the dispatched path (#3
   it('default values emit nothing, so existing markup is unchanged', () => {
     const c = CASES.find((x) => x.name === 'hero_split')!;
     expect(dispatch(axisCase('hero_split', { mediaPosition: 'end', orientation: 'horizontal' }))).toBe(dispatch(c));
+  });
+});
+
+describe('decor axis — rendered once, at the dispatcher (brik-client-portal#8930)', () => {
+  const decorCase = (name: string, decor?: BlueprintSectionDecor): Case => {
+    const base = CASES.find((x) => x.name === name)!;
+    return { ...base, section: { ...base.section, ...(decor ? { decor } : {}) } };
+  };
+  const decor: BlueprintSectionDecor = { src: '/art/leaf.svg', placement: 'edge-start' };
+
+  it('no `decor` renders no wrapper, byte-identical to the bare block', () => {
+    for (const name of ['hero_split', 'card_grid', 'cta_centered']) {
+      const html = dispatch(decorCase(name));
+      expect(html).not.toContain('bp-section-decor');
+      const c = CASES.find((x) => x.name === name)!;
+      expect(html).toBe(dispatch(c));
+    }
+  });
+
+  it('an explicit `decor: undefined` is the same as an omitted one', () => {
+    const c = CASES.find((x) => x.name === 'card_grid')!;
+    const html = dispatch({ ...c, section: { ...c.section, decor: undefined } });
+    expect(html).toBe(dispatch(c));
+  });
+
+  it('`decor` wraps the block with a decorative, hidden image', () => {
+    const html = dispatch(decorCase('card_grid', decor));
+    const bare = dispatch(decorCase('card_grid'));
+    expect(html).toContain('<div class="bp-section-decor" data-decor-placement="edge-start">');
+    expect(html).toContain(
+      '<img class="bp-section-decor__art" src="/art/leaf.svg" alt="" aria-hidden="true" loading="lazy" decoding="async"/>',
+    );
+    // The block is rendered inside the wrapper, unchanged.
+    expect(html).toBe(
+      `<div class="bp-section-decor" data-decor-placement="edge-start"><img class="bp-section-decor__art" src="/art/leaf.svg" alt="" aria-hidden="true" loading="lazy" decoding="async"/>${bare}</div>`,
+    );
+  });
+
+  it('stamps each placement', () => {
+    for (const placement of ['edge-start', 'edge-end', 'spot-start', 'spot-end'] as const) {
+      const html = dispatch(decorCase('cta_centered', { src: '/a.svg', placement }));
+      expect(html).toContain(`data-decor-placement="${placement}"`);
+    }
+  });
+
+  it('wraps the fallback too (an unknown key still carries its decor)', () => {
+    const c = CASES[0];
+    const html = renderToStaticMarkup(
+      createElement(BlueprintDispatcher, {
+        sections: [{ ...c.section, visualNotes: null, decor }],
+        clientFacts: facts(),
+        theme: baseTheme,
+      }),
+    );
+    expect(html).toContain('bp-section-decor');
+    expect(html).toContain('data-blueprint-unknown-key');
   });
 });

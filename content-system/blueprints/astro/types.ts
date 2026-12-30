@@ -448,6 +448,36 @@ export type BlueprintContentMotion = 'none' | 'marquee' | 'count-up' | 'animated
 export type BlueprintSurface = 'base' | 'subtle' | 'tint' | 'inverse' | 'brand';
 
 /**
+ * Decor axis — where a section's decorative art sits (brik-client-portal#8930).
+ *
+ *   `edge-start` / `edge-end` — straddles the TOP edge of the section's band at
+ *                               the inline start / end side, about half above
+ *                               it (a leaf, a mascot peeking over the band).
+ *   `spot-start` / `spot-end` — sits inside the BOTTOM inline start / end
+ *                               corner, in the section's own padding zone so it
+ *                               never covers copy. Hidden below the tablet width.
+ *
+ * Logical sides, so a right-to-left page mirrors them.
+ *
+ * Declared here — the framework-agnostic contract both rails share (#2302) — so
+ * the axis cannot be added to one rail only.
+ */
+export type BlueprintDecorPlacement = 'edge-start' | 'edge-end' | 'spot-start' | 'spot-end';
+
+/**
+ * One piece of decorative art on a section — the `decor` payload.
+ *
+ * `src` is an image URL the site already owns (the portal scaffold fills it
+ * from the company's accepted illustrations). The art is purely decorative, so
+ * the dispatcher renders it with an empty `alt` and `aria-hidden`; there is no
+ * alt-text field to fill.
+ */
+export interface BlueprintSectionDecor {
+  readonly src: string;
+  readonly placement: BlueprintDecorPlacement;
+}
+
+/**
  * Fallback stub payload for `<HeroMediaCard missing>` (brik-bds#2312) —
  * renders the same `data-content-needed` stub `Hero.astro`'s
  * `with-pricing-card` layout renders inline when `priceCard` data is absent.
@@ -764,6 +794,18 @@ export interface BlueprintSectionContent {
    * Additive, optional — blueprints that don't read it are unaffected.
    */
   readonly surface?: BlueprintSurface;
+  /**
+   * Decor axis — one piece of decorative art on this section
+   * (brik-client-portal#8930). The dispatcher — not the block — wraps the
+   * rendered section in `.bp-section-decor` and adds the image, so every block
+   * and the fallback get it from one place on both rails; `../section-shell.css`
+   * positions it by `placement`. The art is `alt=""` + `aria-hidden` (purely
+   * decorative). Omitted → no decor element, so the axis is additive and
+   * changes no existing rendering.
+   *
+   * Additive, optional — blueprints that don't read it are unaffected.
+   */
+  readonly decor?: BlueprintSectionDecor;
   /**
    * Motion axis — content-specific motion treatment (ADR-039 §Decision 2, #2494).
    * A curated closed union rendered through the shared `BlockContentMotion`

@@ -47,6 +47,8 @@ export type {
   BlueprintReveal,
   BlueprintScrollMotion,
   BlueprintSurface,
+  BlueprintDecorPlacement,
+  BlueprintSectionDecor,
   BlueprintContentMotion,
   // `<HeroMediaCard missing>` payload (#2312) — shared with the React rail's
   // `HeroMediaCardMissing` (declared inline on `HeroMediaCard.tsx` there;

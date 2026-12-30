@@ -143,9 +143,27 @@ export function BlueprintDispatcher({ sections, clientFacts, theme }: Props) {
         const key = section.visualNotes?.blueprintKey;
         const render = key ? BLUEPRINT_REGISTRY[key] : undefined;
         const blueprint = { section, clientFacts, theme };
+        const block = render ? render(blueprint) : <BlueprintFallback {...blueprint} />;
+        const { decor } = section;
         return (
           <Fragment key={section.sectionKey}>
-            {render ? render(blueprint) : <BlueprintFallback {...blueprint} />}
+            {decor ? (
+              // Decor axis (brik-client-portal#8930): wrapped here, once, so every block and the
+              // fallback get it. No `decor` → no wrapper, and the markup is unchanged.
+              <div className="bp-section-decor" data-decor-placement={decor.placement}>
+                <img
+                  className="bp-section-decor__art"
+                  src={decor.src}
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                  decoding="async"
+                />
+                {block}
+              </div>
+            ) : (
+              block
+            )}
           </Fragment>
         );
       })}
