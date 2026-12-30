@@ -22,7 +22,7 @@ The rail renders links with `aria-current`, the tabs `role="tablist"`, and the s
 
 ## One rail per page
 
-A page has one rail. A record that already sits under a section rail gets no rail of its own: its primary categories move up into the header tabs and keep `?tab=`. The sections inside each of those tabs stack as regions in the tab body, because a third level of navigation is never a second tab row.
+A page has one rail. A record under a section rail replaces that rail with its own, keyed `?tab=`, and the section stays one crumb up in the breadcrumb ([Profile § Under a section rail](/docs/build-standards/page-archetypes/profile#under-a-section-rail)). A third level of navigation is never a second tab row: the regions inside a header tab stack in the tab body.
 
 `?tab=` names a record's level-1 category and `?section=` its level-2 one, whichever bar draws them. A list never uses either: putting status or a filter in `?tab=` makes a list URL look like a record.
 
