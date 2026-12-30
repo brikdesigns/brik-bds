@@ -34,12 +34,7 @@ Set `--bds-media-band-seam-to` to the **neighbouring** section's surface — the
 
 The whole reason the primitive exists:
 
-| Layer | Element | Position |
-|---|---|---|
-| Parent | `.bds-media-band` | `relative`, `z-index: 1`, `overflow: clip` |
-| Decorative | `.bds-media-band__graphic` | `absolute`, `z-index: 0`, `aria-hidden`, `pointer-events: none` |
-| Content | `.bds-media-band__content` | `relative`, `z-index: 2` |
-| Seam fade | `.bds-media-band__seam[data-edge]` | `absolute`, `z-index: 4`, `pointer-events: none` |
+The layer order is held in one place: see [The stacking contract](https://design.brikdesigns.com/docs/components/media-band#the-stacking-contract) in the docs site.
 
 `overflow: clip` (not `hidden`) clips decorative bleed without making the band a scroll container — a focused child inside a scroll container can scroll into view and shift the layout.
 
@@ -50,6 +45,8 @@ The whole reason the primitive exists:
 ## CSS Override API
 
 Component-scoped CSS variables on `.bds-media-band`. Set them on a wrapping element or a client theme to override without touching BDS internals.
+
+{/* css-check: MediaBand @ components/ui/MediaBand/MediaBand.css */}
 
 | Variable | Default | Controls |
 |---|---|---|

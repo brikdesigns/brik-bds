@@ -1,6 +1,6 @@
 # ADR-052 — Each documented fact has one owner
 
-**Status:** **Accepted** 2026-12-27 for §§ 1, 2 and 5. §§ 3 and 4 are **Proposed**: each decides a build that has not shipped. Those builds are filed as sub-issues of #3802 once this record merges, and each section turns Accepted when its build ships. § 1 is the operator's call. §§ 2–5 are AGENT DECIDED (revisable). Each one's revert is in its section.
+**Status:** **Accepted** 2026-12-27 for §§ 1, 2, 4 and 5. § 3 is **Proposed**: it decides a build that has not shipped. That build is filed as a sub-issue of #3802, and the section turns Accepted when it ships. § 4 turned Accepted 2026-12-30 when the recursive glob and the audit scope shipped (brik-llm#6474). § 1 is the operator's call. §§ 2–5 are AGENT DECIDED (revisable). Each one's revert is in its section.
 **Date:** 2026-12-27
 **Supersedes:** — (no [decisions ledger](./decisions.md) row says where a documented fact lives. The nearest row, "A docs-site section is a table or at most three sentences…" from #3431, limits a section's length, not its owner.)
 **Amends:** [`fumadocs-content.md` § Component prop tables](../../.claude/standards/fumadocs-content.md). § 2 below names its "curated summaries" paragraph one of three allowed forms. The standard's own text changes when the twin build ships.
@@ -73,10 +73,10 @@ So a table rendered from code reaches the reader, the twin, `llms-full.txt` and 
 
 ### 4. A loader finds its pages by recursive glob, and a weekly run removes what moved
 
-**AGENT DECIDED (revisable). Proposed until built.** This is Gap 2 of #3802. Items 1 and 2 are builds that have not shipped. A recursive glob is a file search that also looks inside subfolders.
+**AGENT DECIDED (revisable). Accepted 2026-12-30.** This is Gap 2 of #3802. Items 1 and 2 shipped in brik-llm#6474. A recursive glob is a file search that also looks inside subfolders.
 
-1. A loader lists its section with a recursive glob. A page that moves inside the section, or into a new folder, needs no change in brik-llm. `canon_tokens.py:90` still lists one level and is the last one to change.
-2. The coverage audit (`scripts/rag/audit-uncovered-canon.py`) gains a scope for `docs-site/content/docs/**/*.mdx`. It has none today, so a page no loader reads is invisible.
+1. A loader lists its section with a recursive glob. A page that moves inside the section, or into a new folder, needs no change in brik-llm. `canon_tokens.py` was the last one to change and now lists recursively.
+2. The coverage audit (`scripts/rag/audit-uncovered-canon.py`) has a `bds-docs-site` scope for `docs-site/content/docs/**/*.mdx`, so a page no loader reads shows as undeclared.
 3. A deleted or moved page is removed from the index by the weekly re-ingest (`doc-corpus-reingest-cron.sh` stages 3 and 3b). No paired PR is needed. A stale chunk can live for up to seven days, and that is accepted.
 4. A standalone file the loader lists by hand (`linked_docs.py`) is removed from that list in the PR that folds it.
 

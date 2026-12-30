@@ -7,6 +7,8 @@ description: Icon placement, icon-only purposes and the icon sizing rules for Bu
 
 A text button never takes an arbitrary icon. It names an icon **purpose** with `iconPurpose`: a fixed list, each purpose tied to one glyph and one side of the label.
 
+{/* const-check: BUTTON_ICON_PURPOSES @ components/ui/Button/icon-purposes.ts */}
+
 | `iconPurpose` | Glyph | Side |
 |---|---|---|
 | `edit` | `ph:pencil` | before |
@@ -17,7 +19,7 @@ A text button never takes an arbitrary icon. It names an icon **purpose** with `
 | `previous` | `ph:caret-left` | before |
 | `next` | `ph:caret-right` | after |
 | `menu` | `ph:caret-down` | after |
-| external link | `ph:arrow-up-right` | after |
+| `external` | `ph:arrow-up-right` | after |
 
 External link is the anchor `external` prop (`<Button href="…" external>`), so the glyph and `target="_blank"` never disagree.
 
@@ -46,6 +48,8 @@ An icon-only button (no children, a required `label`) also never takes an arbitr
 <Button iconPurpose="close" label="Close dialog" variant="ghost" />
 <Button iconPurpose="delete" label="Delete item" variant="negative" />
 ```
+
+{/* const-check: BUTTON_ICON_ONLY_PURPOSES @ components/ui/Button/icon-purposes.ts */}
 
 | `iconPurpose` | Glyph | Use for |
 |---|---|---|
