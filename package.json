@@ -150,6 +150,7 @@
     "scripts/lint-icon-weight-parity.d.ts",
     "scripts/site-a11y/*.mjs",
     "scripts/site-a11y/index.d.ts",
+    "scripts/audit/unguarded-grep-scan.py",
     "scripts/lint-consumer-shadows.mjs",
     "scripts/lint-consumer-pairings.mjs",
     "scripts/check-bds-binding.mjs",
