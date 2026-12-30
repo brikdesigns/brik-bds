@@ -134,6 +134,19 @@ const ctaDefault: Section = {
   items: [],
 };
 
+// The collage treatment of the default CTA (motion axis, #9092). Same message as
+// `ctaDefault`; six photos fly out around it while the section is pinned.
+const ctaDefaultCollage: Section = {
+  ...ctaDefault,
+  sectionKey: 'cta-default-collage',
+  scrollMotion: 'collage',
+  items: Array.from({ length: 6 }, (_, i) => ({
+    title: `Photo ${i + 1}`,
+    description: '',
+    imageUrl: placeholderImage(480, 640, '#eaf1fb', '#1f3d70', `Photo ${i + 1}`),
+  })),
+};
+
 const ctaSplit: Section = {
   sectionKey: 'cta-split-contact-default',
   sectionType: 'cta',
@@ -900,6 +913,7 @@ const SECTIONS: Record<string, Section> = {
   'Hero:centered': heroCentered,
   'Hero:statement': heroStatement,
   'Cta:default': ctaDefault,
+  'Cta:default-collage': ctaDefaultCollage,
   'Cta:split': ctaSplit,
   'CardGrid:card-grid': cardGrid,
   'CardGrid:two-column-list': cardGridTwoColumnList,

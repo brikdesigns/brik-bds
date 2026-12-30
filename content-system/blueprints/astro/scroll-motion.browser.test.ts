@@ -2,6 +2,8 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { page } from 'vitest/browser';
 import pinHtml from './__generated__/Features--alternating-split-pin.html?raw';
 import './__generated__/Features.css';
+import collageHtml from './__generated__/Cta--default-collage.html?raw';
+import './__generated__/Cta.css';
 import '../section-shell.css';
 import parallaxHtml from './__generated__/Hero--split-parallax.html?raw';
 import zoomHtml from './__generated__/Hero--split-zoom.html?raw';
@@ -246,5 +248,117 @@ describe('scrollMotion: pin-horizontal — Features alternating-split, Astro rai
     expect(b.top).toBeGreaterThanOrEqual(a.bottom);
     expect(a.left).toBeGreaterThanOrEqual(0);
     expect(b.right).toBeLessThanOrEqual(window.innerWidth);
+  });
+});
+
+describe('scrollMotion: collage — Cta default, Astro rail', () => {
+  const nextFrame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  // End positions (% of the stage), in photo order — the literal per-photo rules in Cta.css.
+  const END = [
+    [13, 24],
+    [87, 22],
+    [9, 54],
+    [91, 56],
+    [26, 76],
+    [74, 76],
+  ];
+
+  function mountCollage() {
+    host = document.createElement('div');
+    host.innerHTML = `<div style="height:1600px"></div>${collageHtml}<div style="height:1600px"></div>`;
+    document.body.appendChild(host);
+    const collage = host.querySelector<HTMLElement>('[data-bds-scroll-motion="collage"]')!;
+    const stage = collage.querySelector<HTMLElement>('.bds-cta__stage')!;
+    const message = collage.querySelector<HTMLElement>('.bds-cta__message')!;
+    const photos = Array.from(collage.querySelectorAll<HTMLElement>('.bds-cta__photo'));
+    return { collage, stage, message, photos };
+  }
+
+  /** Scrolls so the pin's progress is `p` (0 = its top at the viewport top, 1 = the stage lets go). */
+  async function scrollToPin(collage: HTMLElement, stage: HTMLElement, p: number) {
+    const rect = collage.getBoundingClientRect();
+    window.scrollTo(0, window.scrollY + rect.top + p * (rect.height - stage.getBoundingClientRect().height));
+    await nextFrame();
+  }
+
+  const centre = (el: Element) => {
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  };
+
+  it('starts every photo at the centre of the stage, hidden behind the message', async () => {
+    await page.viewport(1280, 800);
+    stubReducedMotion(false);
+    const { collage, stage, photos } = mountCollage();
+    stop = initScrollMotion(host!);
+    expect(collage.hasAttribute('data-bds-scroll-motion-active')).toBe(true);
+    expect(photos).toHaveLength(6);
+    expect(collage.getBoundingClientRect().height).toBeCloseTo(3 * window.innerHeight, 0);
+
+    await scrollToPin(collage, stage, 0);
+    const s = centre(stage);
+    for (const [i, photo] of photos.entries()) {
+      const c = centre(photo);
+      expect(Math.abs(c.x - s.x), `photo ${i + 1} x`).toBeLessThan(1);
+      expect(Math.abs(c.y - s.y), `photo ${i + 1} y`).toBeLessThan(1);
+      expect(Number(getComputedStyle(photo).opacity), `photo ${i + 1} opacity`).toBeLessThan(0.01);
+    }
+  });
+
+  it('lands every photo at its end position, fully shown, when the stage lets go', async () => {
+    await page.viewport(1280, 800);
+    stubReducedMotion(false);
+    const { collage, stage, photos } = mountCollage();
+    stop = initScrollMotion(host!);
+
+    await scrollToPin(collage, stage, 1);
+    const st = stage.getBoundingClientRect();
+    // The stage is still stuck to the viewport top at the release point.
+    expect(st.top).toBeCloseTo(0, 0);
+    expect(Number(collage.style.getPropertyValue('--bds-scroll-motion-reveal'))).toBeCloseTo(1, 5);
+    for (const [i, photo] of photos.entries()) {
+      const [x, y] = END[i];
+      const c = centre(photo);
+      expect(Math.abs(c.x - (st.left + (x / 100) * st.width)), `photo ${i + 1} x`).toBeLessThan(1);
+      expect(Math.abs(c.y - (st.top + (y / 100) * st.height)), `photo ${i + 1} y`).toBeLessThan(1);
+      expect(Number(getComputedStyle(photo).opacity), `photo ${i + 1} opacity`).toBeCloseTo(1, 5);
+    }
+  });
+
+  it('reads as a static photo grid under the message under reduced motion: no pin, no flight', async () => {
+    await page.viewport(1280, 800);
+    stubReducedMotion(true);
+    const { collage, message, photos } = mountCollage();
+    stop = initScrollMotion(host!);
+    expect(collage.hasAttribute('data-bds-scroll-motion-active')).toBe(false);
+    expect(collage.getBoundingClientRect().height).toBeLessThan(window.innerHeight * 3 - 1);
+    const below = message.getBoundingClientRect().bottom;
+    for (const photo of photos) {
+      expect(getComputedStyle(photo).transform).toBe('none');
+      expect(getComputedStyle(photo).opacity).toBe('1');
+      expect(photo.getBoundingClientRect().top).toBeGreaterThanOrEqual(below);
+    }
+    // Three to a row from the tablet rung up.
+    const tops = photos.map((photo) => Math.round(photo.getBoundingClientRect().top));
+    expect(new Set(tops).size).toBe(2);
+    // The CTA stays reachable.
+    expect(message.querySelector('a')!.getAttribute('href')).toBe('#contact');
+  });
+
+  it('reads as the static grid below the tablet rung, even with the runtime running', async () => {
+    await page.viewport(600, 800);
+    stubReducedMotion(false);
+    const { collage, message, photos } = mountCollage();
+    stop = initScrollMotion(host!);
+    expect(collage.hasAttribute('data-bds-scroll-motion-active')).toBe(true);
+    expect(collage.getBoundingClientRect().height).toBeLessThan(window.innerHeight * 3 - 1);
+    const below = message.getBoundingClientRect().bottom;
+    for (const photo of photos) {
+      expect(getComputedStyle(photo).transform).toBe('none');
+      expect(photo.getBoundingClientRect().top).toBeGreaterThanOrEqual(below);
+    }
+    // Two to a row on a phone.
+    const tops = photos.map((photo) => Math.round(photo.getBoundingClientRect().top));
+    expect(new Set(tops).size).toBe(3);
   });
 });

@@ -27,6 +27,18 @@
  *   - section.cta       — primary action (label + url)
  *   - clientFacts.phone — `--split` only, REQUIRED
  *   - clientFacts.email — `--split` only, REQUIRED
+ *   - section.scrollMotion — `collage` on `default` only (below)
+ *   - section.items[].imageUrl — the collage's photos, up to six
+ *
+ * ── scrollMotion: collage (motion axis, ADR-039 § B1, #9092) ─────
+ * `section.scrollMotion: collage` with at least one item photo pins the CTA
+ * and its photos fly out from behind the message to a ring around it as the
+ * reader scrolls, through the shared runtime (`./scroll-motion.ts`, the
+ * `collage` preset). The message and photos sit in `__stage` inside `__collage`
+ * (marked `data-bds-scroll-motion`). The photos are decorative (`aria-hidden`,
+ * empty alt): the CTA reads the same without them. Reduced motion, no
+ * JavaScript, or below the tablet rung: the runtime does not start and the
+ * photos sit in a static grid under the message. Ignored on `split`.
  *
  * `blueprintKey` is supplied by `BlueprintDispatcher.astro` and rendered as
  * `data-blueprint-key`, so one block keeps emitting both distinct markers the
@@ -51,6 +63,7 @@
  */
 import type { BlueprintAlign, BlueprintProps, CtaLayout, KnownBlueprintKey } from './types';
 import HeadingAccent from './_HeadingAccent.astro';
+import ScrollMotion from './_ScrollMotion.astro';
 import { resolveSectionTitles } from './types';
 
 // Shared section shell (ADR-021) — global, unscoped; Astro dedupes it.
@@ -82,6 +95,18 @@ const alignLeft = !isSplit && align === 'left';
 const phone = clientFacts.phone;
 const email = clientFacts.email;
 
+// `collage` (motion axis, #9092): the default layout's photos fly out around the
+// message. Up to six, from the items that carry a photo.
+const photos = section.items.filter((item) => item.imageUrl).slice(0, 6);
+const collageOn = !isSplit && section.scrollMotion === 'collage' && photos.length > 0;
+// No wrappers when the collage is off, so every other render keeps its markup.
+const CollageTag = collageOn ? 'div' : Fragment;
+const collageAttrs = collageOn
+  ? { class: 'bds-cta__collage bds-scroll-motion', 'data-bds-scroll-motion': 'collage' }
+  : {};
+const StageTag = collageOn ? 'div' : Fragment;
+const stageAttrs = collageOn ? { class: 'bds-cta__stage' } : {};
+
 // The centred layout sits on the inverse surface and carries the page's one
 // large closing action; the split layout's button shares its column with the
 // contact aside and stays at the canonical md size.
@@ -108,23 +133,34 @@ const methods = isSplit
 ---
 
 <section
-  class={`bds-blueprint-section bds-cta${isSplit ? ' bds-cta--split' : ''}${alignLeft ? ' bds-cta--align-left' : ''}`}
+  class={`bds-blueprint-section bds-cta${isSplit ? ' bds-cta--split' : ''}${alignLeft ? ' bds-cta--align-left' : ''}${collageOn ? ' bds-cta--collage' : ''}`}
   aria-labelledby={titleId}
   data-blueprint-key={blueprintKey}
   data-surface={section.surface}
 >
   <div class="bds-blueprint-section__container bds-cta__container">
-    <div class="bds-cta__message">
-      <h2 id={titleId} class="bds-cta__title"><HeadingAccent text={titles.title ?? ''} /></h2>
-      {section.body && (
-        <p class="bds-cta__description">{section.body}</p>
-      )}
-      {section.cta && 'url' in section.cta && (
-        <div class="bds-cta__actions">
-          <a href={section.cta.url} class={ctaClass}><span class="bds-button__content">{section.cta.label}</span></a>
+    <CollageTag {...collageAttrs}>
+      <StageTag {...stageAttrs}>
+        <div class="bds-cta__message">
+          <h2 id={titleId} class="bds-cta__title"><HeadingAccent text={titles.title ?? ''} /></h2>
+          {section.body && (
+            <p class="bds-cta__description">{section.body}</p>
+          )}
+          {section.cta && 'url' in section.cta && (
+            <div class="bds-cta__actions">
+              <a href={section.cta.url} class={ctaClass}><span class="bds-button__content">{section.cta.label}</span></a>
+            </div>
+          )}
         </div>
-      )}
-    </div>
+        {collageOn && (
+          <div class="bds-cta__photos" aria-hidden="true">
+            {photos.map((photo) => (
+              <img class="bds-cta__photo" src={photo.imageUrl} alt="" loading="lazy" decoding="async" />
+            ))}
+          </div>
+        )}
+      </StageTag>
+    </CollageTag>
 
     {isSplit && (
       <div class="bds-cta__aside">
@@ -145,6 +181,8 @@ const methods = isSplit
     )}
   </div>
 </section>
+
+{collageOn && <ScrollMotion />}
 
 <style>
   /* Mirrors ../react/Cta.css — the shared `bds-*` selectors are single-sourced
@@ -224,6 +262,135 @@ const methods = isSplit
 
   .bds-cta--align-left .bds-cta__actions {
     justify-content: flex-start;
+  }
+
+  /* ── collage: motion axis (ADR-039 § B1, #9092) ───────────────────────────────
+     `section.scrollMotion: collage` on the default layout. Mirrors
+     ../react/Cta.css. The section is an inline-size container, so `cqw` is its
+     width (the viewport less any scrollbar). At rest — reduced motion, no JavaScript, phones — the photos sit in
+     a grid under the message and the CTA reads as the plain default layout.
+     While the runtime is active (`data-bds-scroll-motion-active`) and from the
+     tablet rung up, `__collage` is three viewports tall and full-bleed, `__stage`
+     sticks to the top as a size container, and each photo flies from the centre
+     to its place in a ring around the message by `--bds-scroll-motion-reveal`
+     (0 → 1): travel, scale 0.4 → 1, and fade in. The six places are literal
+     per-photo rules, not hooks. Scroll-driven, so no transition and no duration. */
+
+  .bds-cta--collage {
+    container-type: inline-size;
+  }
+
+  .bds-cta__collage {
+    align-self: stretch;
+  }
+
+  .bds-cta__stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--bds-gap-xl);
+  }
+
+  .bds-cta__photos {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--bds-gap-md);
+    width: 100%;
+  }
+
+  .bds-cta__photo {
+    display: block;
+    width: 100%;
+    aspect-ratio: var(--bds-aspect-4-3);
+    object-fit: cover;
+    border-radius: var(--bds-border-radius-lg);
+  }
+
+  @media (min-width: 768px) {
+    .bds-cta__photos {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .bds-cta__collage[data-bds-scroll-motion-active] {
+      height: 300vh;
+      width: 100cqw;
+      margin-inline: calc(50% - 50cqw);
+    }
+
+    .bds-cta__collage[data-bds-scroll-motion-active] .bds-cta__stage {
+      position: sticky;
+      top: 0;
+      display: grid;
+      place-items: center;
+      height: 100vh;
+      overflow: hidden;
+      container-type: size;
+    }
+
+    .bds-cta__collage[data-bds-scroll-motion-active] .bds-cta__message {
+      position: relative;
+      z-index: 1;
+      max-width: var(--bds-content-width-sm);
+      /* The collage is full-bleed, so the page inset the container gave is put
+         back here, on the message, not the stage: the photos' cqw/cqh are the
+         stage's content box, which must be the whole stage for them to start at
+         its centre. content-box keeps the text column at the width token. */
+      box-sizing: content-box;
+      padding-inline: var(--bds-page-inset);
+    }
+
+    .bds-cta__collage[data-bds-scroll-motion-active] .bds-cta__photos {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: auto;
+      pointer-events: none;
+    }
+
+    .bds-cta__collage[data-bds-scroll-motion-active] .bds-cta__photo {
+      position: absolute;
+      width: clamp(8.75rem, 15cqw, 14.5rem);
+      aspect-ratio: var(--bds-aspect-3-4);
+      box-shadow: var(--bds-shadow-lifted);
+      opacity: var(--bds-scroll-motion-reveal);
+      will-change: transform, opacity;
+    }
+
+    .bds-cta__collage[data-bds-scroll-motion-active] .bds-cta__photo:nth-child(1) {
+      left: 13%;
+      top: 24%;
+      transform: translate(-50%, -50%) translate(calc(37cqw * (1 - var(--bds-scroll-motion-reveal))), calc(26cqh * (1 - var(--bds-scroll-motion-reveal)))) scale(calc(0.4 + 0.6 * var(--bds-scroll-motion-reveal)));
+    }
+
+    .bds-cta__collage[data-bds-scroll-motion-active] .bds-cta__photo:nth-child(2) {
+      left: 87%;
+      top: 22%;
+      transform: translate(-50%, -50%) translate(calc(-37cqw * (1 - var(--bds-scroll-motion-reveal))), calc(28cqh * (1 - var(--bds-scroll-motion-reveal)))) scale(calc(0.4 + 0.6 * var(--bds-scroll-motion-reveal)));
+    }
+
+    .bds-cta__collage[data-bds-scroll-motion-active] .bds-cta__photo:nth-child(3) {
+      left: 9%;
+      top: 54%;
+      transform: translate(-50%, -50%) translate(calc(41cqw * (1 - var(--bds-scroll-motion-reveal))), calc(-4cqh * (1 - var(--bds-scroll-motion-reveal)))) scale(calc(0.4 + 0.6 * var(--bds-scroll-motion-reveal)));
+    }
+
+    .bds-cta__collage[data-bds-scroll-motion-active] .bds-cta__photo:nth-child(4) {
+      left: 91%;
+      top: 56%;
+      transform: translate(-50%, -50%) translate(calc(-41cqw * (1 - var(--bds-scroll-motion-reveal))), calc(-6cqh * (1 - var(--bds-scroll-motion-reveal)))) scale(calc(0.4 + 0.6 * var(--bds-scroll-motion-reveal)));
+    }
+
+    .bds-cta__collage[data-bds-scroll-motion-active] .bds-cta__photo:nth-child(5) {
+      left: 26%;
+      top: 76%;
+      transform: translate(-50%, -50%) translate(calc(24cqw * (1 - var(--bds-scroll-motion-reveal))), calc(-26cqh * (1 - var(--bds-scroll-motion-reveal)))) scale(calc(0.4 + 0.6 * var(--bds-scroll-motion-reveal)));
+    }
+
+    .bds-cta__collage[data-bds-scroll-motion-active] .bds-cta__photo:nth-child(6) {
+      left: 74%;
+      top: 76%;
+      transform: translate(-50%, -50%) translate(calc(-24cqw * (1 - var(--bds-scroll-motion-reveal))), calc(-26cqh * (1 - var(--bds-scroll-motion-reveal)))) scale(calc(0.4 + 0.6 * var(--bds-scroll-motion-reveal)));
+    }
   }
 
   /* ── --split: message column + contact-method aside ─────────────── */

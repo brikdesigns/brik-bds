@@ -7,12 +7,13 @@
  * scroll progress written to the preset's custom property (`--bds-scroll-motion-y` px for
  * `parallax`, `--bds-scroll-motion-scale` for `zoom`, `--bds-scroll-motion-inset` %
  * for `mask-reveal`, `--bds-scroll-motion-x` for `pin-horizontal`, a 0–1 share of the
- * track's sideways travel).
+ * track's sideways travel, `--bds-scroll-motion-reveal` for `collage`, the 0–1 eased
+ * share of the photos' flight out from the centre).
  * CSS (`ScrollMotion.css`, and the block's own CSS for a pin) turns that into the
  * visual; this module owns no styling and no duration.
  *
  * Two progress modes. `view` (the media presets) runs from the element entering
- * the viewport to it leaving. `pin` (`pin-horizontal`) runs while a tall element
+ * the viewport to it leaving. `pin` (`pin-horizontal`, `collage`) runs while a tall element
  * holds a sticky child in place: 0 when its top meets the viewport top, 1 when its
  * bottom meets the viewport bottom.
  *
@@ -43,6 +44,12 @@ export const MASK_START_INSET = 30;
 export const MASK_OPEN_AT = 0.5;
 
 /**
+ * Pin progress at which the collage's photos reach their end positions; they hold
+ * there for the rest of the pin while the reader takes in the CTA.
+ */
+export const COLLAGE_REVEAL_AT = 0.62;
+
+/**
  * Every custom property this module writes, with its unit. Keyed by the literal
  * name so the Tier 4 registry scan (`scanTier4Hooks`, `scripts/lint-tokens.js`)
  * records this module as each one's setter.
@@ -52,6 +59,7 @@ const WRITES = {
   '--bds-scroll-motion-scale': '',
   '--bds-scroll-motion-inset': '%',
   '--bds-scroll-motion-x': '',
+  '--bds-scroll-motion-reveal': '',
 } as const;
 
 /** Marks each panel of a `pin-horizontal` track, so keyboard focus can scroll to it. */
@@ -89,6 +97,14 @@ const PRESETS: Record<string, Preset> = {
     property: '--bds-scroll-motion-x',
     mode: 'pin',
     value: (progress) => progress,
+  },
+  // The collage's photos fly out from the centre, 0 → 1, eased out (cubic) and
+  // finished at COLLAGE_REVEAL_AT. The block's CSS turns it into each photo's
+  // travel, scale and fade; this module never measures a photo.
+  collage: {
+    property: '--bds-scroll-motion-reveal',
+    mode: 'pin',
+    value: (progress) => 1 - (1 - Math.min(1, progress / COLLAGE_REVEAL_AT)) ** 3,
   },
 };
 
@@ -177,7 +193,7 @@ export function initScrollMotion(root: ParentNode = document, win: Window = wind
     const preset = PRESETS[value];
     if (!preset || registry.has(el)) return;
     const pin = preset.mode === 'pin';
-    // A pin's first child is its sticky track (Features: the rows' list).
+    // A pin's first child is its sticky track (Features: the rows' list; Cta: the collage stage).
     const trackHeight = () =>
       (el.firstElementChild as HTMLElement | null)?.getBoundingClientRect().height ?? win.innerHeight;
     const update = () => {

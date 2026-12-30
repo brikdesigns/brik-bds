@@ -367,12 +367,17 @@ export type BlueprintReveal = 'none' | 'fade' | 'rise' | 'stagger' | 'kinetic';
  *                by Features' `alternating-split` layout only; Hero ignores it.
  *                Keyboard focus on an off-screen panel scrolls to it.
  *
+ *   `collage`  — the section pins and up to six photos (`items[].imageUrl`) fly
+ *                out from the centre around the CTA as the page scrolls
+ *                (brik-client-portal#9092; shipped on treehouse-pediatric-dentistry's
+ *                closing CTA). Read by Cta's `default` layout only; Hero ignores it.
+ *
  * **Reduced-motion-gated by construction** (ADR-039 § B4): the runtime does not
  * start under `prefers-reduced-motion: reduce`, so the image sits at rest, full
- * size and unclipped, and a pin reads as its plain rows. That is also the
- * no-JavaScript state.
+ * size and unclipped, a pin reads as its plain rows, and a collage is a static
+ * photo grid under the CTA. That is also the no-JavaScript state.
  */
-export type BlueprintScrollMotion = 'none' | 'parallax' | 'zoom' | 'mask-reveal' | 'pin-horizontal';
+export type BlueprintScrollMotion = 'none' | 'parallax' | 'zoom' | 'mask-reveal' | 'pin-horizontal' | 'collage';
 
 /**
  * Motion axis — content-specific motion treatment (ADR-039 §Decision 2, #2494).

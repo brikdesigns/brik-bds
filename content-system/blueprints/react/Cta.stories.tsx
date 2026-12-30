@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent } from 'storybook/test';
+import { expect, fn, userEvent, waitFor } from 'storybook/test';
 
 import type { BlueprintProps } from '../astro/types';
 import { Cta } from './Cta';
-import { baseClientFacts, baseTheme } from './_fixtures';
+import { baseClientFacts, baseTheme, placeholderImage } from './_fixtures';
 
 const actionCtaClick = fn();
 
@@ -20,6 +20,8 @@ const meta: Meta<typeof Cta> = {
     primaryCta: { control: false, description: 'Primary action `{ label, url }` or `{ label, onClick }` (onClick renders a button).' },
     secondaryCta: { control: false, description: 'Optional lower-emphasis secondary action.' },
     aside: { control: false, description: 'Aside node for `layout="split"` (e.g. contact methods).' },
+    scrollMotion: { control: 'inline-radio', options: ['none', 'collage'], description: 'Motion axis (ADR-039 § B1, #9092). `collage` on `default` pins the section and flies `photos` out around the message from the tablet rung up; at rest (reduced motion, no JavaScript, phones) a static photo grid under the message. Ignored by `split`.' },
+    photos: { control: false, description: 'Photo URLs for `scrollMotion="collage"`; the first six are used. Decorative (`aria-hidden`).' },
   },
   parameters: {
     layout: 'fullscreen',
@@ -50,6 +52,36 @@ export const Default: Story = {
     title: 'Ready to get started?',
     body: 'A closing prompt that earns the click — short, action-oriented, and specific to what the visitor gets after they tap the CTA.',
     primaryCta: { label: 'Get in touch', url: '#contact' },
+  },
+};
+
+/**
+ * Distinct meaningful state: `scrollMotion="collage"` on the default layout.
+ * Scroll the preview: from the tablet rung up the section pins and six photos fly
+ * out from behind the message to a ring around it. Under
+ * `prefers-reduced-motion: reduce`, or on a phone, the photos sit in a grid under
+ * the message. The Astro twin is `Blueprints/astro-cta`.
+ *
+ * @summary Collage — photos fly out around the CTA on scroll
+ */
+export const DefaultCollage: Story = {
+  args: {
+    sectionKey: 'cta-default-collage',
+    title: 'Ready to get started?',
+    body: 'A closing prompt that earns the click — short, action-oriented, and specific to what the visitor gets after they tap the CTA.',
+    primaryCta: { label: 'Get in touch', url: '#contact' },
+    scrollMotion: 'collage',
+    photos: [1, 2, 3, 4, 5, 6].map((n) => placeholderImage(480, 640, '#eaf1fb', '#1f3d70', `Photo ${n}`)),
+  },
+  play: async ({ canvasElement }) => {
+    const collage = canvasElement.querySelector<HTMLElement>('[data-bds-scroll-motion="collage"]');
+    await expect(collage).not.toBeNull();
+    await expect(collage!.querySelectorAll('.bds-cta__photo')).toHaveLength(6);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      await expect(collage!.hasAttribute('data-bds-scroll-motion-active')).toBe(false);
+      return;
+    }
+    await waitFor(() => expect(collage!.hasAttribute('data-bds-scroll-motion-active')).toBe(true));
   },
 };
 

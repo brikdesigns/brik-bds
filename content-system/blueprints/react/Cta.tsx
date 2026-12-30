@@ -29,8 +29,16 @@
  * method renders a `data-content-needed` stub in place of the link — CI grep on
  * `dist/` blocks publish on the stub.
  *
+ * `scrollMotion: 'collage'` (motion axis, ADR-039 § B1, #9092) on the default
+ * layout pins the CTA and flies up to six `photos` out from behind the message
+ * to a ring around it, through the shared scroll-motion runtime. The photos are
+ * decorative (`aria-hidden`, empty alt). Reduced motion, no JavaScript, or below
+ * the tablet rung: they sit in a static grid under the message. Mirrors
+ * `../astro/Cta.astro`.
+ *
  * Slots (all pass `scripts/slot-pattern-check.mjs`):
- *   bds-cta, __container, __message, __title, __description, __actions, __aside
+ *   bds-cta, __container, __message, __title, __description, __actions, __aside,
+ *   __collage, __stage, __photos, __photo
  *
  * Composed with the shared shell (ADR-021): `bds-blueprint-section` on the root,
  * `bds-blueprint-section__container` on the container.
@@ -52,11 +60,13 @@ import type {
   BlueprintAlign,
   BlueprintCta,
   BlueprintProps,
+  BlueprintScrollMotion,
   CtaLayout,
   KnownBlueprintKey,
 } from '../astro/types';
 import { isActionCta, resolveSectionTitles } from '../astro/types';
 import { HeadingAccent } from './HeadingAccent';
+import { ScrollMotion } from './ScrollMotion';
 import '../section-shell.css';
 import './Cta.css';
 
@@ -100,6 +110,14 @@ export interface CtaProps extends HTMLAttributes<HTMLElement> {
    * Ignored when `layout` is `default`.
    */
   aside?: ReactNode;
+  /**
+   * Motion axis (ADR-039 § B1, #9092). `collage` on the `default` layout pins
+   * the section and flies `photos` out around the message, from the tablet rung
+   * up. Every other value, and `split`, renders no motion here.
+   */
+  scrollMotion?: BlueprintScrollMotion;
+  /** Photo URLs for the `collage` motion; the first six are used. Decorative. */
+  photos?: readonly string[];
 }
 
 /**
@@ -144,6 +162,8 @@ function CtaShell({
   layout = 'default',
   align = 'center',
   aside,
+  scrollMotion,
+  photos = [],
   className,
   ...rest
 }: CtaProps) {
@@ -152,6 +172,25 @@ function CtaShell({
   // Split copy sits on a light surface at a smaller default size; the default
   // layout is the large closing prompt on the inverse surface.
   const defaultSize = isSplit ? 'md' : 'lg';
+  // `collage` (#9092): the default layout's photos fly out around the message.
+  // No wrappers when it is off, so every other render keeps its markup.
+  const collagePhotos = photos.slice(0, 6);
+  const collageOn = !isSplit && scrollMotion === 'collage' && collagePhotos.length > 0;
+
+  const message = (
+    <div className="bds-cta__message">
+      <h2 id={titleId} className="bds-cta__title">
+        <HeadingAccent text={title} />
+      </h2>
+      {body && <p className="bds-cta__description">{body}</p>}
+      {(primaryCta || secondaryCta) && (
+        <div className="bds-cta__actions">
+          {primaryCta && <CtaButton cta={primaryCta} variant="primary" defaultSize={defaultSize} />}
+          {secondaryCta && <CtaButton cta={secondaryCta} variant="secondary" defaultSize={defaultSize} />}
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <section
@@ -162,28 +201,27 @@ function CtaShell({
         // Alignment is a choice only for the default single-column layout;
         // split is inherently left-aligned two-column.
         !isSplit && align === 'left' && 'bds-cta--align-left',
+        collageOn && 'bds-cta--collage',
         className,
       )}
       aria-labelledby={titleId}
       {...rest}
     >
       <div className="bds-blueprint-section__container bds-cta__container">
-        <div className="bds-cta__message">
-          <h2 id={titleId} className="bds-cta__title">
-            <HeadingAccent text={title} />
-          </h2>
-          {body && <p className="bds-cta__description">{body}</p>}
-          {(primaryCta || secondaryCta) && (
-            <div className="bds-cta__actions">
-              {primaryCta && (
-                <CtaButton cta={primaryCta} variant="primary" defaultSize={defaultSize} />
-              )}
-              {secondaryCta && (
-                <CtaButton cta={secondaryCta} variant="secondary" defaultSize={defaultSize} />
-              )}
+        {collageOn ? (
+          <ScrollMotion value="collage" className="bds-cta__collage">
+            <div className="bds-cta__stage">
+              {message}
+              <div className="bds-cta__photos" aria-hidden="true">
+                {collagePhotos.map((src, index) => (
+                  <img key={`${index}-${src}`} className="bds-cta__photo" src={src} alt="" loading="lazy" decoding="async" />
+                ))}
+              </div>
             </div>
-          )}
-        </div>
+          </ScrollMotion>
+        ) : (
+          message
+        )}
 
         {isSplit && aside && <div className="bds-cta__aside">{aside}</div>}
       </div>
@@ -230,6 +268,8 @@ function CtaFromSection({ section, clientFacts, layout = 'default', blueprintKey
       title={titles.title ?? ''}
       body={section.body ?? undefined}
       primaryCta={section.cta ?? undefined}
+      scrollMotion={section.scrollMotion}
+      photos={section.items.flatMap((item) => (item.imageUrl ? [item.imageUrl] : []))}
       data-blueprint-key={blueprintKey}
       data-surface={section.surface}
       aside={
