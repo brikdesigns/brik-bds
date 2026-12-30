@@ -63,7 +63,9 @@ A category with one section draws no tabs. Filling `tabs` suppresses the header'
 
 ### Under a section rail
 
-A record whose route already sits under a section rail gets no second rail. Its primary categories move up into the header tabs, keyed `?tab=`, and the sections inside a category stack as regions in that tab's body rather than a second tab row.
+A record whose route sits under a section rail replaces that rail with its own. Its primary categories take the rail, keyed `?tab=`, and the sections of the open one take the header tabs, keyed `?section=`, exactly as on any other profile. The section stays reachable through the breadcrumb: its crumb links back to the section.
+
+The record's own crumb carries a [switcher](/docs/components/breadcrumb-switching#switcher) only where its set is small enough to list in a menu. A set too large to scan there gets none, and its list page is the way to another record. The page owner makes that call.
 
 ## Switching archetype per tab
 
