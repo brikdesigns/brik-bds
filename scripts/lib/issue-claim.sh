@@ -525,6 +525,32 @@ claim_is_stale() {
   [ "$age" -ge "$window" ]
 }
 
+# The window a claim was written with, read off its own marker (brik-client-portal#9074):
+# `Expected release` − `Since` when the claimant wrote a Scope row, else the
+# default given. A reader's CLAIM_STALE_SECONDS is the reader's, not the
+# claimant's: the promotion lane writes a 1h lease (promote.sh sets 3600),
+# claim-probe.sh and lane-line.sh read it from a 12h shell, and the lane sat
+# refused for 10h behind a dead session whose marker said `Ends:` 1h. A hold's
+# `Expected release | … (hold)` is not a lease; its window stays
+# CLAIM_HOLD_SECONDS, chosen by the caller. Same arithmetic as the renewal's
+# Expected release in renew_issue_claim.
+claim_window_of_body() {
+  local body="${1:-}" default="${2:?}" since expect since_epoch expect_epoch
+  expect="$(parse_claim_expected_release "$body" 2>/dev/null)"
+  case "$expect" in
+    *"(unless renewed)") expect="${expect%% *}" ;;
+    *) printf '%s' "$default"; return 0 ;;
+  esac
+  since="$(parse_claim "$body" 2>/dev/null | cut -f3)"
+  if since_epoch="$(claim_stamp_to_epoch "$since" 2>/dev/null)" \
+     && expect_epoch="$(claim_stamp_to_epoch "$expect" 2>/dev/null)" \
+     && [ "$expect_epoch" -gt "$since_epoch" ]; then
+    printf '%s' "$(( expect_epoch - since_epoch ))"
+  else
+    printf '%s' "$default"
+  fi
+}
+
 # 0 = this claim belongs to another session and should block.
 #
 # $2 is the claim's whole branch CELL — one entry, or several comma-separated
@@ -1272,7 +1298,8 @@ check_issue_claim() {
       [ "$mine" -eq 1 ] && their_branch=""
     fi
 
-    local claim_window="$CLAIM_STALE_SECONDS"
+    local claim_window
+    claim_window="$(claim_window_of_body "$body" "$CLAIM_STALE_SECONDS")"
     [ -n "$their_hold" ] && claim_window="$CLAIM_HOLD_SECONDS"
     if [ "$mine" -eq 0 ] && ! claim_is_stale "$stamp" "$now" "$claim_window"; then
       # Within the timer, so ask the three authoritative signals whether that
@@ -1531,7 +1558,7 @@ hold_issue_claim() {
     their_session="$(parse_claim_session "$body")"
     if [ "$their_session" != "$my_session" ]; then
       parsed="$(parse_claim "$body")" && stamp="$(printf '%s' "$parsed" | cut -f3)" \
-        && ! claim_is_stale "$stamp" "$(date -u +%s)" "$CLAIM_STALE_SECONDS" && {
+        && ! claim_is_stale "$stamp" "$(date -u +%s)" "$(claim_window_of_body "$body" "$CLAIM_STALE_SECONDS")" && {
         echo "  · ${owner}/${repo}#${num}: claimed by session ${their_session:-unknown} — left in place"
         return 3
       }
