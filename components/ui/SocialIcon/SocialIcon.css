@@ -14,7 +14,7 @@
 /* ─── Glyph — always currentColor ────────────────────────────── */
 
 /* The glyph path is baked as fill="currentColor" in the bundled mark (see
-   scripts/gen-social-icons.mjs) — it recolors via the `color` set below,
+   scripts/gen-two-path-icons.mjs) — it recolors via the `color` set below,
    never a direct fill rule here. */
 
 /* ─── type="badge" — background carries the emphasis color, glyph knocked out white ── */

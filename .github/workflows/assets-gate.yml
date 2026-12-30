@@ -160,10 +160,9 @@ jobs:
           if ! CHANGED="$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- \
             'components/ui/ContactIcon/icons/**/*.svg' \
             'components/ui/ContactIcon/contact-icons.generated.ts' \
-            'scripts/gen-contact-icons.mjs' \
+            'scripts/gen-two-path-icons.mjs' \
             'components/ui/SocialIcon/icons/**/*.svg' \
             'components/ui/SocialIcon/social-icons.generated.ts' \
-            'scripts/gen-social-icons.mjs' \
             'assets/logo-*.svg' \
             'components/ui/Logo/logos.generated.ts' \
             'scripts/gen-logos.mjs' \
@@ -239,7 +238,7 @@ jobs:
       # glyph cannot silently go missing or stale in the bundled offline set and
       # the no-404 guarantee stays true.
       #
-      # Source: scripts/gen-contact-icons.mjs
+      # Source: scripts/gen-two-path-icons.mjs contact
       - name: Check bundled contact-icon registry is in sync
         if: always() && steps.install.outcome == 'success'
         run: npm run gen:contact-icons:check
@@ -249,7 +248,7 @@ jobs:
       # Keeps components/ui/SocialIcon/social-icons.generated.ts in sync with
       # the source marks in components/ui/SocialIcon/icons/*.svg.
       #
-      # Source: scripts/gen-social-icons.mjs
+      # Source: scripts/gen-two-path-icons.mjs social
       - name: Check bundled social-icon registry is in sync
         if: always() && steps.install.outcome == 'success'
         run: npm run gen:social-icons:check
