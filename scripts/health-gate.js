@@ -4,9 +4,9 @@
  * BDS Health Gate (#2366)
  *
  * Turns the three passive Health-Dashboard reporters — completeness, grid,
- * token coverage — into a blocking ratchet. Runs each in --json (the same way
- * build-health-data.js aggregates them), reads the committed floors from
- * tokens/health-baseline.json, and exits 1 if any metric fell below its floor.
+ * token coverage — into a blocking ratchet. Reads them off collectHealth() in
+ * build-health-data.js (the object the dashboard renders), reads the committed
+ * floors from tokens/health-baseline.json, and exits 1 if any metric fell below its floor.
  *
  * Ratchet, no regression: a PR may hold or improve a metric, never drop below.
  * Lint is already gated by lint-tokens.js in release.yml / tokens-gate.yml, so
@@ -21,7 +21,7 @@
  *   HEALTH_BASELINE   override the baseline path (used by the self-test)
  */
 
-const { execSync } = require('child_process');
+const { collectHealth } = require('./build-health-data.js');
 const fs = require('fs');
 const path = require('path');
 
@@ -30,30 +30,13 @@ const jsonMode = process.argv.includes('--json');
 const writeMode = process.argv.includes('--write');
 
 // ─── Metric extraction ──────────────────────────────────────────────
-// Each reporter emits a different --json shape; map key → (script, pluck).
+// Each reporter emits a different --json shape; map key → pluck from collectHealth().
 
 const METRICS = {
-  completeness: { script: 'health.js', pluck: j => j.completeness?.pct },
-  grid: { script: 'audit-grid.js', pluck: j => j.spatialPct },
-  coverage: { script: 'token-coverage.js', pluck: j => j.usagePct },
+  completeness: { pluck: d => d.health?.completeness?.pct },
+  grid: { pluck: d => d.grid?.spatialPct },
+  coverage: { pluck: d => d.coverage?.usagePct },
 };
-
-function runJson(script) {
-  try {
-    const raw = execSync(`node ${path.join(__dirname, script)} --json`, {
-      encoding: 'utf8',
-      timeout: 30000,
-      stdio: ['pipe', 'pipe', 'pipe'],
-    });
-    return JSON.parse(raw);
-  } catch (err) {
-    // Reporters exit non-zero on their own thresholds but still emit JSON.
-    if (err.stdout) {
-      try { return JSON.parse(err.stdout); } catch { /* fall through */ }
-    }
-    return null;
-  }
-}
 
 /**
  * Pure evaluation — no I/O. Given measured values and baseline floors, return
@@ -74,10 +57,10 @@ function evaluate(values, baseline) {
 }
 
 function gather() {
+  const data = collectHealth();
   const values = {};
-  for (const [key, { script, pluck }] of Object.entries(METRICS)) {
-    const json = runJson(script);
-    values[key] = json ? pluck(json) : undefined;
+  for (const [key, { pluck }] of Object.entries(METRICS)) {
+    values[key] = pluck(data);
   }
   return values;
 }
