@@ -44,6 +44,12 @@
  *     hover-explore). Always solid at low contrast. Single warm CTA like
  *     "Book Session" — no secondary actions.
  *     Fit: wellness, mental health, therapy, recovery.
+ *
+ *   floating-bar
+ *     3-5 primary links, no dropdowns. The bar is an inset, rounded surface
+ *     that floats above the page with a shadow instead of spanning edge to
+ *     edge. Always solid, never hides, so it keeps its shape on scroll.
+ *     Fit: modern service brands, studios, boutique practices.
  */
 export const NAV_ARCHETYPE_VALUES = [
   'editorial-transparent',
@@ -51,6 +57,7 @@ export const NAV_ARCHETYPE_VALUES = [
   'service-centric',
   'portfolio-minimal',
   'calm-flat',
+  'floating-bar',
 ] as const;
 
 export type NavArchetype = (typeof NAV_ARCHETYPE_VALUES)[number];

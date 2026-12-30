@@ -926,7 +926,8 @@ export type ResolvedNavArchetype =
   | 'utility-first'
   | 'service-centric'
   | 'portfolio-minimal'
-  | 'calm-flat';
+  | 'calm-flat'
+  | 'floating-bar';
 
 /**
  * Footer archetype slug. v0.1 vocabulary ships 3 values.

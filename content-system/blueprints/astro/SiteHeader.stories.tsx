@@ -7,6 +7,7 @@ import utilityFirst from './__generated__/SiteHeader--utility-first.html?raw';
 import serviceCentric from './__generated__/SiteHeader--service-centric.html?raw';
 import portfolioMinimal from './__generated__/SiteHeader--portfolio-minimal.html?raw';
 import calmFlat from './__generated__/SiteHeader--calm-flat.html?raw';
+import floatingBar from './__generated__/SiteHeader--floating-bar.html?raw';
 import nestedNav from './__generated__/SiteHeader--nested-nav.html?raw';
 
 /**
@@ -49,6 +50,9 @@ export const PortfolioMinimal: Story = { render: () => <AstroFrame html={portfol
 
 /** @summary Low-stimulation; muted, always solid, single CTA. */
 export const CalmFlat: Story = { render: () => <AstroFrame html={calmFlat} /> };
+
+/** @summary Inset rounded bar floating over the page; never hides. */
+export const FloatingBar: Story = { render: () => <AstroFrame html={floatingBar} /> };
 
 /** @summary Nav item with children: dropdown + nested drawer list. */
 export const NestedNav: Story = { render: () => <AstroFrame html={nestedNav} /> };
