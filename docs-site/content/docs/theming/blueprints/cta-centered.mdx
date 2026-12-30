@@ -25,7 +25,7 @@ The Centered CTA reads these fields. The headline is an `h2`, so the hero keeps 
 
 ## Axes
 
-The Centered CTA takes `align` only: `center` by default, or `left`, which adds `bds-cta--align-left`. The media, two-column and motion axes do not apply. Defaults are on [Blueprint Coverage](/docs/build-standards/blueprint-coverage).
+The Centered CTA takes `align`: `center` by default, or `left`, which adds `bds-cta--align-left`. It also takes one motion value, `scrollMotion: 'collage'`: the section pins for three viewports and up to six photos from `items[].imageUrl` fly out from behind the message to spots around it. Below the tablet rung, under reduced motion and without JavaScript, the photos sit in a static grid under the message. The media and two-column axes do not apply. Defaults are on [Blueprint Coverage](/docs/build-standards/blueprint-coverage).
 
 ## Example
 
@@ -40,7 +40,7 @@ const section = {
 };
 ```
 
-See it rendered in Storybook: [astro-cta, Default](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-cta--default).
+See it rendered in Storybook: [astro-cta, Default](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-cta--default), and with the collage: [astro-cta, Default Collage](https://storybook.brikdesigns.com/?path=/story/blueprints-astro-cta--default-collage).
 
 ## Rails
 

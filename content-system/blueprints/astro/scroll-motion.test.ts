@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import {
+  COLLAGE_REVEAL_AT,
   MASK_OPEN_AT,
   MASK_START_INSET,
   ZOOM_MAX_SCALE,
@@ -47,6 +48,25 @@ describe('pin-horizontal progress', () => {
     expect(scrollMotionOffset('pin-horizontal', 0, 2400)).toBe(0);
     expect(scrollMotionOffset('pin-horizontal', 0.25, 2400)).toBe(0.25);
     expect(scrollMotionOffset('pin-horizontal', 1, 2400)).toBe(1);
+  });
+});
+
+describe('collage reveal', () => {
+  it('starts at 0, reaches 1 at COLLAGE_REVEAL_AT, and holds there', () => {
+    expect(scrollMotionOffset('collage', 0, 2400)).toBe(0);
+    expect(scrollMotionOffset('collage', COLLAGE_REVEAL_AT, 2400)).toBe(1);
+    expect(scrollMotionOffset('collage', 0.8, 2400)).toBe(1);
+    expect(scrollMotionOffset('collage', 1, 2400)).toBe(1);
+  });
+
+  it('eases out: past half way at half the reveal, and never decreasing', () => {
+    expect(scrollMotionOffset('collage', COLLAGE_REVEAL_AT / 2, 2400)).toBeCloseTo(0.875, 5);
+    let previous = -1;
+    for (let p = 0; p <= 1; p += 0.05) {
+      const value = scrollMotionOffset('collage', p, 2400);
+      expect(value).toBeGreaterThanOrEqual(previous);
+      previous = value;
+    }
   });
 });
 
@@ -164,5 +184,25 @@ describe('registry: one scroll listener for every value', () => {
     expect((pin.addEventListener as ReturnType<typeof vi.fn>).mock.calls[0][0]).toBe('focusin');
     stop();
     expect((pin.removeEventListener as ReturnType<typeof vi.fn>).mock.calls[0][0]).toBe('focusin');
+  });
+
+  it('writes the unitless reveal property, from the pin progress, for collage', () => {
+    const { win } = fakeWin();
+    const collage = {
+      ...fakeEl('collage'),
+      dataset: { bdsScrollMotion: 'collage' },
+      // Top 800px above the viewport top, 2400px tall in an 800px viewport: half way
+      // through the pin, past COLLAGE_REVEAL_AT's share of it.
+      getBoundingClientRect: () => ({ top: -800, height: 2400 }),
+      style: { setProperty: vi.fn(), removeProperty: vi.fn() },
+      setAttribute: vi.fn(),
+      removeAttribute: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    } as unknown as HTMLElement;
+    stops.push(initScrollMotion(rootOf([collage]), win));
+    const [property, value] = (collage.style.setProperty as ReturnType<typeof vi.fn>).mock.calls[0];
+    expect(property).toBe('--bds-scroll-motion-reveal');
+    expect(Number(value)).toBeCloseTo(1 - (1 - 0.5 / COLLAGE_REVEAL_AT) ** 3, 6);
   });
 });

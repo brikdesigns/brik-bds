@@ -1,6 +1,6 @@
 # ADR-039 — Blueprint parameterization: four customization axes + anti-hand-roll guardrails
 
-**Status:** Accepted (2026-09-12); amended 2026-10-12 (§ Amendment — the Style axis names its values); amended 2026-12-11 (§ Amendment — the seven unmapped motion patterns); amended 2026-12-30 (§ Amendment — `pin-horizontal` joins `scrollMotion`)
+**Status:** Accepted (2026-09-12); amended 2026-10-12 (§ Amendment — the Style axis names its values); amended 2026-12-11 (§ Amendment — the seven unmapped motion patterns); amended 2026-12-30 (§ Amendment — `pin-horizontal` joins `scrollMotion`); amended 2026-12-30 (§ Amendment — `collage` joins `scrollMotion`)
 **Date:** 2026-09-12
 **Supersedes:** [ADR-008](./ADR-008-naming-canon-closed-allowlist.md) §3 in part — the clause banning *alignment* from blueprint modifiers/props is narrowed (see § Decision 1). ADR-008 §3's ban on *appearance* and *theme* words (`--dark`, `--branded`, `--inverse`) stands unchanged.
 **Superseded by:** —
@@ -244,6 +244,20 @@ So one of the seven, `parallax`, has observed production sites behind it today. 
 | B2 | Astro ships first and is the reference; React is brought to it in the same ticket. Both rails carry the same pin CSS in the Features stylesheet. |
 | B4 | Under `prefers-reduced-motion: reduce` and with no JavaScript the runtime does not start; below the tablet rung the pin CSS does not apply. In all three the rows stay stacked, as plain `alternating-split`. |
 | Keyboard | Focus that lands in an off-screen row scrolls the page to that row's point in the pin, so a keyboard user never tabs into a panel they cannot see. |
+
+## Amendment — 2026-12-30 (`collage` joins `scrollMotion`)
+
+**Trigger:** [brik-client-portal#9092](https://github.com/brikdesigns/brik-client-portal/issues/9092), the scroll-collage half of [brik-client-portal#8931](https://github.com/brikdesigns/brik-client-portal/issues/8931) AC 1: "A `pin-horizontal` scroll motion and a scroll-collage gallery exist as BDS blueprint options, each with a Storybook story." The issue is filed, so the value is approved. Its demand is one referenced site: treehouse-pediatric-dentistry hand-builds the pattern as the CTA "scroll collage" in `src/pages/index.html` (lines 165–226): a 300vh track, a sticky stage, centred copy and photos that scrub out around it. That meets § What this ADR refuses.
+
+`AGENT DECIDED (revisable)`: the rows below — evidence: the treehouse section above and the browser tests in `scroll-motion.browser.test.ts` — revert: delete this section and the `collage` member of `BlueprintScrollMotion`.
+
+| Row | Decision |
+|---|---|
+| B1 | `scrollMotion` gains `collage`: `'none' \| 'parallax' \| 'zoom' \| 'mask-reveal' \| 'pin-horizontal' \| 'collage'`. It is a fifth preset on the same runtime, `scroll-motion.ts`, never a second runtime. It measures pin progress like `pin-horizontal` and writes `--bds-scroll-motion-reveal`: 0 at the start of the pin, eased (cubic out) to 1 at `COLLAGE_REVEAL_AT` (0.62), then held, so the finished collage rests on screen before the pin lets go. |
+| Reader | Cta `default` only, from `section.items[].imageUrl` (up to six photos). The section grows to three viewports, the message sits in a sticky stage, and the photos fly out from its centre to fixed spots around it. Cta `split` and Hero ignore the value. It is built on Cta, not `GalleryMasonry`: the treehouse source is a CTA with its buttons in the centre, and the Cta block already owns that message. |
+| B2 | Astro ships first and is the reference; React is brought to it in the same ticket. Both rails carry the same collage CSS in the Cta stylesheet. |
+| B4 | Under `prefers-reduced-motion: reduce` and with no JavaScript the runtime does not start; below the tablet rung the collage CSS does not apply. In all three the photos sit in a static grid under the message, and the CTA works as plain `default`. |
+| A11y | The photos are decorative: the photo group is `aria-hidden` and each image has empty `alt`. The message keeps its heading, copy and button in reading order. |
 
 ## Enforcement — the anti-hand-roll guardrails
 

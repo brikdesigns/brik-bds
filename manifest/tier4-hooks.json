@@ -1203,6 +1203,20 @@
         "content-system/blueprints/astro/scroll-motion.ts"
       ]
     },
+    "--bds-scroll-motion-reveal": {
+      "kind": "runtime",
+      "readBy": [
+        "cta"
+      ],
+      "readIn": [
+        "content-system/blueprints/astro/Cta.astro",
+        "content-system/blueprints/astro/__generated__/Cta.css",
+        "content-system/blueprints/react/Cta.css"
+      ],
+      "setIn": [
+        "content-system/blueprints/astro/scroll-motion.ts"
+      ]
+    },
     "--bds-scroll-motion-scale": {
       "kind": "runtime",
       "readBy": [

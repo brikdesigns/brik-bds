@@ -90,6 +90,135 @@
   justify-content: flex-start;
 }
 
+/* ── collage: motion axis (ADR-039 § B1, #9092) ───────────────────────────────
+   `section.scrollMotion: collage` on the default layout. The section is an
+   inline-size container, so `cqw` is its width (the viewport less any
+   scrollbar). At rest — reduced motion, no JavaScript, phones — the photos sit in
+   a grid under the message and the CTA reads as the plain default layout.
+   While the runtime is active (`data-bds-scroll-motion-active`) and from the
+   tablet rung up, `__collage` is three viewports tall and full-bleed, `__stage`
+   sticks to the top as a size container, and each photo flies from the centre
+   to its place in a ring around the message by `--bds-scroll-motion-reveal`
+   (0 → 1): travel, scale 0.4 → 1, and fade in. The six places are literal
+   per-photo rules, not hooks. Scroll-driven, so no transition and no duration. */
+
+.bds-cta--collage {
+  container-type: inline-size;
+}
+
+.bds-cta__collage {
+  align-self: stretch;
+}
+
+.bds-cta__stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--bds-gap-xl);
+}
+
+.bds-cta__photos {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--bds-gap-md);
+  width: 100%;
+}
+
+.bds-cta__photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--bds-aspect-4-3);
+  object-fit: cover;
+  border-radius: var(--bds-border-radius-lg);
+}
+
+@media (--bds-up-tablet) {
+  .bds-cta__photos {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .bds-cta__collage[data-bds-scroll-motion-active] {
+    height: 300vh;
+    width: 100cqw;
+    margin-inline: calc(50% - 50cqw);
+  }
+
+  .bds-cta__collage[data-bds-scroll-motion-active] .bds-cta__stage {
+    position: sticky;
+    top: 0;
+    display: grid;
+    place-items: center;
+    height: 100vh;
+    overflow: hidden;
+    container-type: size;
+  }
+
+  .bds-cta__collage[data-bds-scroll-motion-active] .bds-cta__message {
+    position: relative;
+    z-index: 1;
+    max-width: var(--bds-content-width-sm);
+    /* The collage is full-bleed, so the page inset the container gave is put
+       back here, on the message, not the stage: the photos' cqw/cqh are the
+       stage's content box, which must be the whole stage for them to start at
+       its centre. content-box keeps the text column at the width token. */
+    box-sizing: content-box;
+    padding-inline: var(--bds-page-inset);
+  }
+
+  .bds-cta__collage[data-bds-scroll-motion-active] .bds-cta__photos {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: auto;
+    pointer-events: none;
+  }
+
+  .bds-cta__collage[data-bds-scroll-motion-active] .bds-cta__photo {
+    position: absolute;
+    width: clamp(8.75rem, 15cqw, 14.5rem);
+    aspect-ratio: var(--bds-aspect-3-4);
+    box-shadow: var(--bds-shadow-lifted);
+    opacity: var(--bds-scroll-motion-reveal);
+    will-change: transform, opacity;
+  }
+
+  .bds-cta__collage[data-bds-scroll-motion-active] .bds-cta__photo:nth-child(1) {
+    left: 13%;
+    top: 24%;
+    transform: translate(-50%, -50%) translate(calc(37cqw * (1 - var(--bds-scroll-motion-reveal))), calc(26cqh * (1 - var(--bds-scroll-motion-reveal)))) scale(calc(0.4 + 0.6 * var(--bds-scroll-motion-reveal)));
+  }
+
+  .bds-cta__collage[data-bds-scroll-motion-active] .bds-cta__photo:nth-child(2) {
+    left: 87%;
+    top: 22%;
+    transform: translate(-50%, -50%) translate(calc(-37cqw * (1 - var(--bds-scroll-motion-reveal))), calc(28cqh * (1 - var(--bds-scroll-motion-reveal)))) scale(calc(0.4 + 0.6 * var(--bds-scroll-motion-reveal)));
+  }
+
+  .bds-cta__collage[data-bds-scroll-motion-active] .bds-cta__photo:nth-child(3) {
+    left: 9%;
+    top: 54%;
+    transform: translate(-50%, -50%) translate(calc(41cqw * (1 - var(--bds-scroll-motion-reveal))), calc(-4cqh * (1 - var(--bds-scroll-motion-reveal)))) scale(calc(0.4 + 0.6 * var(--bds-scroll-motion-reveal)));
+  }
+
+  .bds-cta__collage[data-bds-scroll-motion-active] .bds-cta__photo:nth-child(4) {
+    left: 91%;
+    top: 56%;
+    transform: translate(-50%, -50%) translate(calc(-41cqw * (1 - var(--bds-scroll-motion-reveal))), calc(-6cqh * (1 - var(--bds-scroll-motion-reveal)))) scale(calc(0.4 + 0.6 * var(--bds-scroll-motion-reveal)));
+  }
+
+  .bds-cta__collage[data-bds-scroll-motion-active] .bds-cta__photo:nth-child(5) {
+    left: 26%;
+    top: 76%;
+    transform: translate(-50%, -50%) translate(calc(24cqw * (1 - var(--bds-scroll-motion-reveal))), calc(-26cqh * (1 - var(--bds-scroll-motion-reveal)))) scale(calc(0.4 + 0.6 * var(--bds-scroll-motion-reveal)));
+  }
+
+  .bds-cta__collage[data-bds-scroll-motion-active] .bds-cta__photo:nth-child(6) {
+    left: 74%;
+    top: 76%;
+    transform: translate(-50%, -50%) translate(calc(-24cqw * (1 - var(--bds-scroll-motion-reveal))), calc(-26cqh * (1 - var(--bds-scroll-motion-reveal)))) scale(calc(0.4 + 0.6 * var(--bds-scroll-motion-reveal)));
+  }
+}
+
 /* ── --split: two-column copy + aside, on the primary surface ────────────── */
 
 .bds-cta--split {

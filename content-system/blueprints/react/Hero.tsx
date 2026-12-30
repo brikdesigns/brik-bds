@@ -292,8 +292,11 @@ function HeroFromSection({ section, clientFacts, layout = 'split', blueprintKey 
   const media =
     layout === 'split' ? (
       heroImage ? (
-        // `pin-horizontal` pins a row of panels, not an image: the hero ignores it, as on the Astro rail.
-        <ScrollMotion value={section.scrollMotion === 'pin-horizontal' ? 'none' : section.scrollMotion} className="bds-hero__media">
+        // `pin-horizontal` and `collage` pin a block's rows or photos, not an image: the hero ignores both, as on the Astro rail.
+        <ScrollMotion
+          value={section.scrollMotion === 'pin-horizontal' || section.scrollMotion === 'collage' ? 'none' : section.scrollMotion}
+          className="bds-hero__media"
+        >
           <BlockMedia media="image" src={heroImage} alt={clientFacts.heroImageAlt ?? ''} ratio={ratio} loading="eager" />
         </ScrollMotion>
       ) : (

@@ -113,6 +113,8 @@ const AXIS_VARIANTS = [
   // Scroll-motion axis (#8931): the split rows sit in a `pin-horizontal` track, media first
   // as on vale-partners' audience pathways.
   { name: 'Features', layout: 'alternating-split', slug: 'Features--alternating-split-pin', fixture: 'alternating-split-pin', props: { mediaPosition: 'start' } },
+  // Scroll-motion axis (#9092): the default CTA's six photos fly out around the message.
+  { name: 'Cta', layout: 'default', slug: 'Cta--default-collage', fixture: 'default-collage' },
   { name: 'Narrative', layout: null, slug: 'Narrative--media-start', props: { mediaPosition: 'start' } },
   { name: 'Narrative', layout: null, slug: 'Narrative--vertical', props: { orientation: 'vertical' } },
   // Step count is the item count, so the 3- and 5-step runs are fixture variants (#3191).
