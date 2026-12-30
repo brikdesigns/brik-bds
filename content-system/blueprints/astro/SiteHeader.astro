@@ -29,6 +29,9 @@
  *   primaryCta      — optional { label, href } for the header CTA button
  *   currentPath     — optional — when set, the matching navItem gets
  *                     `aria-current="page"` for AT
+ *   announcement    — optional announcement-bar text. Renders a full-width
+ *                     band above the header when it holds text; renders
+ *                     nothing when null, undefined or blank
  *
  * ## Behavior (in-component runtime)
  *
@@ -127,6 +130,12 @@ interface Props {
   primaryCta?: { label: string; href: string } | null;
   currentPath?: string | null;
   /**
+   * Optional announcement-bar text. A non-blank string renders a band above
+   * the header (a sibling, so it scrolls away while the header stays sticky);
+   * null, undefined and whitespace-only render nothing.
+   */
+  announcement?: string | null;
+  /**
    * Optional Services / Practice Areas mega-menu. When set, the primary
    * nav item whose label matches `servicesMegaMenu.triggerLabel` renders
    * a disclosure trigger + flyout panel (hover + `:focus-within` in CSS;
@@ -156,6 +165,7 @@ const {
   navItems,
   primaryCta = null,
   currentPath = null,
+  announcement = null,
   servicesMegaMenu = null,
   scrollBehavior = null,
   mobileDrawer = null,
@@ -170,6 +180,8 @@ const IMPLEMENTED_ARCHETYPES = [
   'floating-bar',
 ] as const;
 const isImplemented = (IMPLEMENTED_ARCHETYPES as readonly string[]).includes(archetype);
+
+const announcementText = announcement?.trim() || null;
 
 const phoneHref = phone ? `tel:${phone.replace(/[^+\d]/g, '')}` : null;
 
@@ -186,6 +198,9 @@ function isCurrent(href: string): boolean {
 const megaMenuTriggerLabel = servicesMegaMenu?.triggerLabel ?? null;
 ---
 
+{announcementText && (
+  <p class="bp-site-header-announcement">{announcementText}</p>
+)}
 <header
   class:list={[
     'bp-site-header',
@@ -544,6 +559,21 @@ const megaMenuTriggerLabel = servicesMegaMenu?.triggerLabel ?? null;
     border-radius: var(--bds-border-radius-lg);
     box-shadow: var(--bds-shadow-raised);
     padding-block: var(--bds-padding-md);
+  }
+
+  /* Announcement bar — a sibling above the sticky header, so it scrolls away
+   * and never joins the header's hide/reveal runtime. Brand fill with white
+   * text (--bds-text-on-color-dark) at body weight, per canon. */
+  .bp-site-header-announcement {
+    margin: 0;
+    padding-block: var(--bds-padding-sm);
+    padding-inline: var(--bds-padding-md);
+    background: var(--bds-background-brand-primary);
+    color: var(--bds-text-on-color-dark, var(--bds-text-inverse));
+    font-family: var(--bds-font-family-label);
+    font-size: var(--bds-label-md);
+    font-weight: var(--bds-font-weight-medium);
+    text-align: center;
   }
 
   .bp-site-header__container {

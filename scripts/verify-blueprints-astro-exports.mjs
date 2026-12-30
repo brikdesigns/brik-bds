@@ -589,6 +589,22 @@ const ARCHETYPE_FIXTURES = [
       scrollBehavior="sticky-solid"
       mobileDrawer="fullscreen-overlay"`,
   },
+  {
+    slug: 'announcement',
+    // Announcement band above the header; every other fixture omits the prop
+    // and must render no band.
+    props: `archetype="calm-flat"
+      brandName="Verify Scratch"
+      announcement="Now accepting new clients"
+      navItems={[
+        { label: 'Services', href: '/services' },
+        { label: 'Contact', href: '/contact' },
+      ]}
+      primaryCta={{ label: 'Book Session', href: '/book' }}
+      currentPath="/services"
+      scrollBehavior="sticky-solid"
+      mobileDrawer="fullscreen-overlay"`,
+  },
 ];
 
 for (const fixture of ARCHETYPE_FIXTURES) {
@@ -914,6 +930,7 @@ const scHtml = readFileSync(archetypeHtmlPaths['service-centric'], 'utf8');
 const pmHtml = readFileSync(archetypeHtmlPaths['portfolio-minimal'], 'utf8');
 const cfHtml = readFileSync(archetypeHtmlPaths['calm-flat'], 'utf8');
 const fbHtml = readFileSync(archetypeHtmlPaths['floating-bar'], 'utf8');
+const annHtml = readFileSync(archetypeHtmlPaths['announcement'], 'utf8');
 
 const assertions = [
   // Every shipped blueprint's marker present across direct-import pages
@@ -970,6 +987,8 @@ const assertions = [
   { name: 'SiteHeader calm-flat implemented',         pass: cfHtml.includes('data-nav-archetype="calm-flat"') && !cfHtml.includes('data-unimplemented-archetype') },
   { name: 'SiteHeader floating-bar implemented',       pass: fbHtml.includes('data-nav-archetype="floating-bar"') && !fbHtml.includes('data-unimplemented-archetype') },
   { name: 'SiteHeader floating-bar sticky-solid + no dropdowns', pass: fbHtml.includes('data-scroll-behavior="sticky-solid"') && !fbHtml.includes('bp-site-header__mega-trigger') && fbHtml.includes('bp-site-header__cta') },
+  { name: 'SiteHeader announcement renders above the header', pass: annHtml.includes('class="bp-site-header-announcement"') && annHtml.includes('>Now accepting new clients<') && annHtml.indexOf('bp-site-header-announcement') < annHtml.indexOf('<header') },
+  { name: 'SiteHeader announcement absent when unset',        pass: !cfHtml.includes('bp-site-header-announcement') && !homeHtml.includes('bp-site-header-announcement') },
   { name: 'SiteHeader calm-flat sticky-solid + no dropdowns', pass: cfHtml.includes('data-scroll-behavior="sticky-solid"') && !cfHtml.includes('bp-site-header__mega-trigger') && cfHtml.includes('bp-site-header__cta') },
 
   // Dispatcher assertions (dispatched page)
