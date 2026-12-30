@@ -1,6 +1,6 @@
 # ADR-039 — Blueprint parameterization: four customization axes + anti-hand-roll guardrails
 
-**Status:** Accepted (2026-09-12); amended 2026-10-12 (§ Amendment — the Style axis names its values); amended 2026-12-11 (§ Amendment — the seven unmapped motion patterns)
+**Status:** Accepted (2026-09-12); amended 2026-10-12 (§ Amendment — the Style axis names its values); amended 2026-12-11 (§ Amendment — the seven unmapped motion patterns); amended 2026-12-30 (§ Amendment — `pin-horizontal` joins `scrollMotion`)
 **Date:** 2026-09-12
 **Supersedes:** [ADR-008](./ADR-008-naming-canon-closed-allowlist.md) §3 in part — the clause banning *alignment* from blueprint modifiers/props is narrowed (see § Decision 1). ADR-008 §3's ban on *appearance* and *theme* words (`--dark`, `--branded`, `--inverse`) stands unchanged.
 **Superseded by:** —
@@ -230,6 +230,20 @@ So one of the seven, `parallax`, has observed production sites behind it today. 
 **Gate lifted for `kinetic-type` entrance.** OPERATOR SAID 2026-12-22 (Claude Code, brik-bds, `ddf32b0c-7096-49ec-a1a8-5f112d489593.jsonl:1100`): "Let's lift both". [#3504](https://github.com/brikdesigns/brik-bds/issues/3504) ships without a production count, as `reveal: 'kinetic'` through `BlockReveal`; the same answer lifted the gate for [#3505](https://github.com/brikdesigns/brik-bds/issues/3505).
 
 **Gate lifted for `ambient-loop`.** OPERATOR SAID 2026-12-22 (Claude Code, brik-bds, `ddf32b0c-7096-49ec-a1a8-5f112d489593.jsonl:1100`): "Let's lift both" (answering the open call on #3504 and #3505: lift the ADR-039 build gate for ambient-loop). [#3505](https://github.com/brikdesigns/brik-bds/issues/3505) ships without a production count, as `media: 'ambient'` through `BlockMedia` / `_Media.astro`, rendering the existing `AmbientField`.
+
+## Amendment — 2026-12-30 (`pin-horizontal` joins `scrollMotion`)
+
+**Trigger:** [brik-client-portal#8931](https://github.com/brikdesigns/brik-client-portal/issues/8931), AC 1: "A `pin-horizontal` scroll motion and a scroll-collage gallery exist as BDS blueprint options, each with a Storybook story." The issue is filed, so the value is approved. Its demand is one shipped site: vale-partners hand-builds the pattern as `src/components/sections/AudiencePathwaysHScroll.astro`, on its home and services pages. That meets § What this ADR refuses: "a value earns its place by appearing in a shipped or referenced site."
+
+`AGENT DECIDED (revisable)`: the rows below — evidence: the vale-partners section above and the browser tests in `scroll-motion.browser.test.ts` — revert: delete this section and the `pin-horizontal` member of `BlueprintScrollMotion`.
+
+| Row | Decision |
+|---|---|
+| B1 | `scrollMotion` gains `pin-horizontal`: `'none' \| 'parallax' \| 'zoom' \| 'mask-reveal' \| 'pin-horizontal'`. It is a fourth preset on the same runtime, `scroll-motion.ts`, never a second runtime. The preset measures pin progress: 0 when the section's top meets the viewport top, 1 when its bottom meets the viewport bottom. It writes `--bds-scroll-motion-x`, the 0–1 share of the track's sideways travel. |
+| Reader | Features `alternating-split` only. The section grows to one viewport per row, the rows sit side by side in a sticky track, and scrolling slides them sideways, first to last. Hero ignores the value; it has no rows to pin. |
+| B2 | Astro ships first and is the reference; React is brought to it in the same ticket. Both rails carry the same pin CSS in the Features stylesheet. |
+| B4 | Under `prefers-reduced-motion: reduce`, below the tablet rung, and with no JavaScript, the runtime does not start and the rows stay stacked, as plain `alternating-split`. |
+| Keyboard | Focus that lands in an off-screen row scrolls the page to that row's point in the pin, so a keyboard user never tabs into a panel they cannot see. |
 
 ## Enforcement — the anti-hand-roll guardrails
 

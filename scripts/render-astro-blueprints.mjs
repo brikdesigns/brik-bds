@@ -110,6 +110,9 @@ const AXIS_VARIANTS = [
   { name: 'Features', layout: 'alternating-split', slug: 'Features--alternating-split-images', fixture: 'alternating-split-images' },
   { name: 'Features', layout: 'bento', slug: 'Features--bento-images', fixture: 'bento-images' },
   { name: 'Features', layout: 'alternating-split', slug: 'Features--alternating-split-media-start', props: { mediaPosition: 'start' } },
+  // Scroll-motion axis (#8931): the split rows sit in a `pin-horizontal` track, media first
+  // as on vale-partners' audience pathways.
+  { name: 'Features', layout: 'alternating-split', slug: 'Features--alternating-split-pin', fixture: 'alternating-split-pin', props: { mediaPosition: 'start' } },
   { name: 'Narrative', layout: null, slug: 'Narrative--media-start', props: { mediaPosition: 'start' } },
   { name: 'Narrative', layout: null, slug: 'Narrative--vertical', props: { orientation: 'vertical' } },
   // Step count is the item count, so the 3- and 5-step runs are fixture variants (#3191).

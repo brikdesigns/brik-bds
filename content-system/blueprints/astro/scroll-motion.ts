@@ -6,8 +6,15 @@
  * Contract: an element marked `data-bds-scroll-motion="<value>"` gets its
  * scroll progress written to the preset's custom property (`--bds-scroll-motion-y` px for
  * `parallax`, `--bds-scroll-motion-scale` for `zoom`, `--bds-scroll-motion-inset` %
- * for `mask-reveal`). CSS (`ScrollMotion.css`)
- * turns that into the visual; this module owns no styling and no duration.
+ * for `mask-reveal`, `--bds-scroll-motion-x` for `pin-horizontal`, a 0–1 share of the
+ * track's sideways travel).
+ * CSS (`ScrollMotion.css`, and the block's own CSS for a pin) turns that into the
+ * visual; this module owns no styling and no duration.
+ *
+ * Two progress modes. `view` (the media presets) runs from the element entering
+ * the viewport to it leaving. `pin` (`pin-horizontal`) runs while a tall element
+ * holds a sticky child in place: 0 when its top meets the viewport top, 1 when its
+ * bottom meets the viewport bottom.
  *
  * Reduced motion (ADR-039 § B4): `initScrollMotion` returns without starting, so
  * the element keeps its resting state. That is also the no-JavaScript state.
@@ -44,11 +51,17 @@ const WRITES = {
   '--bds-scroll-motion-y': 'px',
   '--bds-scroll-motion-scale': '',
   '--bds-scroll-motion-inset': '%',
+  '--bds-scroll-motion-x': '',
 } as const;
+
+/** Marks each panel of a `pin-horizontal` track, so keyboard focus can scroll to it. */
+export const SCROLL_MOTION_PANEL_SELECTOR = '[data-bds-scroll-motion-panel]';
 
 interface Preset {
   /** The custom property the CSS reads. */
   property: keyof typeof WRITES;
+  /** Which progress drives it: `view` (in-view, the default) or `pin` (`pinProgress`). */
+  mode?: 'view' | 'pin';
   /** Number written to it (its unit from `WRITES` appended). */
   value: (progress: number, height: number) => number;
 }
@@ -70,6 +83,13 @@ const PRESETS: Record<string, Preset> = {
     property: '--bds-scroll-motion-inset',
     value: (progress) => MASK_START_INSET * Math.max(0, 1 - progress / MASK_OPEN_AT),
   },
+  // The pinned track's travel, 0 → 1. The block's CSS multiplies it by the track's
+  // overflow; this module never measures the track.
+  'pin-horizontal': {
+    property: '--bds-scroll-motion-x',
+    mode: 'pin',
+    value: (progress) => progress,
+  },
 };
 
 /**
@@ -81,6 +101,17 @@ export function scrollProgress(rect: { top: number; height: number }, viewportHe
   if (span <= 0) return 0.5;
   const p = (viewportHeight - rect.top) / span;
   return Math.min(1, Math.max(0, p));
+}
+
+/**
+ * Progress through a pin: 0 when the element's top meets the viewport top, 1 when
+ * its bottom meets the viewport bottom, clamped outside that range. An element no
+ * taller than the viewport cannot pin, so it reads 0.
+ */
+export function pinProgress(rect: { top: number; height: number }, viewportHeight: number): number {
+  const span = rect.height - viewportHeight;
+  if (span <= 0) return 0;
+  return Math.min(1, Math.max(0, -rect.top / span));
 }
 
 /** Offset in px for a preset at a progress; 0 for an unknown value. */
@@ -142,11 +173,30 @@ export function initScrollMotion(root: ParentNode = document, win: Window = wind
     const value = el.dataset.bdsScrollMotion ?? '';
     const preset = PRESETS[value];
     if (!preset || registry.has(el)) return;
+    const measure = preset.mode === 'pin' ? pinProgress : scrollProgress;
     const update = () => {
       const rect = el.getBoundingClientRect();
-      const progress = scrollProgress(rect, win.innerHeight);
+      const progress = measure(rect, win.innerHeight);
       el.style.setProperty(preset.property, `${preset.value(progress, rect.height)}${WRITES[preset.property]}`);
     };
+    // A pin moves panels sideways, out of the viewport. Tabbing into one that is
+    // off screen scrolls the page to the point where it is in view, so keyboard
+    // focus never lands on a panel the reader cannot see. Stacked (phones, no pin)
+    // every panel is already in the viewport's width, so this does nothing.
+    const onFocus = (event: Event) => {
+      const panel = (event.target as Element | null)?.closest?.(SCROLL_MOTION_PANEL_SELECTOR);
+      if (!panel || !el.contains(panel)) return;
+      const box = panel.getBoundingClientRect();
+      if (box.left >= 0 && box.right <= win.innerWidth) return;
+      const panels = Array.from(el.querySelectorAll(SCROLL_MOTION_PANEL_SELECTOR));
+      const index = panels.indexOf(panel);
+      if (index < 0 || panels.length < 2) return;
+      const rect = el.getBoundingClientRect();
+      const span = rect.height - win.innerHeight;
+      if (span <= 0) return;
+      win.scrollTo(win.scrollX, win.scrollY + rect.top + (index / (panels.length - 1)) * span);
+    };
+    if (preset.mode === 'pin') el.addEventListener('focusin', onFocus);
     // Value first, flag second: the CSS only applies once the flag is set, so the
     // custom property is always defined by then.
     update();
@@ -154,6 +204,7 @@ export function initScrollMotion(root: ParentNode = document, win: Window = wind
     registry.set(el, { update });
     attach(win);
     stops.push(() => {
+      if (preset.mode === 'pin') el.removeEventListener('focusin', onFocus);
       el.removeAttribute('data-bds-scroll-motion-active');
       el.style.removeProperty(preset.property);
       registry.delete(el);

@@ -7,6 +7,7 @@ import {
   scrollMotionRegistry,
   PARALLAX_OVERSCAN,
   PARALLAX_RANGE,
+  pinProgress,
   scrollMotionOffset,
   scrollProgress,
 } from './scroll-motion';
@@ -22,6 +23,30 @@ describe('scrollProgress', () => {
   });
   it('is 0.5 at the midpoint', () => {
     expect(scrollProgress({ top: 200, height: 400 }, 800)).toBe(0.5);
+  });
+});
+
+describe('pinProgress', () => {
+  it('is 0 when the element top meets the viewport top, 1 when its bottom meets the viewport bottom', () => {
+    expect(pinProgress({ top: 0, height: 2400 }, 800)).toBe(0);
+    expect(pinProgress({ top: -1600, height: 2400 }, 800)).toBe(1);
+    expect(pinProgress({ top: -800, height: 2400 }, 800)).toBe(0.5);
+  });
+  it('clamps before and after the pin', () => {
+    expect(pinProgress({ top: 400, height: 2400 }, 800)).toBe(0);
+    expect(pinProgress({ top: -5000, height: 2400 }, 800)).toBe(1);
+  });
+  it('is 0 for an element no taller than the viewport (it cannot pin)', () => {
+    expect(pinProgress({ top: -100, height: 800 }, 800)).toBe(0);
+    expect(pinProgress({ top: -100, height: 400 }, 800)).toBe(0);
+  });
+});
+
+describe('pin-horizontal progress', () => {
+  it('writes the pin progress through unchanged, 0 to 1', () => {
+    expect(scrollMotionOffset('pin-horizontal', 0, 2400)).toBe(0);
+    expect(scrollMotionOffset('pin-horizontal', 0.25, 2400)).toBe(0.25);
+    expect(scrollMotionOffset('pin-horizontal', 1, 2400)).toBe(1);
   });
 });
 
@@ -117,5 +142,27 @@ describe('registry: one scroll listener for every value', () => {
     const [property, value] = (m.style.setProperty as ReturnType<typeof vi.fn>).mock.calls[0];
     expect(property).toBe('--bds-scroll-motion-inset');
     expect(value).toMatch(/%$/);
+  });
+
+  it('writes the unitless progress property, from the pin progress, for pin-horizontal', () => {
+    const { win } = fakeWin();
+    const pin = {
+      ...fakeEl('pin-horizontal'),
+      dataset: { bdsScrollMotion: 'pin-horizontal' },
+      // Top 800px above the viewport top, 2400px tall in an 800px viewport: half way.
+      getBoundingClientRect: () => ({ top: -800, height: 2400 }),
+      style: { setProperty: vi.fn(), removeProperty: vi.fn() },
+      setAttribute: vi.fn(),
+      removeAttribute: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    } as unknown as HTMLElement;
+    const stop = initScrollMotion(rootOf([pin]), win);
+    const [property, value] = (pin.style.setProperty as ReturnType<typeof vi.fn>).mock.calls[0];
+    expect(property).toBe('--bds-scroll-motion-x');
+    expect(value).toBe('0.5');
+    expect((pin.addEventListener as ReturnType<typeof vi.fn>).mock.calls[0][0]).toBe('focusin');
+    stop();
+    expect((pin.removeEventListener as ReturnType<typeof vi.fn>).mock.calls[0][0]).toBe('focusin');
   });
 });
