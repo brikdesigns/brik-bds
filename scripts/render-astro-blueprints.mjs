@@ -330,6 +330,43 @@ async function main() {
     emitted.push('GhlForm.html');
   }
 
+  // Decor axis (brik-client-portal#8930) — rendered by the DISPATCHER, not a block, so these
+  // go through `BlueprintDispatcher.astro` rather than `renderBlock`. `no-decor` is the same
+  // section through the dispatcher with no `decor`: the story-side test pins it byte-identical
+  // to the bare `CardGrid--card-grid.html`, which is the "additive" proof for this rail.
+  {
+    const mod = await server.ssrLoadModule(join(astroDir, 'BlueprintDispatcher.astro'));
+    const art = placeholderImage(512, 512, '#cfe8d5', '#2f6b45', 'decor');
+    const cardGrid = (patch) => ({ ...sectionFor('CardGrid', 'card-grid'), ...patch });
+    const runs = [
+      { slug: 'BlueprintDispatcher--no-decor', sections: [cardGrid({})] },
+      {
+        slug: 'BlueprintDispatcher--decor-edge-start',
+        // A band above, so the art straddling the top edge has something to overlap.
+        sections: [
+          cardGrid({ sectionKey: 'above', surface: 'subtle', title: 'The band above' }),
+          cardGrid({ decor: { src: art, placement: 'edge-start' } }),
+        ],
+      },
+      {
+        slug: 'BlueprintDispatcher--decor-spot-end',
+        sections: [cardGrid({ surface: 'tint', decor: { src: art, placement: 'spot-end' } })],
+      },
+    ];
+    for (const { slug, sections } of runs) {
+      const container = await experimental_AstroContainer.create();
+      const html = await container.renderToString(mod.default, {
+        props: {
+          sections,
+          theme: baseTheme,
+          clientFacts: { ...baseClientFacts, heroImageUrl: placeholderImage(960, 1200, '#eaf1fb', '#1f3d70', 'CardGrid') },
+        },
+      });
+      writeFile(join(outDir, `${slug}.html`), `${html.replace(/\sdata-astro-source-(file|loc)="[^"]*"/g, '').trim()}\n`);
+      emitted.push(`${slug}.html`);
+    }
+  }
+
   await assertDispatcherRendersEveryKey(server, {
     theme: baseTheme,
     clientFacts: baseClientFacts,

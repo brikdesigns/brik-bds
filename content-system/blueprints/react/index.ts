@@ -35,6 +35,8 @@ export type {
   BlueprintReveal,
   BlueprintScrollMotion,
   BlueprintSurface,
+  BlueprintDecorPlacement,
+  BlueprintSectionDecor,
   BlueprintContentMotion,
 } from '../astro/types';
 

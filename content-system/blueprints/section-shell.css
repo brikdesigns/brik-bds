@@ -62,6 +62,17 @@
  * (`var(--bds-cta-background, var(--bds-cta-bg, var(--bds-blueprint-section-
  * background, <its default>)))`). With no `data-surface` the hooks are unset,
  * every chain falls through to its default, and nothing renders differently.
+ *
+ * ── Decor axis (brik-client-portal#8930) ──────────────────────────────────
+ * A section whose data carries `decor` (`BlueprintSectionDecor`, ./astro/types.ts)
+ * is wrapped by the DISPATCHER — not by each block — in `.bp-section-decor`,
+ * with one `<img class="bp-section-decor__art">` before the block and the
+ * placement on `data-decor-placement`. The block at the foot of this file
+ * positions it. The wrapper is `position: relative; overflow-x: clip`: `clip`,
+ * never `hidden`, so an edge shape can straddle the band vertically without a
+ * horizontal page scroll and without the wrapper becoming a scroll container.
+ * With no `decor` there is no wrapper, so nothing renders differently. Both
+ * dispatchers import every block, so this file is already on the page.
  */
 
 @layer bds-components {
@@ -252,5 +263,79 @@
   :is([data-surface="inverse"], [data-surface="brand"]) {
     --bds-blueprint-section-accent-font-style: italic;
     --bds-blueprint-section-accent-color: inherit;
+  }
+
+  /* Decor axis — the dispatcher's wrapper and its art. The wrapper only anchors
+     the art; it sets no size, spacing or paint, so the block inside lays out
+     as it did unwrapped. */
+  .bp-section-decor {
+    position: relative;
+    overflow-x: clip;
+  }
+
+  .bp-section-decor__art {
+    position: absolute;
+    z-index: 1;
+    height: auto;
+    pointer-events: none;
+  }
+
+  /* Edge — straddles the TOP of the band, about half above it, at the page
+     inset on the placement's side. The height cap is twice `--bds-padding-huge`
+     — the same bottom-padding floor the spot rule below uses — so the half above
+     the band stays inside the previous band's bottom padding rather than its
+     copy; `contain` keeps tall art whole inside the cap. */
+  [data-decor-placement^="edge"] > .bp-section-decor__art {
+    inset-block-start: 0;
+    width: clamp(var(--bds-size-1600), 10vw, var(--bds-size-2200));
+    max-height: calc(var(--bds-padding-huge) * 2);
+    object-fit: contain;
+    transform: translateY(-50%);
+  }
+
+  /* Spot — inside the BOTTOM corner, held to a height every block's bottom
+     padding clears. The blocks do not share one bottom padding (the shared shell
+     is 64-104px, CardGrid 48-72px, the thin strips 16-32px), and a dispatcher
+     cannot read a block's own, so the cap is the smallest the shared-rhythm
+     blocks and CardGrid reach: `--bds-padding-huge`. `contain` keeps taller art
+     whole inside it. A thin strip (LogoWall, TickerStrip, StatsBar) is not a spot
+     host: the art would overlap it. */
+  [data-decor-placement^="spot"] > .bp-section-decor__art {
+    inset-block-end: 0;
+    width: clamp(var(--bds-size-1800), 14vw, calc(var(--bds-size-2200) * 1.5));
+    max-height: var(--bds-padding-huge);
+    object-fit: contain;
+  }
+
+  /* `contain` letterboxes art narrower than its box, so pin the art to the
+     placement's side — the box edge is the page inset. `object-position` has no
+     logical keywords, so the right-to-left page swaps them. */
+  [data-decor-placement$="start"] > .bp-section-decor__art {
+    inset-inline-start: var(--bds-page-inset);
+    object-position: left bottom;
+  }
+
+  [data-decor-placement$="end"] > .bp-section-decor__art {
+    inset-inline-end: var(--bds-page-inset);
+    object-position: right bottom;
+  }
+
+  [data-decor-placement$="start"] > .bp-section-decor__art:dir(rtl) {
+    object-position: right bottom;
+  }
+
+  [data-decor-placement$="end"] > .bp-section-decor__art:dir(rtl) {
+    object-position: left bottom;
+  }
+
+  /* A literal breakpoint, not `--bds-down-tablet`: this file ships raw to Astro
+     sites, where the build-time custom media is never resolved (the Astro
+     blocks' own `<style>` use the same literal). Below the tablet width content
+     stacks to one full-width column, so a corner has no clear side for spot art
+     and it is hidden; edge art still straddles the band. */
+  @media (max-width: 767.98px) {
+    [data-decor-placement^="spot"] > .bp-section-decor__art {
+      display: none;
+    }
   }
 }
