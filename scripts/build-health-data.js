@@ -41,15 +41,25 @@ function runJson(script) {
   }
 }
 
-log('Building health data for Storybook dashboard...');
+/**
+ * Run every reporter and return the merged result. The one place the reporters
+ * are spawned: the dashboard writes it to disk below, and health-gate.js reads
+ * its ratchet metrics off the same object (brik-bds#3858).
+ */
+function collectHealth() {
+  return {
+    generatedAt: new Date().toISOString(),
+    health: runJson('health.js'),
+    lint: runJson('lint-tokens.js'),
+    grid: runJson('audit-grid.js'),
+    coverage: runJson('token-coverage.js'),
+  };
+}
 
-const data = {
-  generatedAt: new Date().toISOString(),
-  health: runJson('health.js'),
-  lint: runJson('lint-tokens.js'),
-  grid: runJson('audit-grid.js'),
-  coverage: runJson('token-coverage.js'),
-};
+module.exports = { collectHealth };
 
-fs.writeFileSync(OUT, JSON.stringify(data, null, 2));
-log(`  ✓ Written to ${path.relative(process.cwd(), OUT)}`);
+if (require.main === module) {
+  log('Building health data for Storybook dashboard...');
+  fs.writeFileSync(OUT, JSON.stringify(collectHealth(), null, 2));
+  log(`  ✓ Written to ${path.relative(process.cwd(), OUT)}`);
+}

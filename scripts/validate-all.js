@@ -29,6 +29,21 @@ const steps = [
   // one — #1686 survived four months that way. brik-bds#1689.
   { name: 'Theme Divergence', cmd: 'node scripts/lint-theme-divergence.mjs' },
   { name: 'Blueprint Library', cmd: 'node scripts/validate-blueprints.mjs' },
+
+  // Steps that lived only in the old `npm run validate` chain, which nothing ran.
+  // Moved here so this is the one local runner (brik-bds#3858). Most are also
+  // CI gates (tokens-gate, components-gate, docs-gate, cascade-contract-check);
+  // citation sweep, blueprint naming and hand-rolled sections had no PR gate.
+  { name: 'Citation Sweep',       cmd: 'node scripts/test-citation-sweep.mjs' },
+  { name: 'Token Self-Reference', cmd: 'node scripts/lint-token-self-reference.mjs' },
+  { name: 'Token Tiers',          cmd: 'node scripts/lint-token-tiers.mjs' },
+  { name: 'Cascade Contract',     cmd: 'node scripts/cascade-contract-check.mjs --format md docs-site/app/global.css' },
+  { name: 'Astro Stories',        cmd: 'node scripts/render-astro-blueprints.mjs --check' },
+  { name: 'Blueprint Naming',     cmd: 'node scripts/lint-blueprint-naming.mjs' },
+  { name: 'Hand-rolled Sections', cmd: 'node scripts/lint-hand-rolled-sections.mjs' },
+  { name: 'Hand-rolled (Astro)',  cmd: 'node scripts/lint-hand-rolled-sections.mjs --root content-system/blueprints/astro --skip-rule style-block' },
+  { name: 'Atmosphere Tokens',    cmd: 'node scripts/lint-atmosphere-tokens.mjs' },
+  { name: 'Retired Values',       cmd: 'node scripts/lint-retired-values.mjs' },
   { name: 'BCS Vocab',        cmd: 'node scripts/bcs-vocab-check.mjs' },
   { name: 'Cascade Vocab',    cmd: 'node scripts/token-cascade-vocab-check.mjs' },
   { name: 'Inline var()',     cmd: 'node scripts/lint-inline-var.mjs' },
