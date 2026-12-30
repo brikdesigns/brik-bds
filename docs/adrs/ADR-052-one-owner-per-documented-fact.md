@@ -1,6 +1,6 @@
 # ADR-052 — Each documented fact has one owner
 
-**Status:** **Accepted** 2026-12-27 for §§ 1, 2, 4 and 5. § 3 is **Proposed**: it decides a build that has not shipped. That build is filed as a sub-issue of #3802, and the section turns Accepted when it ships. § 4 turned Accepted 2026-12-30 when the recursive glob and the audit scope shipped (brik-llm#6474). § 1 is the operator's call. §§ 2–5 are AGENT DECIDED (revisable). Each one's revert is in its section.
+**Status:** **Accepted** 2026-12-27 for §§ 1, 2, 4 and 5. § 3 turned Accepted 2026-12-30 when the twin build (#3807) and the loader build (brik-llm#6475) had both shipped. § 4 turned Accepted 2026-12-30 when the recursive glob and the audit scope shipped (brik-llm#6474). § 1 is the operator's call. §§ 2–5 are AGENT DECIDED (revisable). Each one's revert is in its section.
 **Date:** 2026-12-27
 **Supersedes:** — (no [decisions ledger](./decisions.md) row says where a documented fact lives. The nearest row, "A docs-site section is a table or at most three sentences…" from #3431, limits a section's length, not its owner.)
 **Amends:** [`fumadocs-content.md` § Component prop tables](../../.claude/standards/fumadocs-content.md). § 2 below names its "curated summaries" paragraph one of three allowed forms. The standard's own text changes when the twin build ships.
@@ -63,7 +63,7 @@ Evidence: the 139 marked prop tables show 0 drift (the inventory counts 114 of t
 
 ### 3. The rendered Markdown twin is the one form an agent reads
 
-**AGENT DECIDED (revisable). Proposed until built.** This is Gap 1 of #3802. Item 2 shipped in #3807. Item 3 (brik-llm#6475) has not shipped yet, so the section stays Proposed.
+**AGENT DECIDED (revisable). Accepted 2026-12-30.** This is Gap 1 of #3802. Item 2 shipped in #3807. Item 3 shipped in brik-llm#6475: the gate also selects a page that uses a component this repo's `docs-site/lib/data-components.ts` marks as data, and `canon-tokens`, `canon-theming` and `canon-build-standards` read it through the same path.
 
 1. A **data component** is a pure server function that turns imported code data into a plain HTML table or list. It takes no state and no browser API. A callout, a card, a preview or a live demo is not a data component.
 2. `renderDataComponents` renders every registered shared data component into the twin, the same way it renders a page's own. It also resolves a prop that names imported data (`scale={spaceScale}`), which it skips today.
