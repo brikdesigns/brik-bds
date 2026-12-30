@@ -105,11 +105,14 @@ export function scrollProgress(rect: { top: number; height: number }, viewportHe
 
 /**
  * Progress through a pin: 0 when the element's top meets the viewport top, 1 when
- * its bottom meets the viewport bottom, clamped outside that range. An element no
- * taller than the viewport cannot pin, so it reads 0.
+ * its sticky track reaches the element's bottom and lets go, clamped outside that
+ * range. `trackHeight` is the sticky track's own height, measured, never assumed
+ * to be the viewport's: on iPad Safari CSS `100vh` is taller than `innerHeight`,
+ * and the sticky release follows the CSS. An element no taller than its track
+ * cannot pin, so it reads 0.
  */
-export function pinProgress(rect: { top: number; height: number }, viewportHeight: number): number {
-  const span = rect.height - viewportHeight;
+export function pinProgress(rect: { top: number; height: number }, trackHeight: number): number {
+  const span = rect.height - trackHeight;
   if (span <= 0) return 0;
   return Math.min(1, Math.max(0, -rect.top / span));
 }
@@ -173,10 +176,13 @@ export function initScrollMotion(root: ParentNode = document, win: Window = wind
     const value = el.dataset.bdsScrollMotion ?? '';
     const preset = PRESETS[value];
     if (!preset || registry.has(el)) return;
-    const measure = preset.mode === 'pin' ? pinProgress : scrollProgress;
+    const pin = preset.mode === 'pin';
+    // A pin's first child is its sticky track (Features: the rows' list).
+    const trackHeight = () =>
+      (el.firstElementChild as HTMLElement | null)?.getBoundingClientRect().height ?? win.innerHeight;
     const update = () => {
       const rect = el.getBoundingClientRect();
-      const progress = measure(rect, win.innerHeight);
+      const progress = pin ? pinProgress(rect, trackHeight()) : scrollProgress(rect, win.innerHeight);
       el.style.setProperty(preset.property, `${preset.value(progress, rect.height)}${WRITES[preset.property]}`);
     };
     // A pin moves panels sideways, out of the viewport. Tabbing into one that is
@@ -192,19 +198,22 @@ export function initScrollMotion(root: ParentNode = document, win: Window = wind
       const index = panels.indexOf(panel);
       if (index < 0 || panels.length < 2) return;
       const rect = el.getBoundingClientRect();
-      const span = rect.height - win.innerHeight;
+      const span = rect.height - trackHeight();
       if (span <= 0) return;
       win.scrollTo(win.scrollX, win.scrollY + rect.top + (index / (panels.length - 1)) * span);
     };
-    if (preset.mode === 'pin') el.addEventListener('focusin', onFocus);
+    if (pin) el.addEventListener('focusin', onFocus);
     // Value first, flag second: the CSS only applies once the flag is set, so the
     // custom property is always defined by then.
     update();
     el.setAttribute('data-bds-scroll-motion-active', '');
+    // The flag is what makes a pin tall and its track sticky, so measure again now:
+    // a page that loads part way through the pin starts at the right panel.
+    if (pin) update();
     registry.set(el, { update });
     attach(win);
     stops.push(() => {
-      if (preset.mode === 'pin') el.removeEventListener('focusin', onFocus);
+      if (pin) el.removeEventListener('focusin', onFocus);
       el.removeAttribute('data-bds-scroll-motion-active');
       el.style.removeProperty(preset.property);
       registry.delete(el);

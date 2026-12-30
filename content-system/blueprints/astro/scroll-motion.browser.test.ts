@@ -203,6 +203,25 @@ describe('scrollMotion: pin-horizontal — Features alternating-split, Astro rai
     expect(panels[0].getBoundingClientRect().right).toBeLessThanOrEqual(1);
   });
 
+  it('lands the last panel where the sticky track lets go, when the track is taller than innerHeight', async () => {
+    // iPad Safari: CSS `100vh` is the large viewport, taller than `innerHeight`.
+    // Stand in for it with a 1000px track in an 800px viewport.
+    await page.viewport(1280, 800);
+    stubReducedMotion(false);
+    const { pin, panels } = mountPin();
+    const style = document.createElement('style');
+    style.textContent = `.bds-features__pin[data-bds-scroll-motion-active] { height: 3000px !important; }
+      .bds-features__pin[data-bds-scroll-motion-active] .bds-features__grid,
+      .bds-features__pin[data-bds-scroll-motion-active] .bds-features__item { height: 1000px !important; }`;
+    host!.appendChild(style);
+    stop = initScrollMotion(host!);
+    // Scroll to the sticky release: the pin's top 2000px above the viewport top.
+    window.scrollTo(0, window.scrollY + pin.getBoundingClientRect().top + 2000);
+    await nextFrame();
+    expect(pin.querySelector('.bds-features__grid')!.getBoundingClientRect().top).toBeCloseTo(0, 0);
+    expect(panels[2].getBoundingClientRect().left).toBeCloseTo(0, 0);
+  });
+
   it('scrolls an off-screen panel into view when keyboard focus lands in it', async () => {
     await page.viewport(1280, 800);
     stubReducedMotion(false);
