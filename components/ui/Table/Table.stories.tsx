@@ -475,6 +475,71 @@ export const WithActionsCell: Story = {
 };
 
 /**
+ * When a row's actions fold into `[⋯]`. Up to 3 actions show inline,
+ * **destructive included** — `[View][Delete]` and `[View][Edit][Delete]` have
+ * no `[⋯]`. Only a 4th action folds, with the destructive action last in the
+ * Menu. The cluster is one row at every count; it never stacks. Icon buttons
+ * (`iconPurpose` + `label`) are the default for view / edit / delete; use a
+ * text button only for an action with no icon purpose.
+ *
+ * @summary Actions cell overflow threshold
+ */
+export const ActionsCellOverflowThreshold: Story = {
+  render: () => (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Case</TableHead>
+          <TableHead style={{ textAlign: 'right' }}>Actions</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow data-testid="row-two">
+          <TableCell>View + Delete (2)</TableCell>
+          <TableActionsCell>
+            <Button variant="secondary" iconPurpose="view" label="View" />
+            <Button variant="negative" iconPurpose="delete" label="Delete" />
+          </TableActionsCell>
+        </TableRow>
+        <TableRow data-testid="row-three">
+          <TableCell>View + Edit + Delete (3)</TableCell>
+          <TableActionsCell>
+            <Button variant="secondary" iconPurpose="view" label="View" />
+            <Button variant="secondary" iconPurpose="edit" label="Edit" />
+            <Button variant="negative" iconPurpose="delete" label="Delete" />
+          </TableActionsCell>
+        </TableRow>
+        <TableRow data-testid="row-four">
+          <TableCell>View + Edit + Sync + Delete (4)</TableCell>
+          <TableActionsCell>
+            <Button variant="secondary" iconPurpose="view" label="View" />
+            <Button variant="secondary" iconPurpose="edit" label="Edit" />
+            <Button variant="secondary" iconPurpose="sync" label="Sync" />
+            <Button variant="negative" iconPurpose="delete" label="Delete" />
+          </TableActionsCell>
+        </TableRow>
+      </TableBody>
+    </Table>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const row = (id: string) => within(canvas.getByTestId(id));
+    // 2 and 3 actions: all inline, no "⋯".
+    await expect(row('row-two').queryByRole('button', { name: 'More actions' })).toBeNull();
+    await expect(row('row-two').getByRole('button', { name: 'Delete' })).toBeVisible();
+    await expect(row('row-three').queryByRole('button', { name: 'More actions' })).toBeNull();
+    await expect(row('row-three').getByRole('button', { name: 'Delete' })).toBeVisible();
+    // 4 actions: three inline plus "⋯", Delete folded into the Menu.
+    await expect(row('row-four').getByRole('button', { name: 'More actions' })).toBeVisible();
+    await expect(row('row-four').queryByRole('button', { name: 'Delete' })).toBeNull();
+    // One row, never stacked: the cluster is a single line high.
+    const group = canvas.getByTestId('row-four').querySelector('.bds-table-actions-cell__group') as HTMLElement;
+    const buttons = Array.from(group.querySelectorAll('button')) as HTMLElement[];
+    await expect(new Set(buttons.map((b) => Math.round(b.getBoundingClientRect().top))).size).toBe(1);
+  },
+};
+
+/**
  * The canonical read/edit canon table layout. **No row-level click.**
  * Three cell classes carry interactivity:
  * - **Name cell** — `<TextLink>` opening the read sheet for that row.

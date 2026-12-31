@@ -212,8 +212,16 @@
 
 .bds-table-actions-cell__group {
   display: flex;
+  flex-wrap: nowrap;
   gap: var(--bds-gap-sm);
   align-items: center;
+}
+
+/* The folded cluster is a ButtonGroup, which wraps by default. In this
+   shrink-to-content cell the action cluster is one row: it never stacks the
+   "⋯" under the buttons. */
+.bds-table-actions-cell__group .bds-button-group {
+  flex-wrap: nowrap;
 }
 
 .bds-table-actions-cell--align-right .bds-table-actions-cell__group {
