@@ -1,0 +1,302 @@
+name: shared-issue-facet-gate
+
+# NOT a brik-bds gate. It triggers only on `workflow_call`, so it never runs on
+# a brik-bds issue and is not in .github/required-checks.json. Sits beside
+# site-ci.yml and site-a11y.yml: the one home of the creation-time issue-facet
+# gate that brik-llm, brik-bds, brik-client-portal and brikdesigns each used to
+# copy (brik-llm#6553; the copies had drifted: 4 hashes in 4 repos).
+#
+# Every new Issue must carry a `size:*`, a `priority:*`, a `theme:*` and a
+# `model:*` label. A missing one gets the matching `needs:*` flag and ONE
+# comment; adding the label clears the flag on the next event. It never
+# hard-fails (an Issue has no merge gate). Exemptions are per facet and are DATA
+# in FACETS below, so the whole decision is a pure function the self-test
+# covers on every run:
+#
+#   size      `meta:project` parents and `icebox`. Sub-issues are NOT exempt.
+#   priority  none (OPERATOR CHOSE 2026-12-07: "Should sub-issues get their own
+#             priority label?" -> "1", brik-llm#6062).
+#   theme     `meta:project` only.
+#   model     `meta:project` only.
+#   Issue Type  the native Type (brik-bds#1883), only when the caller sets
+#             `require-issue-type`. Today that is brik-bds alone, so it is the
+#             one declared per-repo delta. No one is exempt.
+#
+# ONE BEHAVIOUR: labels and the comment are written with the bot App token
+# (brik-llm#5899), never GITHUB_TOKEN. Minting it needs the two App secrets,
+# which a caller passes with `secrets: inherit`. No owner or repositories input,
+# so the token reaches the calling repo only.
+#
+# WHAT STAYS IN THE CALLER. `on:` (a called workflow cannot choose its own
+# trigger), `permissions:` and `concurrency:` (workflow-level, and brikdesigns
+# deliberately runs `queue: max`, pinned by its label-burst-concurrency test).
+# `github.event.issue` and `context.payload.issue` resolve to the CALLER's
+# event, so the script is unchanged by the move.
+#
+# Caller shape (`.github/workflows/issue-facet-gate.yml`):
+#
+#   name: issue-facet-gate
+#   on:
+#     issues:
+#       types: [opened, reopened, labeled, unlabeled]   # + typed, untyped when require-issue-type
+#   concurrency:
+#     group: issue-facet-gate-${{ github.event.issue.number }}
+#     cancel-in-progress: true
+#   permissions: {}
+#   jobs:
+#     facet-label-gate:
+#       uses: brikdesigns/brik-bds/.github/workflows/shared-issue-facet-gate.yml@<sha> # <tag>
+#       secrets: inherit
+#       # with: { require-issue-type: true }
+#
+# The check-run name a caller now produces is read back on a real issue event
+# and recorded on brik-llm#6553; an issue event has no PR merge gate, so no
+# required-check list names it.
+#
+# Taxonomy source of truth: scripts/github/labels.json in brik-llm
+# (label-registry-gate.py fails a caller repo's registry when a `needs:*` name
+# here drifts from it).
+
+on:
+  workflow_call:
+    inputs:
+      require-issue-type:
+        description: "Also require the native Issue Type (brik-bds#1883); flags needs:type"
+        required: false
+        type: boolean
+        default: false
+    secrets:
+      BRIK_CI_BOT_APP_ID:
+        required: true
+      BRIK_CI_BOT_PRIVATE_KEY:
+        required: true
+
+permissions: {}
+
+jobs:
+  facet-label-gate:
+    runs-on: ubuntu-latest
+    # Skip the events the gate triggers on itself (adding/removing any needs:*
+    # flag), so it doesn't chase its own label churn. All five are listed —
+    # matching only needs:size would let the gate re-enter on its own
+    # needs:theme write, which is the self-trigger loop this guard exists for.
+    if: >-
+      github.event.action != 'labeled' && github.event.action != 'unlabeled'
+      || (github.event.label.name != 'needs:size'
+          && github.event.label.name != 'needs:priority'
+          && github.event.label.name != 'needs:theme'
+          && github.event.label.name != 'needs:model'
+          && github.event.label.name != 'needs:type')
+    steps:
+      # An App token does trigger workflows, which GITHUB_TOKEN did not. Its
+      # `needs:*` label writes re-fire the caller, and the job `if:` above skips
+      # exactly those five labels, so the gate is not re-entered.
+      - name: Mint the bot App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.BRIK_CI_BOT_APP_ID }}
+          private-key: ${{ secrets.BRIK_CI_BOT_PRIVATE_KEY }}
+          permission-issues: write
+
+      - name: Enforce size, priority, theme and model labels (and the native Issue Type when required)
+        uses: actions/github-script@v7
+        env:
+          REQUIRE_ISSUE_TYPE: ${{ inputs.require-issue-type }}
+        with:
+          github-token: ${{ steps.app-token.outputs.token }}
+          script: |
+            const { owner, repo } = context.repo;
+            const issue = context.payload.issue;
+            const number = issue.number;
+            const MARKER = '<!-- issue-facet-gate -->';
+            const REQUIRE_TYPE = process.env.REQUIRE_ISSUE_TYPE === 'true';
+
+            const labels = (issue.labels || []).map(l => (typeof l === 'string' ? l : l.name));
+            // meta:project / icebox are derived inside facetsMissing from the
+            // label list it is handed — hoisting them here would give the
+            // fixtures a different input than production, which is how a
+            // self-test comes to pass on logic the live path never runs.
+
+            // One GraphQL call for the whole run, not one per facet.
+            const q = `query($owner:String!,$repo:String!,$num:Int!){
+              repository(owner:$owner,name:$repo){ issue(number:$num){ parent { number } issueType { name } } } }`;
+            const res = await github.graphql(q, { owner, repo, num: number });
+            const isSubIssue = !!res.repository.issue.parent;
+            const typeName = res.repository.issue.issueType?.name || '';
+
+            // The facets. `exempt` is a predicate over an explicit context so
+            // the whole decision is a PURE FUNCTION of (labels, isSubIssue) —
+            // which is what makes the fixture table below able to test it
+            // without a live issue.
+            const BASE_FACETS = [
+              {
+                prefix: 'size:',
+                needs: 'needs:size',
+                exempt: c => c.isProject || c.isIcebox,
+                advice: 'Add one — `size:xs` (≤2h) / `size:s` (3–6h) / `size:m` (7–21h) / `size:l` (22–56h) per `estimation.md`. Anything larger than `size:l` should be a Project, not an Issue (`pm-system.md` § Hierarchy).',
+              },
+              {
+                prefix: 'priority:',
+                needs: 'needs:priority',
+                exempt: () => false,
+                advice: 'Add one — `priority:p0-now` / `p1-week` / `p2-month` / `p3-someday`. If it is parked behind a trigger rather than scheduled, use `icebox` instead.',
+              },
+              {
+                prefix: 'theme:',
+                needs: 'needs:theme',
+                exempt: c => c.isProject,
+                advice: 'Add one — see the `theme:*` set in `scripts/github/labels.json`. The theme is what the work is ABOUT (tech-debt, observability, security-hardening); `area:*` is where it lives.',
+              },
+              {
+                prefix: 'model:',
+                needs: 'needs:model',
+                exempt: c => c.isProject,
+                advice: 'Add one — `model:sonnet` (default build work) / `model:opus` (architecture, cross-system, hard debugging) / `model:fable` (rare high-stakes; never on client data) per `model-strategy.md` § A model-tier label marks the tier, never the ID.',
+              },
+            ];
+            // NATIVE Issue Type, not a label (#1883): the single Type mechanism,
+            // read by automerge-eligibility.py. `present` replaces the
+            // label-prefix test; no one is exempt. Only in a repo whose caller
+            // sets `require-issue-type`.
+            const TYPE_FACET = {
+              prefix: 'Issue Type',
+              needs: 'needs:type',
+              present: c => !!c.typeName,
+              exempt: () => false,
+              advice: 'Set the native Issue Type — Bug / Feature / Enhancement / Task (`issue-style.md` § Type). An untyped issue blocks auto-merge for its PR. `scripts/github/gh-issue-create.sh --type <Type>` sets it at filing; `scripts/audit/untyped-issues.py --backfill` fixes existing ones.',
+            };
+            const facetsFor = requireType => (requireType ? [...BASE_FACETS, TYPE_FACET] : BASE_FACETS);
+            const FACETS = facetsFor(REQUIRE_TYPE);
+
+            // The whole rule, in one place, with no I/O.
+            const facetsMissing = (lbls, isSub, typeName, requireType) => {
+              const ctx = {
+                isProject: lbls.includes('meta:project'),
+                isIcebox: lbls.includes('icebox'),
+                isSubIssue: isSub,
+                typeName,
+              };
+              return facetsFor(requireType).filter(f =>
+                !(f.present ? f.present(ctx) : lbls.some(n => n.startsWith(f.prefix))) && !f.exempt(ctx));
+            };
+
+            // ── self-test ────────────────────────────────────────────────
+            // An exemption table is exactly the kind of logic that looks right
+            // and silently inverts. These run on every invocation; the gate
+            // fails loudly rather than mislabelling issues quietly.
+            const FIXTURES = [
+              { name: 'bare issue needs all four',
+                labels: [], sub: false, expect: ['needs:size', 'needs:priority', 'needs:theme', 'needs:model'] },
+              { name: 'fully labelled issue needs nothing',
+                labels: ['size:s', 'priority:p1-week', 'theme:tech-debt', 'model:sonnet'], sub: false, expect: [] },
+              { name: 'sub-issue needs its own priority, size, theme and model',
+                labels: [], sub: true, expect: ['needs:size', 'needs:priority', 'needs:theme', 'needs:model'] },
+              { name: 'meta:project carries a roadmap priority but no size, theme or model',
+                labels: ['meta:project'], sub: false, expect: ['needs:priority'] },
+              { name: 'icebox needs no size, still needs priority, theme and model',
+                labels: ['icebox'], sub: false, expect: ['needs:priority', 'needs:theme', 'needs:model'] },
+              { name: 'a theme alone does not satisfy size, priority or model',
+                labels: ['theme:observability'], sub: false, expect: ['needs:size', 'needs:priority', 'needs:model'] },
+              { name: 'any model tier satisfies the model facet',
+                labels: ['size:m', 'priority:p2-month', 'theme:tech-debt', 'model:opus'], sub: false, expect: [] },
+              { name: 'an untyped issue needs the native Type, whatever its labels',
+                labels: ['size:s', 'priority:p1-week', 'theme:tech-debt', 'model:sonnet'], sub: false, type: '', requireType: true, expect: ['needs:type'] },
+              { name: 'a type:* label does not satisfy the native Type',
+                labels: ['size:s', 'priority:p1-week', 'theme:tech-debt', 'model:sonnet', 'type:bug'], sub: false, type: '', requireType: true, expect: ['needs:type'] },
+              { name: 'a meta:project parent still needs a Type',
+                labels: ['meta:project', 'priority:p1-week'], sub: false, type: '', requireType: true, expect: ['needs:type'] },
+              { name: 'an untyped issue needs nothing extra when the caller does not require a Type',
+                labels: ['size:s', 'priority:p1-week', 'theme:tech-debt', 'model:sonnet'], sub: false, type: '', requireType: false, expect: [] },
+              { name: 'a typed issue needs nothing when the caller requires a Type',
+                labels: ['size:s', 'priority:p1-week', 'theme:tech-debt', 'model:sonnet'], sub: false, type: 'Task', requireType: true, expect: [] },
+              { name: 'prefix match is not substring match',
+                labels: ['area:ops'], sub: false, expect: ['needs:size', 'needs:priority', 'needs:theme', 'needs:model'] },
+            ];
+
+            const selfTestFailures = [];
+            for (const f of FIXTURES) {
+              const got = facetsMissing(f.labels, f.sub, f.type === undefined ? 'Task' : f.type, f.requireType === true).map(x => x.needs);
+              if (JSON.stringify(got) !== JSON.stringify(f.expect)) {
+                selfTestFailures.push(
+                  `  ${f.name}: expected ${JSON.stringify(f.expect)}, got ${JSON.stringify(got)}`);
+              }
+            }
+            if (selfTestFailures.length) {
+              core.setFailed(
+                'issue-facet-gate self-test failed — the exemption table does not do what it says:\n'
+                + selfTestFailures.join('\n'));
+              return;
+            }
+
+            const COLOR = 'f9a825';
+            const shouldFlag = new Set(facetsMissing(labels, isSubIssue, typeName, REQUIRE_TYPE).map(f => f.needs));
+            const missing = [];
+
+            for (const facet of FACETS) {
+              const flagged = labels.includes(facet.needs);
+
+              // `shouldFlag` already folds in "has the label" AND "is exempt" —
+              // the decision lives in facetsMissing and nowhere else, so the
+              // self-test above covers the real branch rather than a copy.
+              if (!shouldFlag.has(facet.needs)) {
+                if (flagged) {
+                  await github.rest.issues.removeLabel({
+                    owner, repo, issue_number: number, name: facet.needs,
+                  }).catch(e => { if (e.status !== 404) throw e; });
+                  core.info(`Cleared ${facet.needs} on #${number}`);
+                }
+                continue;
+              }
+
+              // Self-provision the flag label so the file stays copy-paste
+              // portable to a repo that has never run it.
+              await github.rest.issues.getLabel({ owner, repo, name: facet.needs })
+                .catch(async (e) => {
+                  if (e.status !== 404) throw e;
+                  await github.rest.issues.createLabel({
+                    owner, repo, name: facet.needs, color: COLOR,
+                    description: `Auto-applied by issue-facet-gate: no ${facet.prefix === 'Issue Type' ? 'native Issue Type' : facet.prefix + '* label'}; set one to clear.`,
+                  });
+                  core.info(`Created label ${facet.needs}`);
+                });
+
+              if (!flagged) {
+                await github.rest.issues.addLabels({
+                  owner, repo, issue_number: number, labels: [facet.needs],
+                });
+              }
+              missing.push(facet);
+            }
+
+            if (missing.length === 0) {
+              core.info(`#${number} OK — nothing missing`);
+              return;
+            }
+
+            // ONE comment per issue, covering every missing facet. Three
+            // comments for three facets would be three notifications about one
+            // filing mistake.
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number: number, per_page: 100,
+            });
+            if (comments.some(c => c.body && c.body.includes(MARKER))) {
+              core.info(`#${number} already flagged — skipping comment`);
+              return;
+            }
+
+            const lines = missing.map(f => `- **No ${f.prefix === 'Issue Type' ? 'native Issue Type' : `\`${f.prefix}*\` label`}.** ${f.advice}`);
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: number,
+              body: [
+                MARKER,
+                `**This issue is missing ${missing.length} required facet${missing.length === 1 ? '' : 's'}.**`,
+                '',
+                ...lines,
+                '',
+                `File through \`scripts/github/gh-issue-create.sh\`, which refuses a missing facet before the issue exists (brik-llm#5971); a raw \`gh issue create\` lands here instead.`,
+                '',
+                `Each \`needs:*\` flag clears automatically once the matching label (or Issue Type) is set. Exemptions: none for priority (sub-issues carry their own); \`meta:project\` parents carry no size, theme or model of their own; \`icebox\` issues need no size.`,
+              ].join('\n'),
+            });
+            core.info(`Flagged #${number}: ${missing.map(f => f.needs).join(', ')}`);
