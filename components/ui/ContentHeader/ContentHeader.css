@@ -1,0 +1,48 @@
+@layer bds-components {
+/* ─── ContentHeader ────────────────────────────────────────────── */
+
+/* No outer margin: spacing to the content below comes from PageContent's gap.
+   A DataSection directly after this header gets no top rule — the
+   `.bds-data-section + .bds-data-section` divider only fires between two
+   DataSections, so the header reads as the parent of the run below. */
+.bds-content-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--bds-gap-lg);
+}
+
+.bds-content-header__titles {
+  display: flex;
+  flex-direction: column;
+  /* Title → subtitle is the tight, one-unit step (ADR-023 content-rhythm
+     map). `--bds-gap-sm`, not `--bds-gap-xs`: the latter collapses to 0px outside
+     default spacing mode and would erase the pairing. */
+  gap: var(--bds-gap-sm);
+  min-width: 0;
+}
+
+/* Title — one step above DataSection / FilterBar (`--bds-heading-sm`). The
+   BEM class names the role; the HTML tag is semantic (see `titleAs`). */
+.bds-content-header__title {
+  font-family: var(--bds-font-family-heading);
+  font-size: var(--bds-heading-md);
+  font-weight: var(--bds-font-weight-heading);
+  line-height: var(--bds-font-line-height-snug);
+  color: var(--bds-text-primary);
+  margin: 0;
+}
+
+.bds-content-header__subtitle {
+  font-family: var(--bds-font-family-body);
+  font-size: var(--bds-body-md);
+  line-height: var(--bds-font-line-height-normal);
+  color: var(--bds-text-secondary);
+  margin: 0;
+}
+
+/* Action slot — flush-right, does not shrink under long titles. */
+.bds-content-header__actions {
+  flex-shrink: 0;
+}
+}

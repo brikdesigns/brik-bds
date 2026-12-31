@@ -31,6 +31,12 @@
   margin: 0;
 }
 
+/* Title size follows heading level (operator decision 2026-12-31): an h3 title
+   drops one level below the h2 default, heading-sm → heading-tiny. */
+.bds-filter-bar__title:is(h3) {
+  font-size: var(--bds-heading-tiny);
+}
+
 /* ─── Status (search slot only) — visually hidden live region ───── */
 
 .bds-filter-bar__status {

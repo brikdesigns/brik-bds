@@ -1,0 +1,33 @@
+import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks';
+import { ComponentLinks } from '../../../.storybook/blocks/ComponentLinks';
+import * as Stories from './ContentHeader.stories';
+
+<Meta of={Stories} />
+
+# ContentHeader
+
+<ComponentLinks slug="content-header" />
+
+Page-body header that sits directly inside `PageContent`, above a run of `DataSection`s. It holds a title plus actions that apply to every section below it. Its title renders at `--bds-heading-md`, one step above a `DataSection` title, so the header reads as the parent of the sections and not their twin.
+
+## Default
+
+<Canvas of={Stories.Default} />
+
+Edit `title` / `subtitle` and switch `titleAs` between `h2` and `h3`. Omit `subtitle` or `actions` and the row collapses to what is left.
+
+## With sections
+
+The sections below take `titleAs="h3"`. The first `DataSection` after a `ContentHeader` draws no top rule: the divider between sections is the `DataSection + DataSection` sibling rule, so it only appears from the second section on. Spacing between the header and the first section comes from `PageContent`'s gap, not from a margin on the header.
+
+<Canvas of={Stories.WithSections} />
+
+Use it only when the actions or controls apply to every section below. A tab with no such actions starts with its first `DataSection` at `h2`.
+
+## Title only
+
+<Canvas of={Stories.TitleOnly} />
+
+## Props
+
+<ArgTypes of={Stories} />

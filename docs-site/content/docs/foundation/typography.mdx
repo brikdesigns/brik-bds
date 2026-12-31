@@ -33,7 +33,18 @@ These are the tokens components actually use. Each row renders the sample at its
 
 ### Heading sizes
 
-The heading scale starts at 18px (`--heading-tiny`). 16px territory is body and label.
+The heading scale starts at 20px in default mode (`--heading-tiny`). 16px territory is body and label.
+
+#### Heading levels on product surfaces
+
+| Level | Role | Token |
+|---|---|---|
+| h1 | Page title (`PageHeader`) | `--bds-heading-xl` |
+| h2 | Body header over a run of sections (`ContentHeader`) | `--bds-heading-md` |
+| h2 | Section (`DataSection`, `FilterBar`) | `--bds-heading-sm` |
+| h3 | Nested section (`DataSection` or `FilterBar` with `titleAs="h3"`) | `--bds-heading-tiny` |
+
+Each level drops two scale steps (about 26%); a single step of about 3px does not read as hierarchy.
 
 <SemanticTypographyTable
   title="Headings"

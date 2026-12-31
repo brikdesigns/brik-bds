@@ -91,7 +91,7 @@ Max 2 buttons, `sm`, secondary (primary only if needed) — see [Button rules by
 
 ### Title element override
 
-Default `title` renders as `<h2>` — the common case is one DataSection sibling of the page's `<h1>`. Use `titleAs="h3"` only when nested under an existing `<h2>`.
+Default `title` renders as `<h2>` — the common case is one DataSection sibling of the page's `<h1>`. Use `titleAs="h3"` only when nested under an existing `<h2>`. The title size follows the level: `h2` renders at `--bds-heading-sm`, `h3` at `--bds-heading-tiny`, one level below.
 
 ```tsx
 <DataSection title="Service line health" titleAs="h3">
@@ -148,7 +148,7 @@ Button ladder on a record page: one primary in the page header (if any), seconda
   **Don't use DataSection inside a Sheet.** Use [SheetSection](/docs/components/sheet-section) there — the two are siblings, not substitutes. DataSection's title is part of the page outline; SheetSection's heading is an uppercase label inside the sheet.
 </Callout>
 
-- **`title` is a real heading.** Default `<h2>`. It IS part of the page outline. Use `titleAs="h3"` only when nested under an `<h2>`.
+- **`title` is a real heading.** Default `<h2>`. It IS part of the page outline. Use `titleAs="h3"` only when nested under an `<h2>`; it renders at `--bds-heading-tiny`, one level below the `h2` default (`--bds-heading-sm`).
 - **Title ≠ heading.** The BEM class is `__title` (role); the HTML element (`h2` / `h3`) is picked by outline position, not by the class name.
 - **`actions` is a slot, not a label.** Put a `<ButtonGroup>` or `<Button>` in it.
 - **Don't nest DataSection inside DataSection.** Use [Field](/docs/components/field) or [FieldGrid](/docs/components/field-grid) inside one section instead.
