@@ -34,6 +34,12 @@ nothing else: alignment (canonical `right`, optional `center` for
 symmetric tables), shrink-to-content width, and the `--gap-sm` rhythm
 between buttons. Carries `aria-label="Actions"` automatically.
 
+The cluster is one row that never wraps. Up to 3 actions show inline,
+**destructive included** (`[View][Delete]`, `[View][Edit][Delete]`); only a
+4th action folds into the `[⋯]` Menu, with the destructive action last inside
+it. Icon buttons are the default for view, edit and delete; use a text button
+only for an action with no icon purpose.
+
 ```tsx
 <TableActionsCell>
   <Button variant="primary" size="sm" iconPurpose="view" label="View" onClick={openSheet} />
