@@ -462,7 +462,7 @@ export type TableActionsCellAlign = 'right' | 'center';
 export interface TableActionsCellProps extends TdHTMLAttributes<HTMLTableCellElement> {
   /**
    * Action buttons — icon-only `Button iconPurpose="…"` with `variant="secondary"` (sized by the cell's `size`, default `sm`) (`IconButton` is `@deprecated`).
-   * Up to 3 show inline. A 4th or later, and any destructive (`negative*`) action, fold into a "⋯" Menu at the end.
+   * Up to 3 actions show inline, destructive (`negative*`) included. A 4th or later folds into a "⋯" Menu at the end, destructive last.
    */
   children: ReactNode;
   /**
@@ -492,7 +492,14 @@ export interface TableActionsCellProps extends TdHTMLAttributes<HTMLTableCellEle
  *    tables) — applied via class, never inline style.
  * 2. Width that shrinks to its content (`width: 1%`) so content columns
  *    keep their natural sizing.
- * 3. Consistent `--bds-gap-sm` between buttons via an inner flex row.
+ * 3. Consistent `--bds-gap-sm` between buttons via an inner flex row that
+ *    never wraps.
+ *
+ * Overflow: up to 3 actions show inline, **destructive included** — `[View][Delete]`
+ * and `[View][Edit][Delete]` have no "⋯". Only a 4th+ action rolls into the
+ * "⋯" `Menu`; a destructive action then goes last inside it. Icon buttons are
+ * the default for view / edit / delete; use a text button only for an action
+ * with no icon purpose.
  *
  * Carries `aria-label="Actions"` for screen-reader context. Pair with
  * an `<TableHead>` carrying the same `align` so column headers line up
@@ -529,13 +536,14 @@ export function TableActionsCell({
   'aria-label': ariaLabel,
   ...props
 }: TableActionsCellProps) {
-  // Past the row's visible limit, or with a destructive action, the cell folds
-  // the extras into a "⋯" Menu (BUTTON_GROUP_LEVELS['table-row']). A destructive
-  // action always goes inside it, after the overflowing buttons.
+  // Every action stays inline up to the row's max (3), destructive included.
+  // Only a 4th+ action folds the extras into a "⋯" Menu
+  // (BUTTON_GROUP_LEVELS['table-row']), and a destructive action then goes
+  // inside it, after the overflowing buttons.
   const all = flattenChildren(children);
   const destructive = all.filter(isDestructive);
   const plain = all.filter((child) => !isDestructive(child));
-  const folds = plain.length > BUTTON_GROUP_LEVELS['table-row'].max || destructive.length > 0;
+  const folds = all.length > BUTTON_GROUP_LEVELS['table-row'].max;
   const sized = folds ? (
     <ButtonGroup
       level="table-row"
