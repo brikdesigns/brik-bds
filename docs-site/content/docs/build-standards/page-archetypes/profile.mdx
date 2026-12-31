@@ -80,7 +80,7 @@ The record's own crumb carries a [switcher](/docs/components/breadcrumb-switchin
 Three rules make the switch safe:
 
 - **The header does not change between tabs.** `title`, `media`, `metadata`, and `breadcrumbs` describe the entity, so they are identical in every tab. A tab that needs a different title is a different page.
-- **A tab body starts at the archetype's own first region.** A record tab's first element is a `DataSection`; a collection tab's first element is a `FilterBar`. Neither gets a heading naming the tab — the tab label already did that, and repeating it gives the region two names.
+- **A tab body starts at the archetype's own first region.** A record tab's first element is a `DataSection`; a collection tab's first element is a `FilterBar`. Neither gets a heading naming the tab — the tab label already did that, and repeating it gives the region two names. The one exception is a `ContentHeader` at the top of a record tab, allowed only when it carries actions (or controls) that apply to every section below it; otherwise the tab starts with its first `DataSection` at `h2`.
 - **Edit stays inside the tab that owns it.** A record tab keeps its per-section edit affordance; a whole-record edit is a separate route, not a tab. Putting `mode="edit"` on the shared header would claim the header for one tab.
 
 <Callout type="warn">
@@ -91,11 +91,12 @@ Three rules make the switch safe:
 
 **A tab adds no heading level.** `TabBar` renders `role="tablist"` with `role="tab"` children and the rail renders links — navigation, not an outline node — so a tab panel's first heading is still an `<h2>` under the page's single `<h1>`.
 
-| Region | Element | How |
-|---|---|---|
-| `PageHeader title` | `<h1>` | The entity, once per page |
-| A tab panel's first region | `<h2>` | `DataSection` default, or `FilterBar` default |
-| A region nested under that `<h2>` | `<h3>` | `titleAs="h3"` on `DataSection` or `FilterBar` |
+| Region | Element | Size | How |
+|---|---|---|---|
+| `PageHeader title` | `<h1>` | `--bds-heading-xl` | The entity, once per page |
+| A tab panel's first region | `<h2>` | `--bds-heading-sm` | `DataSection` default, or `FilterBar` default |
+| A body header over a run of sections | `<h2>` | `--bds-heading-md` | `ContentHeader` default — only when it carries actions for every section below it |
+| A region nested under that `<h2>` | `<h3>` | `--bds-heading-tiny` | `titleAs="h3"` on `DataSection` or `FilterBar` — sections under a `ContentHeader` always take it |
 
 `titleAs="h3"` is for the genuinely nested case — a small collection sitting *inside* a record section, under that section's own `<h2>`. It is not for "this is in a tab, so it must be deeper."
 
@@ -107,7 +108,7 @@ Fetch per tab too. A profile that loads every tab's data up front pays for tabs 
 
 ## Don'ts
 
-- **Don't render a heading naming the tab.** The tab label is the name.
+- **Don't render a heading naming the tab.** The tab label is the name. A `ContentHeader` is the exception only when it carries actions or controls that apply to every section below it.
 - **Don't change the header between tabs.** It describes the entity, not the view.
 - **Don't put `mode="edit"` on a profile header.** Whole-record edit is its own route.
 - **Don't nest a `TabBar` inside a tab panel.** Two levels of tabs on one entity means the second level is really a filter, or the entity should have been split.

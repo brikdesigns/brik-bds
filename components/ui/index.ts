@@ -44,6 +44,7 @@ export * from './CommentThread';
 export * from './CompletionToggle';
 export * from './ContactIcon';
 export * from './ContentBlock';
+export * from './ContentHeader';
 export * from './Counter';
 export * from './CountUp';
 export * from './DataSection';

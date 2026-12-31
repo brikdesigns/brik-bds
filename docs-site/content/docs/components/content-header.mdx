@@ -1,0 +1,67 @@
+---
+title: Content Header
+description: Page-body header over a run of data sections. A title plus actions that apply to every section below it.
+---
+
+<PlatformTag platform="product" />
+
+ContentHeader sits directly inside `PageContent`, above a run of [DataSection](/docs/components/data-section)s. It holds a title and optional subtitle and actions that apply to every section below. Its title renders at `--bds-heading-md`, one step above the `DataSection` / `FilterBar` title (`--bds-heading-sm`), so the header reads as the parent of the sections.
+
+## Use it for
+
+- A record tab whose sections share an action — for example a "Preview Brand Guidelines" button over Brand Health and Brand Voice.
+
+A tab with no action shared across its sections does not get one: it starts with its first `DataSection` at `<h2>`. See [Profile — heading ramp](/docs/build-standards/page-archetypes/profile#heading-ramp-inside-a-tab).
+
+## Import
+
+```tsx
+import { ContentHeader } from '@brikdesigns/bds';
+```
+
+## Pattern: header over sections
+
+Sections under a `ContentHeader` take `titleAs="h3"`.
+
+```tsx
+<PageContent>
+  <ContentHeader title="Branding" actions={previewActions} />
+  <DataSection title="Brand Health" titleAs="h3">
+    <FieldGrid columns={2}>
+      <Field label="Logo">Complete</Field>
+    </FieldGrid>
+  </DataSection>
+  <DataSection title="Brand Voice" titleAs="h3">
+    ...
+  </DataSection>
+</PageContent>
+```
+
+### Spacing and dividers
+
+ContentHeader has no outer margin; the space to the first section comes from `PageContent`'s gap. The first `DataSection` after a header draws no top rule, because the divider is the `DataSection + DataSection` sibling rule and only fires between two sections. The divider appears from the second section on.
+
+## Accessibility
+
+- Renders a `<header>` with the title as `<h2>` (or `<h3>` via `titleAs`).
+- Subtitle renders as a `<p>` below the heading.
+- Actions keep their own semantics.
+
+## API
+
+{/* props-check: ContentHeaderProps @ components/ui/ContentHeader/ContentHeader.tsx */}
+
+| Prop | Type | Default |
+|---|---|---|
+| `title` | `string` | — |
+| `subtitle` | `string` | — |
+| `actions` | `SectionActions` | — |
+| `titleAs` | `'h2' \| 'h3'` | `'h2'` |
+
+Plus standard `<header>` HTML attributes (excluding `title`).
+
+## Related
+
+- [DataSection](/docs/components/data-section) — the sections that follow
+- [ButtonGroup](/docs/components/button-group) — for the actions slot
+- **[Storybook playground](https://storybook.brikdesigns.com/?path=/docs/containers-content-header--overview)**
